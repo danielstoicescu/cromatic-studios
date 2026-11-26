@@ -10,6 +10,7 @@
 <meta property="og:title" content="Artisan Coffee Gear — Cromatic Studios">
 <meta property="og:description" content="Artisan Coffee Gear, a branding project: brand strategy, archetype, visual identity, letterform pattern, technical illustration, packaging and webshop for a specialty coffee equipment brand. By Cromatic Studios, Bucharest.">
 <meta property="og:url" content="%%SITE_URL%%/work/artisan-coffee-gear/">
+<meta property="og:image" content="m:artisan-coffee-gear/flatlay">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <script>(function(){try{if(/[?&]embed\b/.test(location.search)||window.self!==window.top)document.documentElement.classList.add("embed")}catch(e){document.documentElement.classList.add("embed")}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -257,7 +258,7 @@ html .deliverables{gap:2px 0}html .deliverables li{padding:0;border:0;border-rad
 .result-quote blockquote{flex:1.1 1 0;min-width:0;background:var(--yellow);color:var(--ink);border-radius:var(--radius-m);padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
 .result-quote blockquote p{font-size:var(--fs-h3);font-weight:800;line-height:var(--lh-h3)}
 .result-quote blockquote.is-in cite{opacity:1;transition-delay:calc(var(--lines,1) * var(--line-step,.09s) + .35s)}
-.result-showcase{margin-top:var(--gutter)}
+.result-showcase{margin-top:0} /* r138i: the section opens on the photos (no statement, no figures) */
 .btn{display:inline-flex;align-items:center;gap:10px;padding:10px 26px 13px;border-radius:999px;border:var(--line);background:var(--yellow);color:var(--ink);font-weight:800;font-size:var(--fs-ui);line-height:var(--lh-ui);text-decoration:none}
 .btn:hover{background:var(--white)}
 
@@ -327,13 +328,85 @@ html .deliverables{gap:2px 0}html .deliverables li{padding:0;border:0;border-rad
   .line>span,.quote cite,.result-quote cite{transform:none;opacity:1;transition:none}
   .to-result:hover{transform:none}
 }
+/* r136: the banner to the Craft Coffee case (same team), in place of the old webshop frames */
+.xbanner{display:grid;gap:14px;justify-items:start;padding:clamp(22px,3vw,40px);border:var(--line);border-radius:var(--radius-l);background:var(--blue);color:var(--ink);text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.xbanner:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 14px 30px rgba(18,18,18,.14)}
+.xb-t{font-size:var(--fs-h3);line-height:var(--lh-h3);font-weight:900;letter-spacing:-.01em;max-width:16em}
+.xb-p{max-width:30em}
+.xb-go{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:10px 26px 13px;border-radius:999px;background:var(--ink);color:var(--white);font-weight:800;font-size:var(--fs-ui);line-height:var(--lh-ui)}
+@media (prefers-reduced-motion:reduce){.xbanner{transition:none}.xbanner:hover{transform:none}}
+/* r137c: the green T-shirt answers the founder's quote early on (it used to sit by the closing quote) */
+.quote--photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center;padding:clamp(8px,2vw,32px) 0 0 clamp(0px,5vw,80px)}
+.quote--photo figure{min-width:0}
+/* r138c: the tee photo on its own (the founder quote was not real) */
+.tee-solo{max-width:min(820px,100%);margin:clamp(28px,4vw,72px) auto 0}
+.tee-solo figure{margin:0}
+@media (max-width:640px){.quote--photo{grid-template-columns:minmax(0,1fr);padding:0}}
+/* r137c: "Ne știm de la Steam" closes the story between the last two photos.
+   r138d (Daniel: "written way too big"): a display size, no longer fitted to the width, in a classic high-contrast
+   serif with an italic, like Steam's T-shirts ("Shared sips, endless energy."): DM Serif Display (SIL OFL 1.1),
+   served from our own fonts by the build as 'Steam Serif' (build/build.mjs); Didot/Georgia until it loads */
+.steam-outro{container-type:inline-size;padding:clamp(40px,6vw,104px) 0 clamp(44px,7vw,120px)}
+.steam-big{max-width:none;font-family:'Steam Serif','DM Serif Display',Didot,'Bodoni 72',Georgia,serif;font-size:clamp(46px,7.4cqi,104px);font-weight:400;line-height:1.02;letter-spacing:-.012em;color:var(--yellow);font-synthesis:none}
+.steam-big em{font-style:italic;letter-spacing:0;padding-right:.04em}
+.steam-big .sb-l{display:block;white-space:nowrap}
+.sb-en{display:block;margin-top:1.1em;font-family:CromaticSans,"CromaticSans Fallback",system-ui,sans-serif;font-size:clamp(16px,1.5vw,20px);line-height:1.4;font-weight:500;letter-spacing:0;color:var(--cream,#fbfaf5);white-space:normal;max-width:24em}html[lang="ro"] .sb-en{display:none}
+.steam-big .sb-l+.sb-l{margin-top:.07em}
+@media (max-width:640px){.steam-big{font-size:clamp(38px,13.5cqi,64px)}}
+.steam-big.sb-ready .sb-l{opacity:0;transform:translateY(.3em)}
+.steam-big.sb-ready.sb-in .sb-l{opacity:1;transform:none;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
+.steam-big.sb-ready.sb-in .sb-l+.sb-l{transition-delay:.14s}
+/* r138h: Steam's first year, right after the hero: the stencilled logo on the wall first, then, as the page scrolls,
+   the founders on the floor below it (a zoom out and a pan, transform only, drawn by the script at the end). Without
+   the script or with reduced motion it is one still frame, cropped to show both */
+.sw-frame{position:relative;margin:0;height:min(calc(100svh - 2 * var(--gutter)),112vw);border:var(--line);border-radius:var(--radius-l);overflow:hidden;background:#cddfd5}
+.sw-frame img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 62%}
+.sw-cap{position:absolute;left:clamp(12px,2vw,28px);bottom:clamp(12px,2vw,28px);z-index:1;margin:0;padding:6px 16px 8px;border:var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800}
+.steam-wall.sw-live{height:calc(100svh + max(90svh,560px))}
+.sw-live .sw-frame{position:sticky;top:max(var(--gutter),calc(50svh - 56vw))}
+.sw-live .sw-frame img{inset:auto;left:0;top:0;object-fit:fill;transform-origin:0 0;will-change:transform}
+.sw-live .sw-cap{opacity:var(--sw-cap,0);transform:translateY(calc((1 - var(--sw-cap,0)) * 10px))}
+/* r138i (Daniel: "on mobile it is still small, it sits in the middle of the page"): on phones the wall fills the
+   screen, edge to edge and the full height, with no bands while it holds; the script pans across the three founders */
+@media (max-width:640px){
+  .sw-frame{margin-inline:calc(-1 * var(--gutter));height:100svh;height:100dvh;border:0;border-radius:0}
+  .steam-wall.sw-live{height:calc(100svh + max(100svh,640px))}
+  .sw-live .sw-frame{top:0}
+  .sw-cap{bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px))}
+}
+/* r138h: the camera with the "Ne știm de la Steam" sticker, next to the line it carries */
+.sb-pair{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,clamp(220px,30%,400px));justify-content:center;gap:clamp(36px,8vw,140px);align-items:center}
+.sb-photo{margin:0;transform:rotate(1.5deg)}
+.sb-photo .frame{max-height:none}
+@media (max-width:640px){.sb-pair{grid-template-columns:minmax(0,1fr);justify-content:normal}.sb-photo{width:min(78%,340px);justify-self:end;margin-top:8px}}
+/* r138h: the Craft Coffee banner carries a picture of the shop's equipment */
+.xb-has-img{grid-template-columns:minmax(0,1fr) minmax(0,clamp(180px,34%,320px));align-items:center;gap:clamp(18px,3vw,40px)}
+.xb-txt{display:grid;gap:14px;justify-items:start}
+.xb-img{display:block;width:100%;justify-self:stretch;aspect-ratio:4/5;border:var(--line);border-radius:var(--radius-m);overflow:hidden;background:#d9d9d9}
+.xb-img img{width:100%;height:100%;object-fit:cover}
+@media (max-width:640px){.xb-has-img{grid-template-columns:minmax(0,1fr)}.xb-img{order:-1;aspect-ratio:1}.xb-img img{object-position:50% 85%}}
+/* r474: the founders as a small black-and-white print, stamped at the side; the characters' card; big T-shirts */
+.chars-card{background:var(--white)}
+.chars-card .inner{padding-block:clamp(18px,2.4vw,36px)}
+.sec-title{display:grid;gap:clamp(18px,2.4vw,32px);align-content:start;justify-items:start}
+.sw-stamp{margin:0;width:clamp(132px,15vw,196px);rotate:-5deg;position:relative}
+.sw-paper{display:block;padding:9px;background:#efe9dc;border:5px dotted var(--white);box-shadow:0 1px 1px rgba(18,18,18,.18),0 6px 14px -6px rgba(18,18,18,.35)}
+.sw-paper img{display:block;width:100%;height:auto;aspect-ratio:1400/1076;object-fit:cover;filter:grayscale(1) contrast(1.18) brightness(1.04) sepia(.08)}
+.sw-stamp::after{content:"";position:absolute;right:-18px;top:-16px;width:74px;height:74px;border:2.5px solid rgba(40,60,120,.42);border-radius:50%;box-shadow:inset 0 0 0 6px transparent,inset 0 0 0 7.5px rgba(40,60,120,.32);rotate:14deg;pointer-events:none;mix-blend-mode:multiply}
+.sw-stamp figcaption{margin-top:10px;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted);rotate:5deg}
+.tees-rail{--rail-h:clamp(300px,46vw,600px)}
+@media (max-width:640px){.tees-rail{--rail-h:min(70vw,300px)}}
 
 /* ---- case pages built on the Steam system: brand accent, embed mode, extras ---- */
 :root{--accent:#797c69;--accent-fg:#ffffff;--accent-ink:#5c5f4b;--frame-bg:#d9d9d9}
 .solution-intro{background:var(--accent);color:var(--accent-fg)}
 .quote blockquote p{color:var(--accent-ink)}
+.quote blockquote .q-en{font-size:clamp(17px,1.5vw,21px);line-height:1.4;font-weight:500;margin:.9em 0 0;opacity:.85}html[lang="ro"] .quote blockquote .q-en{display:none}
 .frame{background:var(--frame-bg)}
 .frame--contain img{object-fit:contain}
+.frame[data-czl] .czl{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .6s ease;pointer-events:none;contain:strict}
+.frame[data-czl] .czl.on{opacity:1}
+.frame[data-czl] .czl canvas{display:block;width:100%;height:100%}
 .frame::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1);pointer-events:none}
 .to-result b.is-text{font-size:var(--fs-lead)}
 .cs-back{position:fixed;left:14px;top:14px;z-index:9999;padding:10px 16px;border-radius:999px;background:#FED012;color:#0d0c09;border:2.5px solid #0d0c09;font:800 14px/1 system-ui,sans-serif;text-decoration:none}
@@ -341,6 +414,7 @@ html.embed .cs-back{display:none}
 html:not(.embed) .page{padding-top:64px}
 .rail-cap{margin-top:var(--caption-gap);padding-inline:var(--media-pad)}
 .hero-media figure:only-child .frame{max-height:min(78svh,820px)}
+.hero-media figure:only-child .frame[data-czl]{max-height:none} /* TASK-121: a Lottie hero (Litorsal's metro train) keeps its own ratio, so the canvas fits the frame exactly */
 .hero-row{display:flex;gap:var(--gutter)}
 .hero-row>figure{flex:var(--r) 1 0;min-width:0}
 /* a full-page capture, scrolled slowly inside the device frame */
@@ -349,13 +423,16 @@ html:not(.embed) .page{padding-top:64px}
 @keyframes shot-scroll{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}
 .screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .result .btn{margin-top:clamp(28px,3vw,44px)}
+.problem .inner>.quote:first-child{margin-top:0;padding-top:2%} /* r473d: an opening with no words starts on its quote */
 .result .result-media{margin-top:clamp(36px,5vw,72px)}
 .result figcaption{color:#b9b9b9}
 /* a film that opens the page */
 .film{background:#0d0c09;border-color:#0d0c09}
 .film-frame{position:relative;width:min(100%,calc((100svh - 2 * var(--gutter) - 4px) * 16 / 9));aspect-ratio:16/9;margin-inline:auto}
 .film-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+figure.only-sm{display:none}
 @media (max-width:640px){
+  figure.only-sm{display:block}
   .row--wrap-sm>figure{flex-basis:calc(50% - var(--gutter) / 2)}
   .row--wrap-sm>figure.full-sm{flex-basis:100%}
   .hero-row{flex-wrap:wrap}
@@ -372,6 +449,32 @@ html:not(.embed) .page{padding-top:64px}
 .statement p{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:900;letter-spacing:-.01em;max-width:14em}
 .statement span{font-size:var(--fs-lead);line-height:var(--lh-lead);font-weight:700;max-width:28em;opacity:.85}
 @media (max-width:640px){.field-inner--multi{flex-direction:column;align-items:center}.field-inner--multi .field-card{flex:none;width:100%}}
+/* editorial spreads: people and products in one grid (r137) */
+.mix{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--gutter);aspect-ratio:12/var(--arr,var(--rows))}
+.mix-cell{grid-column:var(--c);grid-row:var(--rw);position:relative;min-width:0;min-height:0;margin:0}
+.mix-cell .frame{height:100%;aspect-ratio:auto}
+.mix-cell .frame>img{object-position:var(--op,50% 50%);transition:transform .6s cubic-bezier(.2,.75,.2,1)}
+.mix-prod .frame>img{object-fit:contain;padding:clamp(14px,9%,56px);transform:rotate(var(--tilt,0deg));mix-blend-mode:multiply}
+.mix-prod:hover .frame>img{transform:rotate(0deg) scale(1.04)}
+.mix-card .frame{display:grid;place-items:center}
+.mix-edge{align-self:end}
+.mix-edge .frame{height:auto;aspect-ratio:var(--ar);border-radius:var(--er);background:var(--frame-bg,#fff)}
+.mix-edge .frame::after{display:none}
+.mix-edge .frame>img,.mix-edge:hover .frame>img{object-fit:fill;transform:none}
+.mix-card .frame>img{width:auto;height:auto;max-width:76%;max-height:72%;padding:0;object-fit:fill;mix-blend-mode:normal;border-radius:0;box-shadow:none}
+.mix-cell:not(.mix-prod):hover .frame>img{transform:scale(1.03)}
+.mix-tag{position:absolute;left:12px;top:12px;padding:3px 12px 5px;border:var(--line);border-radius:999px;background:var(--white);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800;transform:rotate(-4deg);pointer-events:none}
+.mix-text{border-radius:var(--radius-m);background:var(--field);color:var(--field-fg);padding:clamp(18px,2.2vw,34px);display:flex;align-items:flex-end}
+.mix-text p{font-size:clamp(1.0625rem,.55rem + .95vw,1.5rem);line-height:1.18;font-weight:900;max-width:22em}
+@media (max-width:640px){
+  .mix{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;aspect-ratio:auto}
+  .mix-cell{grid-column:span var(--sm);grid-row:auto}
+  .mix-cell .frame{height:auto;aspect-ratio:var(--smr)}
+  .mix-text{min-height:0}
+  .mix-text p{font-size:var(--fs-body);line-height:var(--lh-body)}
+  .mix-tag{left:8px;top:8px;padding:2px 10px 4px}
+}
+@media (prefers-reduced-motion:reduce){.mix-cell .frame>img{transition:none}}
 /* the first image: a mask that opens from the bottom, the picture settling from a slow zoom, then a light parallax */
 .hero-media{animation:none}
 .hero-media .frame,.film-frame{clip-path:inset(0 0 0 0 round 24px);animation:hero-wipe 1.1s cubic-bezier(.16,1,.3,1) .12s both}
@@ -379,6 +482,7 @@ html:not(.embed) .page{padding-top:64px}
 .hero-media .frame>img,.hero-media .frame>video{scale:1.04;translate:0 var(--py,0px);will-change:scale,translate,filter;animation:hero-settle 1.6s cubic-bezier(.16,1,.3,1) .12s both}
 @keyframes hero-wipe{from{clip-path:inset(100% 0 0 0 round 24px)}to{clip-path:inset(0 0 0 0 round 24px)}}
 @keyframes hero-settle{from{scale:1.12;filter:blur(10px) brightness(1.25)}to{scale:1.04;filter:none}}
+.hero-media .frame[data-czl]>img{scale:1;translate:none;animation:none;will-change:auto} /* (and its still sits still: the canvas fades in over it without a jump) */
 @media (prefers-reduced-motion:reduce){
   .screen--scroll img{animation:none}
   .hero-media .frame,.film-frame,.hero-media .frame>img,.hero-media .frame>video{animation:none;clip-path:none;scale:1;translate:none}
@@ -399,6 +503,7 @@ html:not(.embed) .page{padding-top:64px}
           <div class="client-row">
             <ul class="pills" aria-label="Jump to a pillar">
               <li><a class="pill pill--brand" href="#branding-design">Branding &amp; Design</a></li>
+              <li><a class="pill pill--marketing" href="#growth-content">Growth &amp; Content</a></li>
               <li><a class="pill pill--product" href="#product-design">Product Design</a></li>
             </ul>
           </div>
@@ -410,8 +515,8 @@ html:not(.embed) .page{padding-top:64px}
         </div>
       </div>
       <div class="hero-media">
-        <figure style="--r:1.778" data-fixed-ratio>
-  <div class="frame"><img src="m:artisan-coffee-gear/art09" alt="Line drawings of brewers, grinders, scales and kettles" width="560" height="315" fetchpriority="high" decoding="async"></div>
+        <figure style="--r:2.028">
+  <div class="frame"><img src="m:artisan-coffee-gear/flatlay" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="2000" height="986" fetchpriority="high" decoding="async"></div>
 </figure>
       </div>
     </div>
@@ -424,14 +529,6 @@ html:not(.embed) .page{padding-top:64px}
           <p>Artisan sells coffee equipment to <strong>passionate customers</strong>: people who weigh their doses, time their pours and read up on every grinder before they buy it.</p>
           <p>A catalogue alone does not speak to them. Artisan wanted a <strong>tailor-made environment with a personal voice</strong>, one that helps customers <strong>join the specialty coffee community</strong> and feel understood.</p>
         </div>
-      </div>
-      <div class="problem-media stack">
-<figure class="field" style="--field:#797c69">
-  <div class="field-inner">
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art02" alt="The Artisan value proposition" width="560" height="315" loading="lazy" decoding="async"></div>
-  </div>
-  <figcaption>The value proposition the whole brand was built on</figcaption>
-</figure>
       </div>
       <div class="handoff">
         <div class="solution-intro" id="solution">
@@ -465,39 +562,96 @@ html:not(.embed) .page{padding-top:64px}
       </div>
     </div>
     <div class="chapter-media">
-<figure class="field" style="--field:#e4e1d8;--field-fg:#5c5f4b">
-  <div class="field-inner">
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art05" alt="The Artisan wordmark with the line coffee gear" width="560" height="315" loading="lazy" decoding="async"></div>
-  </div>
-  <figcaption>The wordmark: Ailerons, spaced wide, with coffee gear set quietly underneath</figcaption>
+<figure style="--r:1.496">
+  <div class="frame"><img src="m:artisan-coffee-gear/mark" alt="The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle" width="1840" height="1230" loading="lazy" decoding="async"></div>
+  <figcaption>The wordmark, and the angled cut of its T up close</figcaption>
 </figure>
-<figure class="field" style="--field:#1e1d1d;--field-fg:#c9cbb8">
-  <div class="field-inner">
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art07" alt="Ailerons, Gruppo and Gotham with the olive, ink and paper palette" width="560" height="315" loading="lazy" decoding="async"></div>
-  </div>
+<figure style="--r:1.892">
+  <div class="frame"><img src="m:artisan-coffee-gear/type" alt="Ailerons, Gruppo and Gotham above four colour swatches: olive, ink, paper and white" width="2000" height="1057" loading="lazy" decoding="async"></div>
   <figcaption>Three typefaces and four colours: olive, ink, paper and white</figcaption>
 </figure>
 <div class="statement" style="--field:#797c69;--field-fg:#ffffff"><p>The A of Artisan folds into a chevron.</p><span>A texture that runs across tape, packaging and posters without ever repeating itself the same way twice.</span></div>
-<figure style="--r:1.778">
-  <div class="frame"><img src="m:artisan-coffee-gear/art08" alt="The A of Artisan turning into a chevron pattern, with botanical drawings" width="560" height="315" loading="lazy" decoding="async"></div>
+<figure style="--r:1.791">
+  <div class="frame"><img src="m:artisan-coffee-gear/pattern" alt="The A of Artisan turning into a chevron pattern, with botanical drawings" width="2000" height="1117" loading="lazy" decoding="async"></div>
   <figcaption>From letter to pattern, with the botanical drawings that go with it</figcaption>
 </figure>
-<figure class="field" style="--field:#797c69">
-  <div class="field-inner">
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art10" alt="Olive posters with blueprint drawings of coffee machines" width="560" height="315" loading="lazy" decoding="async"></div>
-  </div>
-  <figcaption>The gear, drawn as blueprints, so the catalogue reads like a manual</figcaption>
+<figure style="--r:1.789">
+  <div class="frame"><img src="m:artisan-coffee-gear/gear" alt="Ten pieces of coffee gear on white: brewers, a scale, a tamper, grinders and a portable espresso maker, some taken apart" width="2000" height="1118" loading="lazy" decoding="async"></div>
+  <figcaption>The range on white, whole or taken apart</figcaption>
 </figure>
-<figure style="--r:1.778">
-  <div class="frame"><img src="m:artisan-coffee-gear/art15" alt="Posters for barista tools and home brewing" width="560" height="315" loading="lazy" decoding="async"></div>
-  <figcaption>Posters for barista tools and home brewing</figcaption>
+<div class="stack">
+<div class="row row--wrap-sm">
+<figure style="--r:0.786">
+  <div class="frame"><img src="m:artisan-coffee-gear/blueprint-chemex" alt="A patent drawing of a pour-over brewer on olive" width="564" height="718" loading="lazy" decoding="async"></div>
 </figure>
-<figure class="field" style="--field:#e4e1d8;--field-fg:#5c5f4b">
-  <div class="field-inner field-inner--multi">
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art12" alt="Business card and branded tape with an olive branch" width="560" height="315" loading="lazy" decoding="async"></div>
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art13" alt="Olive polo shirt with the Artisan mark" width="560" height="315" loading="lazy" decoding="async"></div>
-  </div>
-  <figcaption>Business cards, washi tape and polo shirts: the system built to be touched</figcaption>
+<figure style="--r:0.713">
+  <div class="frame"><img src="m:artisan-coffee-gear/blueprint-espresso" alt="An exploded drawing of a professional espresso machine and its portafilters on olive" width="1314" height="1844" loading="lazy" decoding="async"></div>
+</figure>
+<figure style="--r:0.713">
+  <div class="frame"><img src="m:artisan-coffee-gear/blueprint-machine" alt="An exploded drawing of a home espresso machine on olive" width="1314" height="1844" loading="lazy" decoding="async"></div>
+</figure>
+</div>
+<figcaption>The gear, drawn as blueprints, so the catalogue reads like a manual</figcaption>
+</div>
+<div class="stack">
+<div class="row">
+<figure class="full-sm" style="--r:0.637">
+  <div class="frame"><img src="m:artisan-coffee-gear/tape" alt="A roll of cream packing tape printed with the wordmark and the chevron pattern" width="846" height="1328" loading="lazy" decoding="async"></div>
+</figure>
+<figure class="full-sm" style="--r:1.018">
+  <div class="frame"><img src="m:artisan-coffee-gear/polo" alt="Olive polo shirt with the Artisan mark" width="1150" height="1130" loading="lazy" decoding="async"></div>
+</figure>
+</div>
+<figcaption>Packing tape and a polo shirt, both carrying the chevron</figcaption>
+</div>
+<div class="stack">
+<div class="row row--wrap-sm">
+<figure class="full-sm" style="--r:1.333">
+  <div class="frame"><img src="m:artisan-coffee-gear/card" alt="An Artisan business card on white, with an olive branch" width="2000" height="1500" loading="lazy" decoding="async"></div>
+</figure>
+<figure class="full-sm" style="--r:1.824">
+  <div class="frame"><img src="m:artisan-coffee-gear/card-olive-b" alt="An olive card that reads Best coffee gear above a row of chevrons" width="1793" height="983" loading="lazy" decoding="async"></div>
+</figure>
+</div>
+<figcaption>The business card, and the chevron under a line in Gruppo</figcaption>
+</div>
+<figure style="--r:1.563">
+  <div class="frame"><img src="m:artisan-coffee-gear/flyer" alt="A flyer offering coffee shops consultancy and training, next to a form for booking a meeting" width="2000" height="1280" loading="lazy" decoding="async"></div>
+  <figcaption>A flyer for people opening a coffee shop: consultancy and training, and a form to book a meeting</figcaption>
+</figure>
+    </div>
+  </section>
+  <section class="card chapter chapter--marketing" id="growth-content" aria-label="Growth and Content">
+    <div class="chapter-side">
+      <div>
+        <span class="pill-title"><span class="pill pill--marketing">Growth</span> <span class="pill pill--accent">&amp; Content</span></span>
+        <p class="chapter-text">Posters, flyers, website banners and social media visuals share one layout: a piece of gear standing tall, a botanical drawing behind it and a short line set wide. The posters name the two sides of the range, Barista Tools and Home Barista, and the brands Artisan distributes officially in Romania: Puqpress, Acaia and Rhinoware.</p>
+        <ul class="deliverables">
+          <li>Posters</li>
+          <li>Flyers</li>
+          <li>Website banners</li>
+          <li>Social media visuals</li>
+        </ul>
+      </div>
+    </div>
+    <div class="chapter-media">
+<div class="stack">
+<div class="row row--wrap-sm">
+<figure style="--r:0.586">
+  <div class="frame"><img src="m:artisan-coffee-gear/poster-barista" alt="Barista Tools poster: a walnut tamper in front of a botanical drawing" width="1201" height="2048" loading="lazy" decoding="async"></div>
+</figure>
+<figure style="--r:0.588">
+  <div class="frame"><img src="m:artisan-coffee-gear/poster-home" alt="Home Barista poster: a portable espresso maker taken apart" width="1204" height="2048" loading="lazy" decoding="async"></div>
+</figure>
+<figure style="--r:0.737">
+  <div class="frame"><img src="m:artisan-coffee-gear/poster-brew" alt="Brewing the core out of it: a press brewer taken apart, with the Artisan wordmark" width="1387" height="1882" loading="lazy" decoding="async"></div>
+</figure>
+</div>
+<figcaption>Barista Tools, Home Barista, Brewing the core out of it</figcaption>
+</div>
+<figure style="--r:0.993">
+  <div class="frame"><img src="m:artisan-coffee-gear/tablet-social" alt="The Brewing the core out of it visual on a tablet, on a monstera leaf" width="1340" height="1350" loading="lazy" decoding="async"></div>
+  <figcaption>The same visual, sized for a screen</figcaption>
 </figure>
     </div>
   </section>
@@ -505,38 +659,76 @@ html:not(.embed) .page{padding-top:64px}
     <div class="chapter-side">
       <div>
         <span class="pill-title"><span class="pill pill--product">Product</span> <span class="pill pill--accent">Design</span></span>
-        <p class="chapter-text">The branding carried into a webshop that reads like an atelier: botanical line art, generous space and the machines centre stage, under one line, “Get to the core of your craft.” The same system dresses the green coffee side of the business.</p>
+        <p class="chapter-text">The website opens on one line, “Get to the core of your craft”, with a piece of gear lying across the botanical drawing. The menu follows the range: brands, grinding, roasting, brewing, barista tools, home barista, coffee &amp; more.</p>
         <ul class="deliverables">
           <li>Website</li>
           <li>E-commerce UI</li>
-          <li>Packaging</li>
-          <li>Campaign visuals</li>
         </ul>
       </div>
     </div>
     <div class="chapter-media">
 <div class="statement" style="--field:#1e1d1d;--field-fg:#e4e1d8"><p>“Get to the core of your craft.”</p><span>The line that opens the webshop.</span></div>
-<figure style="--r:1.778">
-  <div class="frame"><img src="m:artisan-coffee-gear/art17" alt="The Artisan website on a desktop screen" width="560" height="315" loading="lazy" decoding="async"></div>
+<figure style="--r:1.227">
+  <div class="frame"><img src="m:artisan-coffee-gear/site-imac" alt="The Artisan website on a desktop screen" width="1460" height="1190" loading="lazy" decoding="async"></div>
   <figcaption>The webshop on desktop</figcaption>
 </figure>
-<figure class="field" style="--field:#797c69">
-  <div class="field-inner field-inner--multi">
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art18" alt="Website section presenting espresso machines" width="560" height="315" loading="lazy" decoding="async"></div>
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art19" alt="Mobile pages and a shop counter with Artisan stickers" width="560" height="315" loading="lazy" decoding="async"></div>
-  </div>
-  <figcaption>The world's finest coffee machines, as the page puts it, and the brand on the phone and the counter</figcaption>
+<figure style="--r:1.754">
+  <div class="frame"><img src="m:artisan-coffee-gear/site-hero" alt="A web page with a La Marzocco machine over an exploded drawing: The world’s finest coffee machines? We have them!" width="2000" height="1140" loading="lazy" decoding="async"></div>
+  <figcaption>The espresso machines get a section of their own</figcaption>
 </figure>
-<figure style="--r:1.778">
-  <div class="frame"><img src="m:artisan-coffee-gear/art22" alt="Green coffee packaging and jute sacks with the Artisan mark" width="560" height="315" loading="lazy" decoding="async"></div>
-  <figcaption>Packaging for green beans, brought in directly from Colombia</figcaption>
+<div class="stack">
+<div class="row">
+<figure class="full-sm" style="--r:0.745">
+  <div class="frame"><img src="m:artisan-coffee-gear/site-mobile" alt="The home page on a phone: We get to the core of your passion, next to a grinder" width="1108" height="1488" loading="lazy" decoding="async"></div>
 </figure>
-<figure class="field" style="--field:#e4e1d8;--field-fg:#5c5f4b">
-  <div class="field-inner">
-    <div class="field-card" style="--r:1.778"><img src="m:artisan-coffee-gear/art23" alt="Bottle and tablet visuals for raw beans from the source" width="560" height="315" loading="lazy" decoding="async"></div>
-  </div>
-  <figcaption>Campaign visuals: raw beans, from the source</figcaption>
+<figure class="full-sm" style="--r:0.667">
+  <div class="frame"><img src="m:artisan-coffee-gear/site-stickers" alt="The Artisan sticker among other coffee brands’ stickers on a La Marzocco machine" width="934" height="1401" loading="lazy" decoding="async"></div>
 </figure>
+</div>
+<figcaption>The site on a phone, and the sticker on a machine</figcaption>
+</div>
+    </div>
+  </section>
+  <section class="card chapter chapter--brand" id="branding-design-2" aria-label="Branding and Design">
+    <div class="chapter-side">
+      <div>
+        <span class="pill-title"><span class="pill pill--brand">Green</span> <span class="pill pill--accent">beans</span></span>
+        <p class="chapter-text">Artisan also brings in green coffee. The pack takes the olive, a botanical drawing and the wide type: 100% arabica, Fairtrade, brought directly from Colombia. The same system dresses the invitation to celebrate the new image, a cold brew label and the visuals for raw beans.</p>
+        <ul class="deliverables">
+          <li>Packaging</li>
+          <li>Labels</li>
+          <li>Invitations</li>
+          <li>Campaign visuals</li>
+        </ul>
+      </div>
+    </div>
+    <div class="chapter-media">
+<figure style="--r:1.5">
+  <div class="frame"><img src="m:artisan-coffee-gear/invitation" alt="An olive invitation card: Dear Steam team, an evening to celebrate the brand’s new image" width="2016" height="1344" loading="lazy" decoding="async"></div>
+  <figcaption>An invitation to celebrate the new image</figcaption>
+</figure>
+<div class="stack">
+<div class="row">
+<figure class="full-sm" style="--r:0.61">
+  <div class="frame"><img src="m:artisan-coffee-gear/beans-pack" alt="The green beans pack: 100% arabica, Fairtrade, from Colombia, with a botanical drawing" width="1233" height="2022" loading="lazy" decoding="async"></div>
+</figure>
+<figure class="full-sm" style="--r:1.11">
+  <div class="frame"><img src="m:artisan-coffee-gear/sacks" alt="Jute sacks stamped with the Artisan wordmark" width="1492" height="1344" loading="lazy" decoding="async"></div>
+</figure>
+</div>
+<figcaption>The green beans pack, and the sacks they arrive in</figcaption>
+</div>
+<div class="stack">
+<div class="row">
+<figure class="full-sm" style="--r:0.667">
+  <div class="frame"><img src="m:artisan-coffee-gear/cold-brew" alt="A cold brew bottle with an Artisan label and coffee beans on olive" width="1366" height="2048" loading="lazy" decoding="async"></div>
+</figure>
+<figure class="full-sm" style="--r:0.723">
+  <div class="frame"><img src="m:artisan-coffee-gear/beans-tablet" alt="A tablet visual on olive: Raw beans from the source" width="862" height="1192" loading="lazy" decoding="async"></div>
+</figure>
+</div>
+<figcaption>A cold brew label, and raw beans from the source</figcaption>
+</div>
     </div>
   </section>
   <section class="card result" id="result">
@@ -553,10 +745,10 @@ html:not(.embed) .page{padding-top:64px}
         </div>
         <div class="track" tabindex="0" aria-label="Related projects, scroll horizontally">
           <article class="proj">
-            <figure style="--r:1.778" data-fixed-ratio><div class="frame"><img src="m:craft-coffee/patch" alt="" width="340" height="340" loading="lazy" decoding="async"></div></figure>
+            <figure style="--r:1.778" data-fixed-ratio><div class="frame"><img src="m:craft-coffee/event-31" alt="" width="1600" height="1066" loading="lazy" decoding="async"></div></figure>
             <h3>Craft Coffee</h3>
-            <p>A brand and a shop built to equip the passion for coffee.</p>
-            <ul class="pills"><li><span class="pill pill--brand">Branding &amp; Design</span></li><li><span class="pill pill--product">Product Design</span></li></ul>
+            <p>A brand and a webshop for the official La Marzocco distributor in Romania.</p>
+            <ul class="pills"><li><span class="pill pill--brand">Branding &amp; Design</span></li><li><span class="pill pill--product">Product Design</span></li><li><span class="pill pill--video">Photo &amp; Video</span></li></ul>
             <a class="cover" href="/work/craft-coffee/" aria-label="Craft Coffee case study"></a>
           </article>
           <article class="proj">
@@ -632,6 +824,24 @@ document.querySelectorAll('[data-rail]').forEach(rail=>{
   track.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
   prev.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:'smooth'}));
   next.addEventListener('click',()=>track.scrollBy({left:step(),behavior:'smooth'}));
+  // r137c: as on the other case pages, a vertical wheel or trackpad gesture over a rail scrolls it sideways until it
+  // reaches an end (then the page scrolls on); the arrow keys step it when it has focus
+  track._wheel=1;
+  track.addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+    const max=track.scrollWidth-track.clientWidth;
+    if(max<=1)return;
+    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?track.clientWidth:1);
+    if((d>0&&track.scrollLeft>=max-1)||(d<0&&track.scrollLeft<=1))return;
+    e.preventDefault();
+    track.style.scrollSnapType='none';clearTimeout(track._ws);track._ws=setTimeout(()=>{track.style.scrollSnapType=''},220);
+    track.scrollLeft=Math.max(0,Math.min(max,track.scrollLeft+d));
+  },{passive:false});
+  track.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    e.preventDefault();
+    track.scrollBy({left:(e.key==='ArrowRight'?1:-1)*step(),behavior:'smooth'});
+  });
   track.addEventListener('scroll',update,{passive:true});
   addEventListener('resize',update);
   addEventListener('load',update);
@@ -690,12 +900,57 @@ document.querySelectorAll('[data-lines]').forEach(el=>{
     holder.style.setProperty('--lines',lines.length);
   };
   build();
+  // r137c: the lines are measured again once the web font is in (measured on the fallback they broke one word early)
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);
   let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{(el.closest('blockquote')||el).classList.remove('is-in');build();io2.observe(el);},200);});
 });
 const io2=new IntersectionObserver(es=>es.forEach(e=>{
   if(e.isIntersecting){(e.target.closest('blockquote')||e.target).classList.add('is-in');io2.unobserve(e.target);}
 }),{threshold:.4});
 document.querySelectorAll('[data-lines]').forEach(el=>io2.observe(el));
+
+// r137c: "Ne știm de la Steam": the lines rise in once (r138d: at a set size, no longer fitted to the width)
+(function(){
+  const big=document.querySelector('.steam-big');
+  if(!big)return;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+    big.classList.add('sb-ready');
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){big.classList.add('sb-in');io.disconnect();}}),{threshold:.35});
+    io.observe(big);
+  }
+})();
+
+// r138h: Steam's first year: the frame holds still while the page scrolls past it, the photo starts close on the logo
+// stencilled on the wall and zooms out and down to the founders on the floor (transform only, one frame per scroll)
+(function(){
+  const box=document.querySelector('.steam-wall'),fr=box&&box.querySelector('.sw-frame'),img=fr&&fr.querySelector('img');
+  if(!img||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const NW=1400,NH=1076,LX=735,LY=235; // the photo's size and the logo's centre in it
+  box.classList.add('sw-live');
+  let W=0,H=0,b=1,s0=1,top=0,raf=0,tall=false;
+  const clamp=(v,a,z)=>Math.min(z,Math.max(a,v));
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const size=()=>{W=fr.clientWidth;H=fr.clientHeight;b=Math.max(W/NW,H/NH);tall=W/H<.8;s0=Math.max(1.25,H/(b*(tall?560:500)));top=parseFloat(getComputedStyle(fr).top)||0;img.style.width=NW*b+'px';img.style.height=NH*b+'px';};
+  const draw=()=>{
+    raf=0;
+    const r=box.getBoundingClientRect();
+    if(r.bottom<-50||r.top>innerHeight+50)return;
+    const p=clamp((top-r.top)/Math.max(1,r.height-H),0,1),e=ease(clamp((p-.06)/.8,0,1));
+    const vEnd=NH-H/(2*b);let s,u,v;
+    if(tall){
+      // r139i (Daniel: "too dramatic, left to right"): a phone stays centred on the founder in the middle, down from the logo, the two beside him half in frame
+      s=Math.pow(s0,1-e);u=LX+(722-LX)*e;v=LY+(vEnd-LY)*e;
+    }else{s=Math.pow(s0,1-e);u=LX+(NW/2-LX)*e;v=LY+(vEnd-LY)*e;}
+    const tx=clamp(W/2-u*b*s,W-NW*b*s,0),ty=clamp(H/2-v*b*s,H-NH*b*s,0);
+    img.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
+    fr.style.setProperty('--sw-cap',clamp((e-.72)/.25,0,1).toFixed(3));
+  };
+  const req=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+  size();draw();
+  addEventListener('scroll',req,{passive:true});
+  addEventListener('resize',()=>{size();draw();});
+  if('ResizeObserver' in window)new ResizeObserver(()=>{size();draw();}).observe(fr);
+})();
 
 // mobile: sections that end with text get double bottom padding
 const small=matchMedia('(max-width: 640px)');
@@ -732,7 +987,9 @@ applyPad();
   addEventListener('resize',run);run();
 })();
 // rails: a vertical wheel or trackpad gesture over a rail scrolls it sideways until it reaches an end
+// (r137c: Steam's own script now does this for its [data-rail] tracks and marks them _wheel; not twice)
 document.querySelectorAll('.track').forEach(t=>{
+  if(t._wheel)return;
   t.addEventListener('wheel',e=>{
     if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
     const max=t.scrollWidth-t.clientWidth;

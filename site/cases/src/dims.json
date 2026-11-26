@@ -979,81 +979,6 @@
     900,
     169017
   ],
-  "m:artisan-coffee-gear/art01": [
-    560,
-    315,
-    7684
-  ],
-  "m:artisan-coffee-gear/art02": [
-    560,
-    315,
-    22621
-  ],
-  "m:artisan-coffee-gear/art05": [
-    560,
-    315,
-    3076
-  ],
-  "m:artisan-coffee-gear/art07": [
-    560,
-    315,
-    14944
-  ],
-  "m:artisan-coffee-gear/art08": [
-    560,
-    315,
-    13097
-  ],
-  "m:artisan-coffee-gear/art09": [
-    560,
-    315,
-    13028
-  ],
-  "m:artisan-coffee-gear/art10": [
-    560,
-    315,
-    12659
-  ],
-  "m:artisan-coffee-gear/art12": [
-    560,
-    315,
-    10936
-  ],
-  "m:artisan-coffee-gear/art13": [
-    560,
-    315,
-    6154
-  ],
-  "m:artisan-coffee-gear/art15": [
-    560,
-    315,
-    19185
-  ],
-  "m:artisan-coffee-gear/art17": [
-    560,
-    315,
-    8904
-  ],
-  "m:artisan-coffee-gear/art18": [
-    560,
-    315,
-    13444
-  ],
-  "m:artisan-coffee-gear/art19": [
-    560,
-    315,
-    17485
-  ],
-  "m:artisan-coffee-gear/art22": [
-    560,
-    315,
-    19279
-  ],
-  "m:artisan-coffee-gear/art23": [
-    560,
-    315,
-    14367
-  ],
   "m:bepco/benefits": [
     1800,
     878,
@@ -5683,5 +5608,135 @@
     1201,
     1600,
     82340
+  ],
+  "m:artisan-coffee-gear/beans-pack": [
+    1233,
+    2022,
+    80149
+  ],
+  "m:artisan-coffee-gear/beans-tablet": [
+    862,
+    1192,
+    75222
+  ],
+  "m:artisan-coffee-gear/blueprint-chemex": [
+    564,
+    718,
+    26579
+  ],
+  "m:artisan-coffee-gear/blueprint-espresso": [
+    1314,
+    1844,
+    85521
+  ],
+  "m:artisan-coffee-gear/blueprint-machine": [
+    1314,
+    1844,
+    88310
+  ],
+  "m:artisan-coffee-gear/card-olive-b": [
+    1793,
+    983,
+    37965
+  ],
+  "m:artisan-coffee-gear/card": [
+    2000,
+    1500,
+    49782
+  ],
+  "m:artisan-coffee-gear/cold-brew": [
+    1366,
+    2048,
+    79671
+  ],
+  "m:artisan-coffee-gear/flatlay": [
+    2000,
+    986,
+    74614
+  ],
+  "m:artisan-coffee-gear/flyer": [
+    2000,
+    1280,
+    114536
+  ],
+  "m:artisan-coffee-gear/gear": [
+    2000,
+    1118,
+    92414
+  ],
+  "m:artisan-coffee-gear/invitation": [
+    2016,
+    1344,
+    58614
+  ],
+  "m:artisan-coffee-gear/mark": [
+    1840,
+    1230,
+    26228
+  ],
+  "m:artisan-coffee-gear/pattern": [
+    2000,
+    1117,
+    87970
+  ],
+  "m:artisan-coffee-gear/polo": [
+    1150,
+    1130,
+    42623
+  ],
+  "m:artisan-coffee-gear/poster-barista": [
+    1201,
+    2048,
+    112946
+  ],
+  "m:artisan-coffee-gear/poster-brew": [
+    1387,
+    1882,
+    86804
+  ],
+  "m:artisan-coffee-gear/poster-home": [
+    1204,
+    2048,
+    128857
+  ],
+  "m:artisan-coffee-gear/sacks": [
+    1492,
+    1344,
+    200160
+  ],
+  "m:artisan-coffee-gear/site-hero": [
+    2000,
+    1140,
+    96558
+  ],
+  "m:artisan-coffee-gear/site-imac": [
+    1460,
+    1190,
+    51923
+  ],
+  "m:artisan-coffee-gear/site-mobile": [
+    1108,
+    1488,
+    74706
+  ],
+  "m:artisan-coffee-gear/site-stickers": [
+    934,
+    1401,
+    101242
+  ],
+  "m:artisan-coffee-gear/tablet-social": [
+    1340,
+    1350,
+    89091
+  ],
+  "m:artisan-coffee-gear/tape": [
+    846,
+    1328,
+    43454
+  ],
+  "m:artisan-coffee-gear/type": [
+    2000,
+    1057,
+    65035
   ]
 }

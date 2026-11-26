@@ -7,6 +7,10 @@ const m = (p) => "m:" + p; // cases-473: the studio's own copies in site/media (
 
 export const PAGES = [
   // ------------------------------------------------------------------ Artisan Coffee Gear
+  // r486 (Daniel, 26 Nov: "vreau direct pentru live să modificăm pagina de artisan coffee gear", with his Drive folder and
+  // slides 5-24 of the brand deck, the first direction, "The One Who Knocks"): the page follows the slides in order, with
+  // full-size pictures cut from the deck and the Drive screenshots in place of the old 560 px slide thumbnails.
+  // Strategy (UVP, archetype, direction) stays from slides 2-4; slide 24 (the overview board) is left out.
   {
     slug: "artisan-coffee-gear",
     name: "Artisan Coffee Gear",
@@ -15,15 +19,15 @@ export const PAGES = [
     title: "Branding coffee gear for people who take coffee seriously.",
     accent: { bg: "#797c69", fg: "#ffffff", ink: "#5c5f4b" },
     info: ["Branding project · Coffee equipment, retail", "2019", "Brand strategy, brand universe, visual identity, illustration, packaging, website"],
-    cover: { img: "m:artisan-coffee-gear/art09" },
-    hero: { img: "m:artisan-coffee-gear/art09", alt: "Line drawings of brewers, grinders, scales and kettles", r: 1.778 },
+    cover: { img: m("artisan-coffee-gear/gear") },
+    og: m("artisan-coffee-gear/flatlay"),
+    hero: { img: m("artisan-coffee-gear/flatlay"), alt: "A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive", fixed: false }, // slide 21
     problem: {
       h: "Gear for people who take coffee seriously",
       p: [
         "Artisan sells coffee equipment to <strong>passionate customers</strong>: people who weigh their doses, time their pours and read up on every grinder before they buy it.",
         "A catalogue alone does not speak to them. Artisan wanted a <strong>tailor-made environment with a personal voice</strong>, one that helps customers <strong>join the specialty coffee community</strong> and feel understood."
-      ],
-      media: [{ field: "#797c69", items: [{ img: "m:artisan-coffee-gear/art02", alt: "The Artisan value proposition" }], cap: "The value proposition the whole brand was built on" }]
+      ]
     },
     solution: {
       h: "The One Who Knocks",
@@ -32,30 +36,74 @@ export const PAGES = [
       statText: "Explorer and Ruler, the archetype mix behind every decision"
     },
     chapters: [
-      {
+      { // slides 5-14
         pillar: "brand",
         text: "Ailerons for the mark, Gruppo and Gotham for everything else, and an olive, ink and paper palette that lets the equipment be the hero. The A of Artisan folds into a repeating chevron, and every machine is drawn as a technical illustration.",
         deliverables: ["Brand strategy", "Brand archetype", "Logo", "Typography system", "Colour palette", "Letterform pattern", "Technical illustration", "Stationery", "Merch"],
         media: [
-          { field: "#e4e1d8", fg: "#5c5f4b", items: [{ img: "m:artisan-coffee-gear/art05", alt: "The Artisan wordmark with the line coffee gear" }], cap: "The wordmark: Ailerons, spaced wide, with coffee gear set quietly underneath" },
-          { field: "#1e1d1d", fg: "#c9cbb8", items: [{ img: "m:artisan-coffee-gear/art07", alt: "Ailerons, Gruppo and Gotham with the olive, ink and paper palette" }], cap: "Three typefaces and four colours: olive, ink, paper and white" },
+          { img: m("artisan-coffee-gear/mark"), alt: "The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle", cap: "The wordmark, and the angled cut of its T up close" }, // slides 5-6
+          { img: m("artisan-coffee-gear/type"), alt: "Ailerons, Gruppo and Gotham above four colour swatches: olive, ink, paper and white", cap: "Three typefaces and four colours: olive, ink, paper and white" }, // slide 7 (Drive)
           { statement: "The A of Artisan folds into a chevron.", sub: "A texture that runs across tape, packaging and posters without ever repeating itself the same way twice.", bg: "#797c69", fg: "#ffffff" },
-          { img: "m:artisan-coffee-gear/art08", alt: "The A of Artisan turning into a chevron pattern, with botanical drawings", r: 1.778, cap: "From letter to pattern, with the botanical drawings that go with it" },
-          { field: "#797c69", items: [{ img: "m:artisan-coffee-gear/art10", alt: "Olive posters with blueprint drawings of coffee machines" }], cap: "The gear, drawn as blueprints, so the catalogue reads like a manual" },
-          { img: "m:artisan-coffee-gear/art15", alt: "Posters for barista tools and home brewing", r: 1.778, cap: "Posters for barista tools and home brewing" },
-          { field: "#e4e1d8", fg: "#5c5f4b", items: [{ img: "m:artisan-coffee-gear/art12", alt: "Business card and branded tape with an olive branch" }, { img: "m:artisan-coffee-gear/art13", alt: "Olive polo shirt with the Artisan mark" }], cap: "Business cards, washi tape and polo shirts: the system built to be touched" }
+          { img: m("artisan-coffee-gear/pattern"), alt: "The A of Artisan turning into a chevron pattern, with botanical drawings", cap: "From letter to pattern, with the botanical drawings that go with it" }, // slide 8 (Drive)
+          { img: m("artisan-coffee-gear/gear"), alt: "Ten pieces of coffee gear on white: brewers, a scale, a tamper, grinders and a portable espresso maker, some taken apart", cap: "The range on white, whole or taken apart" }, // slide 9
+          { row: [ // slide 10
+            { img: m("artisan-coffee-gear/blueprint-chemex"), alt: "A patent drawing of a pour-over brewer on olive" },
+            { img: m("artisan-coffee-gear/blueprint-espresso"), alt: "An exploded drawing of a professional espresso machine and its portafilters on olive" },
+            { img: m("artisan-coffee-gear/blueprint-machine"), alt: "An exploded drawing of a home espresso machine on olive" }
+          ], cap: "The gear, drawn as blueprints, so the catalogue reads like a manual" },
+          { row: [ // slides 11 (Drive) and 13
+            { img: m("artisan-coffee-gear/tape"), alt: "A roll of cream packing tape printed with the wordmark and the chevron pattern", full: true },
+            { img: m("artisan-coffee-gear/polo"), alt: "Olive polo shirt with the Artisan mark", full: true }
+          ], cap: "Packing tape and a polo shirt, both carrying the chevron" },
+          { row: [ // slide 12
+            { img: m("artisan-coffee-gear/card"), alt: "An Artisan business card on white, with an olive branch" },
+            { img: m("artisan-coffee-gear/card-olive-b"), alt: "An olive card that reads Best coffee gear above a row of chevrons" }
+          ], cap: "The business card, and the chevron under a line in Gruppo" },
+          { img: m("artisan-coffee-gear/flyer"), alt: "A flyer offering coffee shops consultancy and training, next to a form for booking a meeting", cap: "A flyer for people opening a coffee shop: consultancy and training, and a form to book a meeting" } // slide 14
         ]
       },
-      {
+      { // slides 15-16
+        pillar: "marketing",
+        text: "Posters, flyers, website banners and social media visuals share one layout: a piece of gear standing tall, a botanical drawing behind it and a short line set wide. The posters name the two sides of the range, Barista Tools and Home Barista, and the brands Artisan distributes officially in Romania: Puqpress, Acaia and Rhinoware.",
+        deliverables: ["Posters", "Flyers", "Website banners", "Social media visuals"],
+        media: [
+          { row: [
+            { img: m("artisan-coffee-gear/poster-barista"), alt: "Barista Tools poster: a walnut tamper in front of a botanical drawing" },
+            { img: m("artisan-coffee-gear/poster-home"), alt: "Home Barista poster: a portable espresso maker taken apart" },
+            { img: m("artisan-coffee-gear/poster-brew"), alt: "Brewing the core out of it: a press brewer taken apart, with the Artisan wordmark" }
+          ], cap: "Barista Tools, Home Barista, Brewing the core out of it" },
+          { img: m("artisan-coffee-gear/tablet-social"), alt: "The Brewing the core out of it visual on a tablet, on a monstera leaf", cap: "The same visual, sized for a screen" }
+        ]
+      },
+      { // slides 17-19
         pillar: "product",
-        text: "The branding carried into a webshop that reads like an atelier: botanical line art, generous space and the machines centre stage, under one line, “Get to the core of your craft.” The same system dresses the green coffee side of the business.",
-        deliverables: ["Website", "E-commerce UI", "Packaging", "Campaign visuals"],
+        text: "The website opens on one line, “Get to the core of your craft”, with a piece of gear lying across the botanical drawing. The menu follows the range: brands, grinding, roasting, brewing, barista tools, home barista, coffee &amp; more.",
+        deliverables: ["Website", "E-commerce UI"],
         media: [
           { statement: "“Get to the core of your craft.”", sub: "The line that opens the webshop.", bg: "#1e1d1d", fg: "#e4e1d8" },
-          { img: "m:artisan-coffee-gear/art17", alt: "The Artisan website on a desktop screen", r: 1.778, cap: "The webshop on desktop" },
-          { field: "#797c69", items: [{ img: "m:artisan-coffee-gear/art18", alt: "Website section presenting espresso machines" }, { img: "m:artisan-coffee-gear/art19", alt: "Mobile pages and a shop counter with Artisan stickers" }], cap: "The world's finest coffee machines, as the page puts it, and the brand on the phone and the counter" },
-          { img: "m:artisan-coffee-gear/art22", alt: "Green coffee packaging and jute sacks with the Artisan mark", r: 1.778, cap: "Packaging for green beans, brought in directly from Colombia" },
-          { field: "#e4e1d8", fg: "#5c5f4b", items: [{ img: "m:artisan-coffee-gear/art23", alt: "Bottle and tablet visuals for raw beans from the source" }], cap: "Campaign visuals: raw beans, from the source" }
+          { img: m("artisan-coffee-gear/site-imac"), alt: "The Artisan website on a desktop screen", cap: "The webshop on desktop" },
+          { img: m("artisan-coffee-gear/site-hero"), alt: "A web page with a La Marzocco machine over an exploded drawing: The world’s finest coffee machines? We have them!", cap: "The espresso machines get a section of their own" }, // slide 18 (Drive)
+          { row: [
+            { img: m("artisan-coffee-gear/site-mobile"), alt: "The home page on a phone: We get to the core of your passion, next to a grinder", full: true },
+            { img: m("artisan-coffee-gear/site-stickers"), alt: "The Artisan sticker among other coffee brands’ stickers on a La Marzocco machine", full: true }
+          ], cap: "The site on a phone, and the sticker on a machine" }
+        ]
+      },
+      { // slides 20-23 (21, the flat lay, opens the page)
+        pillar: "brand",
+        pills: ["Green", "beans"],
+        text: "Artisan also brings in green coffee. The pack takes the olive, a botanical drawing and the wide type: 100% arabica, Fairtrade, brought directly from Colombia. The same system dresses the invitation to celebrate the new image, a cold brew label and the visuals for raw beans.",
+        deliverables: ["Packaging", "Labels", "Invitations", "Campaign visuals"],
+        media: [
+          { img: m("artisan-coffee-gear/invitation"), alt: "An olive invitation card: Dear Steam team, an evening to celebrate the brand’s new image", cap: "An invitation to celebrate the new image" }, // slide 20
+          { row: [ // slide 22
+            { img: m("artisan-coffee-gear/beans-pack"), alt: "The green beans pack: 100% arabica, Fairtrade, from Colombia, with a botanical drawing", full: true },
+            { img: m("artisan-coffee-gear/sacks"), alt: "Jute sacks stamped with the Artisan wordmark", full: true }
+          ], cap: "The green beans pack, and the sacks they arrive in" },
+          { row: [ // slide 23
+            { img: m("artisan-coffee-gear/cold-brew"), alt: "A cold brew bottle with an Artisan label and coffee beans on olive", full: true },
+            { img: m("artisan-coffee-gear/beans-tablet"), alt: "A tablet visual on olive: Raw beans from the source", full: true }
+          ], cap: "A cold brew label, and raw beans from the source" }
         ]
       }
     ],
