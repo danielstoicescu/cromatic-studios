@@ -13,8 +13,17 @@ const f3 = (n) => +n.toFixed(3);
 
 // ---- the hero: the kettle slides in from the right
 const K = { x: 1070, y: 26, w: 697, h: 777, W: 1818, H: 897 }; // the kettle's box in the flat lay (kettle-rect.json)
+// r487b: decided before the first paint (an inline script right after the layers, like html.js): with scripting and
+// motion on, the hero's own picture becomes the flat lay WITHOUT the kettle (the plate's files and placeholder copied
+// onto it, the plate layer dropped) and the kettle waits off the frame, so it is never seen before it arrives. With
+// reduced motion or no script the full flat lay stays.
+const KT_SWAP = "(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var f=document.currentScript.parentNode,bi=f.querySelector(':scope>picture>img,:scope>img'),pi=f.querySelector('.kt-plate');if(!bi||!pi)return;" +
+  "var bs=bi.parentNode.tagName==='PICTURE'?bi.parentNode.querySelectorAll('source'):[],ps=pi.parentNode.tagName==='PICTURE'?pi.parentNode.querySelectorAll('source'):[];" +
+  "for(var i=0;i<bs.length;i++){var p=ps[i];if(!p){bs[i].remove();continue}['data-lz-srcset','srcset'].forEach(function(a){if(p.hasAttribute(a))bs[i].setAttribute(a,p.getAttribute(a));else bs[i].removeAttribute(a)})}" +
+  "['data-lz-src','data-lz-srcset','srcset','src'].forEach(function(a){if(pi.hasAttribute(a))bi.setAttribute(a,pi.getAttribute(a));else if(a!=='src')bi.removeAttribute(a)});" +
+  "(pi.parentNode.tagName==='PICTURE'?pi.parentNode:pi).remove();f.classList.add('kt-sw','kt-pre','kt-on')}catch(e){}})()";
 export const KETTLE_HERO = `<figure class="kt-fig" style="--r:${f3(K.W / K.H)}">
-  <div class="frame kt-frame"><img src="${m("flatlay")}" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="${K.W}" height="${K.H}" fetchpriority="high" decoding="async"><div class="kt" aria-hidden="true"><img class="kt-plate" src="${m("hero-plate")}" alt="" width="${K.W}" height="${K.H}" loading="lazy" decoding="async"><img class="kt-kettle" data-full src="${m("hero-kettle")}" alt="" width="${K.w}" height="${K.h}" loading="lazy" decoding="async" style="left:${f3(K.x / K.W * 100)}%;top:${f3(K.y / K.H * 100)}%;width:${f3(K.w / K.W * 100)}%;--off:${f3((K.W - K.x) / K.w * 100 + 6)}%"></div></div>
+  <div class="frame kt-frame"><img src="${m("flatlay")}" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="${K.W}" height="${K.H}" fetchpriority="high" decoding="async"><div class="kt" aria-hidden="true"><img class="kt-plate" src="${m("hero-plate")}" alt="" width="${K.W}" height="${K.H}" loading="lazy" decoding="async"><img class="kt-kettle" data-full src="${m("hero-kettle")}" alt="" width="${K.w}" height="${K.h}" loading="lazy" decoding="async" style="left:${f3(K.x / K.W * 100)}%;top:${f3(K.y / K.H * 100)}%;width:${f3(K.w / K.W * 100)}%;--off:${f3((K.W - K.x) / K.w * 100 + 22)}%"></div><script>${KT_SWAP}</script></div>
 </figure>`;
 
 // ---- the logo: a lens grows out of the T of the wordmark into the close-up of its angled cut
@@ -26,12 +35,12 @@ const lz = (S, wx, wy, D, lx, ly) => {
   const k = 1 / (D / 509 * 1.03 * 112 / 13); // (the lens picture is drawn at 103%)
   return `--lz-ar:${S[0]}/${S[1]};--lz-wx:${f3(wx / S[0] * 100)}%;--lz-wy:${f3(wy / S[1] * 100)}%;--lz-ww:${f3(WD.w / S[0] * 100)}%;` +
     `--lz-lx:${f3((lx - D / 2) / S[0] * 100)}%;--lz-ly:${f3((ly - D / 2) / S[1] * 100)}%;--lz-d:${f3(D / S[0] * 100)}%;` +
-    `--lz-tx:${f3((wx + WD.cx - lx) / D * 100)}%;--lz-ty:${f3((wy + WD.cy - ly) / D * 100)}%;--lz-k:${f3(k)}`;
+    `--lz-rx:${f3((wx + WD.cx) / S[0] * 100)}%;--lz-ry:${f3((wy + WD.cy) / S[1] * 100)}%;--lz-rd:${f3(D * k / S[0] * 100)}%`;
 };
 const LZ_DESK = lz([1750, 1000], 90, 360, 760, 1300, 500);
 const LZ_PHONE = lz([1000, 1100], 132, 120, 640, 500, 720);
 export const LOGO_ZOOM = `<figure class="lz-fig">
-  <div class="frame lz" role="img" aria-label="The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle"><img class="lz-word" src="${m("logo-word")}" alt="" width="735" height="280" loading="lazy" decoding="async"><div class="lz-lens"><img src="${m("logo-lens")}" alt="" width="1018" height="1018" loading="lazy" decoding="async"></div></div>
+  <div class="frame lz" role="img" aria-label="The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle"><img class="lz-word" src="${m("logo-word")}" alt="" width="735" height="280" loading="lazy" decoding="async"><i class="lz-ring" aria-hidden="true"></i><div class="lz-lens"><img src="${m("logo-lens")}" alt="" width="1018" height="1018" loading="lazy" decoding="async"></div></div>
   <figcaption>The wordmark, and the angled cut of its T up close</figcaption>
 </figure>`;
 
@@ -71,9 +80,15 @@ export const MOTION_CSS = `/* r487: the kettle, the logo zoom and the floating g
 .lz{aspect-ratio:var(--lz-ar)!important;max-height:none!important;background:#fff;${LZ_DESK}}
 .lz img.lz-word{position:absolute;left:var(--lz-wx);top:var(--lz-wy);width:var(--lz-ww);height:auto;object-fit:fill}
 .lz-lens{position:absolute;left:var(--lz-lx);top:var(--lz-ly);width:var(--lz-d);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(13,12,9,.28);transform:none;transform-origin:50% 50%}
-.lz-lens img{position:absolute;left:-1.5%;top:-1.5%;width:103%;height:103%;max-width:none;object-fit:fill;mix-blend-mode:multiply} /* (a touch larger: the source circle has a rough edge; multiply: the letters show through while it travels) */
-.lz-pre .lz-lens{transform:translate(var(--lz-tx),var(--lz-ty)) scale(var(--lz-k));transition:none}
-.lz-go .lz-lens{transition:transform .9s cubic-bezier(.65,0,.2,1)}
+.lz-lens img{position:absolute;left:-1.5%;top:-1.5%;width:103%;height:103%;max-width:none;object-fit:fill} /* (a touch larger: the source circle has a rough edge) */
+.lz-ring{position:absolute;left:var(--lz-rx);top:var(--lz-ry);width:var(--lz-rd);aspect-ratio:1;border-radius:50%;box-shadow:inset 0 0 0 1px rgba(13,12,9,.5);opacity:0;transform:translate(-50%,-50%);pointer-events:none}
+/* r487b: the lens never travels over the letters: a ring marks the T, then the lens opens where it rests and the detail grows inside it */
+.lz-pre .lz-lens{transform:scale(.16);opacity:0;transition:none}
+.lz-pre .lz-lens img{transform:scale(.55);transition:none}
+.lz-go .lz-lens{transition:transform .9s cubic-bezier(.65,0,.2,1),opacity .3s ease .12s}
+.lz-go .lz-lens img{transition:transform .9s cubic-bezier(.65,0,.2,1)}
+.lz-go .lz-ring{animation:lz-ring .9s ease-out both}
+@keyframes lz-ring{0%{opacity:0;transform:translate(-50%,-50%) scale(.7)}22%{opacity:1;transform:translate(-50%,-50%) scale(1)}55%,100%{opacity:0;transform:translate(-50%,-50%) scale(1.5)}}
 .gf{aspect-ratio:auto!important;max-height:none!important;background:#fff;padding:clamp(28px,5vw,72px) clamp(12px,3vw,48px);display:grid;gap:clamp(28px,4vw,64px)}
 .gf-row{display:flex;justify-content:center;align-items:flex-end;gap:4cqw;container-type:inline-size}
 .gf-o{position:relative;flex:none;width:min(calc(var(--wn) * 1px),calc(var(--wn) * 100cqw / 900));aspect-ratio:var(--ar)} /* (a row is drawn for 900 px and scales down with its box, never up) */
@@ -81,26 +96,27 @@ export const MOTION_CSS = `/* r487: the kettle, the logo zoom and the floating g
 .gf.gf-run img.gf-p{animation-play-state:running}
 @keyframes gf-drift{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--gx),var(--gy),0) rotate(var(--gr))}}
 @media (max-width:640px){.lz{${LZ_PHONE}}.gf-row{flex-wrap:wrap;gap:22px 18px}.gf-o{width:calc(var(--wn) * .56px)}}
-@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.kt-go .kt-kettle,.lz-go .lz-lens{transition:none}}`;
+@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.kt-go .kt-kettle,.lz-go .lz-lens,.lz-go .lz-lens img{transition:none}.lz-go .lz-ring{animation:none}}`;
 
 export const MOTION_JS = `// r487: the kettle, the logo zoom and the floating gear (transform only; the still page is the fallback)
 (function(){
   var d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
   function real(i){return i&&i.complete&&i.naturalWidth>40&&!/^data:/.test(i.currentSrc||i.src)}
   function ready(imgs,cb){var n=0;function chk(){if(imgs.every(real)){if(n++)return;Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(cb)}}imgs.forEach(function(i){i.addEventListener('load',chk)});chk()}
-  // the kettle: plate and kettle take over once the flat lay and both layers have loaded; the kettle then slides in
-  var fr=d.querySelector('.kt-frame');
-  if(fr&&!still){
-    var base=fr.querySelector(':scope>img,:scope>picture>img'),lay=[].slice.call(fr.querySelectorAll('.kt img'));
-    var kt=fr.querySelector('.kt-kettle');
+  // the kettle (r487b): the swap script in the hero has already made the first picture the flat lay without the kettle and
+  // parked the kettle off the frame (kt-sw); it slides in once both have loaded and a third of the hero is in view
+  var fr=d.querySelector('.kt-frame.kt-sw');
+  if(fr){
+    var base=fr.querySelector(':scope>img,:scope>picture>img'),kt=fr.querySelector('.kt-kettle'),gone=0;
     function vis(el){var r=el.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0}
-    function play(){fr.classList.add('kt-pre');setTimeout(function(){requestAnimationFrame(function(){fr.classList.add('kt-on');requestAnimationFrame(function(){requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})})})},Math.max(0,700-performance.now()))}
-    ready([base].concat(lay),function(){
-      // half the kettle in view: it slides in now; otherwise it waits off the frame until half the hero is in view
-      if(vis(kt)>.5||!('IntersectionObserver' in window)){play();return}
-      fr.classList.add('kt-pre');fr.classList.add('kt-on');
-      var o=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;o.disconnect();requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})},{threshold:.5});o.observe(fr.querySelector('.kt-plate'));
-    });
+    function go(){if(gone++)return;requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})}
+    if(still){fr.classList.remove('kt-pre')}else{
+      setTimeout(function(){if(!gone){gone=1;fr.classList.remove('kt-pre')}},8000); // a kettle that never loads: it simply sits there when it does
+      ready([base,kt],function(){
+        if(vis(base)>.3||!('IntersectionObserver' in window)){setTimeout(go,Math.max(0,700-performance.now()));return}
+        var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();go()}},{threshold:.3});o.observe(base);
+      });
+    }
   }
   // the logo: a block that starts below the fold is set to the start of its zoom and plays it once when it comes in
   var lz=[].slice.call(d.querySelectorAll('.lz'));
