@@ -487,6 +487,31 @@ figure.only-sm{display:none}
   .screen--scroll img{animation:none}
   .hero-media .frame,.film-frame,.hero-media .frame>img,.hero-media .frame>video{animation:none;clip-path:none;scale:1;translate:none}
 }
+/* ---- this page's own blocks ---- */
+/* r487: the kettle, the logo zoom and the floating gear */
+.kt-frame{max-height:none!important;background:#fff}
+.kt-frame img{scale:1!important;translate:none!important;animation:none!important;filter:none!important}
+.kt{position:absolute;inset:0;opacity:0;pointer-events:none}
+.kt-on .kt{opacity:1}
+.kt img{position:absolute}
+.kt .kt-plate{inset:0;width:100%;height:100%}
+.kt .kt-kettle{height:auto;transform:translate3d(0,0,0);will-change:transform}
+.kt-pre .kt-kettle{transform:translate3d(var(--off),2%,0) rotate(7deg);transition:none}
+.kt-go .kt-kettle{transition:transform .85s cubic-bezier(.16,.84,.3,1)}
+.lz{aspect-ratio:var(--lz-ar)!important;max-height:none!important;background:#fff;--lz-ar:1750/1000;--lz-wx:5.143%;--lz-wy:36%;--lz-ww:42%;--lz-lx:52.571%;--lz-ly:12%;--lz-d:43.429%;--lz-tx:-120.829%;--lz-ty:-13.066%;--lz-k:0.075}
+.lz img.lz-word{position:absolute;left:var(--lz-wx);top:var(--lz-wy);width:var(--lz-ww);height:auto;object-fit:fill}
+.lz-lens{position:absolute;left:var(--lz-lx);top:var(--lz-ly);width:var(--lz-d);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(13,12,9,.28);transform:none;transform-origin:50% 50%}
+.lz-lens img{position:absolute;left:-1.5%;top:-1.5%;width:103%;height:103%;max-width:none;object-fit:fill;mix-blend-mode:multiply} /* (a touch larger: the source circle has a rough edge; multiply: the letters show through while it travels) */
+.lz-pre .lz-lens{transform:translate(var(--lz-tx),var(--lz-ty)) scale(var(--lz-k));transition:none}
+.lz-go .lz-lens{transition:transform .9s cubic-bezier(.65,0,.2,1)}
+.gf{aspect-ratio:auto!important;max-height:none!important;background:#fff;padding:clamp(28px,5vw,72px) clamp(12px,3vw,48px);display:grid;gap:clamp(28px,4vw,64px)}
+.gf-row{display:flex;justify-content:center;align-items:flex-end;gap:4cqw;container-type:inline-size}
+.gf-o{position:relative;flex:none;width:min(calc(var(--wn) * 1px),calc(var(--wn) * 100cqw / 900));aspect-ratio:var(--ar)} /* (a row is drawn for 900 px and scales down with its box, never up) */
+.gf img.gf-p{position:absolute;height:auto;object-fit:fill;animation:gf-drift var(--gd) ease-in-out var(--gl) infinite alternate;animation-play-state:paused}
+.gf.gf-run img.gf-p{animation-play-state:running}
+@keyframes gf-drift{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--gx),var(--gy),0) rotate(var(--gr))}}
+@media (max-width:640px){.lz{--lz-ar:1000/1100;--lz-wx:13.2%;--lz-wy:10.909%;--lz-ww:73.5%;--lz-lx:18%;--lz-ly:36.364%;--lz-d:64%;--lz-tx:-11.922%;--lz-ty:-87.391%;--lz-k:0.09}.gf-row{flex-wrap:wrap;gap:22px 18px}.gf-o{width:calc(var(--wn) * .56px)}}
+@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.kt-go .kt-kettle,.lz-go .lz-lens{transition:none}}
 </style>
 </head>
 <body>
@@ -515,8 +540,8 @@ figure.only-sm{display:none}
         </div>
       </div>
       <div class="hero-media">
-        <figure style="--r:2.028">
-  <div class="frame"><img src="m:artisan-coffee-gear/flatlay" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="2000" height="986" fetchpriority="high" decoding="async"></div>
+        <figure class="kt-fig" style="--r:2.027">
+  <div class="frame kt-frame"><img src="m:artisan-coffee-gear/flatlay" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="1818" height="897" fetchpriority="high" decoding="async"><div class="kt" aria-hidden="true"><img class="kt-plate" src="m:artisan-coffee-gear/hero-plate" alt="" width="1818" height="897" loading="lazy" decoding="async"><img class="kt-kettle" data-full src="m:artisan-coffee-gear/hero-kettle" alt="" width="697" height="777" loading="lazy" decoding="async" style="left:58.856%;top:2.899%;width:38.339%;--off:113.317%"></div></div>
 </figure>
       </div>
     </div>
@@ -562,8 +587,8 @@ figure.only-sm{display:none}
       </div>
     </div>
     <div class="chapter-media">
-<figure style="--r:1.496">
-  <div class="frame"><img src="m:artisan-coffee-gear/mark" alt="The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle" width="1840" height="1230" loading="lazy" decoding="async"></div>
+<figure class="lz-fig">
+  <div class="frame lz" role="img" aria-label="The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle"><img class="lz-word" src="m:artisan-coffee-gear/logo-word" alt="" width="735" height="280" loading="lazy" decoding="async"><div class="lz-lens"><img src="m:artisan-coffee-gear/logo-lens" alt="" width="1018" height="1018" loading="lazy" decoding="async"></div></div>
   <figcaption>The wordmark, and the angled cut of its T up close</figcaption>
 </figure>
 <figure style="--r:1.892">
@@ -575,10 +600,13 @@ figure.only-sm{display:none}
   <div class="frame"><img src="m:artisan-coffee-gear/pattern" alt="The A of Artisan turning into a chevron pattern, with botanical drawings" width="2000" height="1117" loading="lazy" decoding="async"></div>
   <figcaption>From letter to pattern, with the botanical drawings that go with it</figcaption>
 </figure>
-<figure style="--r:1.789">
-  <div class="frame"><img src="m:artisan-coffee-gear/gear" alt="Ten pieces of coffee gear on white: brewers, a scale, a tamper, grinders and a portable espresso maker, some taken apart" width="2000" height="1118" loading="lazy" decoding="async"></div>
-  <figcaption>The range on white, whole or taken apart</figcaption>
-</figure>
+<div class="stack gf-fig">
+<div class="frame gf" role="img" aria-label="Ten pieces of coffee gear on white: brewers, a scale, a tamper, grinders and a portable espresso maker, some taken apart">
+  <div class="gf-row"><div class="gf-o" style="--wn:218;--ar:464/768"><img class="gf-p" src="m:artisan-coffee-gear/gear-01-a" alt="" width="216" height="156" loading="lazy" decoding="async" style="left:0%;top:0%;width:46.552%;--gd:7.47s;--gl:-4.49s;--gx:-1.2px;--gy:-9.0px;--gr:-0.36deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-01-b" alt="" width="216" height="615" loading="lazy" decoding="async" style="left:0%;top:19.922%;width:46.552%;--gd:7.31s;--gl:-4.05s;--gx:-1.3px;--gy:-6.0px;--gr:0.53deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-01-c" alt="" width="208" height="363" loading="lazy" decoding="async" style="left:55.172%;top:47.526%;width:44.828%;--gd:7.80s;--gl:-3.29s;--gx:-0.6px;--gy:-3.0px;--gr:0.39deg"></div><div class="gf-o" style="--wn:176;--ar:369/692"><img class="gf-p" src="m:artisan-coffee-gear/gear-03-a" alt="" width="275" height="364" loading="lazy" decoding="async" style="left:10.569%;top:0%;width:74.526%;--gd:8.04s;--gl:-0.61s;--gx:-0.0px;--gy:-9.0px;--gr:-0.37deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-03-b" alt="" width="169" height="41" loading="lazy" decoding="async" style="left:26.016%;top:52.457%;width:45.799%;--gd:8.08s;--gl:-1.26s;--gx:0.2px;--gy:-7.0px;--gr:-0.02deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-03-c" alt="" width="347" height="176" loading="lazy" decoding="async" style="left:3.794%;top:59.393%;width:94.038%;--gd:6.40s;--gl:-0.40s;--gx:1.3px;--gy:-5.0px;--gr:0.66deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-03-d" alt="" width="369" height="107" loading="lazy" decoding="async" style="left:0%;top:84.538%;width:100%;--gd:6.21s;--gl:-3.55s;--gx:1.4px;--gy:-3.0px;--gr:-0.44deg"></div><div class="gf-o" style="--wn:240;--ar:488/549"><img class="gf-p" src="m:artisan-coffee-gear/gear-08-a" alt="" width="488" height="543" loading="lazy" decoding="async" style="left:0%;top:0%;width:100%;--gd:7.23s;--gl:-4.40s;--gx:0.5px;--gy:-9.0px;--gr:-0.31deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-08-b" alt="" width="204" height="293" loading="lazy" decoding="async" style="left:56.148%;top:46.63%;width:41.803%;--gd:6.38s;--gl:-7.88s;--gx:-0.2px;--gy:-3.0px;--gr:-0.37deg"></div><div class="gf-o" style="--wn:153;--ar:306/296"><img class="gf-p" src="m:artisan-coffee-gear/gear-02" alt="" width="306" height="296" loading="lazy" decoding="async" style="left:0%;top:0%;width:100%;--gd:7.66s;--gl:-2.64s;--gx:-1.0px;--gy:-5.0px;--gr:0.38deg"></div></div>
+  <div class="gf-row"><div class="gf-o" style="--wn:93;--ar:328/1516"><img class="gf-p" src="m:artisan-coffee-gear/gear-04-a" alt="" width="328" height="236" loading="lazy" decoding="async" style="left:0%;top:0%;width:100%;--gd:7.00s;--gl:-2.80s;--gx:-1.3px;--gy:-9.0px;--gr:0.60deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-04-b" alt="" width="328" height="157" loading="lazy" decoding="async" style="left:0%;top:12.533%;width:100%;--gd:6.61s;--gl:-7.07s;--gx:-0.1px;--gy:-8.0px;--gr:-0.37deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-04-c" alt="" width="195" height="140" loading="lazy" decoding="async" style="left:18.293%;top:22.823%;width:59.451%;--gd:7.85s;--gl:-3.21s;--gx:0.8px;--gy:-7.0px;--gr:0.21deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-04-d" alt="" width="250" height="312" loading="lazy" decoding="async" style="left:12.5%;top:32.718%;width:76.22%;--gd:6.26s;--gl:-1.79s;--gx:-0.1px;--gy:-6.0px;--gr:-0.57deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-04-e" alt="" width="165" height="127" loading="lazy" decoding="async" style="left:25.61%;top:55.079%;width:50.305%;--gd:5.96s;--gl:-3.30s;--gx:0.5px;--gy:-5.0px;--gr:0.21deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-04-f" alt="" width="328" height="370" loading="lazy" decoding="async" style="left:0%;top:58.641%;width:100%;--gd:9.05s;--gl:-2.60s;--gx:-0.2px;--gy:-4.0px;--gr:-0.01deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-04-g" alt="" width="328" height="276" loading="lazy" decoding="async" style="left:0%;top:81.794%;width:100%;--gd:7.29s;--gl:-6.71s;--gx:-0.1px;--gy:-3.0px;--gr:-0.08deg"></div><div class="gf-o" style="--wn:136;--ar:273/545"><img class="gf-p" src="m:artisan-coffee-gear/gear-05-a" alt="" width="104" height="65" loading="lazy" decoding="async" style="left:13.919%;top:0%;width:38.095%;--gd:6.70s;--gl:-1.89s;--gx:0.7px;--gy:-9.0px;--gr:-0.52deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-05-b" alt="" width="157" height="385" loading="lazy" decoding="async" style="left:0%;top:14.679%;width:57.509%;--gd:6.72s;--gl:-6.13s;--gx:1.1px;--gy:-7.5px;--gr:0.66deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-05-c" alt="" width="123" height="225" loading="lazy" decoding="async" style="left:54.945%;top:36.697%;width:45.055%;--gd:8.95s;--gl:-6.88s;--gx:0.7px;--gy:-6.0px;--gr:0.20deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-05-d" alt="" width="104" height="25" loading="lazy" decoding="async" style="left:60.806%;top:79.266%;width:38.095%;--gd:7.69s;--gl:-0.19s;--gx:-0.5px;--gy:-4.5px;--gr:-0.20deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-05-e" alt="" width="129" height="65" loading="lazy" decoding="async" style="left:8.791%;top:88.073%;width:47.253%;--gd:6.53s;--gl:-3.15s;--gx:0.6px;--gy:-3.0px;--gr:0.33deg"></div><div class="gf-o" style="--wn:128;--ar:256/589"><img class="gf-p" src="m:artisan-coffee-gear/gear-07" alt="" width="256" height="589" loading="lazy" decoding="async" style="left:0%;top:0%;width:100%;--gd:6.71s;--gl:-7.65s;--gx:-1.5px;--gy:-5.0px;--gr:-0.20deg"></div><div class="gf-o" style="--wn:120;--ar:239/530"><img class="gf-p" src="m:artisan-coffee-gear/gear-10-a" alt="" width="174" height="45" loading="lazy" decoding="async" style="left:27.197%;top:0%;width:72.803%;--gd:7.79s;--gl:-3.53s;--gx:-1.2px;--gy:-9.0px;--gr:0.69deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-10-b" alt="" width="170" height="136" loading="lazy" decoding="async" style="left:28.033%;top:9.434%;width:71.13%;--gd:7.35s;--gl:-6.98s;--gx:0.3px;--gy:-6.0px;--gr:-0.04deg"><img class="gf-p" src="m:artisan-coffee-gear/gear-10-c" alt="" width="230" height="340" loading="lazy" decoding="async" style="left:0%;top:35.849%;width:96.234%;--gd:6.23s;--gl:-6.35s;--gx:1.2px;--gy:-3.0px;--gr:-0.33deg"></div><div class="gf-o" style="--wn:88;--ar:176/418"><img class="gf-p" src="m:artisan-coffee-gear/gear-09" alt="" width="176" height="418" loading="lazy" decoding="async" style="left:0%;top:0%;width:100%;--gd:5.88s;--gl:-1.24s;--gx:0.6px;--gy:-5.0px;--gr:0.28deg"></div><div class="gf-o" style="--wn:90;--ar:180/447"><img class="gf-p" src="m:artisan-coffee-gear/gear-06" alt="" width="180" height="447" loading="lazy" decoding="async" style="left:0%;top:0%;width:100%;--gd:8.05s;--gl:-6.96s;--gx:-0.8px;--gy:-5.0px;--gr:0.46deg"></div></div>
+</div>
+<figcaption>The range on white, whole or taken apart</figcaption>
+</div>
 <div class="stack">
 <div class="row row--wrap-sm">
 <figure style="--r:0.786">
@@ -1003,6 +1031,40 @@ document.querySelectorAll('.track').forEach(t=>{
 });
 // embedded in the drive: keep links between case studies inside the frame
 if(document.documentElement.classList.contains('embed'))document.querySelectorAll('a[href^="/work/"]').forEach(a=>{a.href=a.getAttribute('href')+'?embed=1'});
+// ---- this page's own blocks ----
+// r487: the kettle, the logo zoom and the floating gear (transform only; the still page is the fallback)
+(function(){
+  var d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function real(i){return i&&i.complete&&i.naturalWidth>40&&!/^data:/.test(i.currentSrc||i.src)}
+  function ready(imgs,cb){var n=0;function chk(){if(imgs.every(real)){if(n++)return;Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(cb)}}imgs.forEach(function(i){i.addEventListener('load',chk)});chk()}
+  // the kettle: plate and kettle take over once the flat lay and both layers have loaded; the kettle then slides in
+  var fr=d.querySelector('.kt-frame');
+  if(fr&&!still){
+    var base=fr.querySelector(':scope>img,:scope>picture>img'),lay=[].slice.call(fr.querySelectorAll('.kt img'));
+    var kt=fr.querySelector('.kt-kettle');
+    function vis(el){var r=el.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0}
+    function play(){fr.classList.add('kt-pre');setTimeout(function(){requestAnimationFrame(function(){fr.classList.add('kt-on');requestAnimationFrame(function(){requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})})})},Math.max(0,700-performance.now()))}
+    ready([base].concat(lay),function(){
+      // half the kettle in view: it slides in now; otherwise it waits off the frame until half the hero is in view
+      if(vis(kt)>.5||!('IntersectionObserver' in window)){play();return}
+      fr.classList.add('kt-pre');fr.classList.add('kt-on');
+      var o=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;o.disconnect();requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})},{threshold:.5});o.observe(fr.querySelector('.kt-plate'));
+    });
+  }
+  // the logo: a block that starts below the fold is set to the start of its zoom and plays it once when it comes in
+  var lz=[].slice.call(d.querySelectorAll('.lz'));
+  if(lz.length&&!still&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var t=e.target;requestAnimationFrame(function(){t.classList.add('lz-go');t.classList.remove('lz-pre')})})},{threshold:.55});
+    lz.forEach(function(t){if(t.getBoundingClientRect().top>innerHeight*.6){t.classList.add('lz-pre');io.observe(t)}});
+  }
+  // the gear drifts only while it is on screen and the tab is visible
+  var gf=[].slice.call(d.querySelectorAll('.gf')),on=new Set();
+  if(gf.length&&!still&&'IntersectionObserver' in window){
+    function sync(){gf.forEach(function(g){g.classList.toggle('gf-run',on.has(g)&&!d.hidden)})}
+    var go=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?on.add(e.target):on.delete(e.target)});sync()},{rootMargin:'80px 0px'});
+    gf.forEach(function(g){go.observe(g)});d.addEventListener('visibilitychange',sync);
+  }
+})();
 </script>
 </body>
 </html>

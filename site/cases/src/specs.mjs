@@ -3,6 +3,7 @@
 const cs = (p) => "cs:" + p;
 const v = (p, r, extra = {}) => ({ video: cs(p), r, ...extra });
 import { YOSHI_HERO, YOSHI_DECOR, YOSHI_CSS } from "./yoshi-decor.mjs"; // r474
+import { KETTLE_HERO, LOGO_ZOOM, GEAR_FLOAT, MOTION_CSS, MOTION_JS } from "./artisan-motion.mjs"; // r487
 const m = (p) => "m:" + p; // cases-473: the studio's own copies in site/media (Anne's new work, Nov 2026)
 
 export const PAGES = [
@@ -22,6 +23,7 @@ export const PAGES = [
     cover: { img: m("artisan-coffee-gear/gear") },
     og: m("artisan-coffee-gear/flatlay"),
     hero: { img: m("artisan-coffee-gear/flatlay"), alt: "A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive", fixed: false }, // slide 21
+    heroHtml: KETTLE_HERO, // r487: the same flat lay, the kettle sliding in from the right once it has loaded
     problem: {
       h: "Gear for people who take coffee seriously",
       p: [
@@ -41,11 +43,11 @@ export const PAGES = [
         text: "Ailerons for the mark, Gruppo and Gotham for everything else, and an olive, ink and paper palette that lets the equipment be the hero. The A of Artisan folds into a repeating chevron, and every machine is drawn as a technical illustration.",
         deliverables: ["Brand strategy", "Brand archetype", "Logo", "Typography system", "Colour palette", "Letterform pattern", "Technical illustration", "Stationery", "Merch"],
         media: [
-          { img: m("artisan-coffee-gear/mark"), alt: "The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle", cap: "The wordmark, and the angled cut of its T up close" }, // slides 5-6
+          { raw: LOGO_ZOOM }, // slides 5-6; r487: the lens grows out of the T
           { img: m("artisan-coffee-gear/type"), alt: "Ailerons, Gruppo and Gotham above four colour swatches: olive, ink, paper and white", cap: "Three typefaces and four colours: olive, ink, paper and white" }, // slide 7 (Drive)
           { statement: "The A of Artisan folds into a chevron.", sub: "A texture that runs across tape, packaging and posters without ever repeating itself the same way twice.", bg: "#797c69", fg: "#ffffff" },
           { img: m("artisan-coffee-gear/pattern"), alt: "The A of Artisan turning into a chevron pattern, with botanical drawings", cap: "From letter to pattern, with the botanical drawings that go with it" }, // slide 8 (Drive)
-          { img: m("artisan-coffee-gear/gear"), alt: "Ten pieces of coffee gear on white: brewers, a scale, a tamper, grinders and a portable espresso maker, some taken apart", cap: "The range on white, whole or taken apart" }, // slide 9
+          { raw: GEAR_FLOAT }, // slide 9; r487: every object its own cut-out, the taken-apart ones drifting in parts
           { row: [ // slide 10
             { img: m("artisan-coffee-gear/blueprint-chemex"), alt: "A patent drawing of a pour-over brewer on olive" },
             { img: m("artisan-coffee-gear/blueprint-espresso"), alt: "An exploded drawing of a professional espresso machine and its portafilters on olive" },
@@ -110,6 +112,8 @@ export const PAGES = [
     result: {
       text: "A complete brand universe, from the letterform pattern to the webshop, for a shop that wants to be part of the specialty coffee community, not just sell to it."
     },
+    css: MOTION_CSS,
+    js: MOTION_JS,
     related: ["craft-coffee", "steam", "sip-coffee-wine"]
   },
 

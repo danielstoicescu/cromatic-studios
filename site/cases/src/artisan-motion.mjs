@@ -1,0 +1,118 @@
+// r487 (Daniel, 26 Nov: "încercăm niște animații cu zoom-ul pe logo, floating objects, acolo unde avem genul de obiecte
+// deconstruite, și mai mari, dacă au cât de cât rezoluție. kettle-ul să apară după ce se încarcă prima poză, din lateral,
+// dreapta, cu un slide movement"). Three pieces of motion for the Artisan Coffee Gear page, all transform-only:
+//  - KETTLE_HERO: the flat lay (slide 21) as the fallback picture; over it, once both have decoded, the same flat lay without
+//    the kettle (hero-plate) and the kettle on its own layer with its soft shadow (hero-kettle). Both layers come from the
+//    deck's own picture, whose mask already separates every object from the ground (refs/artisan-2026-11/work/motion).
+//  - LOGO_ZOOM: the wordmark (Drive) and a lens that grows out of its T into the close-up of the angled cut (slide 6).
+//  - GEAR_FLOAT: the ten objects of slide 9 as their own cut-outs (the deck's masks, plus the white ground knocked out);
+//    the ones shown taken apart are split into their parts, and every part drifts on its own slow phase.
+// Without the script, or with reduced motion, every block shows its final, still state.
+const m = (p) => "m:artisan-coffee-gear/" + p;
+const f3 = (n) => +n.toFixed(3);
+
+// ---- the hero: the kettle slides in from the right
+const K = { x: 1070, y: 26, w: 697, h: 777, W: 1818, H: 897 }; // the kettle's box in the flat lay (kettle-rect.json)
+export const KETTLE_HERO = `<figure class="kt-fig" style="--r:${f3(K.W / K.H)}">
+  <div class="frame kt-frame"><img src="${m("flatlay")}" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="${K.W}" height="${K.H}" fetchpriority="high" decoding="async"><div class="kt" aria-hidden="true"><img class="kt-plate" src="${m("hero-plate")}" alt="" width="${K.W}" height="${K.H}" loading="lazy" decoding="async"><img class="kt-kettle" data-full src="${m("hero-kettle")}" alt="" width="${K.w}" height="${K.h}" loading="lazy" decoding="async" style="left:${f3(K.x / K.W * 100)}%;top:${f3(K.y / K.H * 100)}%;width:${f3(K.w / K.W * 100)}%;--off:${f3((K.W - K.x) / K.w * 100 + 6)}%"></div></div>
+</figure>`;
+
+// ---- the logo: a lens grows out of the T of the wordmark into the close-up of its angled cut
+// Stage units (desktop 1750 x 1000, phone 1000 x 1100). The wordmark picture is 735 x 280 at 1 unit per pixel; its T's
+// crossbar ends at (299, 31) in it and is 13 px thick; in the close-up (509 px across the circle) the same bar is 112 px
+// thick, so the lens starts at the scale where its detail matches the wordmark and grows to its full size.
+const WD = { w: 735, h: 280, cx: 291.7, cy: 40.7 }; // cx/cy: the wordmark point under the centre of the close-up's circle
+const lz = (S, wx, wy, D, lx, ly) => {
+  const k = 1 / (D / 509 * 1.03 * 112 / 13); // (the lens picture is drawn at 103%)
+  return `--lz-ar:${S[0]}/${S[1]};--lz-wx:${f3(wx / S[0] * 100)}%;--lz-wy:${f3(wy / S[1] * 100)}%;--lz-ww:${f3(WD.w / S[0] * 100)}%;` +
+    `--lz-lx:${f3((lx - D / 2) / S[0] * 100)}%;--lz-ly:${f3((ly - D / 2) / S[1] * 100)}%;--lz-d:${f3(D / S[0] * 100)}%;` +
+    `--lz-tx:${f3((wx + WD.cx - lx) / D * 100)}%;--lz-ty:${f3((wy + WD.cy - ly) / D * 100)}%;--lz-k:${f3(k)}`;
+};
+const LZ_DESK = lz([1750, 1000], 90, 360, 760, 1300, 500);
+const LZ_PHONE = lz([1000, 1100], 132, 120, 640, 500, 720);
+export const LOGO_ZOOM = `<figure class="lz-fig">
+  <div class="frame lz" role="img" aria-label="The Artisan wordmark next to its T, with the angled end of the crossbar drawn large inside a circle"><img class="lz-word" src="${m("logo-word")}" alt="" width="735" height="280" loading="lazy" decoding="async"><div class="lz-lens"><img src="${m("logo-lens")}" alt="" width="1018" height="1018" loading="lazy" decoding="async"></div></div>
+  <figcaption>The wordmark, and the angled cut of its T up close</figcaption>
+</figure>`;
+
+// ---- the range: every object its own cut-out, the taken-apart ones in parts that drift on their own
+// [file, x, y, w, h] of each part inside its object (the object's trimmed cut-out is W x H, at 2x shown at most W/2 x H/2)
+const G = {"1":{"W":464,"H":768,"pcs":[["gear-01-a",0,0,216,156],["gear-01-b",0,153,216,615],["gear-01-c",256,365,208,363]]},"2":{"W":306,"H":296,"pcs":[["gear-02",0,0,306,296]]},"3":{"W":369,"H":692,"pcs":[["gear-03-a",39,0,275,364],["gear-03-b",96,363,169,41],["gear-03-c",14,411,347,176],["gear-03-d",0,585,369,107]]},"4":{"W":328,"H":1516,"pcs":[["gear-04-a",0,0,328,236],["gear-04-b",0,190,328,157],["gear-04-c",60,346,195,140],["gear-04-d",41,496,250,312],["gear-04-e",84,835,165,127],["gear-04-f",0,889,328,370],["gear-04-g",0,1240,328,276]]},"5":{"W":273,"H":545,"pcs":[["gear-05-a",38,0,104,65],["gear-05-b",0,80,157,385],["gear-05-c",150,200,123,225],["gear-05-d",166,432,104,25],["gear-05-e",24,480,129,65]]},"6":{"W":180,"H":447,"pcs":[["gear-06",0,0,180,447]]},"7":{"W":256,"H":589,"pcs":[["gear-07",0,0,256,589]]},"8":{"W":488,"H":549,"pcs":[["gear-08-a",0,0,488,543],["gear-08-b",274,256,204,293]]},"9":{"W":176,"H":418,"pcs":[["gear-09",0,0,176,418]]},"10":{"W":239,"H":530,"pcs":[["gear-10-a",65,0,174,45],["gear-10-b",67,50,170,136],["gear-10-c",0,190,230,340]]}};
+// shown heights on a wide screen, in CSS px (never more than half the source's height, so a 2x screen gets 1:1 at most)
+const ROWS = [[["01", 360], ["03", 330], ["08", 270], ["02", 148]], [["04", 430], ["05", 272], ["07", 294], ["10", 265], ["09", 208], ["06", 223]]];
+let seed = 7;
+const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+const obj = ([k, h]) => {
+  const g = G[+k], hh = Math.min(h, g.H / 2), w = Math.round(hh * g.W / g.H), n = g.pcs.length;
+  const parts = g.pcs.map(([f, x, y, pw, ph], i) => {
+    const lift = n > 1 ? 3 + 6 * (n - 1 - i) / (n - 1) : 5; // the top parts of a taken-apart object drift the most
+    const st = `left:${f3(x / g.W * 100)}%;top:${f3(y / g.H * 100)}%;width:${f3(pw / g.W * 100)}%;--gd:${(5.8 + rnd() * 3.4).toFixed(2)}s;--gl:-${(rnd() * 8).toFixed(2)}s;--gx:${((rnd() - .5) * 3).toFixed(1)}px;--gy:-${lift.toFixed(1)}px;--gr:${((rnd() - .5) * 1.4).toFixed(2)}deg`;
+    return `<img class="gf-p" src="${m(f)}" alt="" width="${pw}" height="${ph}" loading="lazy" decoding="async" style="${st}">`;
+  });
+  return `<div class="gf-o" style="--wn:${w};--ar:${g.W}/${g.H}">${parts.join("")}</div>`;
+};
+export const GEAR_FLOAT = `<div class="stack gf-fig">
+<div class="frame gf" role="img" aria-label="Ten pieces of coffee gear on white: brewers, a scale, a tamper, grinders and a portable espresso maker, some taken apart">
+${ROWS.map((r) => `  <div class="gf-row">${r.map(obj).join("")}</div>`).join("\n")}
+</div>
+<figcaption>The range on white, whole or taken apart</figcaption>
+</div>`;
+
+export const MOTION_CSS = `/* r487: the kettle, the logo zoom and the floating gear */
+.kt-frame{max-height:none!important;background:#fff}
+.kt-frame img{scale:1!important;translate:none!important;animation:none!important;filter:none!important}
+.kt{position:absolute;inset:0;opacity:0;pointer-events:none}
+.kt-on .kt{opacity:1}
+.kt img{position:absolute}
+.kt .kt-plate{inset:0;width:100%;height:100%}
+.kt .kt-kettle{height:auto;transform:translate3d(0,0,0);will-change:transform}
+.kt-pre .kt-kettle{transform:translate3d(var(--off),2%,0) rotate(7deg);transition:none}
+.kt-go .kt-kettle{transition:transform .85s cubic-bezier(.16,.84,.3,1)}
+.lz{aspect-ratio:var(--lz-ar)!important;max-height:none!important;background:#fff;${LZ_DESK}}
+.lz img.lz-word{position:absolute;left:var(--lz-wx);top:var(--lz-wy);width:var(--lz-ww);height:auto;object-fit:fill}
+.lz-lens{position:absolute;left:var(--lz-lx);top:var(--lz-ly);width:var(--lz-d);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(13,12,9,.28);transform:none;transform-origin:50% 50%}
+.lz-lens img{position:absolute;left:-1.5%;top:-1.5%;width:103%;height:103%;max-width:none;object-fit:fill;mix-blend-mode:multiply} /* (a touch larger: the source circle has a rough edge; multiply: the letters show through while it travels) */
+.lz-pre .lz-lens{transform:translate(var(--lz-tx),var(--lz-ty)) scale(var(--lz-k));transition:none}
+.lz-go .lz-lens{transition:transform .9s cubic-bezier(.65,0,.2,1)}
+.gf{aspect-ratio:auto!important;max-height:none!important;background:#fff;padding:clamp(28px,5vw,72px) clamp(12px,3vw,48px);display:grid;gap:clamp(28px,4vw,64px)}
+.gf-row{display:flex;justify-content:center;align-items:flex-end;gap:4cqw;container-type:inline-size}
+.gf-o{position:relative;flex:none;width:min(calc(var(--wn) * 1px),calc(var(--wn) * 100cqw / 900));aspect-ratio:var(--ar)} /* (a row is drawn for 900 px and scales down with its box, never up) */
+.gf img.gf-p{position:absolute;height:auto;object-fit:fill;animation:gf-drift var(--gd) ease-in-out var(--gl) infinite alternate;animation-play-state:paused}
+.gf.gf-run img.gf-p{animation-play-state:running}
+@keyframes gf-drift{from{transform:translate3d(0,0,0) rotate(0deg)}to{transform:translate3d(var(--gx),var(--gy),0) rotate(var(--gr))}}
+@media (max-width:640px){.lz{${LZ_PHONE}}.gf-row{flex-wrap:wrap;gap:22px 18px}.gf-o{width:calc(var(--wn) * .56px)}}
+@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.kt-go .kt-kettle,.lz-go .lz-lens{transition:none}}`;
+
+export const MOTION_JS = `// r487: the kettle, the logo zoom and the floating gear (transform only; the still page is the fallback)
+(function(){
+  var d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function real(i){return i&&i.complete&&i.naturalWidth>40&&!/^data:/.test(i.currentSrc||i.src)}
+  function ready(imgs,cb){var n=0;function chk(){if(imgs.every(real)){if(n++)return;Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(cb)}}imgs.forEach(function(i){i.addEventListener('load',chk)});chk()}
+  // the kettle: plate and kettle take over once the flat lay and both layers have loaded; the kettle then slides in
+  var fr=d.querySelector('.kt-frame');
+  if(fr&&!still){
+    var base=fr.querySelector(':scope>img,:scope>picture>img'),lay=[].slice.call(fr.querySelectorAll('.kt img'));
+    var kt=fr.querySelector('.kt-kettle');
+    function vis(el){var r=el.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0}
+    function play(){fr.classList.add('kt-pre');setTimeout(function(){requestAnimationFrame(function(){fr.classList.add('kt-on');requestAnimationFrame(function(){requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})})})},Math.max(0,700-performance.now()))}
+    ready([base].concat(lay),function(){
+      // half the kettle in view: it slides in now; otherwise it waits off the frame until half the hero is in view
+      if(vis(kt)>.5||!('IntersectionObserver' in window)){play();return}
+      fr.classList.add('kt-pre');fr.classList.add('kt-on');
+      var o=new IntersectionObserver(function(es){if(!es[0].isIntersecting)return;o.disconnect();requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})},{threshold:.5});o.observe(fr.querySelector('.kt-plate'));
+    });
+  }
+  // the logo: a block that starts below the fold is set to the start of its zoom and plays it once when it comes in
+  var lz=[].slice.call(d.querySelectorAll('.lz'));
+  if(lz.length&&!still&&'IntersectionObserver' in window){
+    var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var t=e.target;requestAnimationFrame(function(){t.classList.add('lz-go');t.classList.remove('lz-pre')})})},{threshold:.55});
+    lz.forEach(function(t){if(t.getBoundingClientRect().top>innerHeight*.6){t.classList.add('lz-pre');io.observe(t)}});
+  }
+  // the gear drifts only while it is on screen and the tab is visible
+  var gf=[].slice.call(d.querySelectorAll('.gf')),on=new Set();
+  if(gf.length&&!still&&'IntersectionObserver' in window){
+    function sync(){gf.forEach(function(g){g.classList.toggle('gf-run',on.has(g)&&!d.hidden)})}
+    var go=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?on.add(e.target):on.delete(e.target)});sync()},{rootMargin:'80px 0px'});
+    gf.forEach(function(g){go.observe(g)});d.addEventListener('visibilitychange',sync);
+  }
+})();`;
