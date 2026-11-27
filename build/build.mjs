@@ -422,7 +422,7 @@ const mediaMap = new Map();
     // TASK-139: one level of sub-folders too (site/media/streets/<street>/<file> -> "m:streets/<street>/<file>")
     const files = readdirSync(join(mroot, d)).flatMap((f) => (statSync(join(mroot, d, f)).isDirectory() ? readdirSync(join(mroot, d, f)).map((g) => `${f}/${g}`) : [f]));
     for (const f of files) {
-      if (!/\.(jpe?g|png|webp|mp4|webm)$/i.test(f)) continue;
+      if (!/\.(jpe?g|png|webp|avif|mp4|webm)$/i.test(f)) continue; // r489: + avif (the Artisan cut-outs, by full name: m:<dir>/<name>.avif)
       const buf = readFileSync(join(mroot, d, f));
       const rel = `assets/m/${d}-${f.replace(/\.[^.]+$/, "").replace(/\//g, "-")}-${hash(buf).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`;
       writeFileSync(join(pub, rel), buf);

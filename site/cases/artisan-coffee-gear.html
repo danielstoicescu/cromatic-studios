@@ -488,16 +488,58 @@ figure.only-sm{display:none}
   .hero-media .frame,.film-frame,.hero-media .frame>img,.hero-media .frame>video{animation:none;clip-path:none;scale:1;translate:none}
 }
 /* ---- this page's own blocks ---- */
-/* r487: the kettle, the logo zoom and the floating gear */
+/* r487 + r489: the flat lay, the logo zoom, the pattern, the floating gear, the tape */
+/* r489: the flat lay, five layers over a white plate. The stage keeps the picture's own proportions (a box drawn on the
+   frame itself would be squeezed by its border) and the frame clips it. */
 .kt-frame{max-height:none!important;background:#fff}
-.kt-frame img{scale:1!important;translate:none!important;animation:none!important;filter:none!important}
-.kt{position:absolute;inset:0;opacity:0;pointer-events:none}
-.kt-on .kt{opacity:1}
-.kt img{position:absolute}
-.kt .kt-plate{inset:0;width:100%;height:100%}
-.kt .kt-kettle{height:auto;transform:translate3d(0,0,0);will-change:transform}
-.kt-pre .kt-kettle{transform:translate3d(var(--off),2%,0) rotate(7deg);transition:none}
-.kt-go .kt-kettle{transition:transform .85s cubic-bezier(.16,.84,.3,1)}
+.kt-st{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1818/897;transform:translateY(-50%)}
+.kt-o{position:absolute;transform-origin:var(--ko)}
+.kt-f,.kt-st picture{display:block;width:100%;height:100%}
+.kt-f{transform-origin:var(--ko)}
+.kt-frame .kt-st img{display:block;width:100%;height:100%;object-fit:fill}
+.kt-pre .kt-o{opacity:0;transform:var(--k0);transition:none;will-change:transform,opacity}
+.kt-pre .kt-scoop,.kt-pre .kt-kettle{opacity:1} /* (they wait beyond the frame's edge: hidden by it, not by a fade) */
+.kt-pre:not(.kt-js) .kt-o{animation:kt-show .01s 6s both} /* (a safety net: if the page's script never runs, the flat lay still shows) */
+@keyframes kt-show{to{opacity:1;transform:none}}
+.kt-go .kt-o{will-change:transform,opacity;transition:transform .9s cubic-bezier(.16,.84,.3,1) var(--kd),opacity .55s cubic-bezier(.33,0,.2,1) var(--kd)}
+.kt-go .kt-kettle{transition:transform .85s cubic-bezier(.16,.84,.3,1) var(--kd)}
+.kt-go .kt-f{will-change:transform;animation:kt-float var(--fp) ease-in-out var(--fs) infinite alternate both;animation-play-state:paused}
+.kt-go.kt-run .kt-f{animation-play-state:running}
+@keyframes kt-float{to{transform:translate3d(var(--fx),var(--fy),0) rotate(var(--fr)) scale(var(--fz))}}
+/* r489: the pattern. Windows onto the two rows; the wipes are white covers sliding off (the frame is white) */
+.pt{background:#fff}
+.pt-st{position:absolute;left:0;top:50%;width:100%;aspect-ratio:2000/1117;transform:translateY(-50%)}
+.pt-w{position:absolute;overflow:hidden}
+.pt .pt-w img{position:absolute;top:0;height:100%;max-width:none;object-fit:fill}
+.pt-cv{position:absolute;inset:-2px;background:#fff;transform:translate3d(102%,0,0)}
+.pt-b{position:absolute}
+.pt-bf{width:100%;height:100%;animation:gf-drift var(--gd) ease-in-out var(--gl) infinite alternate;animation-play-state:paused}
+.pt.pt-run .pt-bf{animation-play-state:running}
+.pt-b picture,.tp-s picture{display:block;width:100%;height:100%}
+.pt .pt-b img{display:block;width:100%;height:100%;object-fit:fill}
+.pt-pre .pt-in,.pt-pre .pt-b{opacity:0}
+.pt-pre .pt-in{transform:translate3d(-1vw,0,0)}
+.pt-pre .pt-draw img{transform:translate3d(-101%,0,0)}
+.pt-pre .pt-cv{transform:none}
+.pt-pre .pt-b{transform:translate3d(0,6%,0)}
+.pt-go .pt-in{transition:opacity .55s ease-out var(--d),transform .7s cubic-bezier(.16,.84,.3,1) var(--d)}
+.pt-go .pt-b{transition:opacity .8s ease-out var(--d),transform .9s cubic-bezier(.16,.84,.3,1) var(--d)}
+.pt-go .pt-draw img{transition:transform .38s cubic-bezier(.3,.6,.25,1) var(--d)}
+.pt-go .pt-cv{transition:transform .62s cubic-bezier(.55,0,.25,1) var(--d)}
+/* r489: the tape. It hangs from the strip's top (above the frame), so it swings about that point */
+.tp{background:#fff}
+.tp-st{position:absolute;left:0;top:50%;width:100%;aspect-ratio:846/1328;transform:translateY(-50%)}
+.tp-o{position:absolute}
+.tp-s{width:100%;height:100%;transform-origin:49.7% 0;animation:tp-idle 7.2s ease-in-out -2.4s infinite alternate;animation-play-state:paused}
+.tp.tp-run .tp-s{animation-play-state:running}
+.tp .tp-s img{display:block;width:100%;height:100%;object-fit:fill}
+.tp-pre .tp-o{transform:translate3d(0,-8.4%,0)}
+.tp-pre .tp-s{animation:none;transform:rotate(-1.6deg)}
+.tp-go .tp-o{transition:transform 1.15s cubic-bezier(.2,.75,.25,1)}
+.tp-go .tp-s{animation:tp-settle 2.7s ease-in-out both,tp-idle 7.2s ease-in-out 2.7s infinite alternate both;animation-play-state:paused}
+.tp-go.tp-run .tp-s{animation-play-state:running}
+@keyframes tp-idle{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+@keyframes tp-settle{0%{transform:rotate(-1.6deg)}27%{transform:rotate(1.05deg)}52%{transform:rotate(-.6deg)}76%{transform:rotate(.28deg)}100%{transform:rotate(-.35deg)}}
 .lz{aspect-ratio:var(--lz-ar)!important;max-height:none!important;background:#fff;--lz-ar:1750/1000;--lz-wx:5.143%;--lz-wy:36%;--lz-ww:42%;--lz-lx:52.571%;--lz-ly:12%;--lz-d:43.429%;--lz-rx:21.811%;--lz-ry:40.07%;--lz-rd:3.278%}
 .lz img.lz-word{position:absolute;left:var(--lz-wx);top:var(--lz-wy);width:var(--lz-ww);height:auto;object-fit:fill}
 .lz-lens{position:absolute;left:var(--lz-lx);top:var(--lz-ly);width:var(--lz-d);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(13,12,9,.28);transform:none;transform-origin:50% 50%}
@@ -527,7 +569,7 @@ button.gf-asm{display:block;margin:0;padding:0;border:0;background:none;font:inh
 .gf-asm.gf-quick,.gf-asm.gf-quick img.gf-p{transition-duration:.55s;transition-delay:0s}
 .gf-asm.gf-quick.gf-closed,.gf-asm.gf-quick.gf-closed img.gf-p{transition-duration:.35s}
 @media (max-width:640px){.lz{--lz-ar:1000/1100;--lz-wx:13.2%;--lz-wy:10.909%;--lz-ww:73.5%;--lz-lx:18%;--lz-ly:36.364%;--lz-d:64%;--lz-rx:42.37%;--lz-ry:14.609%;--lz-rd:5.736%}.gf-row{flex-wrap:wrap;gap:22px 18px}.gf-o{width:calc(var(--wn) * .56px)}}
-@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.gf-asm,.gf-asm img.gf-p{transition:none!important}.kt-go .kt-kettle,.lz-go .lz-lens,.lz-go .lz-lens img{transition:none}.lz-go .lz-ring{animation:none}}
+@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.gf-asm,.gf-asm img.gf-p{transition:none!important}.lz-go .lz-lens,.lz-go .lz-lens img{transition:none}.lz-go .lz-ring{animation:none}.kt-f,.pt-bf,.tp-s{animation:none!important}.kt-o,.pt-w,.pt-w img,.pt-cv,.pt-b,.tp-o{transition:none!important}}
 </style>
 </head>
 <body>
@@ -557,7 +599,7 @@ button.gf-asm{display:block;margin:0;padding:0;border:0;background:none;font:inh
       </div>
       <div class="hero-media">
         <figure class="kt-fig" style="--r:2.027">
-  <div class="frame kt-frame"><img src="m:artisan-coffee-gear/flatlay" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="1818" height="897" fetchpriority="high" decoding="async"><div class="kt" aria-hidden="true"><img class="kt-plate" src="m:artisan-coffee-gear/hero-plate" alt="" width="1818" height="897" loading="lazy" decoding="async"><img class="kt-kettle" data-full src="m:artisan-coffee-gear/hero-kettle" alt="" width="697" height="777" loading="lazy" decoding="async" style="left:58.856%;top:2.899%;width:38.339%;--off:129.317%"></div><script>(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var f=document.currentScript.parentNode,bi=f.querySelector(':scope>picture>img,:scope>img'),pi=f.querySelector('.kt-plate');if(!bi||!pi)return;var bs=bi.parentNode.tagName==='PICTURE'?bi.parentNode.querySelectorAll('source'):[],ps=pi.parentNode.tagName==='PICTURE'?pi.parentNode.querySelectorAll('source'):[];for(var i=0;i<bs.length;i++){var p=ps[i];if(!p){bs[i].remove();continue}['data-lz-srcset','srcset'].forEach(function(a){if(p.hasAttribute(a))bs[i].setAttribute(a,p.getAttribute(a));else bs[i].removeAttribute(a)})}['data-lz-src','data-lz-srcset','srcset','src'].forEach(function(a){if(pi.hasAttribute(a))bi.setAttribute(a,pi.getAttribute(a));else if(a!=='src')bi.removeAttribute(a)});(pi.parentNode.tagName==='PICTURE'?pi.parentNode:pi).remove();f.classList.add('kt-sw','kt-pre','kt-on')}catch(e){}})()</script></div>
+  <div class="frame kt-frame" role="img" aria-label="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive"><script>(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript.parentNode.classList.add('kt-pre')}catch(e){}})()</script><div class="kt-st"><div class="kt-o kt-pack" style="left:-2.64%;top:32.776%;width:48.405%;aspect-ratio:880/651;--ko:43% 45.5%;--k0:translate3d(-1.5%,-1%,0) rotate(-2.5deg) scale(1.06);--kd:0s;--fp:8.2s;--fs:0.95s;--fx:0.3%;--fy:-1.4%;--fr:-0.4deg;--fz:1.008"><div class="kt-f"><picture><source type="image/avif" media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-pack-s.avif"><source type="image/avif" srcset="m:artisan-coffee-gear/hl-pack.avif"><source media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-pack-s.webp"><img src="m:artisan-coffee-gear/hl-pack.webp" data-full alt="" width="880" height="651" decoding="async"></picture></div></div><div class="kt-o kt-card" style="left:34.488%;top:13.712%;width:26.348%;aspect-ratio:479/313;--ko:50.4% 49.5%;--k0:translate3d(-2%,-16%,0) rotate(-3deg);--kd:0.28s;--fp:6.6s;--fs:1.23s;--fx:-0.5%;--fy:-1.9%;--fr:0.55deg;--fz:1.01"><div class="kt-f"><picture><source type="image/avif" media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-card-s.avif"><source type="image/avif" srcset="m:artisan-coffee-gear/hl-card.avif"><source media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-card-s.webp"><img src="m:artisan-coffee-gear/hl-card.webp" data-full alt="" width="479" height="313" decoding="async"></picture></div></div><div class="kt-o kt-envelope" style="left:33.003%;top:47.046%;width:30.638%;aspect-ratio:557/409;--ko:50.4% 50%;--k0:translate3d(1%,10%,0) rotate(2.5deg) scale(1.02);--kd:0.56s;--fp:7.4s;--fs:1.51s;--fx:0.4%;--fy:-1.5%;--fr:-0.45deg;--fz:1.008"><div class="kt-f"><picture><source type="image/avif" media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-envelope-s.avif"><source type="image/avif" srcset="m:artisan-coffee-gear/hl-envelope.avif"><source media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-envelope-s.webp"><img src="m:artisan-coffee-gear/hl-envelope.webp" data-full alt="" width="557" height="409" decoding="async"></picture></div></div><div class="kt-o kt-scoop" style="left:32.948%;top:87.068%;width:25.083%;aspect-ratio:456/164;--ko:55.6% 40.5%;--k0:translate3d(4%,94%,0) rotate(5deg);--kd:0.84s;--fp:5.9s;--fs:1.79s;--fx:-0.6%;--fy:-2.4%;--fr:0.7deg;--fz:1"><div class="kt-f"><picture><source type="image/avif" media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-scoop-s.avif"><source type="image/avif" srcset="m:artisan-coffee-gear/hl-scoop.avif"><source media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-scoop-s.webp"><img src="m:artisan-coffee-gear/hl-scoop.webp" data-full alt="" width="456" height="164" decoding="async"></picture></div></div><div class="kt-o kt-kettle" style="left:58.966%;top:3.122%;width:38.119%;aspect-ratio:693/773;--ko:51.6% 43.3%;--k0:translate3d(129.648%,2%,0) rotate(7deg);--kd:1.15s;--fp:9s;--fs:2.05s;--fx:-0.3%;--fy:-1.1%;--fr:0.35deg;--fz:1.006"><div class="kt-f"><picture><source type="image/avif" media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-kettle-s.avif"><source type="image/avif" srcset="m:artisan-coffee-gear/hl-kettle.avif"><source media="(max-width: 760px)" srcset="m:artisan-coffee-gear/hl-kettle-s.webp"><img src="m:artisan-coffee-gear/hl-kettle.webp" data-full alt="" width="693" height="773" decoding="async"></picture></div></div></div></div>
 </figure>
       </div>
     </div>
@@ -612,8 +654,8 @@ button.gf-asm{display:block;margin:0;padding:0;border:0;background:none;font:inh
   <figcaption>Three typefaces and four colours: olive, ink, paper and white</figcaption>
 </figure>
 <div class="statement" style="--field:#797c69;--field-fg:#ffffff"><p>The A of Artisan folds into a chevron.</p><span>A texture that runs across tape, packaging and posters without ever repeating itself the same way twice.</span></div>
-<figure style="--r:1.791">
-  <div class="frame"><img src="m:artisan-coffee-gear/pattern" alt="The A of Artisan turning into a chevron pattern, with botanical drawings" width="2000" height="1117" loading="lazy" decoding="async"></div>
+<figure class="pt-fig" style="--r:1.791">
+  <div class="frame pt" role="img" aria-label="The A of Artisan turning into a chevron pattern, with botanical drawings"><div class="pt-st"><div class="pt-w pt-in" style="left:3.454%;top:14.348%;width:23.887%;height:12.2%;--d:0s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:0%;width:380.992%"></div><div class="pt-w pt-draw" style="left:27.341%;top:14.348%;width:6.416%;height:12.2%;--d:0.34s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-372.308%;width:1418.462%"></div><div class="pt-w pt-in" style="left:33.757%;top:14.348%;width:4.244%;height:12.2%;--d:0.56s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-713.953%;width:2144.186%"></div><div class="pt-w pt-in" style="left:38.002%;top:14.348%;width:3.208%;height:12.2%;--d:0.62s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-1076.923%;width:2836.923%"></div><div class="pt-w pt-in" style="left:41.209%;top:14.348%;width:4.195%;height:12.2%;--d:0.68s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-900%;width:2169.412%"></div><div class="pt-w pt-in" style="left:45.405%;top:14.348%;width:4.59%;height:12.2%;--d:0.74s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-913.978%;width:1982.796%"></div><div class="pt-w pt-in" style="left:49.994%;top:14.348%;width:4.096%;height:12.2%;--d:0.8s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-1136.145%;width:2221.687%"></div><div class="pt-w pt-in" style="left:54.091%;top:14.348%;width:3.998%;height:12.2%;--d:0.86s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-1266.667%;width:2276.543%"></div><div class="pt-w pt-draw" style="left:58.088%;top:14.348%;width:6.07%;height:12.2%;--d:1.02s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-900%;width:1499.187%"></div><div class="pt-w pt-wipe" style="left:64.159%;top:14.348%;width:30.303%;height:12.2%;--d:1.24s"><img src="m:artisan-coffee-gear/pat-row1" alt="" width="1844" height="138" loading="lazy" decoding="async" style="left:-200.326%;width:300.326%"><i class="pt-cv"></i></div><div class="pt-w pt-wipe" style="left:2.976%;top:39.973%;width:18.124%;height:8.652%;--d:1.62s"><img src="m:artisan-coffee-gear/pat-row2" alt="" width="1913" height="101" loading="lazy" decoding="async" style="left:0%;width:504.749%"><i class="pt-cv"></i></div><div class="pt-w pt-wipe" style="left:21.1%;top:39.973%;width:27.449%;height:8.652%;--d:1.74s"><img src="m:artisan-coffee-gear/pat-row2" alt="" width="1913" height="101" loading="lazy" decoding="async" style="left:-66.028%;width:333.275%"><i class="pt-cv"></i></div><div class="pt-w pt-wipe" style="left:48.548%;top:39.973%;width:23.958%;height:8.652%;--d:1.86s"><img src="m:artisan-coffee-gear/pat-row2" alt="" width="1913" height="101" loading="lazy" decoding="async" style="left:-190.22%;width:381.836%"><i class="pt-cv"></i></div><div class="pt-w pt-wipe" style="left:72.506%;top:39.973%;width:21.949%;height:8.652%;--d:1.98s"><img src="m:artisan-coffee-gear/pat-row2" alt="" width="1913" height="101" loading="lazy" decoding="async" style="left:-316.776%;width:416.776%"><i class="pt-cv"></i></div><div class="pt-b" style="left:4.482%;top:62.192%;width:17.247%;aspect-ratio:345/316;--d:2.06s"><div class="pt-bf" style="--gd:8.09s;--gl:-5.43s;--gx:-0.6px;--gy:-3.3px;--gr:-0.33deg"><picture><source type="image/avif" srcset="m:artisan-coffee-gear/pat-flower.avif"><img src="m:artisan-coffee-gear/pat-flower.webp" data-full alt="" width="345" height="316" loading="lazy" decoding="async"></picture></div></div><div class="pt-b" style="left:25.522%;top:64.182%;width:11.722%;aspect-ratio:234/315;--d:2.2s"><div class="pt-bf" style="--gd:8.37s;--gl:-1.17s;--gx:-0.5px;--gy:-5.4px;--gr:-0.19deg"><picture><source type="image/avif" srcset="m:artisan-coffee-gear/pat-fruit.avif"><img src="m:artisan-coffee-gear/pat-fruit.webp" data-full alt="" width="234" height="315" loading="lazy" decoding="async"></picture></div></div><div class="pt-b" style="left:40.622%;top:60.323%;width:11.563%;aspect-ratio:231/358;--d:2.34s"><div class="pt-bf" style="--gd:8.01s;--gl:-5.06s;--gx:1.4px;--gy:-4.6px;--gr:-0.24deg"><picture><source type="image/avif" srcset="m:artisan-coffee-gear/pat-branch.avif"><img src="m:artisan-coffee-gear/pat-branch.webp" data-full alt="" width="231" height="358" loading="lazy" decoding="async"></picture></div></div></div></div>
   <figcaption>From letter to pattern, with the botanical drawings that go with it</figcaption>
 </figure>
 <div class="stack gf-fig">
@@ -639,8 +681,8 @@ button.gf-asm{display:block;margin:0;padding:0;border:0;background:none;font:inh
 </div>
 <div class="stack">
 <div class="row">
-<figure class="full-sm" style="--r:0.637">
-  <div class="frame"><img src="m:artisan-coffee-gear/tape" alt="A roll of cream packing tape printed with the wordmark and the chevron pattern" width="846" height="1328" loading="lazy" decoding="async"></div>
+<figure class="full-sm tp-fig" style="--r:0.637">
+  <div class="frame tp" role="img" aria-label="A roll of cream packing tape printed with the wordmark and the chevron pattern"><div class="tp-st"><div class="tp-o" style="left:14.421%;top:-18.147%;width:69.257%;aspect-ratio:459/1120"><div class="tp-s"><picture><source type="image/avif" srcset="m:artisan-coffee-gear/tape-roll.avif"><img src="m:artisan-coffee-gear/tape-roll.webp" data-full alt="" width="459" height="1120" loading="lazy" decoding="async"></picture></div></div></div></div>
 </figure>
 <figure class="full-sm" style="--r:1.018">
   <div class="frame"><img src="m:artisan-coffee-gear/polo" alt="Olive polo shirt with the Artisan mark" width="1150" height="1130" loading="lazy" decoding="async"></div>
@@ -1048,25 +1090,40 @@ document.querySelectorAll('.track').forEach(t=>{
 // embedded in the drive: keep links between case studies inside the frame
 if(document.documentElement.classList.contains('embed'))document.querySelectorAll('a[href^="/work/"]').forEach(a=>{a.href=a.getAttribute('href')+'?embed=1'});
 // ---- this page's own blocks ----
-// r487: the kettle, the logo zoom and the floating gear (transform only; the still page is the fallback)
+// r487 + r489: the flat lay, the logo zoom, the pattern, the floating gear, the tape (transform and opacity only; the still page is the fallback)
 (function(){
-  var d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches,IO='IntersectionObserver' in window;
   function real(i){return i&&i.complete&&i.naturalWidth>40&&!/^data:/.test(i.currentSrc||i.src)}
   function ready(imgs,cb){var n=0;function chk(){if(imgs.every(real)){if(n++)return;Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(cb)}}imgs.forEach(function(i){i.addEventListener('load',chk)});chk()}
-  // the kettle (r487b): the swap script in the hero has already made the first picture the flat lay without the kettle and
-  // parked the kettle off the frame (kt-sw); it slides in once both have loaded and a third of the hero is in view
-  var fr=d.querySelector('.kt-frame.kt-sw');
+  // r489: a class while a block is on screen and the tab is visible (what floats or sways runs only then)
+  function seen(els,cls){if(!IO)return;var on=new Set();function sync(){els.forEach(function(g){g.classList.toggle(cls,on.has(g)&&!d.hidden)})}var o=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?on.add(e.target):on.delete(e.target)});sync()},{rootMargin:'80px 0px'});els.forEach(function(g){o.observe(g)});d.addEventListener('visibilitychange',sync)}
+  // r489: a block that starts below the fold is set to its start (pre) and plays once (go) when enough of it is in view
+  // and its pictures have loaded; pictures that never come: it simply shows its still state
+  function once(els,pre,goc,th){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var t=e.target,done=0;function play(){if(done++)return;requestAnimationFrame(function(){t.classList.add(goc);t.classList.remove(pre)})}ready([].slice.call(t.querySelectorAll('img')),play);setTimeout(function(){if(!done){done=1;t.classList.remove(pre)}},4000)})},{threshold:th});els.forEach(function(t){if(t.getBoundingClientRect().top>innerHeight*.6){t.classList.add(pre);io.observe(t)}})}
+  // r489: the flat lay. The inline script in the hero has already hidden its five objects (kt-pre: nothing in its place
+  // before it arrives, the plate white). Once all five have loaded and a third of the hero is in view (never before
+  // 700 ms, the frame's own reveal) they arrive one by one, the kettle last, then float
+  var fr=d.querySelector('.kt-frame.kt-pre');
   if(fr){
-    var base=fr.querySelector(':scope>img,:scope>picture>img'),kt=fr.querySelector('.kt-kettle'),gone=0;
-    function vis(el){var r=el.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0}
-    function go(){if(gone++)return;requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})}
+    fr.classList.add('kt-js'); // (the script runs: the CSS safety net stands down)
+    var kims=[].slice.call(fr.querySelectorAll('img')),kgone=0;
+    function kvis(el){var r=el.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0}
+    function kgo(){if(kgone++)return;requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})}
     if(still){fr.classList.remove('kt-pre')}else{
-      setTimeout(function(){if(!gone){gone=1;fr.classList.remove('kt-pre')}},8000); // a kettle that never loads: it simply sits there when it does
-      ready([base,kt],function(){
-        if(vis(base)>.3||!('IntersectionObserver' in window)){setTimeout(go,Math.max(0,700-performance.now()));return}
-        var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();go()}},{threshold:.3});o.observe(base);
+      var kslow=setTimeout(function(){if(!kgone){kgone=1;fr.classList.remove('kt-pre')}},6000); // pictures that never come: each simply appears in its place when it does
+      ready(kims,function(){clearTimeout(kslow); // (loaded: it waits for the hero to come into view, however long that takes)
+        if(kvis(fr)>.3||!IO){setTimeout(kgo,Math.max(0,700-performance.now()));return}
+        var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();kgo()}},{threshold:.3});o.observe(fr);
       });
+      seen([fr],'kt-run');
     }
+  }
+  // r489: the pattern (the A becomes the chevron, the patterns print, the botanicals settle and drift) and the tape
+  // (lowered, swinging to rest, then a slow sway)
+  var pts=[].slice.call(d.querySelectorAll('.pt')),tps=[].slice.call(d.querySelectorAll('.tp'));
+  if(!still&&IO){
+    if(pts.length){once(pts,'pt-pre','pt-go',.5);seen(pts,'pt-run')}
+    if(tps.length){once(tps,'tp-pre','tp-go',.45);seen(tps,'tp-run')}
   }
   // the logo: a block that starts below the fold is set to the start of its zoom and plays it once when it comes in
   var lz=[].slice.call(d.querySelectorAll('.lz'));

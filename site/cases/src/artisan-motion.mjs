@@ -1,29 +1,54 @@
 // r487 (Daniel, 26 Nov: "încercăm niște animații cu zoom-ul pe logo, floating objects, acolo unde avem genul de obiecte
 // deconstruite, și mai mari, dacă au cât de cât rezoluție. kettle-ul să apară după ce se încarcă prima poză, din lateral,
-// dreapta, cu un slide movement"). Three pieces of motion for the Artisan Coffee Gear page, all transform-only:
-//  - KETTLE_HERO: the flat lay (slide 21) as the fallback picture; over it, once both have decoded, the same flat lay without
-//    the kettle (hero-plate) and the kettle on its own layer with its soft shadow (hero-kettle). Both layers come from the
-//    deck's own picture, whose mask already separates every object from the ground (refs/artisan-2026-11/work/motion).
+// dreapta, cu un slide movement"). The motion of the Artisan Coffee Gear page, all transform and opacity:
+//  - FLATLAY_HERO (r489, Daniel 27 Nov: "toate obiectele din prima poză să fie floating, să se încarce pe rând, ultimul
+//    kettle-ul"): the flat lay (slide 21) as five layers over a white plate: pack, invitation, envelope, scoop, kettle,
+//    each with its own soft shadow (the deck's picture carries its own mask; every pixel went to one object, so the five
+//    together are the picture exactly). They arrive one by one, the kettle last from the right, then float.
 //  - LOGO_ZOOM: the wordmark (Drive) and a lens that grows out of its T into the close-up of the angled cut (slide 6).
+//  - PATTERN_FIG (r489): slide 8 rebuilt from its own masked pieces: the A of Artisan turns into the chevron step by step,
+//    the four patterns print one after another, the botanical drawings settle and drift.
 //  - GEAR_FLOAT: the ten objects of slide 9 as their own cut-outs (the deck's masks, plus the white ground knocked out);
 //    the ones shown taken apart are split into their parts, and every part drifts on its own slow phase.
-// Without the script, or with reduced motion, every block shows its final, still state.
+//  - TAPE_ROW (r489): the cream tape roll (slide 11, its own mask) lowered on its strip, swinging to rest.
+// Without the script, or with reduced motion, every block shows its final, still state (the same picture as before).
 const m = (p) => "m:artisan-coffee-gear/" + p;
 const f3 = (n) => +n.toFixed(3);
+const pc = (v, of) => f3(v / of * 100) + "%";
+// r489: a cut-out of ours as AVIF (q65 4:4:4, a third of the WebP's weight for the same picture) with its WebP as the
+// fallback, one file each (data-full: the build leaves it alone), loaded by the browser as it comes near (work/motion4/avif.mjs)
+const pic = (f, w, h) => `<picture><source type="image/avif" srcset="${m(f + ".avif")}"><img src="${m(f + ".webp")}" data-full alt="" width="${w}" height="${h}" loading="lazy" decoding="async"></picture>`;
 
-// ---- the hero: the kettle slides in from the right
-const K = { x: 1070, y: 26, w: 697, h: 777, W: 1818, H: 897 }; // the kettle's box in the flat lay (kettle-rect.json)
-// r487b: decided before the first paint (an inline script right after the layers, like html.js): with scripting and
-// motion on, the hero's own picture becomes the flat lay WITHOUT the kettle (the plate's files and placeholder copied
-// onto it, the plate layer dropped) and the kettle waits off the frame, so it is never seen before it arrives. With
-// reduced motion or no script the full flat lay stays.
-const KT_SWAP = "(function(){try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;var f=document.currentScript.parentNode,bi=f.querySelector(':scope>picture>img,:scope>img'),pi=f.querySelector('.kt-plate');if(!bi||!pi)return;" +
-  "var bs=bi.parentNode.tagName==='PICTURE'?bi.parentNode.querySelectorAll('source'):[],ps=pi.parentNode.tagName==='PICTURE'?pi.parentNode.querySelectorAll('source'):[];" +
-  "for(var i=0;i<bs.length;i++){var p=ps[i];if(!p){bs[i].remove();continue}['data-lz-srcset','srcset'].forEach(function(a){if(p.hasAttribute(a))bs[i].setAttribute(a,p.getAttribute(a));else bs[i].removeAttribute(a)})}" +
-  "['data-lz-src','data-lz-srcset','srcset','src'].forEach(function(a){if(pi.hasAttribute(a))bi.setAttribute(a,pi.getAttribute(a));else if(a!=='src')bi.removeAttribute(a)});" +
-  "(pi.parentNode.tagName==='PICTURE'?pi.parentNode:pi).remove();f.classList.add('kt-sw','kt-pre','kt-on')}catch(e){}})()";
-export const KETTLE_HERO = `<figure class="kt-fig" style="--r:${f3(K.W / K.H)}">
-  <div class="frame kt-frame"><img src="${m("flatlay")}" alt="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive" width="${K.W}" height="${K.H}" fetchpriority="high" decoding="async"><div class="kt" aria-hidden="true"><img class="kt-plate" src="${m("hero-plate")}" alt="" width="${K.W}" height="${K.H}" loading="lazy" decoding="async"><img class="kt-kettle" data-full src="${m("hero-kettle")}" alt="" width="${K.w}" height="${K.h}" loading="lazy" decoding="async" style="left:${f3(K.x / K.W * 100)}%;top:${f3(K.y / K.H * 100)}%;width:${f3(K.w / K.W * 100)}%;--off:${f3((K.W - K.x) / K.w * 100 + 22)}%"></div><script>${KT_SWAP}</script></div>
+// ---- the hero (r489): five objects, one by one, the kettle last; then each floats on its own slow phase
+// Boxes in flat-lay px (1818 x 897, the page's picture; refs/artisan-2026-11/work/motion4/hero_layers.py: each shadow
+// pixel goes to the object that casts it, the light coming from the upper right, so the kettle takes its long shadow
+// with it and nothing is left on the plate before it arrives). A layer runs up to 48 px past the frame where its object
+// is cut by it (the pack's shadow on the left, the scoop's handle at the bottom), so no entrance or float ever shows a
+// layer's edge. Entrances: the pack is set down (from a touch above: a
+// little larger), the invitation is dealt from the top, the envelope slides up into place, the scoop comes up from under
+// the bottom edge that cuts it, the kettle slides in from the right (r487), last. Calm: ease-out, no overshoot.
+const HL = { W: 1818, H: 897 };
+const HERO_OBJ = [
+  // [name, x, y, w, h, the object's centre in its layer (it turns and lifts about it), entrance start, delay (s),
+  //  float: [period (s), x, y (% of its own box), turn (deg), lift (scale)]: 4 to 9 px of the picture at most, so no two
+  //  objects ever touch (the closest, envelope and scoop, are 27 px apart) and the scoop never shows its cut]
+  ["pack", -48, 294, 880, 651, "43% 45.5%", "translate3d(-1.5%,-1%,0) rotate(-2.5deg) scale(1.06)", 0, [8.2, .3, -1.4, -.4, 1.008]],
+  ["card", 627, 123, 479, 313, "50.4% 49.5%", "translate3d(-2%,-16%,0) rotate(-3deg)", .28, [6.6, -.5, -1.9, .55, 1.01]],
+  ["envelope", 600, 422, 557, 409, "50.4% 50%", "translate3d(1%,10%,0) rotate(2.5deg) scale(1.02)", .56, [7.4, .4, -1.5, -.45, 1.008]],
+  ["scoop", 599, 781, 456, 164, "55.6% 40.5%", "translate3d(4%,94%,0) rotate(5deg)", .84, [5.9, -.6, -2.4, .7, 1]], // (starts wholly below the frame)
+  ["kettle", 1072, 28, 693, 773, "51.6% 43.3%", `translate3d(${f3((1818 - 1072) / 693 * 100 + 22)}%,2%,0) rotate(7deg)`, 1.15, [9, -.3, -1.1, .35, 1.006]] // (well beyond the right edge)
+];
+// Decided before the first paint, by an inline script ahead of the layers (they are hidden before they are even parsed):
+// with scripting and motion on, every object starts hidden (the scoop below the frame, the kettle beyond it), so nothing
+// is seen in its place before it arrives and the plate is white. With reduced motion or no script the five layers
+// simply sit together: the full flat lay, still.
+const KT_PRE = "(function(){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript.parentNode.classList.add('kt-pre')}catch(e){}})()";
+const hobj = ([n, x, y, w, h, ko, k0, kd, [fp, fx, fy, fr, fz]]) => {
+  const dur = n === "kettle" ? .85 : .9;
+  return `<div class="kt-o kt-${n}" style="left:${pc(x, HL.W)};top:${pc(y, HL.H)};width:${pc(w, HL.W)};aspect-ratio:${w}/${h};--ko:${ko};--k0:${k0};--kd:${kd}s;--fp:${fp}s;--fs:${f3(kd + dur + .05)}s;--fx:${fx}%;--fy:${fy}%;--fr:${fr}deg;--fz:${fz}"><div class="kt-f"><picture><source type="image/avif" media="(max-width: 760px)" srcset="${m(`hl-${n}-s.avif`)}"><source type="image/avif" srcset="${m(`hl-${n}.avif`)}"><source media="(max-width: 760px)" srcset="${m(`hl-${n}-s.webp`)}"><img src="${m(`hl-${n}.webp`)}" data-full alt="" width="${w}" height="${h}" decoding="async"></picture></div></div>`;
+};
+export const FLATLAY_HERO = `<figure class="kt-fig" style="--r:${f3(HL.W / HL.H)}">
+  <div class="frame kt-frame" role="img" aria-label="A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive"><script>${KT_PRE}</script><div class="kt-st">${HERO_OBJ.map(hobj).join("")}</div></div>
 </figure>`;
 
 // ---- the logo: a lens grows out of the T of the wordmark into the close-up of its angled cut
@@ -83,16 +108,99 @@ ${ROWS.map((r) => `  <div class="gf-row">${r.map(obj).join("")}</div>`).join("\n
 <figcaption>The range on white, whole or taken apart</figcaption>
 </div>`;
 
-export const MOTION_CSS = `/* r487: the kettle, the logo zoom and the floating gear */
+// ---- the pattern (r489): slide 8 from its own masked pieces, placed as in the page's picture (Drive, 2000 x 1117;
+// work/motion4/fit_pattern.py: the Drive shot is the slide at 3.26 px per point). The A of Artisan becomes the chevron
+// in the order the slide reads: the wordmark, an arrow drawn out, the six letters that come from the A one by one, a
+// second arrow, then the chevron prints from left to right; the four patterns below print after it; the three
+// botanical drawings settle last and drift. Rows: one picture each, shown through windows cut at the gaps.
+const PW = 2000, PH = 1117;
+const PROWS = [
+  // [picture, x, y, w, h in the frame, picture w x h, windows: [from, to (picture px), kind, delay s]]
+  ["pat-row1", 69.08, 160.27, 1820.16, 136.27, 1844, 138, [[0, 484, "in", 0], [484, 614, "draw", .34], [614, 700, "in", .56], [700, 765, "in", .62], [765, 850, "in", .68], [850, 943, "in", .74], [943, 1026, "in", .8], [1026, 1107, "in", .86], [1107, 1230, "draw", 1.02], [1230, 1844, "wipe", 1.24]]],
+  ["pat-row2", 59.52, 446.5, 1829.59, 96.64, 1913, 101, [[0, 379, "wipe", 1.62], [379, 953, "wipe", 1.74], [953, 1454, "wipe", 1.86], [1454, 1913, "wipe", 1.98]]]
+];
+const PBOT = [["pat-flower", 89.63, 694.69, 344.94, 315.56, 345, 316, 2.06], ["pat-fruit", 510.43, 716.91, 234.44, 315.85, 234, 315, 2.2], ["pat-branch", 812.44, 673.81, 231.27, 358.7, 231, 358, 2.34]];
+let seed2 = 11;
+const rnd2 = () => (seed2 = (seed2 * 9301 + 49297) % 233280) / 233280;
+const pwin = ([f, x, y, w, h, pw, ph, wins]) => wins.map(([a, b, kind, d]) => {
+  const sx = w / pw;
+  return `<div class="pt-w pt-${kind}" style="left:${pc(x + a * sx, PW)};top:${pc(y, PH)};width:${pc((b - a) * sx, PW)};height:${pc(h, PH)};--d:${d}s"><img src="${m(f)}" alt="" width="${pw}" height="${ph}" loading="lazy" decoding="async" style="left:${f3(-a / (b - a) * 100)}%;width:${f3(pw / (b - a) * 100)}%">${kind === "wipe" ? '<i class="pt-cv"></i>' : ""}</div>`;
+}).join("");
+const pbot = ([f, x, y, w, h, pw, ph, d]) => `<div class="pt-b" style="left:${pc(x, PW)};top:${pc(y, PH)};width:${pc(w, PW)};aspect-ratio:${pw}/${ph};--d:${d}s"><div class="pt-bf" style="--gd:${(6.4 + rnd2() * 2.6).toFixed(2)}s;--gl:-${(rnd2() * 6).toFixed(2)}s;--gx:${((rnd2() - .5) * 3).toFixed(1)}px;--gy:-${(3 + rnd2() * 3).toFixed(1)}px;--gr:${((rnd2() - .5) * 1.2).toFixed(2)}deg">${pic(f, pw, ph)}</div></div>`;
+export const PATTERN_FIG = `<figure class="pt-fig" style="--r:1.791">
+  <div class="frame pt" role="img" aria-label="The A of Artisan turning into a chevron pattern, with botanical drawings"><div class="pt-st">${PROWS.map(pwin).join("")}${PBOT.map(pbot).join("")}</div></div>
+  <figcaption>From letter to pattern, with the botanical drawings that go with it</figcaption>
+</figure>`;
+
+// ---- the tape (r489): the cream roll of slide 11 (its own mask), placed as in the page's picture (Drive, 846 x 1328;
+// work/motion4/fit_tape.py). The layer keeps 240 px of the real strip above the frame, so the roll can be lowered and
+// swing from the strip's top (where it would be held) without the strip's cut end ever showing. Below the fold it is
+// lowered into place and swings to rest, three dying swings like a strip of tape about 40 cm long; then, while on
+// screen, a slow sway of a third of a degree. The polo beside it is the row's still picture, as before.
+export const TAPE_ROW = `<div class="stack">
+<div class="row">
+<figure class="full-sm tp-fig" style="--r:0.637">
+  <div class="frame tp" role="img" aria-label="A roll of cream packing tape printed with the wordmark and the chevron pattern"><div class="tp-st"><div class="tp-o" style="left:${pc(122, 846)};top:${pc(-240.99, 1328)};width:${pc(585.91, 846)};aspect-ratio:459/1120"><div class="tp-s">${pic("tape-roll", 459, 1120)}</div></div></div></div>
+</figure>
+<figure class="full-sm" style="--r:1.018">
+  <div class="frame"><img src="${m("polo")}" alt="Olive polo shirt with the Artisan mark" width="1150" height="1130" loading="lazy" decoding="async"></div>
+</figure>
+</div>
+<figcaption>Packing tape and a polo shirt, both carrying the chevron</figcaption>
+</div>`;
+
+export const MOTION_CSS = `/* r487 + r489: the flat lay, the logo zoom, the pattern, the floating gear, the tape */
+/* r489: the flat lay, five layers over a white plate. The stage keeps the picture's own proportions (a box drawn on the
+   frame itself would be squeezed by its border) and the frame clips it. */
 .kt-frame{max-height:none!important;background:#fff}
-.kt-frame img{scale:1!important;translate:none!important;animation:none!important;filter:none!important}
-.kt{position:absolute;inset:0;opacity:0;pointer-events:none}
-.kt-on .kt{opacity:1}
-.kt img{position:absolute}
-.kt .kt-plate{inset:0;width:100%;height:100%}
-.kt .kt-kettle{height:auto;transform:translate3d(0,0,0);will-change:transform}
-.kt-pre .kt-kettle{transform:translate3d(var(--off),2%,0) rotate(7deg);transition:none}
-.kt-go .kt-kettle{transition:transform .85s cubic-bezier(.16,.84,.3,1)}
+.kt-st{position:absolute;left:0;top:50%;width:100%;aspect-ratio:1818/897;transform:translateY(-50%)}
+.kt-o{position:absolute;transform-origin:var(--ko)}
+.kt-f,.kt-st picture{display:block;width:100%;height:100%}
+.kt-f{transform-origin:var(--ko)}
+.kt-frame .kt-st img{display:block;width:100%;height:100%;object-fit:fill}
+.kt-pre .kt-o{opacity:0;transform:var(--k0);transition:none;will-change:transform,opacity}
+.kt-pre .kt-scoop,.kt-pre .kt-kettle{opacity:1} /* (they wait beyond the frame's edge: hidden by it, not by a fade) */
+.kt-pre:not(.kt-js) .kt-o{animation:kt-show .01s 6s both} /* (a safety net: if the page's script never runs, the flat lay still shows) */
+@keyframes kt-show{to{opacity:1;transform:none}}
+.kt-go .kt-o{will-change:transform,opacity;transition:transform .9s cubic-bezier(.16,.84,.3,1) var(--kd),opacity .55s cubic-bezier(.33,0,.2,1) var(--kd)}
+.kt-go .kt-kettle{transition:transform .85s cubic-bezier(.16,.84,.3,1) var(--kd)}
+.kt-go .kt-f{will-change:transform;animation:kt-float var(--fp) ease-in-out var(--fs) infinite alternate both;animation-play-state:paused}
+.kt-go.kt-run .kt-f{animation-play-state:running}
+@keyframes kt-float{to{transform:translate3d(var(--fx),var(--fy),0) rotate(var(--fr)) scale(var(--fz))}}
+/* r489: the pattern. Windows onto the two rows; the wipes are white covers sliding off (the frame is white) */
+.pt{background:#fff}
+.pt-st{position:absolute;left:0;top:50%;width:100%;aspect-ratio:2000/1117;transform:translateY(-50%)}
+.pt-w{position:absolute;overflow:hidden}
+.pt .pt-w img{position:absolute;top:0;height:100%;max-width:none;object-fit:fill}
+.pt-cv{position:absolute;inset:-2px;background:#fff;transform:translate3d(102%,0,0)}
+.pt-b{position:absolute}
+.pt-bf{width:100%;height:100%;animation:gf-drift var(--gd) ease-in-out var(--gl) infinite alternate;animation-play-state:paused}
+.pt.pt-run .pt-bf{animation-play-state:running}
+.pt-b picture,.tp-s picture{display:block;width:100%;height:100%}
+.pt .pt-b img{display:block;width:100%;height:100%;object-fit:fill}
+.pt-pre .pt-in,.pt-pre .pt-b{opacity:0}
+.pt-pre .pt-in{transform:translate3d(-1vw,0,0)}
+.pt-pre .pt-draw img{transform:translate3d(-101%,0,0)}
+.pt-pre .pt-cv{transform:none}
+.pt-pre .pt-b{transform:translate3d(0,6%,0)}
+.pt-go .pt-in{transition:opacity .55s ease-out var(--d),transform .7s cubic-bezier(.16,.84,.3,1) var(--d)}
+.pt-go .pt-b{transition:opacity .8s ease-out var(--d),transform .9s cubic-bezier(.16,.84,.3,1) var(--d)}
+.pt-go .pt-draw img{transition:transform .38s cubic-bezier(.3,.6,.25,1) var(--d)}
+.pt-go .pt-cv{transition:transform .62s cubic-bezier(.55,0,.25,1) var(--d)}
+/* r489: the tape. It hangs from the strip's top (above the frame), so it swings about that point */
+.tp{background:#fff}
+.tp-st{position:absolute;left:0;top:50%;width:100%;aspect-ratio:846/1328;transform:translateY(-50%)}
+.tp-o{position:absolute}
+.tp-s{width:100%;height:100%;transform-origin:49.7% 0;animation:tp-idle 7.2s ease-in-out -2.4s infinite alternate;animation-play-state:paused}
+.tp.tp-run .tp-s{animation-play-state:running}
+.tp .tp-s img{display:block;width:100%;height:100%;object-fit:fill}
+.tp-pre .tp-o{transform:translate3d(0,-8.4%,0)}
+.tp-pre .tp-s{animation:none;transform:rotate(-1.6deg)}
+.tp-go .tp-o{transition:transform 1.15s cubic-bezier(.2,.75,.25,1)}
+.tp-go .tp-s{animation:tp-settle 2.7s ease-in-out both,tp-idle 7.2s ease-in-out 2.7s infinite alternate both;animation-play-state:paused}
+.tp-go.tp-run .tp-s{animation-play-state:running}
+@keyframes tp-idle{from{transform:rotate(-.35deg)}to{transform:rotate(.35deg)}}
+@keyframes tp-settle{0%{transform:rotate(-1.6deg)}27%{transform:rotate(1.05deg)}52%{transform:rotate(-.6deg)}76%{transform:rotate(.28deg)}100%{transform:rotate(-.35deg)}}
 .lz{aspect-ratio:var(--lz-ar)!important;max-height:none!important;background:#fff;${LZ_DESK}}
 .lz img.lz-word{position:absolute;left:var(--lz-wx);top:var(--lz-wy);width:var(--lz-ww);height:auto;object-fit:fill}
 .lz-lens{position:absolute;left:var(--lz-lx);top:var(--lz-ly);width:var(--lz-d);aspect-ratio:1;border-radius:50%;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(13,12,9,.28);transform:none;transform-origin:50% 50%}
@@ -122,27 +230,42 @@ button.gf-asm{display:block;margin:0;padding:0;border:0;background:none;font:inh
 .gf-asm.gf-quick,.gf-asm.gf-quick img.gf-p{transition-duration:.55s;transition-delay:0s}
 .gf-asm.gf-quick.gf-closed,.gf-asm.gf-quick.gf-closed img.gf-p{transition-duration:.35s}
 @media (max-width:640px){.lz{${LZ_PHONE}}.gf-row{flex-wrap:wrap;gap:22px 18px}.gf-o{width:calc(var(--wn) * .56px)}}
-@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.gf-asm,.gf-asm img.gf-p{transition:none!important}.kt-go .kt-kettle,.lz-go .lz-lens,.lz-go .lz-lens img{transition:none}.lz-go .lz-ring{animation:none}}`;
+@media (prefers-reduced-motion:reduce){.gf img.gf-p{animation:none}.gf-asm,.gf-asm img.gf-p{transition:none!important}.lz-go .lz-lens,.lz-go .lz-lens img{transition:none}.lz-go .lz-ring{animation:none}.kt-f,.pt-bf,.tp-s{animation:none!important}.kt-o,.pt-w,.pt-w img,.pt-cv,.pt-b,.tp-o{transition:none!important}}`;
 
-export const MOTION_JS = `// r487: the kettle, the logo zoom and the floating gear (transform only; the still page is the fallback)
+export const MOTION_JS = `// r487 + r489: the flat lay, the logo zoom, the pattern, the floating gear, the tape (transform and opacity only; the still page is the fallback)
 (function(){
-  var d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var d=document,still=matchMedia('(prefers-reduced-motion: reduce)').matches,IO='IntersectionObserver' in window;
   function real(i){return i&&i.complete&&i.naturalWidth>40&&!/^data:/.test(i.currentSrc||i.src)}
   function ready(imgs,cb){var n=0;function chk(){if(imgs.every(real)){if(n++)return;Promise.all(imgs.map(function(i){return i.decode?i.decode().catch(function(){}):0})).then(cb)}}imgs.forEach(function(i){i.addEventListener('load',chk)});chk()}
-  // the kettle (r487b): the swap script in the hero has already made the first picture the flat lay without the kettle and
-  // parked the kettle off the frame (kt-sw); it slides in once both have loaded and a third of the hero is in view
-  var fr=d.querySelector('.kt-frame.kt-sw');
+  // r489: a class while a block is on screen and the tab is visible (what floats or sways runs only then)
+  function seen(els,cls){if(!IO)return;var on=new Set();function sync(){els.forEach(function(g){g.classList.toggle(cls,on.has(g)&&!d.hidden)})}var o=new IntersectionObserver(function(es){es.forEach(function(e){e.isIntersecting?on.add(e.target):on.delete(e.target)});sync()},{rootMargin:'80px 0px'});els.forEach(function(g){o.observe(g)});d.addEventListener('visibilitychange',sync)}
+  // r489: a block that starts below the fold is set to its start (pre) and plays once (go) when enough of it is in view
+  // and its pictures have loaded; pictures that never come: it simply shows its still state
+  function once(els,pre,goc,th){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;io.unobserve(e.target);var t=e.target,done=0;function play(){if(done++)return;requestAnimationFrame(function(){t.classList.add(goc);t.classList.remove(pre)})}ready([].slice.call(t.querySelectorAll('img')),play);setTimeout(function(){if(!done){done=1;t.classList.remove(pre)}},4000)})},{threshold:th});els.forEach(function(t){if(t.getBoundingClientRect().top>innerHeight*.6){t.classList.add(pre);io.observe(t)}})}
+  // r489: the flat lay. The inline script in the hero has already hidden its five objects (kt-pre: nothing in its place
+  // before it arrives, the plate white). Once all five have loaded and a third of the hero is in view (never before
+  // 700 ms, the frame's own reveal) they arrive one by one, the kettle last, then float
+  var fr=d.querySelector('.kt-frame.kt-pre');
   if(fr){
-    var base=fr.querySelector(':scope>img,:scope>picture>img'),kt=fr.querySelector('.kt-kettle'),gone=0;
-    function vis(el){var r=el.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0}
-    function go(){if(gone++)return;requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})}
+    fr.classList.add('kt-js'); // (the script runs: the CSS safety net stands down)
+    var kims=[].slice.call(fr.querySelectorAll('img')),kgone=0;
+    function kvis(el){var r=el.getBoundingClientRect();return r.height?Math.max(0,Math.min(r.bottom,innerHeight)-Math.max(r.top,0))/r.height:0}
+    function kgo(){if(kgone++)return;requestAnimationFrame(function(){fr.classList.add('kt-go');fr.classList.remove('kt-pre')})}
     if(still){fr.classList.remove('kt-pre')}else{
-      setTimeout(function(){if(!gone){gone=1;fr.classList.remove('kt-pre')}},8000); // a kettle that never loads: it simply sits there when it does
-      ready([base,kt],function(){
-        if(vis(base)>.3||!('IntersectionObserver' in window)){setTimeout(go,Math.max(0,700-performance.now()));return}
-        var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();go()}},{threshold:.3});o.observe(base);
+      var kslow=setTimeout(function(){if(!kgone){kgone=1;fr.classList.remove('kt-pre')}},6000); // pictures that never come: each simply appears in its place when it does
+      ready(kims,function(){clearTimeout(kslow); // (loaded: it waits for the hero to come into view, however long that takes)
+        if(kvis(fr)>.3||!IO){setTimeout(kgo,Math.max(0,700-performance.now()));return}
+        var o=new IntersectionObserver(function(es){if(es[0].isIntersecting){o.disconnect();kgo()}},{threshold:.3});o.observe(fr);
       });
+      seen([fr],'kt-run');
     }
+  }
+  // r489: the pattern (the A becomes the chevron, the patterns print, the botanicals settle and drift) and the tape
+  // (lowered, swinging to rest, then a slow sway)
+  var pts=[].slice.call(d.querySelectorAll('.pt')),tps=[].slice.call(d.querySelectorAll('.tp'));
+  if(!still&&IO){
+    if(pts.length){once(pts,'pt-pre','pt-go',.5);seen(pts,'pt-run')}
+    if(tps.length){once(tps,'tp-pre','tp-go',.45);seen(tps,'tp-run')}
   }
   // the logo: a block that starts below the fold is set to the start of its zoom and plays it once when it comes in
   var lz=[].slice.call(d.querySelectorAll('.lz'));

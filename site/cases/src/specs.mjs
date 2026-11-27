@@ -3,7 +3,7 @@
 const cs = (p) => "cs:" + p;
 const v = (p, r, extra = {}) => ({ video: cs(p), r, ...extra });
 import { YOSHI_HERO, YOSHI_DECOR, YOSHI_CSS } from "./yoshi-decor.mjs"; // r474
-import { KETTLE_HERO, LOGO_ZOOM, GEAR_FLOAT, MOTION_CSS, MOTION_JS } from "./artisan-motion.mjs"; // r487
+import { FLATLAY_HERO, LOGO_ZOOM, PATTERN_FIG, GEAR_FLOAT, TAPE_ROW, MOTION_CSS, MOTION_JS } from "./artisan-motion.mjs"; // r487, r489
 const m = (p) => "m:" + p; // cases-473: the studio's own copies in site/media (Anne's new work, Nov 2026)
 
 export const PAGES = [
@@ -23,7 +23,7 @@ export const PAGES = [
     cover: { img: m("artisan-coffee-gear/gear") },
     og: m("artisan-coffee-gear/flatlay"),
     hero: { img: m("artisan-coffee-gear/flatlay"), alt: "A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive", fixed: false }, // slide 21
-    heroHtml: KETTLE_HERO, // r487: the same flat lay, the kettle sliding in from the right once it has loaded
+    heroHtml: FLATLAY_HERO, // r489: the same flat lay as five layers: the objects arrive one by one, the kettle last, then float
     problem: {
       h: "Gear for people who take coffee seriously",
       p: [
@@ -46,17 +46,14 @@ export const PAGES = [
           { raw: LOGO_ZOOM }, // slides 5-6; r487: the lens grows out of the T
           { img: m("artisan-coffee-gear/type"), alt: "Ailerons, Gruppo and Gotham above four colour swatches: olive, ink, paper and white", cap: "Three typefaces and four colours: olive, ink, paper and white" }, // slide 7 (Drive)
           { statement: "The A of Artisan folds into a chevron.", sub: "A texture that runs across tape, packaging and posters without ever repeating itself the same way twice.", bg: "#797c69", fg: "#ffffff" },
-          { img: m("artisan-coffee-gear/pattern"), alt: "The A of Artisan turning into a chevron pattern, with botanical drawings", cap: "From letter to pattern, with the botanical drawings that go with it" }, // slide 8 (Drive)
+          { raw: PATTERN_FIG }, // slide 8; r489: rebuilt from the slide's own pieces, the A turning into the chevron step by step
           { raw: GEAR_FLOAT }, // slide 9; r487: every object its own cut-out, the taken-apart ones drifting in parts
           { row: [ // slide 10
             { img: m("artisan-coffee-gear/blueprint-chemex"), alt: "A patent drawing of a pour-over brewer on olive" },
             { img: m("artisan-coffee-gear/blueprint-espresso"), alt: "An exploded drawing of a professional espresso machine and its portafilters on olive" },
             { img: m("artisan-coffee-gear/blueprint-machine"), alt: "An exploded drawing of a home espresso machine on olive" }
           ], cap: "The gear, drawn as blueprints, so the catalogue reads like a manual" },
-          { row: [ // slides 11 (Drive) and 13
-            { img: m("artisan-coffee-gear/tape"), alt: "A roll of cream packing tape printed with the wordmark and the chevron pattern", full: true },
-            { img: m("artisan-coffee-gear/polo"), alt: "Olive polo shirt with the Artisan mark", full: true }
-          ], cap: "Packing tape and a polo shirt, both carrying the chevron" },
+          { raw: TAPE_ROW }, // slides 11 and 13; r489: the tape roll (the deck's own cut-out) lowered on its strip, next to the polo
           { row: [ // slide 12
             { img: m("artisan-coffee-gear/card"), alt: "An Artisan business card on white, with an olive branch" },
             { img: m("artisan-coffee-gear/card-olive-b"), alt: "An olive card that reads Best coffee gear above a row of chevrons" }
