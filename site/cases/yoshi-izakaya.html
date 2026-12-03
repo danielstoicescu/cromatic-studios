@@ -411,20 +411,7 @@ html:not(.embed) .page{padding-top:64px}
 .ypeek-horned{bottom:calc(100% - 2px);right:clamp(18px,4vw,56px);width:clamp(66px,7vw,104px)}
 .ypeek-bunny{bottom:calc(100% - var(--pad) - 2px);right:var(--pad);width:clamp(54px,5vw,78px)}
 .problem .sec-head{padding-right:clamp(80px,18vw,270px)}
-/* r474: embroidered patches */
-.ypatches{display:flex;flex-wrap:wrap;gap:22px 18px;align-items:center;padding:14px 6px 6px}
-.ypatch{position:relative;display:grid;place-items:center;width:var(--s);aspect-ratio:1;border-radius:50%;rotate:var(--rot);transition:rotate .2s cubic-bezier(.3,.7,.4,1);
-  background:radial-gradient(circle at 34% 28%,rgba(255,255,255,.16),transparent 58%),repeating-linear-gradient(45deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px),repeating-linear-gradient(-45deg,rgba(255,255,255,.05) 0 1px,transparent 1px 3px),#22304b;
-  box-shadow:0 0 0 1px rgba(13,12,9,.35),0 1px 1px rgba(13,12,9,.35),0 7px 12px -3px rgba(13,12,9,.30)}
-.ypatch::before{content:"";position:absolute;inset:-6px;border-radius:50%;background:repeating-conic-gradient(#E9C27D 0 1.6deg,#b98d45 1.6deg 2.4deg,#f3d9a6 2.4deg 3deg);-webkit-mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));mask:radial-gradient(closest-side,transparent calc(100% - 7px),#000 calc(100% - 6.5px));pointer-events:none}
-.ypatch::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.5px dashed rgba(233,194,125,.75);pointer-events:none}
-.yp-art{position:relative;display:grid;place-items:center;width:78%;height:78%;border-radius:50%;overflow:hidden}
-.yp-art img{max-width:100%;max-height:100%;width:auto;height:auto;filter:saturate(.92) contrast(1.04)}
-.yp-tall .yp-art img{max-height:118%;margin-top:22%}
-.yp-art::after{content:"";position:absolute;inset:0;border-radius:50%;background:repeating-linear-gradient(45deg,rgba(0,0,0,.09) 0 1px,transparent 1px 2.5px);mix-blend-mode:multiply;pointer-events:none}
-@media (hover:hover){.ypatch:hover{rotate:calc(var(--rot) * -.4)}}
-@media (max-width:640px){.yp-sm-hide{display:none}.ypatches{padding-top:6px}.ypeek-bunny{display:none}.problem .sec-head{padding-right:96px}}
-@media (prefers-reduced-motion:reduce){.ypatch{transition:none}}
+@media (max-width:640px){.ypeek-bunny{display:none}.problem .sec-head{padding-right:96px}}
 </style>
 </head>
 <body>
@@ -497,7 +484,6 @@ html:not(.embed) .page{padding-top:64px}
           <li>Illustration</li>
           <li>Print</li>
         </ul>
-        <span class="ypatches"><span class="ypatch" style="--s:128px;--rot:-7deg" aria-hidden="true"><span class="yp-art"><img src="m:yoshi-izakaya/chr-blob" alt="" width="174" height="205" loading="lazy" decoding="async" draggable="false"></span></span><span class="ypatch yp-sm-hide" style="--s:112px;--rot:6deg" aria-hidden="true"><span class="yp-art"><img src="m:yoshi-izakaya/chr-miso" alt="" width="420" height="314" loading="lazy" decoding="async" draggable="false"></span></span></span>
       </div>
     </div>
     <div class="chapter-media">
@@ -541,7 +527,6 @@ html:not(.embed) .page{padding-top:64px}
           <li>Ad campaigns</li>
           <li>Packaging</li>
         </ul>
-        <span class="ypatches"><span class="ypatch yp-sm-hide yp-tall" style="--s:120px;--rot:5deg" aria-hidden="true"><span class="yp-art"><img src="m:yoshi-izakaya/chr-traveller" alt="" width="117" height="340" loading="lazy" decoding="async" draggable="false"></span></span></span>
       </div>
     </div>
     <div class="chapter-media">
