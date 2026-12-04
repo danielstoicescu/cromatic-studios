@@ -148,12 +148,12 @@
   }
   // the endings from Ilinca's measure: the heart's cells (re-dealt here so no two flights cross: a least-total-distance
   // assignment), the hand's places and order as she lays them
-  var mode = "heart", bcx = 0, bcy = 0, yF = 1, secTop = 0, clr = 0, ride = 0;
+  var mode = "heart", bcx = 0, bcy = 0, bby = 0, bmx = 0, bmy = 0, bhw = 1, bhh = 1, yF = 1, secTop = 0, clr = 0, ride = 0;
   function readEndings() {
     var h = HK();
     if (!h || !live) return;
     var at = h.at(), C = h.C(), cs = [];
-    mode = at.mode; bcx = at.bcx; bcy = at.bcy; yF = Math.max(1, at.yF); secTop = at.secTop; clr = at.clr || 0;
+    mode = at.mode; bcx = at.bcx; bcy = at.bcy; bby = at.bby != null ? at.bby : at.bcy; yF = Math.max(1, at.yF); secTop = at.secTop; clr = at.clr || 0;
     K.forEach(function (k) { var c = null; for (var i = 0; i < C.length; i++) if (C[i].el === k.el) { c = C[i]; break; } k.c = c; if (c) cs.push(c); });
     if (!K.length || cs.length !== K.length) return;
     var cw = cs[0].cw;
@@ -185,6 +185,10 @@
         k.side = (k.sx0 < sw / 2 ? -1 : 1) * (py >= 0 ? 1 : -1); k.apx = px / pl; k.apy = py / pl;
       });
     }
+    // the ending's own extent (round 6: the beat's dome, its middle comes forward most)
+    var ex0 = 1e9, ex1 = -1e9, ey0 = 1e9, ey1 = -1e9;
+    K.forEach(function (k) { if (k.gx == null) return; ex0 = Math.min(ex0, k.gx); ex1 = Math.max(ex1, k.gx); ey0 = Math.min(ey0, k.gy); ey1 = Math.max(ey1, k.gy); });
+    if (ex1 > ex0) { bmx = (ex0 + ex1) / 2; bmy = (ey0 + ey1) / 2; bhw = Math.max(1, (ex1 - ex0) / 2); bhh = Math.max(1, (ey1 - ey0) / 2); }
   }
   // least total distance assignment (Kuhn-Munkres with potentials), n up to 20
   function hungarian(a) {
@@ -544,11 +548,15 @@
       // a held card shows its own picture, crisp at the screen's pixels (the link's image, .hk-sharp): once that is in,
       // the canvas leaves it out (no ghost of the lens around it)
       if (k.sharp && nowB - k.sharp > 260) return;
-      // the beat (round 5): out along its own radius from the ending's middle and a little bigger, on top of the springs;
-      // the links are not moved by it (a 4.5% swell does not change what is under the pointer)
-      var bb = bon && k.gp > 0.99 ? hb.beat.at(nowB, hb.beat.wave * Math.hypot(k.gx - bcx, k.gy - bcy)) * k.gp * (1 - clamp(k.h * 2, 0, 1)) : 0;
+      // the beat (round 5): out along its own radius and a little bigger, on top of the springs; the links are not moved
+      // by it (a swell this short does not change what is under the pointer). Round 6: out from the heart's base (bby,
+      // where it hangs), not its middle, so the middle moves too; and the heart's middle comes forward on each beat, a
+      // dome (26 px at its middle at the lub's peak, 8 px at its rim), as a swelling volume would. The card under the
+      // pointer stays still; the heart around it beats.
+      var bb = bon && k.gp > 0.99 ? hb.beat.at(nowB, hb.beat.wave * Math.hypot(k.gx - bcx, k.gy - bby)) * k.gp * (1 - clamp(k.h * 2, 0, 1)) : 0, bdm = 0;
+      if (bb && mode === "heart") { var qx = (k.gx - bmx) / bhw, qy = (k.gy - bmy) / bhh; bdm = bb / (hb.beat.amp || 0.07) * (8 + 18 * (1 - Math.min(1, qx * qx + qy * qy))); }
       var o = n * 16;
-      idata[o] = k.hx + k.x + (k.hx + k.x - bcx) * bb; idata[o + 1] = k.hy + k.y + (k.hy + k.y - bcy - ride) * bb; idata[o + 2] = k.z + 6 * bb / 0.045; idata[o + 3] = k.s * (1 + bb);
+      idata[o] = k.hx + k.x + (k.hx + k.x - bcx) * bb; idata[o + 1] = k.hy + k.y + (k.hy + k.y - bby - ride) * bb; idata[o + 2] = k.z + bdm; idata[o + 3] = k.s * (1 + bb);
       idata[o + 4] = k.rz * R2D; idata[o + 5] = k.ry * R2D; idata[o + 6] = k.rx * R2D; idata[o + 7] = k.bend || 0;
       idata[o + 8] = k.w0; idata[o + 9] = k.h0; idata[o + 10] = k.layer; idata[o + 11] = k.a; idata[o + 12] = k.fd || 0; idata[o + 13] = k.fw; idata[o + 14] = clamp(k.h, 0, 1);
       n++;

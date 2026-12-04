@@ -198,8 +198,8 @@
   var HEART = [".XX.XX.", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
   var AR = 3 / 4; // round 5 (Daniel: "proporția cardurilor poate să fie puțin mai înaltă ... mai un 4x3"): every card is 4:3, so the heart stands taller
   var PH = ((/[?&]phone=(fan|sheet|deck)\b/.exec(location.search) || [])[1]) || "fan";
-  var hold = { n: 0, y0: 1, L: 0, Ls: 1, top: 0, bot: 0, off: -1 };
-  var clr = 0, ride = 0, sv = 0, P = 1200, ox = 0, oy = 0, secTop = 0, D = 1, yF = 1, phone = false, bcx = 0, bcy = 0, sayR = null;
+  var hold = { y0: 1, SL: 1, A: 0, Sh: 1, vd: 0, c: 0, L1: 0, R: 1, top: 0, bot: 0, off: -1, gap: 45 };
+  var bby = 0, clr = 0, ride = 0, sv = 0, P = 1200, ox = 0, oy = 0, secTop = 0, D = 1, yF = 1, phone = false, bcx = 0, bcy = 0, sayR = null;
   var t = 0, last = 0, raf = 0, vis = true, lastY = 0, beaten = false, hovC = null, ZREAD = -195, gh = 0;
   var pm = { x: 0, y: 0, vx: 0, vy: 0, nx: 0, ny: 0, sx: 0, sy: 0, on: false, at: 0 };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
@@ -251,12 +251,20 @@
   // ---- round 5: the hold and the heartbeat (shared with site/hero-gl.js through sec.hk) ----------------------------
   var stages = [].slice.call(sec.querySelectorAll(".hk-stage"));
   var C3 = function (u) { u = clamp(u, 0, 1); return u * u * u * u * (35 - 84 * u + 70 * u * u - 20 * u * u * u); };
-  // how far the stages are raised at a scroll y inside the section (see measure(): lift, alone, hand-over)
+  // the integral of the C2 smoothstep (6u^5 - 15u^4 + 10u^3): 0 to 1/2 over 0..1
+  var I5 = function (u) { u = clamp(u, 0, 1); return u * u * u * u * (2.5 - 3 * u + u * u); };
+  // how far the stages are raised at a scroll s past the gather (see measure(): the lift, the drift, the hand-over).
+  // Written as the heart's speed on the screen, as a share of the page's: 0 when the gather ends, a bump that carries it
+  // to the middle as the words leave, a slow drift through the middle (the scroll never goes dead), then up to the
+  // page's own speed by the time the stage lets go. Speed and acceleration have no corner anywhere (C2).
   function liftAt(y) {
-    var u = (y - hold.y0) / Math.max(1, hold.n);
-    if (!(u > 0)) return 0;
-    var v = clamp((u - 0.8) / 0.2, 0, 1);
-    return hold.L * C3(u / 0.45) + hold.Ls * (v * v * v - v * v * v * v / 2);
+    var h = hold, s = y - h.y0;
+    if (!(s > 0)) return 0;
+    if (s < h.SL) { var u = s / h.SL; return h.SL * (h.vd * I5(u) + h.c * C3(u)); }
+    s -= h.SL;
+    if (s < h.A) return h.L1 + h.vd * s;
+    var v = Math.min(1, (s - h.A) / Math.max(1, h.Sh));
+    return h.L1 + h.vd * h.A + h.Sh * (h.vd * v + (1 - h.vd) * I5(v));
   }
   // the stages carry the lift (both at once, a transform on two elements: the canvas, the links and the DOM cards move
   // together and nothing inside them restyles), on whole device pixels so the canvas stays sharp where it stops
@@ -266,6 +274,7 @@
     hold.off = o;
     var tr = o ? "translate3d(0," + (-o) + "px,0)" : "";
     stages.forEach(function (el) { el.style.transform = tr; });
+    sl.style.transform = tr; // (the sound switch rides with the heart; the beat does not move it)
   }
   // In the DOM fold the beat is the stages' own scale (the CSS property, so it composes with the lift's transform) about
   // the ending's middle: every card goes out along its own radius and grows by the same fraction. It is baked into one
@@ -275,9 +284,9 @@
   function domBeat(on) {
     if (on && !beatAnim && bt0 >= 0 && stages[0].animate) {
       var dur = bOnset(13), kf = [];
-      for (var i = 0, n = Math.round(dur * 60); i <= n; i++) kf.push({ scale: String(1 + BEAT.amp * pulse(i / 60)) });
+      for (var i = 0, n = Math.round(dur * 60); i <= n; i++) kf.push({ scale: (1 + bAmp * pulse(i / 60)).toFixed(5) });
       bi = 0;
-      stages.forEach(function (el) { el.style.transformOrigin = bcx.toFixed(1) + "px " + (bcy + ride).toFixed(1) + "px"; });
+      stages.forEach(function (el) { el.style.transformOrigin = bcx.toFixed(1) + "px " + (bby + ride).toFixed(1) + "px"; });
       beatAnim = stages.map(function (el) { var a = el.animate(kf, { duration: dur * 1000, iterations: Infinity }); a.startTime = bt0; return a; });
     } else if (!on && beatAnim) { beatAnim.forEach(function (a) { a.cancel(); }); beatAnim = null; }
   }
@@ -292,7 +301,16 @@
   // tissue would, a damped spring kicked once (natural period 0.34 s, damping 0.5: it peaks 64 ms after the kick, falls
   // back past rest by a sixth and settles), so the swell has no corner. The swell starts at the middle and reaches the
   // edges about 90 ms later (0.22 ms a pixel), the way a contraction travels. Amplitude 4.5% of the ending's size.
-  var BEAT = { bpm: 68, s2: 0.32, a2: 0.62, amp: 0.045, wave: 0.00022 };
+  // Round 6 (Daniel, 4 Dec: "n-am reușit să fac să bată"): it beat on every engine, but where nobody looks. Swollen from
+  // its middle, the middle stood still (the pointer rests there, and the card under it is held still too); 4.5% moved
+  // only the far edges, about 24 px for a sixth of a second. Now it swells from its base (bby), 7%, and its middle comes
+  // forward a little (hero-gl.js): the tip moves about 35 px, the middle about 15 px and grows. The contraction travels
+  // a little faster (0.15 ms a pixel), so each beat lands as one thump, not a ripple.
+  var BEAT = { bpm: 68, s2: 0.32, a2: 0.62, amp: 0.07, wave: 0.00015 };
+  (function () { var m = /[?&]beat-amp=([\d.]+)/.exec(location.search); if (m && +m[1] > 0 && +m[1] < 0.2) BEAT.amp = +m[1]; })(); // (a dev shortcut, for A/B films)
+  // a phone's hand spans the screen: it swells 6.5% (its fit leaves room for that, see measure), so its lub stays inside
+  // the edges
+  var bAmp = BEAT.amp;
   var bOn = [], bi = 0, BZ = 0.5, BW = 2 * Math.PI / 0.34, BWD = BW * Math.sqrt(1 - BZ * BZ);
   var BN = (function () { var tp = Math.atan(BWD / (BZ * BW)) / BWD; return 1 / (Math.exp(-BZ * BW * tp) * Math.sin(BWD * tp)); })();
   function bOnset(i) { while (bOn.length <= i) { var j = bOn.length; bOn.push(j ? bOn[j - 1] + 60 / BEAT.bpm * (1 + 0.035 * Math.sin(2 * Math.PI * j / 4.3)) : 0); } return bOn[i]; }
@@ -306,59 +324,88 @@
     return v;
   }
   var bt0 = -1;
-  function beatStart(now) { if (bt0 < 0) { bt0 = now; bi = 0; } }
-  function beatStop() { bt0 = -1; snd.stop(); domBeat(false); }
+  function beatStart(now) { if (bt0 < 0) { bt0 = now; bi = 0; sndShow(); } }
+  function beatStop() { bt0 = -1; snd.stop(); domBeat(false); sndShow(); }
   // the swell (a fraction of the size) at now (ms), delay seconds later for a card further from the middle
-  function beatAt(now, delay) { return bt0 < 0 ? 0 : BEAT.amp * pulse((now - bt0) / 1000 - (delay || 0)); }
-  // The sound (?beat-sound=1 only, for Daniel to try): synthesised here, nothing downloaded. It starts only after a
-  // gesture on the page (a press, a key, a tap: the browser's own rule, and ours), never by itself; it plays only while
-  // the ending beats on the screen and stops when it leaves or the tab is hidden. Each valve: a sine falling an octave
-  // (105 to 52 Hz for lub, 128 to 64 Hz for dub, shorter), its octave above for small speakers, a 12 ms push of low
-  // noise for the knock; all under a 420 Hz low-pass. Scheduled on the audio clock 0.3 s ahead, from the same onsets
-  // as the swell, landing on its peak.
+  function beatAt(now, delay) { return bt0 < 0 ? 0 : bAmp * pulse((now - bt0) / 1000 - (delay || 0)); }
+  // The sound: synthesised here, nothing downloaded. Round 5 had it behind ?beat-sound=1 only (still a dev shortcut);
+  // round 6 gives the visitor a switch under the heart's tip (sndUI below). It starts only from a gesture on the page
+  // (the switch's own click, or, for a visitor who turned it on before, their first press, key or tap: the browser's
+  // own rule, and ours), never by itself; it plays only while the ending beats on the screen and stops when it leaves or
+  // the tab is hidden. Each valve: a sine falling an octave (105 to 52 Hz for lub, 128 to 64 Hz for dub, shorter), felt
+  // more than heard on a laptop; round 6 (small speakers roll off under about 150 Hz, so the round 5 voice was nearly
+  // silent there): its second harmonic louder (0.62) and a short third (0.22) carry the same pitch to small speakers
+  // (the ear fills in the fundamental), and the knock is a 12 ms push of noise around 230 Hz; all under a 700 Hz
+  // low-pass, so nothing clicks. Scheduled on the audio clock 0.3 s ahead, from the same onsets as the swell, landing
+  // on its peak.
+  var SNDK = "cz-heart-sound";
+  function voice(ac, out, nb, at, f0, f1, dec, amp) {
+    var o = ac.createOscillator(), g = ac.createGain(), o2 = ac.createOscillator(), g2 = ac.createGain(), o3 = ac.createOscillator(), g3 = ac.createGain();
+    var nz = ac.createBufferSource(), nf = ac.createBiquadFilter(), ng = ac.createGain();
+    o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dec * 2);
+    o2.frequency.setValueAtTime(f0 * 2, at); o2.frequency.exponentialRampToValueAtTime(f1 * 2, at + dec * 2);
+    o3.frequency.setValueAtTime(f0 * 3, at); o3.frequency.exponentialRampToValueAtTime(f1 * 3, at + dec * 2);
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(amp * 0.7, at + 0.012); g.gain.setTargetAtTime(0, at + 0.02, dec);
+    g2.gain.setValueAtTime(0, at); g2.gain.linearRampToValueAtTime(amp * 0.9, at + 0.01); g2.gain.setTargetAtTime(0, at + 0.016, dec * 0.75);
+    g3.gain.setValueAtTime(0, at); g3.gain.linearRampToValueAtTime(amp * 0.38, at + 0.008); g3.gain.setTargetAtTime(0, at + 0.012, dec * 0.5);
+    nz.buffer = nb; nf.type = "bandpass"; nf.frequency.value = 250; nf.Q.value = 0.9;
+    ng.gain.setValueAtTime(0, at); ng.gain.linearRampToValueAtTime(amp * 1.1, at + 0.004); ng.gain.setTargetAtTime(0, at + 0.008, 0.012);
+    o.connect(g); o2.connect(g2); o3.connect(g3); nz.connect(nf); nf.connect(ng); g.connect(out); g2.connect(out); g3.connect(out); ng.connect(out);
+    var end = at + dec * 8 + 0.05; o.start(at); o2.start(at); o3.start(at); nz.start(at); o.stop(end); o2.stop(end); o3.stop(end); nz.stop(at + 0.12);
+  }
+  function noiseBuf(ac) {
+    var n = ac.createBuffer(1, Math.round(ac.sampleRate * 0.12), ac.sampleRate), d = n.getChannelData(0), sd = 3;
+    for (var i = 0; i < d.length; i++) { sd = (sd * 16807) % 2147483647; d[i] = sd / 1073741823.5 - 1; }
+    return n;
+  }
+  function chain(ac) { var m = ac.createGain(), lp = ac.createBiquadFilter(); m.gain.value = 0.45; lp.type = "lowpass"; lp.frequency.value = 800; m.connect(lp); lp.connect(ac.destination); m.lp = lp; return m; }
+  function beatPair(ac, out, nb, at) { voice(ac, out, nb, at, 105, 52, 0.05, 0.9); voice(ac, out, nb, at + BEAT.s2, 128, 64, 0.035, 0.55); }
+  // n beats rendered offline (the same voice and onsets): sec.hk.beat.render(4) gives an AudioBuffer, for the ear
+  function bakeBeat(n) {
+    var K = W.OfflineAudioContext || W.webkitOfflineAudioContext; if (!K) return null;
+    var ac = new K(1, Math.ceil(44100 * (bOnset(n) + 0.6)), 44100), nb = noiseBuf(ac), out = chain(ac);
+    for (var i = 0; i < n; i++) beatPair(ac, out, nb, 0.05 + bOnset(i));
+    return ac.startRendering();
+  }
   var snd = (function () {
-    var want = /[?&]beat-sound=1\b/.test(location.search), AC = null, master = null, noise = null, next = 0;
-    if (want) ["pointerdown", "keydown", "touchend"].forEach(function (ev) {
-      W.addEventListener(ev, function () {
-        try {
-          if (!AC) {
-            var K = W.AudioContext || W.webkitAudioContext; if (!K) return;
-            AC = new K();
-            var n = AC.createBuffer(1, Math.round(AC.sampleRate * 0.12), AC.sampleRate), d = n.getChannelData(0), sd = 3;
-            for (var i = 0; i < d.length; i++) { sd = (sd * 16807) % 2147483647; d[i] = sd / 1073741823.5 - 1; }
-            noise = n;
-          }
-          if (AC.state !== "running") AC.resume();
-        } catch (x) {}
+    var flag = /[?&]beat-sound=1\b/.test(location.search), want = flag, AC = null, master = null, noise = null, next = 0;
+    try { if (!flag) want = W.localStorage.getItem(SNDK) === "1"; } catch (x) {}
+    function arm() {
+      if (!AC) {
+        var K = W.AudioContext || W.webkitAudioContext; if (!K) return;
+        AC = new K(); noise = noiseBuf(AC);
+        AC.onstatechange = function () { sndUI(); };
+      }
+      if (AC.state !== "running") AC.resume();
+    }
+    // a visitor who turned it on before: their first gesture on the page wakes it (not a press on the switch itself:
+    // the switch decides that one)
+    ["pointerdown", "keydown", "touchend"].forEach(function (ev) {
+      W.addEventListener(ev, function (e) {
+        if (!want || (e.target && e.target.closest && e.target.closest(".hk-snd"))) return;
+        try { arm(); } catch (x) {}
       }, { passive: true, capture: true });
     });
-    function voice(at, f0, f1, dec, amp) {
-      var o = AC.createOscillator(), g = AC.createGain(), o2 = AC.createOscillator(), g2 = AC.createGain(), nz = AC.createBufferSource(), nf = AC.createBiquadFilter(), ng = AC.createGain();
-      o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dec * 2);
-      o2.frequency.setValueAtTime(f0 * 2, at); o2.frequency.exponentialRampToValueAtTime(f1 * 2, at + dec * 2);
-      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(amp, at + 0.012); g.gain.setTargetAtTime(0, at + 0.02, dec);
-      g2.gain.setValueAtTime(0, at); g2.gain.linearRampToValueAtTime(amp * 0.4, at + 0.01); g2.gain.setTargetAtTime(0, at + 0.016, dec * 0.6);
-      nz.buffer = noise; nf.type = "lowpass"; nf.frequency.value = 260;
-      ng.gain.setValueAtTime(0, at); ng.gain.linearRampToValueAtTime(amp * 0.5, at + 0.004); ng.gain.setTargetAtTime(0, at + 0.008, 0.012);
-      o.connect(g); o2.connect(g2); nz.connect(nf); nf.connect(ng); g.connect(master); g2.connect(master); ng.connect(master);
-      var end = at + dec * 8 + 0.05; o.start(at); o2.start(at); nz.start(at); o.stop(end); o2.stop(end); nz.stop(at + 0.12);
-    }
     return {
-      on: function () { return !!master; }, armed: function () { return !!AC; },
+      on: function () { return !!master; }, armed: function () { return !!AC && want; },
+      // what the switch shows: on only when it can actually be heard
+      audible: function () { return want && !!AC && AC.state === "running"; },
+      set: function (v) {
+        want = v;
+        try { W.localStorage.setItem(SNDK, v ? "1" : "0"); } catch (x) {}
+        if (v) { try { arm(); } catch (x) {} } else { snd.stop(); if (AC && AC.state === "running") AC.suspend(); }
+        sndUI();
+      },
       tick: function (now, active) {
-        if (!AC) return;
+        if (!AC || !want) return;
         if (!active || bt0 < 0) { snd.stop(); return; }
-        if (AC.state !== "running") { AC.resume(); return; }
+        if (AC.state !== "running") { if (!document.hidden) AC.resume(); return; }
         var s = (now - bt0) / 1000;
-        if (!master) {
-          master = AC.createGain(); master.gain.value = 0.7;
-          var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420; master.connect(lp); lp.connect(AC.destination); master.lp = lp;
-          next = 0; while (bOnset(next) < s - 0.01) next++;
-        }
+        if (!master) { master = chain(AC); next = 0; while (bOnset(next) < s - 0.01) next++; }
         var lat = AC.outputLatency || AC.baseLatency || 0;
         while (bOnset(next) < s + 0.3) {
           var at = AC.currentTime + (bOnset(next) - s) + 0.03 - lat;
-          if (at > AC.currentTime - 0.01) { at = Math.max(at, AC.currentTime + 0.002); voice(at, 105, 52, 0.05, 0.9); voice(at + BEAT.s2, 128, 64, 0.035, 0.55); }
+          if (at > AC.currentTime - 0.01) beatPair(AC, master, noise, Math.max(at, AC.currentTime + 0.002));
           next++;
         }
       },
@@ -370,6 +417,32 @@
       sleep: function () { snd.stop(); if (AC && AC.state === "running") AC.suspend(); }
     };
   })();
+  // Round 6: the switch (Luca's round 5 proposal, Daniel had no way to turn the sound on). One plain underlined line of
+  // text under the heart's tip, set like "or drive in the Cromatic City": no pill, no icon, no box. It shows only while
+  // the heart is on the screen and alone with it (it fades before the services come up over it), is a real button
+  // (aria-pressed, in the tab order only while shown), and remembers the choice (localStorage). Never with reduced
+  // motion: there is no heart there (this script does not run that far).
+  var sl = document.createElement("div"), sb = document.createElement("button"), RO = /^ro\b/.test(document.documentElement.lang || "");
+  sl.className = "hk-sl"; sb.type = "button"; sb.className = "hk-snd"; sb.setAttribute("aria-pressed", "false"); sb.tabIndex = -1;
+  sl.appendChild(sb); sec.appendChild(sl);
+  var sbOn = null, sbShown = false;
+  function sndUI() {
+    var v = snd.audible();
+    if (v === sbOn) return;
+    sbOn = v; sb.setAttribute("aria-pressed", v ? "true" : "false");
+    sb.textContent = v ? (RO ? "Liniște" : "Quiet") : (RO ? "Ascultă cum bate" : "Hear it beat");
+  }
+  sb.addEventListener("click", function () { snd.set(sb.getAttribute("aria-pressed") !== "true"); poke(); });
+  // shown while the ending beats on the screen alone: the words gone, its tip and the switch clear of the bottom edge and
+  // of the services coming up under it
+  function sndShow() {
+    var y = SY - secTop, st = Math.max(-y, Math.min(0, hold.secH - y - vh)), tipB = st + hold.sb + 44 - hold.off;
+    var svT = hold.secH - hold.pull - y; // where the services' top is on the screen
+    var v = bt0 >= 0 && !document.hidden && heartVis() && tipB < vh - 4 && svT > tipB + 12 && y > hold.y0 + hold.Wl - 12; // (once the words, the offer and its links have left: one underlined line at a time)
+    if (v === sbShown) return;
+    sbShown = v; sb.classList.toggle("on", v); sb.tabIndex = v ? 0 : -1;
+    if (!v && document.activeElement === sb) sb.blur();
+  }
   function beatTick(now) { snd.tick(now, bt0 >= 0 && vis && heartVis()); }
 
   function measure() {
@@ -419,7 +492,7 @@
       cw = Math.max(64, Math.min(vw * 0.084 * 1.18, 163, room / unit * 1.18, vh * 0.92 / unit)); H = cw * unit;
     } else if (mode === "fan") {
       cw = Math.min(vw * 0.52, 250); var f0 = fan(0, cw);
-      if (f0.w > vw - 24) cw *= (vw - 24) / f0.w; // the whole hand on the screen
+      if (f0.w > vw - 44) cw *= (vw - 44) / f0.w; // the whole hand on the screen (round 6: 22 px a side, so the lub stays inside it too)
       H = fan(0, cw).h;
       if (H > room) { cw *= room / H; H = room; }
     } else if (mode === "sheet") {
@@ -439,21 +512,48 @@
     // where the beat swells from: the ending's own middle (round 5: a hand too, so it pulses in place instead of hopping
     // away from its fan point)
     bcx = vw / 2; bcy = eTop + H / 2;
+    // round 6: and where it is hung from. The heart swells from its base (the notch between the two lobes, where a real
+    // heart is held by its vessels), so its tip and its middle move on every beat, not only its edges: swollen from
+    // its own middle, the middle (where you look, and where the pointer rests) never moved at all. A hand still swells
+    // from its own middle (it would hop otherwise).
+    bby = mode === "heart" ? eTop + H * 0.1 : bcy;
+    bAmp = mode === "heart" ? BEAT.amp : Math.min(BEAT.amp, 0.065);
     // round 5 (Daniel: "după ce se strâng în inimă, inima să rămână singură pe mijlocul ecranului la scroll și să rămână
-    // bătând"): the hold. Once the gather is done the section goes on for HOLD more pixels of scroll; the stages stay
-    // where they stick while the words scroll away, and the ending rises to the middle of the screen as they go (lift),
-    // stays there alone, then eases into the page's own speed, so when the stage lets go it leaves at exactly the
-    // scroll's speed (no jolt). Lift: 0 to 45% of the hold (C3-smooth); alone: 45 to 80%; the hand-over: the last 20%,
-    // the stages' speed going 0 to 1 on a smoothstep (the shift there is the integral, half its length).
-    hold.n = Math.round(vh * (phone ? 1.05 : 1.2));
-    hold.y0 = yF + vh * 0.02; hold.L = Math.max(0, eTop + H / 2 - vh / 2); hold.Ls = 0.2 * hold.n;
-    var dWant = Math.round(hold.y0 + hold.n);
+    // bătând"): the hold. Once the gather is done the section goes on a little; the stages stay where they stick while
+    // the words scroll away, the ending rises to the middle of the screen as they go, stays there alone, then eases into
+    // the page's own speed, so when the stage lets go it leaves at exactly the scroll's speed (no jolt).
+    // Round 6 (Daniel, 4 Dec: "parcă își are un scroll în plus ... economisi ca număr de scroll-uri, tot să o ai în
+    // mijloc"): the hold is cut to what reads. Before, it ran 1.2 screens (1.05 on a phone) after the gather: the heart
+    // stood still for a third of it with nothing else moving, a scroll that did nothing. Now:
+    // - the lift starts the moment the gather ends and lasts exactly as long as the words take to leave the top (SL), so
+    //   the heart arrives in the middle as it becomes alone (never closer to the words than they were: the words leave
+    //   at the page's speed, the heart rises at about half of it);
+    // - alone, it drifts up through the middle at 18% of the page's speed (vd), so every notch still moves something;
+    //   it is alone (no words, no services on the screen) for 14% of a screen (at least 100 px: about one wheel notch);
+    // - the hand-over takes 22% of a screen, the speed going vd to 1 on the same smooth curve.
+    // The services come in under the heart when the alone stretch ends: they follow it at the same distance as before.
+    var gap = Math.max(24, vh * 0.05), L = Math.max(0, eTop + H / 2 - vh / 2), Wl = Math.max(0, sBot - yF);
+    var SL = Math.max(Wl, L * 1.25, vh * 0.12), Sh = vh * 0.22, aloneT = Math.max(100, vh * 0.14), gapB = vh - (vh / 2 + H / 2) - gap;
+    var vd = 0.18, A = 0;
+    for (var it = 0; it < 3; it++) {
+      A = Math.max(vh * 0.05, (aloneT + gapB - Sh * (1 - vd) / 2 - (SL - Wl)) / (1 - vd / 2));
+      var vmax = 2 * L / (A + SL); // the lift cannot run backwards: the drift's share of the rise must fit in L
+      if (vd <= vmax + 1e-6) break;
+      vd = Math.max(0, vmax);
+    }
+    hold.y0 = yF; hold.Wl = Wl; hold.SL = SL; hold.A = A; hold.Sh = Sh; hold.vd = vd; hold.L1 = L - vd * A / 2; hold.c = Math.max(0, hold.L1 / SL - vd / 2); hold.gap = gap;
+    hold.R = SL + A + Sh;
+    var dWant = Math.round(hold.y0 + hold.R);
     if (Math.abs(dWant - D) > 2) { sec.style.setProperty("--hk-d", dWant + "px"); D = Math.max(1, sec.offsetHeight - vh); }
     // the services follow the ending at the same distance on every screen: the empty paper under the ending (where the
     // stage lets it go, raised by the whole lift) is taken back by pulling the next section up over it
-    sec.style.setProperty("--hk-pull", Math.max(0, Math.round(vh - (eTop + H - hold.L - hold.Ls / 2) - Math.max(24, vh * 0.05))) + "px");
+    hold.pull = Math.max(0, Math.round(vh - (eTop + H - liftAt(hold.y0 + hold.R)) - gap));
+    sec.style.setProperty("--hk-pull", hold.pull + "px");
     hold.top = eTop; hold.bot = eTop + H; hold.secH = sec.offsetHeight;
-    lifted(true);
+    // the sound switch: under the tip, clear of how far the tip swells on a beat
+    hold.sb = Math.round(eTop + H + Math.max(22, H * (mode === "heart" ? 0.075 : 0.05)));
+    sb.style.top = hold.sb + "px";
+    lifted(true); sndUI(); sndShow();
     C.forEach(function (c) { c.cw = cw; c.cx = c.hx; c.cy = c.hy - vh; c.delay = 0.3; c.cr = c.ht0; c.ord = null; });
     if (mode === "fan" || mode === "deck") {
       // a hand and a deck have an order on the table: the back stage's cards first, each stage left to right
@@ -632,15 +732,15 @@
   // the scroll position comes from the scroll event (read there, where layout is clean); read inside the frame, after
   // the last frame's writes, it would force a style pass of its own every frame
   var SY = W.scrollY;
-  W.addEventListener("scroll", function () { SY = W.scrollY; lifted(); poke(); }, { passive: true });
+  W.addEventListener("scroll", function () { SY = W.scrollY; lifted(); sndShow(); poke(); }, { passive: true });
   measure();
   lastY = SY - secTop;
   C.forEach(function (c) { draw(c, 0); }); // the same picture the stylesheet drew, now written by the script
   // hero-gl (round 4): while site/hero-gl.js draws the fold in WebGL (.hk-gl), this loop stands by; it keeps measuring
   // (the endings, the section's length) and hands its cards over, with their endings
-  sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, heldSpot: heldSpot, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke,
+  sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, heldSpot: heldSpot, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, bby: bby, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke,
     // round 5: the hold (the stages' lift now, in px) and the beat, one clock for both folds
-    lift: function () { return Math.max(0, hold.off); }, heartVis: heartVis, beat: { start: beatStart, stop: beatStop, at: beatAt, tick: beatTick, wave: BEAT.wave, sleep: function () { snd.sleep(); } } };
+    lift: function () { return Math.max(0, hold.off); }, hold: hold, heartVis: heartVis, beat: { start: beatStart, stop: beatStop, at: beatAt, tick: beatTick, wave: BEAT.wave, get amp() { return bAmp; }, render: bakeBeat, sleep: function () { snd.sleep(); } } };
   // the pointer (a mouse; touch has the scroll's push instead)
   sec.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse") return;

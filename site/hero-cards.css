@@ -65,6 +65,14 @@ html[lang="ro"] .hk-h { --fl: clamp(44px, min(6.6vw, 12svh), 120px); }
 .hk .pw-city { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: var(--fs-3); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
 .hk .pw-city:hover { text-decoration-thickness: 3px; }
 .hk a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* round 6: the heart's sound switch (site/hero-cards.js). A sticky layer that rides with the heart (the lift, never the
+   beat) holds one underlined line of text under its tip, set like "or drive in the Cromatic City": no box, no icon */
+.hk-sl { position: sticky; top: 0; z-index: 3; height: 100svh; margin-top: -100svh; pointer-events: none; }
+.hk-snd { position: absolute; left: 50%; top: 0; translate: -50% 0; min-height: 44px; margin: 0; padding: 0 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-3); font-weight: 700; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
+  opacity: 0; visibility: hidden; transition: opacity .22s cubic-bezier(.4, 0, 1, 1), visibility 0s .22s; }
+.hk-snd.on { opacity: 1; visibility: visible; transition: opacity .5s cubic-bezier(.2, .7, .2, 1) .12s, visibility 0s; }
+.hk-snd:hover { text-decoration-thickness: 3px; }
+.hk-snd:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* the cards */
 /* --nx/--ny: the nudge that keeps a still card clear of the words (reduced motion, the pre-paint safety net; set by
