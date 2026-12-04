@@ -661,7 +661,7 @@
       var hk1 = HK(), ft = 0;
       if (k.h > 0.5 || !hk1 || !hk1.pale) k.pOn = false;
       else {
-        var hw2 = k.w0 * k.sd * k.s / 2, hh2 = k.h0 * k.sd * k.s / 2, fl2 = Math.min(1, (k.gp || 0) * 6 + (k.entry || 0)), sh2 = live ? SY - secTop : 0;
+        var hw2 = k.w0 * k.sd * k.s / 2, hh2 = k.h0 * k.sd * k.s / 2, fl2 = Math.min(1, Math.min(k.gp || 0, 1 - (k.gp || 0)) * 6 + (k.entry || 0)), sh2 = live ? SY - secTop : 0;
         var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, hk1.under(k.sx + k.vx * k.sd * T, k.sy + k.vy * k.sd * T, hw2, hh2, k.rz, WB, clamp(sh2 + vS * T, 0, Dst), fl2)); return m; };
         ft = hk1.pale(k, hk1.under(k.sx, k.sy, hw2, hh2, k.rz, WB, clamp(sh2, 0, Dst), fl2), t, ahead);
       }

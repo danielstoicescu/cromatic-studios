@@ -61,12 +61,12 @@
     return [dx, dy];
   }
   // how much of a card lies under the words (they move up by sh, the scroll inside the section): the card as it is seen,
-  // centre x, y, half sizes hw, hh, turned rz degrees on the screen, sampled on a grid of 8 x 6 points; in flight (fl)
-  // its 3D turns reach a few pixels further. Only the part on the screen counts (a card flying in from outside is judged
+  // centre x, y, half sizes hw, hh, turned rz degrees on the screen, sampled on a grid of 8 x 6 points; in flight (fl,
+  // 0 at rest and once landed, 1 on the way) its 3D turns and its speed reach up to 10 px further. Only the part on the screen counts (a card flying in from outside is judged
   // by what is seen of it). (Tudor's QA 2, N1: the box used to be 10% + 10 px bigger than the card all the way into the
   // ending, and blind to the card's turn, so cards that had landed clear of the words stayed pale)
   function under(x, y, hw, hh, rz, B, sh, fl) {
-    fl = (fl || 0) * 4; hw += fl; hh += fl;
+    fl = (fl || 0) * 10; hw += fl; hh += fl;
     var co = Math.cos(rz * R2D), si = Math.sin(rz * R2D), n = 0, o = 0;
     for (var j = 0; j < 6; j++) for (var i = 0; i < 8; i++) {
       var u = ((i + 0.5) / 8 * 2 - 1) * hw, v = ((j + 0.5) / 6 * 2 - 1) * hh, px = x + u * co - v * si, py = y + u * si + v * co;
@@ -317,7 +317,7 @@
     c.el.style.transform = "translate3d(" + c.x.toFixed(1) + "px," + c.y.toFixed(1) + "px," + c.z.toFixed(1) + "px) rotate(" + c.rz.toFixed(2) + "deg) rotateY(" + c.ry.toFixed(2) + "deg) rotateX(" + c.rx.toFixed(2) + "deg) scale(" + c.s.toFixed(4) + ")";
     var op = Math.max(0.62, Math.min(1, 1 + c.z / (phone ? 2000 : 2600)));
     // in flight, a card under the words goes pale as a whole (over the paper)
-    var pr = proj(c), hw = c.w0 * pr[2] * c.s / 2, hh = c.h0 * pr[2] * c.s / 2, fl = Math.min(1, g * 6);
+    var pr = proj(c), hw = c.w0 * pr[2] * c.s / 2, hh = c.h0 * pr[2] * c.s / 2, fl = Math.min(1, Math.min(g, 1 - g) * 6);
     var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, under(pr[0] + c.vx * pr[2] * T, pr[1] + c.vy * pr[2] * T, hw, hh, c.rz, WB, clamp(lastY + sv * T, 0, D), fl)); return m; };
     var ft = c.h > 0.5 ? (c.pOn = false, 0) : pale(c, under(pr[0], pr[1], hw, hh, c.rz, WB, clamp(lastY, 0, D), fl), t, ahead);
     c.ft = ft; c.fd += (ft - c.fd) * (ft > c.fd ? 0.45 : 0.15);
