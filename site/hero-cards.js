@@ -356,7 +356,9 @@
     var mode = phone ? PH : "heart", cw, H, cells;
     if (mode === "heart") {
       var unit = 5 * AR + 4 * 0.09;
-      cw = Math.max(64, Math.min(vw * 0.084, 138, room / unit)); H = cw * unit;
+      // round 5 (Daniel, 4 Dec: "inima cu 15-20% mai mare"): 18% over the room under the words; the lift brings it to
+      // the middle alone, so it may reach past that room while it forms (never more than 92% of the screen's height)
+      cw = Math.max(64, Math.min(vw * 0.084 * 1.18, 163, room / unit * 1.18, vh * 0.92 / unit)); H = cw * unit;
     } else if (mode === "fan") {
       cw = Math.min(vw * 0.52, 250); var f0 = fan(0, cw);
       if (f0.w > vw - 24) cw *= (vw - 24) / f0.w; // the whole hand on the screen
@@ -367,10 +369,14 @@
       if (H > room) { cw *= room / H; H = room; }
     } else { cw = Math.min(vw * 0.66, 320); H = deck(0, cw).h; if (H > room) { cw *= room / H; H = room; } }
     var top0 = Math.max(vh * 0.06, (vh - block - H) / 2);
+    // (the bigger heart, 4 Dec: the stage is one screen tall and the canvas lives in it, so the whole heart must form
+    // inside it; it forms a little later instead, the yellow word already leaving at the top)
+    if (mode === "heart") top0 = Math.min(top0, vh * 0.97 - block - H);
     yF = kTop - top0;
     if (yF < vh * 0.45) { yF = Math.min(kTop - vh * 0.06, vh * 0.45); top0 = kTop - yF; }
     yF = Math.max(yF, 1);
     var eTop = top0 + block;
+    if (mode === "heart" && eTop + H > vh * 0.97) { cw = Math.max(64, (vh * 0.97 - eTop) / unit); H = cw * unit; } // (and where the gather must stay long, it gives back size instead)
     cells = mode === "heart" ? heart(eTop, cw) : mode === "fan" ? fan(eTop, cw) : mode === "sheet" ? sheet(eTop, cw) : deck(eTop, cw);
     // where the beat swells from: the ending's own middle (round 5: a hand too, so it pulses in place instead of hopping
     // away from its fan point)
