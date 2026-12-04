@@ -458,7 +458,7 @@ const siteSrc = (f) => join(root, "site", f);
 let siteCss = readFileSync(siteSrc("site.css"), "utf8"), siteJs = readFileSync(siteSrc("site.js"), "utf8");
 // r365 (beta): the header's mega menu (the Street Index as "Work"), its own files, carried by the site's stylesheet and script
 // r440 (beta, TASK-151): the sentence filter's own list (csel), after the menu so the options are already in the page's language
-for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
+for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"], ["hero-cards.css", "css"], ["hero-gl.css", "css"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
 try {
   const { transformSync } = await import("esbuild");
   siteCss = transformSync(siteCss, { loader: "css", minify: true }).code;
@@ -466,6 +466,15 @@ try {
 } catch {}
 siteCss = applyVariant(siteCss) + variantSiteCss(); // r481: the type variant (build/fontvariant.mjs), after the minifier
 const siteCssName = `assets/site.${hash(siteCss)}.css`, siteJsName = `assets/site.${hash(siteJs)}.js`;
+// hero-cards: the first fold's springs, only on the two home pages (their own small file, deferred, never on other pages)
+let hkName = "";
+try {
+  // hero-gl: the drawn fold rides in the same file, loaded async (on a slow phone a deferred script waits for the whole
+  // page to be parsed, about a second after the fold has painted); it runs once the fold's markup is complete
+  let hk = '(function(go){if(document.getElementById("services")||document.readyState!=="loading")go();else document.addEventListener("DOMContentLoaded",go)})(function(){\n' + readFileSync(siteSrc("hero-cards.js"), "utf8") + "\n" + readFileSync(siteSrc("hero-gl.js"), "utf8") + "\n});";
+  try { const { transformSync } = await import("esbuild"); hk = transformSync(hk, { minify: true, target: "es2019", legalComments: "none" }).code; } catch {}
+  hkName = `assets/hk.${hash(hk)}.js`; writeFileSync(join(pub, hkName), hk);
+} catch (e) { console.warn("[build] hero cards script skipped:", e.message); }
 writeFileSync(join(pub, siteCssName), siteCss);
 writeFileSync(join(pub, siteJsName), siteJs);
 // r143: the website's first fold stands on a still of the city (Coffee Street, one of /onboarding/'s stills): a wide cut
@@ -524,7 +533,7 @@ try {
     coffee = { js: "/" + rel, player: LUI_CFG.player, wide: LUI_CFG.j["site-coffee-wide"], tall: LUI_CFG.j["site-coffee-tall"], still: { wide: still("wide"), tall: still("tall") } };
   }
 } catch (e) { console.warn("[build] the coffee stop's Lottie skipped (the film stays):", e.message); }
-const R = makeRender({ SITE: SITE_URL, A, cssHref: "/" + siteCssName, jsHref: "/" + siteJsName, fonts: FONTS, kz, heroCity, canvases, coffee });
+const R = makeRender({ SITE: SITE_URL, A, cssHref: "/" + siteCssName, jsHref: "/" + siteJsName, hkHref: hkName ? "/" + hkName : "", fonts: FONTS, kz, heroCity, canvases, coffee });
 // r129: every work page's cover (its og:image, else its first image) goes into covers.json, for the map cards
 const COVERS = {};
 // r131: every page goes through the same SEO pass (head, schema.org, sizes, lazy films, lastmod)

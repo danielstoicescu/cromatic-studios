@@ -41,6 +41,9 @@ function walk(node, out) {
     if (SKIP.has(tag)) { if (tag === "video" || tag === "iframe") for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v && hasWords(v)) out.push({ el, attr: a, key: norm(v) }); } continue; }
     for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v && hasWords(v)) out.push({ el, attr: a, key: norm(v) }); }
     const kids = el.childNodes.filter((c) => c.nodeType === 1);
+    // hero-cards: an element marked data-i18n="block" is one block whatever its children (the home's title: three spans,
+    // each with its own blend, whose order the Romanian changes: "Suntem aici pentru / experiențele / de brand")
+    if (el.getAttribute("data-i18n") === "block" && hasWords(el.text)) { out.push({ el, key: norm(el.innerHTML) }); continue; }
     // a title made of pills (<h2 class="ptitle">, <span class="pill-title">): translated as one phrase, the pills
     // separated by " | " ("The | crew" -> "Iată | echipa"), so Romanian word order can move across the pills
     if ((/\b(?:ptitle|pill-title)\b/.test(el.getAttribute("class") || "") || /^h[1-6]$/.test(tag)) && kids.length > 1 && kids.every((c) => /\bpill\b/.test(c.getAttribute("class") || "")) && !el.childNodes.some((c) => c.nodeType === 3 && hasWords(c.rawText))) {

@@ -1,0 +1,16 @@
+/* hero-gl (round 4, Luca; Daniel, 3 Dec: "Lentilă peste tot"): the first fold drawn by one WebGL2 canvas
+   (site/hero-gl.js). .hk-gl is set before the first paint where WebGL2 exists and ?gl=0 is not asked for: the cards'
+   own pictures stay invisible (the canvas draws them, so the yellow word stays the largest paint and nothing pops);
+   the links stay where they are, invisible, carrying the drawn pose, with their names and focus rings. If the canvas
+   cannot run (no WebGL2, a software renderer, a lost context, the script never came), .hk-gl goes and the pictures
+   fade in where the drawn cards were (.hk-glx). */
+.hk-glc { position: absolute; left: 0; top: 0; z-index: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.hk.hk-gl .hk-c :is(img, video, .hk-p) { opacity: 0 !important; }
+.hk.hk-gl .hk-c { opacity: 1 !important; }
+.hk.hk-glx .hk-c img { transition: opacity .45s linear; }
+/* the name comes once the card has turned to face you (no flicker on a sweep) */
+.hk.hk-gl .hk-c:is(:hover, :focus-visible) .hk-n { transition-delay: .18s; }
+/* the drawn cards are under the type, so the offer and its buttons stay above the invisible links too */
+.hk.hk-gl .hk-say { position: relative; z-index: 4; }
+/* the seven cards that wait outside the frame for the heart (desktop): never shown or focusable without the motion */
+.hk:not(.hk-live) .hk-w { display: none; }

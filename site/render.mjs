@@ -5,6 +5,7 @@ import { NAV, SERVICE_CARDS, PROJECTS, ZDROVIT_BRANDS, STREETS, CLIENT_BADGES, F
 import { STUDIO, FAQ, studioNode } from "../build/seo.mjs";
 import { SAME_AS, clip } from "../build/seo-pages.mjs";
 import { existsSync } from "node:fs";
+import { HK_GL_PRE, glLayout } from "./hero-gl-layout.mjs";
 const HUBS = await import("./hubs.mjs").catch(() => ({}));
 const INDUSTRIES = HUBS.INDUSTRIES || [], SERVICE_PAGES = HUBS.SERVICE_PAGES || [];
 
@@ -31,7 +32,7 @@ const STAR = "";
 // The Romanian is in site/i18n/ro.json under the same English key ("One coffee away", and the services line using it)
 const CTA_DOOR = "One coffee away";
 
-export function makeRender({ SITE, A, cssHref, jsHref, fonts, kz, heroCity = null, canvases = {}, coffee = null }) {
+export function makeRender({ SITE, A, cssHref, jsHref, hkHref = "", fonts, kz, heroCity = null, canvases = {}, coffee = null }) {
   const img = (name, alt = "", cls = "", eager = false) => {
     const a = A(name);
     if (!a) return "";
@@ -46,7 +47,7 @@ export function makeRender({ SITE, A, cssHref, jsHref, fonts, kz, heroCity = nul
     return `<video class="lv ${cls}" data-src="${a.src}"${p ? ` poster="${p.src}"` : ""} muted loop playsinline preload="none" aria-hidden="true"></video>`;
   };
 
-  const head = ({ title, desc, path, image, ld, preload = "" }) => `<!DOCTYPE html><html lang="en"><head>
+  const head = ({ title, desc, path, image, ld, preload = "", extra = "" }) => `<!DOCTYPE html><html lang="en"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>${esc(title)}</title>
@@ -73,7 +74,7 @@ export function makeRender({ SITE, A, cssHref, jsHref, fonts, kz, heroCity = nul
 <noscript><link rel="stylesheet" href="${fonts}"></noscript>
 <script>document.documentElement.classList.add("js")</script>${/* r356b: before the first paint (site.js set it, deferred): the wall of work was laid out without it first, a 0.78 CLS on desktop */ ""}
 <link rel="stylesheet" href="${cssHref}">
-<script src="${jsHref}" defer></script>
+<script src="${jsHref}" defer></script>${extra}
 ${preload}
 ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>` : ""}
 </head><body>`;
@@ -449,14 +450,83 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     };
     // r381: the wall's first two covers (row 1 from its start: what the first paint shows, before site.js slides the
     // rows; the phones' LCP, 2.67 s on PSI) are fetched from the head, at high priority, not after the CSS and the fonts
+    // hero-cards: the first fold. The title, much bigger, set as a staircase across the screen (the lead-in, the rest of it,
+    // then the key word in yellow, as wide as the screen); the work around it as cards in the air, at different depths, some
+    // behind the type and some in front of it. Two layers of cards (back under the type, front over it), each card a real
+    // link to its case. Its place at rest is plain CSS (left/top in % of the stage, depth and tilt as custom properties), so
+    // the first paint, a page without script and reduced motion all show the same still composition; site/hero-cards.js
+    // only adds offsets to it (springs: the drift, the wake of the pointer, the scroll's push, the gather into the heart).
+    // HK: [page, x%, y%, z px, tilt deg, layer, phone x%, y%, z, tilt]; x and y are where the card is SEEN (its centre on
+    // the screen, in % of the stage), the stylesheet moves it out along its depth so the perspective brings it back there.
+    // On a phone y is the row's offset from the middle of the room between the title's lines (--bc in the stylesheet).
+    // A phone shows six (Daniel, 3 Dec: "6 or 7 cards instead of 11, bigger"; a film still, a mark, packaging, product
+    // photography, a website, a TV spot), laid out the way Luca's spec (motion-spec.md, B6) asks: size from the distance to
+    // the middle, two near cards (about 44vw: Steam, Pain Plaisir) bleeding about a third off the left and right edges,
+    // the left one higher, four far ones (about 26vw) in the room between "for the brand" and "experiences", each leaning to
+    // its own side, neighbours that differ in colour; Berero is a far card here (desktop keeps it near). They end as a
+    // fanned hand (site/hero-cards.js; ?phone=sheet and ?phone=deck show the other two endings); the other fourteen are
+    // display:none there and lazy. Films on a desktop only, one at a time: Steam's pour (the nearest
+    // card) after load; Routine's bottle while the pointer is on it.
+    const heroCards = () => {
+      const byPage = new Map();
+      PROJECTS.forEach((x) => { if (x.page && !byPage.has(x.page)) byPage.set(x.page, x); });
+      const cover = (pg) => existsSync(WALL_DIR + pg + ".webp");
+      const SHORT = { steam: "Steam", "unchain-festival": "Unchain", "the-aesthetic-court": "Aesthetic Court", "arca-resort": "ARCA", "slow-coffee-festival": "Slow Coffee", "sip-coffee-wine": "Sip", "techventures-bank": "Techventures", "casa-berero": "Berero" };
+      const VID = { steam: "m:covers/steam", "routine-paris": "m:covers/routine" };
+      const HK = [
+        ["two-minutes", 66, 7, -250, -6, "b", 70, -11, -400, 3],
+        ["steam", 79, 46, 190, 5, "f", 7, -6, 82, -5, 3],
+        ["oma-coffee", 11, 29, -380, 8, "b", null],
+        ["clinica-sante", 57, 69, -440, -5, "b", 30, 8, -380, -3],
+        ["casa-berero", 38, 43, 70, -4, "b", 62, 1, -420, 2],
+        ["unchain-festival", 64, 41, -680, 12, "b", 40, -13, -380, -3],
+        ["pain-plaisir", 11, 44, 150, -8, "f", 93, 9, 82, 5, 3],
+        ["venevo", 52, 53, -520, -10, "b", null],
+        ["antila", 86, 72, -260, 9, "b", null],
+        ["slow-coffee-festival", 8, 66, -220, 6, "b", null],
+        ["sip-coffee-wine", 36, 24, -900, -12, "b", null],
+        ["techventures-bank", 31, 70, -320, 4, "b", null],
+        ["the-aesthetic-court", 50, 34, -820, 3, "b", null],
+        ["bepco", 24, 37, -960, -3, "b", null],
+        ["arca-resort", 69, 56, -1000, 7, "b", null],
+        ["patiline", 47, 10, -480, 4, "b", null],
+        ["routine-paris", 95, 47, 230, -7, "f", null],
+        ["kompus", 25, 52, -620, 10, "b", null],
+        ["assetto", 90, 33, -700, -8, "b", null],
+        ["infinity-capital", 86, 8, -420, -6, "b", null],
+      ].filter(([pg]) => byPage.has(pg) && cover(pg));
+      if (HK.length < 12) return "";
+      const HKL = glLayout(HK); // hero-gl: the desktop composition (golden angle around a clear centre, 13 at rest and 7 waiting), site/hero-gl-layout.mjs
+      let eager = 0;
+      const card = ([pg, x, y, z, r, , mx, my, mz, mr, mzi, wait, xr, yr, rr, zr], i) => {
+        const p = byPage.get(pg), ph = mx != null, v = VID[pg] && A(VID[pg]);
+        const ld = ph && eager++ < 6 ? "eager" : "lazy";
+        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${pg}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
+      };
+      const layer = (l) => HKL.map((c, i) => (c[5] === l ? card(c, i) : "")).join("");
+      const h1 = `<h1 class="hk-h" id="hk-h" data-i18n="block"><span class="hk-a">We’re here</span> <span class="hk-b">for the brand</span> <span class="hk-k">experiences</span></h1>`;
+      return `<section class="hk" id="hk" aria-labelledby="hk-h"><script>${/* before the first paint: the scroll moment exists only where the springs will run (motion allowed); without it the fold is one screen, still */ ""}try{if(/[?&]type=over\\b/.test(location.search))document.documentElement.classList.add("hk-over");if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.requestAnimationFrame)document.currentScript.parentNode.classList.add("hk-live")}catch(e){}</script>
+    ${HK_GL_PRE}<div class="hk-type">
+      ${h1}
+      <div class="hk-say"><p class="pw-offer hk-o"><span class="pw-o1">Strategy, identity, websites, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2014.</span></p>
+<p class="pw-cta hk-cta"><a class="btn pw-dream" href="#contact">${CTA_DOOR}</a> <a class="pw-city" href="/city/">or drive in the Cromatic City</a></p></div>
+    </div>
+    <div class="hk-stage hk-back">${layer("b")}</div>
+    <div class="hk-stage hk-front">${layer("f")}</div>
+  </section>`;
+    };
     const wallFirst = wall(true);
-    const wallPre = (wall.lead || []).map((pg) => `<link rel="preload" as="image" href="/onboarding/media/covers/${pg}.webp" fetchpriority="high">`).join("\n");
+    // hero-cards (Daniel, 3 Dec: premotio.com as the example for the first fold, "bigger visuals with typography on top"):
+    // the TVs make way for the work itself, cards in the air around a bigger title, that gather into the heart on scroll.
+    // The TVs stay one ?hero=tvs away (an inert <template> swapped in before the first paint, scripts and all) for the A/B.
+    const hk = heroCards();
+    const wallPre = hk ? "" : (wall.lead || []).map((pg) => `<link rel="preload" as="image" href="/onboarding/media/covers/${pg}.webp" fetchpriority="high">`).join("\n");
     const preload = wallPre || (false && hp.d ? `${hp.m ? `<link rel="preload" as="image" href="${hp.m.src}" media="(max-width: 700px)" fetchpriority="high">\n` : ""}<link rel="preload" as="image" href="${hp.d.src}"${hp.m ? ' media="(min-width: 701px)"' : ""} fetchpriority="high">` : "");
-    return `${head({ title: SITE_TITLE, desc: HOME_DESC, path: "/site/", ld, preload })}
+    return `${head({ title: SITE_TITLE, desc: HOME_DESC, path: "/site/", ld, preload, extra: hk && hkHref ? `<script src="${hkHref}" async></script>` : "" })}
 ${header(true)}
 <main id="main">
   ${/* r349 (Daniel, new order): the wall of work is the first fold, under one line; then the four chapters; then the
-     drive (half a screen) where the "place, facade, brand" fold was; then the streets */ ""}${wallFirst}
+     drive (half a screen) where the "place, facade, brand" fold was; then the streets */ ""}${hk ? `${hk}<template id="hk-tvs">${wallFirst}</template><script>if(/[?&]hero=tvs(&|$)/.test(location.search)){(function(){var t=document.getElementById("hk-tvs"),h=document.getElementById("hk");h.parentNode.replaceChild(document.importNode(t.content,true),h);document.documentElement.classList.add("hk-off")})()}</script>` : wallFirst}
 
   ${/* r449 (Daniel, 10 Nov: "sa facem cardurile de servicii si zona asta cat mai UX si clara"): one services section, the five
      service pages in the order of the road (from a dream to a crowd). Each card: what you get, for when, one link. The

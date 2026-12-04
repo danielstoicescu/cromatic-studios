@@ -1,0 +1,138 @@
+/* hero-cards (Daniel, 3 Dec: premotio.com as the example for the first fold, "bigger visuals with typography on top").
+   The fold is the title, set big as a staircase (the lead-in, the rest of it, then the key word as wide as the screen),
+   with the work in the air around it: cards at different depths, the far ones behind the type, the near ones over it.
+   Two sticky stages hold the cards (.hk-back under the type, .hk-front over it); the type scrolls away normally between
+   them. Every card's place at rest is here (left/top in % of the stage, --z depth, --r tilt; --m* on a phone), so the
+   first paint, no script and reduced motion share one still composition. site/hero-cards.js adds the motion. With
+   .hk-live (motion allowed, set before the first paint) the section grows by --hk-d: the scroll that gathers the cards
+   into the heart (the script sets it to the exact length once it has measured where the title ends). */
+.hk { --hh: 72px; --hk-d: 60svh; --w0: clamp(150px, 15vw, 230px); --pp: 1200px;
+  --fl: clamp(48px, min(8.2vw, 13.6svh), 150px); --fk: clamp(60px, min(16.4vw, 27svh), 300px);
+  position: relative; height: calc(100svh - var(--hh)); min-height: 520px; overflow: clip; background: var(--paper); }
+.hk.hk-live { height: calc(100svh + var(--hk-d)); margin-bottom: calc(-1 * var(--hk-pull, 0px)); }
+/* the services slide up over the empty paper under the formed heart (--hk-pull, set by the script), so they paint above
+   the stages */
+.hk.hk-live ~ #services { position: relative; z-index: 3; }
+.hk-stage { position: sticky; top: 0; height: 100svh; perspective: var(--pp); perspective-origin: 50% 46%; pointer-events: none; }
+/* the fold is its own stacking context: the back stage paints first (under the type), the type next (it is not a
+   stacking context of its own, so the title can blend with the paper and the cards behind it), the front stage last */
+.hk { isolation: isolate; }
+.hk-back { z-index: -1; }
+.hk-front { z-index: 2; margin-top: -100svh; }
+.hk-type { position: absolute; inset: 0 0 auto; height: calc(100svh - var(--hh)); min-height: 520px; display: flex; flex-direction: column;
+  padding: clamp(22px, 5svh, 56px) var(--gx) clamp(18px, 3.6svh, 38px); pointer-events: none; }
+
+/* the title: ink on the paper, the key word yellow (its weight from eight hairline copies of itself and a sliver of ink
+   plate under it, as on the TVs fold since r458: never an outline) */
+/* three lines in one block for the translation (the Romanian puts the key word before "de brand"): the lead-in (.hk-a)
+   left, the rest (.hk-b) right, the key word (.hk-k) takes the room left at the bottom */
+.hk-h { flex: 1; display: flex; flex-direction: column; align-items: flex-start; margin: 0; color: var(--ink); font-size: var(--fl); font-weight: 900; line-height: .9; letter-spacing: -.045em; white-space: nowrap; }
+.hk-a { display: block; }
+.hk-b { display: block; align-self: flex-end; text-align: right; }
+.hk-k { --d: .011em; --o: max(1.5px, .026em); --y: #FED012;
+  --kw: var(--d) 0 0 var(--y), calc(-1 * var(--d)) 0 0 var(--y), 0 var(--d) 0 var(--y), 0 calc(-1 * var(--d)) 0 var(--y), var(--d) var(--d) 0 var(--y), calc(-1 * var(--d)) var(--d) 0 var(--y), var(--d) calc(-1 * var(--d)) 0 var(--y), calc(-1 * var(--d)) calc(-1 * var(--d)) 0 var(--y);
+  --kp: calc(var(--o) + var(--d)) calc(var(--o) + var(--d)) 0 var(--ink), calc(var(--o) + var(--d)) var(--o) 0 var(--ink), var(--o) calc(var(--o) + var(--d)) 0 var(--ink);
+  display: block; margin-top: auto; align-self: flex-start; font-size: var(--fk); line-height: 1; letter-spacing: -.04em; white-space: nowrap; color: var(--y); text-shadow: var(--kw), var(--kp); }
+html[lang="ro"] .hk-k { font-size: calc(var(--fk) * .9); margin-bottom: .12em; } /* the comma under ț clears "de brand" */
+/* transparent type (Daniel, 3 Dec: "textele le putem face transparente, ca în exemplul de la mine?"). The title is the
+   top layer of the fold: each line is its own layer above both stages (position + z-index on the span, so it blends
+   with every card under it; the h1 and .hk-type stay out of the stacking, or the blend would see nothing), so no card
+   hides a letter; cards pass under it. The offer and the buttons sit above everything, unblended.
+   Default (?type=diff), premotio's own method: "We're here / for the brand" drawn in the paper's colour less the ink
+   (#eeeeec) with mix-blend-mode: difference, so they are exactly #0d0c09 on the paper and show a card under them in
+   negative (premotio: page-coloured type on a difference container). "experiences" stays solid #FED012 with its ink
+   plate: the one yellow never turns gold or olive over a dark picture (multiply would), it reads over any card.
+   ?type=over, Luca's overprint (motion-spec.md D1): ink and the yellow word printed over every card (multiply): black
+   stays black, the yellow lets the photographs show through it, tinted. Never an outline: fills only, in both. */
+.hk-a, .hk-b, .hk-k { position: relative; z-index: 3; }
+.hk-a, .hk-b { color: #eeeeec; mix-blend-mode: difference; }
+html.hk-over :is(.hk-a, .hk-b) { color: #0d0c09; mix-blend-mode: multiply; }
+html.hk-over .hk-k { mix-blend-mode: multiply; }
+/* where the blend would get in the way of reading: more contrast asked for, forced colours, the sky mod */
+@media (prefers-contrast: more), (forced-colors: active) { html .hk-a, html .hk-b { color: #0d0c09; mix-blend-mode: normal; } html .hk-k { mix-blend-mode: normal; } }
+html[lang="ro"] .hk-h { --fl: clamp(44px, min(6.6vw, 12svh), 120px); }
+/* (round 1 brought the plate into register as the page opened, a text-shadow animation; it could leave a stale sliver
+   of the shadow beside the "s" in Chromium, so the word now arrives already in register) */
+
+.hk-say { position: relative; z-index: 4; display: flex; align-items: flex-end; justify-content: space-between; gap: 16px 32px; margin-top: clamp(14px, 2.6svh, 28px); }
+.hk-o { margin: 0; max-width: 26em; font-size: clamp(16px, 1.25vw, 19px); font-weight: 500; line-height: 1.38; text-wrap: pretty; pointer-events: auto; }
+.hk-o .pw-o1, .hk-o .pw-o2 { display: block; }
+.hk-o .pw-o2 { margin-top: 4px; color: color-mix(in srgb, var(--ink) 72%, transparent); }
+.hk-o em { font-style: normal; font-weight: 700; color: var(--ink); }
+.hk-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 4px 22px; margin: 0; pointer-events: auto; }
+.hk .pw-dream { min-height: 48px; padding: 12px 26px; background: var(--y); border-color: var(--ink); color: var(--ink); font-size: var(--fs-3); font-weight: 700; box-shadow: 0 2px 0 var(--ink); }
+.hk .pw-dream:hover { background: #fff; }
+.hk .pw-city { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-size: var(--fs-3); font-weight: 700; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.hk .pw-city:hover { text-decoration-thickness: 3px; }
+.hk a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+/* the cards */
+/* --x/--y are where the card is seen; its box sits further out by its depth (k = (P - z) / P), so the perspective, centred
+   at 50% 46%, draws it back exactly there and the authored composition is the one on screen */
+/* round 4 review: each language has its own composition on a desktop (the Romanian title is shaped differently);
+   --px/--py/--pz/--pr are the place in use, the Romanian one where the page is Romanian and the card has one */
+.hk-c { --px: var(--x); --py: var(--y); --pz: var(--z); --pr: var(--r); }
+html[lang="ro"] .hk-c[style*="--xr"] { --px: var(--xr); --py: var(--yr); --pz: var(--zr); --pr: var(--rr); }
+.hk-c { --k: calc(1 - var(--pz) / 1200); position: absolute; left: calc(50% + (var(--px) - 50) * var(--k) * 1%); top: calc(46% + (var(--py) - 46) * var(--k) * 1%); display: block; width: var(--w0); aspect-ratio: 560 / 380;
+  margin: calc(var(--w0) * -.3393) 0 0 calc(var(--w0) / -2); border-radius: 10px; pointer-events: auto; will-change: transform;
+  transform: translate3d(0, 0, calc(var(--pz) * 1px)) rotate(calc(var(--pr) * 1deg)); opacity: max(.62, calc(1 + var(--pz) / 2600)); -webkit-tap-highlight-color: transparent;
+  transition-property: none !important; /* never the links' .18s transition (r480-C gives every link one, on "all") */ }
+/* a plain wrapper around what a card holds: when the springs restyle the card every frame, the restyle stops here (one
+   element under each card instead of four or five; measured 40 elements a frame instead of 104, and no repaint) */
+.hk-in { position: absolute; inset: 0; display: block; border-radius: inherit; }
+.hk-c img, .hk-c video { position: relative; z-index: 1; display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; background: #e8e5da; }
+.hk-c video { position: absolute; inset: 0; opacity: 0; transition: opacity .2s linear; }
+.hk-c video.on { opacity: 1; }
+.hk-p { position: absolute; inset: 0; border-radius: inherit; opacity: 0; }
+.hk-py { background: #FED012; }
+.hk-pb { background: #119BFE; }
+.hk-n { position: absolute; z-index: 2; left: 0; top: calc(100% + 8px); padding: 5px 9px 6px; border-radius: 6px; background: var(--ink); color: var(--paper); font-size: 14px; font-weight: 600; line-height: 1.1; letter-spacing: -.01em; white-space: nowrap; opacity: 0; transition: opacity .15s linear; pointer-events: none; }
+.hk-c:is(:hover, :focus-visible) .hk-n { opacity: 1; transition-delay: .2s; } /* once the card has turned to face you: no flicker on a sweep */
+.hk-c:focus-visible { outline: 3px solid var(--ink); outline-offset: 4px; }
+
+@media (max-width: 1100px) {
+  .hk { --w0: 19vw; --fl: clamp(44px, min(9.4vw, 12svh), 110px); }
+  .hk-say { flex-direction: column; align-items: flex-start; }
+  .hk-cta { justify-content: flex-start; }
+}
+@media (max-width: 700px) {
+  /* six cards on a phone (Daniel, 3 Dec), bigger: 40% of the width at rest (less on a short screen, so the four in the
+     middle stay between "for the brand" and "experiences"; the two far ones peek in from the edges) */
+  .hk { --hh: 64px; --w0: min(40vw, 19svh); --pp: 820px; --hk-d: 55svh; --fl: min(12.6vw, 7.4svh); --fk: min(16.9vw, 10svh); min-height: 0; }
+  html[lang="ro"] .hk-h { --fl: min(9.2vw, 6svh); }
+  .hk-type { min-height: 0; padding: clamp(14px, 3svh, 26px) 16px clamp(16px, 3svh, 26px); }
+  /* the two rows sit around the middle of the room between the title's lines (--bc, in % of the stage): that room is
+     lower on a tall phone, and higher in Romanian ("Suntem aici pentru" is one line, "de brand" goes under the key) */
+  .hk { --bc: 31; }
+  html[lang="ro"] .hk { --bc: 25; }
+  .hk-c { --k: calc(1 - var(--mz) / 820); left: calc(50% + (var(--mx) - 50) * var(--k) * 1%); top: calc(46% + (var(--bc) + var(--my) * var(--rs, 1) - 46) * var(--k) * 1%); border-radius: 8px; z-index: var(--mzi, auto);
+    transform: translate3d(0, 0, calc(var(--mz) * 1px)) rotate(calc(var(--mr) * 1deg)); opacity: max(.62, calc(1 + var(--mz) / 2000)); }
+  .hk-d { display: none; }
+  html[lang="ro"] .hk-k { margin-bottom: .3em; } /* the comma under ț clears "de brand" at phone sizes */
+  .hk-say { gap: 12px; }
+  .hk-o { font-size: 16px; }
+  .hk-cta { gap: 0 18px; }
+  .hk-n { font-size: 13px; }
+}
+@media (max-width: 700px) and (max-height: 699px) { .hk { --w0: min(40vw, 16svh); --rs: .82; } } /* a short phone: a little smaller, the cards a little closer to the middle */
+@media (max-width: 700px) and (min-height: 700px) { .hk { --bc: 34; } html[lang="ro"] .hk { --bc: 28.5; } }
+@media (max-width: 700px) and (min-height: 790px) { .hk { --bc: 35.5; } html[lang="ro"] .hk { --bc: 30; } }
+@media (max-width: 700px) and (min-height: 880px) { .hk { --bc: 36.5; } html[lang="ro"] .hk { --bc: 31.5; } }
+
+/* a phone on its side (Tudor's QA, m1): the desktop composition in a short frame, so the fold keeps to the screen (no
+   520 px floor), the title and the cards scale with the height, and the offer and its buttons stay in view */
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 701px) {
+  .hk, .hk-type { min-height: 0; }
+  .hk { --w0: min(15vw, 22svh); --fl: min(8.2vw, 10.5svh); --fk: min(16.4vw, 21svh); }
+  html[lang="ro"] .hk-h { --fl: min(6.6vw, 9.5svh); }
+  .hk-type { padding-top: 12px; padding-bottom: 12px; }
+}
+/* the parked mods (worlds, beta): the sky mod sets its own face and splits every title into word spans, so the title
+   falls back to plain block lines there (the staircase needs the lead-in as one line), in the mod's lighter weight,
+   and the key word keeps its yellow weight without the ink plate (ink is light in the sky) */
+html.m-sky .hk { background: transparent; }
+html.m-sky .hk-h { display: block; font-size: calc(var(--fl) * .82); font-weight: 400; letter-spacing: -.03em; }
+html.m-sky :is(.hk-a, .hk-b) { color: var(--ink); mix-blend-mode: normal; }
+html.m-sky .hk-k { mix-blend-mode: normal; }
+html.m-sky .hk-b { display: block; text-align: right; }
+html.m-sky .hk-k { margin-top: .2em; font-size: calc(var(--fk) * .82); text-shadow: var(--kw); }

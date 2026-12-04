@@ -445,6 +445,9 @@ export const COVER_SIZES = "(max-width: 700px) 62vw, (max-width: 916px) 220px, (
 // r451: the heart's sets are small (a third of a phone's width, a seventh of a desktop's): they ask for the file they need.
 // The phone's figure is below the real box on purpose: the tube is drawn at 1.5x at most, so the 320 file is enough at any density.
 const F5_SIZES = "(max-width: 700px) 104px, (max-width: 900px) 17vw, 12vw";
+// hero-cards: a card is 15vw (150 to 230 px) at rest on a desktop, up to 1.3x when it is near; 38vw on a phone, where the
+// 480 file is the sharpest it needs (the near ones are drawn at most 1.2x)
+const HK_SIZES = "(max-width: 700px) 150px, (max-width: 1100px) 18vw, 220px";
 export async function wallCovers(pub, root, log = console.log) {
   let sharp = null;
   try { sharp = (await import("sharp")).default; } catch {}
@@ -482,6 +485,7 @@ export async function wallCovers(pub, root, log = console.log) {
     let o = t
       .replace(/<img src="\/onboarding\/media\/covers\/([\w-]+)\.webp"/g, (m, s) => { const c = sets.get(s); if (!c) return m; n++; return `<img src="${c.src}" srcset="${c.srcset}" sizes="${COVER_SIZES}"`; })
       .replace(/<link rel="preload" as="image" href="\/onboarding\/media\/covers\/([\w-]+)\.webp"/g, (m, s) => { const c = sets.get(s); if (!c) return m; n++; return `<link rel="preload" as="image" href="${c.src}" imagesrcset="${c.srcset}" imagesizes="${COVER_SIZES}"`; });
+    if (t.includes('<section class="hk"')) o = o.replace(/<img [^>]*? data-hk/g, (x) => x.replace(`sizes="${COVER_SIZES}"`, `sizes="${HK_SIZES}"`));
     if (f5) o = o.replace(/<img [^>]*? data-f5/g, (x) => x.replace(`sizes="${COVER_SIZES}"`, `sizes="${F5_SIZES}"`)).replace(/<link rel="preload" as="image" href="\/assets\/w\/[^>]*>/g, (x) => x.replace(`imagesizes="${COVER_SIZES}"`, `imagesizes="${F5_SIZES}"`));
     if (n) { writeFileSync(f, o); pages++; tags += n; }
   }
