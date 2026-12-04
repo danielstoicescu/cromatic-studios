@@ -8,14 +8,14 @@ const p = (img, alt, cap) => ({ img: m(img), alt, ...(cap ? { cap } : {}) });
 export const CRAFT = {
   slug: "craft-coffee",
   name: "Craft Coffee",
-  tagline: "A brand and a webshop for the official La Marzocco distributor in Romania.",
-  desc: "Craft Coffee: brand identity, packaging, uniforms, merch and the craftcoffee.ro webshop for the official La Marzocco, Mazzer, PuQPress and Fellow distributor in Romania. By Cromatic Studios, Bucharest.",
+  tagline: "A brand and an e-commerce digital experience for the official La Marzocco distributor in Romania.",
+  desc: "Craft Coffee: brand identity, packaging, uniforms, merch and the craftcoffee.ro digital experience for the official La Marzocco, Mazzer, PuQPress and Fellow distributor in Romania. By Cromatic Studios, Bucharest.",
   title: "Equipping the passion for coffee.",
   accent: { bg: "#5AA9F0", ink: "#1f64a8" },
   info: [
     "Coffee equipment: distribution, installation and service",
     "Str. Brațului 7, Bucharest",
-    "Brand identity, badge system, packaging, uniforms, merch, e-commerce website, event photography"
+    "Brand identity, badge system, packaging, uniforms, merch, e-commerce digital experience, event photography"
   ],
   cover: { img: m("event-31") },
   og: m("event-31"),
@@ -34,7 +34,7 @@ export const CRAFT = {
   },
   solution: {
     h: "The finest equipment, stamped",
-    p: "A badge built like a seal of approval, a red and blue system for a company that both sells and services, and a webshop that shows a multi-group espresso machine and a cupping spoon with the same care.",
+    p: "A badge built like a seal of approval, a red and blue system for a company that both sells and services, and a digital experience that shows a multi-group espresso machine and a cupping spoon with the same care.",
     stat: "20+",
     statText: "locations equipped by Craft Coffee in recent years"
   },
@@ -80,9 +80,9 @@ export const CRAFT = {
     // ---------------------------------------------------------------- the webshop
     {
       pillar: "product",
-      pills: ["The", "webshop"],
+      pills: ["Digital", "experience"],
       text: "craftcoffee.ro is a WooCommerce shop with an editorial skin: warm paper backgrounds, product shots on one beige, an italic serif for names and a headline that draws itself in. It sells accessories straight to the cart and takes quote requests for the machines.",
-      deliverables: ["UX/UI design", "E-commerce website", "Homepage", "Navigation", "Product cards", "Cart"],
+      deliverables: ["UX/UI design", "E-commerce digital experience", "Homepage", "Navigation", "Product cards", "Cart"],
       media: [
         { site: { label: "craftcoffee.ro", href: "https://craftcoffee.ro/", d: { img: m("home-scroll-d"), scroll: true, alt: "The craftcoffee.ro homepage, scrolling" }, m: { img: m("home-scroll-m"), scroll: true, alt: "The craftcoffee.ro homepage on a phone, scrolling" } }, head: ["The", "homepage"], cap: "The homepage: the headline, a Linea Mini card with its colour dots, the best sellers, then one section per partner brand." },
         { img: m("ui-hero"), alt: "Homepage hero: THE finest COFFEE EQUIPMENT, with a red brush mark behind finest", cap: "“The finest coffee equipment”: an animated headline, with a red brush mark behind the one word that matters" },

@@ -20,11 +20,12 @@ const cell = (label, value, span = 1) => `
 
 // beta 3.48 r217 (Daniel, QA round 2): a pass sent from the Romanian website (t.lang "ro") reaches the passenger in Romanian;
 // the studio's copy stays English (the values the form sends are the English ones, mapped here for the passenger)
-const RO_VAL = { "Website / App": "Site / Aplicație", "Growth & Social": "Creștere și social media", "Not sure yet": "Încă nu știu", "Open route": "Rută deschisă",
+const EN_VAL = { "Website / App": "Digital experience" }; // the chip's value stays "Website / App" (build/boarding.mjs, VAL), the label is the studio's word
+const RO_VAL = { "Website / App": "Experiență digitală", "Digital experience": "Experiență digitală", "Growth & Social": "Creștere și social media", "Not sure yet": "Încă nu știu", "Open route": "Rută deschisă",
   "Indie Class": "Clasa Indie", "Startup Class": "Clasa Startup", "Growth Class": "Clasa Growth", "First Class": "Clasa întâi", "Open Class": "Clasă deschisă",
   "Now boarding": "Îmbarcare acum", "In 1–3 months": "În 1–3 luni", "Open ticket": "Bilet deschis", "When you are ready": "Când ești gata" };
 const L = {
-  en: { pass: "BOARDING PASS", booking: "BOOKING", passenger: "PASSENGER", flight: "FLIGHT", date: "DATE", boarding: "BOARDING", klass: "CLASS", terminal: "TERMINAL", gate: "GATE", seat: "SEAT", contact: "CONTACT", onboard: "ON BOARD", carry: "CARRY-ON", to: "TO", city: "Str. Olari 9, Bucharest", street: "Strada Olari 9, Bucharest", nav: "Navigate to Olari 9", route: "Route", v: (x) => x },
+  en: { pass: "BOARDING PASS", booking: "BOOKING", passenger: "PASSENGER", flight: "FLIGHT", date: "DATE", boarding: "BOARDING", klass: "CLASS", terminal: "TERMINAL", gate: "GATE", seat: "SEAT", contact: "CONTACT", onboard: "ON BOARD", carry: "CARRY-ON", to: "TO", city: "Str. Olari 9, Bucharest", street: "Strada Olari 9, Bucharest", nav: "Navigate to Olari 9", route: "Route", v: (x) => EN_VAL[x] || x },
   ro: { pass: "CARTE DE ÎMBARCARE", booking: "REZERVARE", passenger: "PASAGER", flight: "ZBOR", date: "DATA", boarding: "ÎMBARCARE", klass: "CLASĂ", terminal: "TERMINAL", gate: "POARTA", seat: "LOC", contact: "CONTACT", onboard: "LA BORD", carry: "BAGAJ DE MÂNĂ", to: "SPRE", city: "Str. Olari 9, București", street: "Strada Olari 9, București", nav: "Navighează spre Olari 9", route: "Ruta", v: (x) => RO_VAL[x] || x }
 };
 const langOf = (t, who) => (who === "passenger" && t.lang === "ro" ? L.ro : L.en);

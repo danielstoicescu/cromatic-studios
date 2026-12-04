@@ -23,7 +23,7 @@ const T = {
     q1: "What are we making?", q1h: "Pick as many as you like", q2: "What kind of business are you?", q3: "When do you want to take off?",
     pax: "Passenger", name: "Your name", email: "Email", phone: "Phone", msg: "Tell us a bit about it", opt: "optional",
     go: "Get on board", gate: "Gate", seat: "Seat", boarding: "Boarding", now: "Now", ref: "Booking", stamp: "Boarded",
-    dreams: ["Branding", "Website / App", "Video", "Growth & Social", "Not sure yet"],
+    dreams: ["Branding", "Digital experience", "Video", "Growth & Social", "Not sure yet"],
     biz: ["Indie / local", "Startup", "Scale-up", "Established"],
     when: ["Yesterday :)", "1 - 3 months", "Just exploring"],
     e: { name: "We'd love to know your name.", mail: "That email doesn't look right.", phone: "Leave us a phone number too." },
@@ -43,7 +43,7 @@ const T = {
     q1: "Ce facem împreună?", q1h: "Alege câte vrei", q2: "Ce fel de afacere ai?", q3: "Când vrei să decolezi?",
     pax: "Pasager", name: "Numele tău", email: "Email", phone: "Telefon", msg: "Povestește-ne puțin despre proiect", opt: "opțional",
     go: "Urcă la bord", gate: "Poarta", seat: "Loc", boarding: "Îmbarcare", now: "Acum", ref: "Rezervare", stamp: "La bord",
-    dreams: ["Branding", "Site / Aplicație", "Video", "Creștere și social media", "Încă nu știu"],
+    dreams: ["Branding", "Experiență digitală", "Video", "Creștere și social media", "Încă nu știu"],
     biz: ["Indie / locală", "Startup", "Scale-up", "Consacrată"],
     when: ["Ieri :)", "1 - 3 luni", "Doar mă uit deocamdată"],
     e: { name: "Ne-ar plăcea să știm cum te cheamă.", mail: "Adresa de email nu pare corectă.", phone: "Lasă-ne și un număr de telefon." },
@@ -57,6 +57,9 @@ const T = {
   }
 };
 const EN = T.en;
+// the values the chips send (data-v): the server, the e-mails (mail-template.js), ops/leads.mjs and the city's form match on these,
+// so "Website / App" stays the value while the label says "Digital experience" (Daniel, 4 Dec 2026: "experiențe digitale")
+const VAL = { dreams: ["Branding", "Website / App", "Video", "Growth & Social", "Not sure yet"] };
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 // a barcode that is the same on every build
@@ -71,7 +74,7 @@ let uid = 0;
 // the form itself (the ticket). `hidden` = extra hidden inputs (the landings' data-lead fields)
 export function passForm(lang = "en", hidden = "") {
   const t = T[lang] || EN, u = `czp${++uid}`;
-  const chips = (name, list, multi) => `<div class="czp-chips" data-name="${name}"${multi ? ' data-multi="1"' : ""}>${list.map((v, i) => `<button type="button" class="czp-chip" aria-pressed="false" data-v="${esc(EN[name][i])}">${esc(v)}</button>`).join("")}</div>`;
+  const chips = (name, list, multi) => `<div class="czp-chips" data-name="${name}"${multi ? ' data-multi="1"' : ""}>${list.map((v, i) => `<button type="button" class="czp-chip" aria-pressed="false" data-v="${esc((VAL[name] || EN[name])[i])}">${esc(v)}</button>`).join("")}</div>`;
   const field = (n, label, type, ac, extra = "") => `<div class="czp-f"><input id="${u}-${n}" name="${n}" type="${type}" autocomplete="${ac}" placeholder=" " aria-describedby="${u}-${n}-e"${extra}><label for="${u}-${n}">${esc(label)}</label><p class="czp-err" id="${u}-${n}-e" aria-live="polite"></p></div>`;
   return `<form class="czp" id="czp-form" novalidate data-lang="${lang === "ro" ? "ro" : "en"}" aria-label="${esc(t.doc)}">
   <div class="czp-main">
@@ -251,10 +254,10 @@ function client() {
       i.addEventListener("input", function () { if (i.getAttribute("aria-invalid") === "true") check(n); });
     });
     var status = f.querySelector(".czp-status"), btn = f.querySelector(".czp-go");
-    var CODES = { "Branding": ["BRD", "Branding"], "Website / App": ["WEB", "Website / App"], "Video": ["VID", "Video"], "Growth & Social": ["GRW", "Growth & Social"], "Not sure yet": ["TBD", "Open route"] };
+    var CODES = { "Branding": ["BRD", "Branding"], "Website / App": ["WEB", "Digital experience"], "Video": ["VID", "Video"], "Growth & Social": ["GRW", "Growth & Social"], "Not sure yet": ["TBD", "Open route"] };
     var CLASS = { "Indie / local": "Indie Class", "Startup": "Startup Class", "Scale-up": "Growth Class", "Established": "First Class" };
     var BOARD = { "Yesterday :)": "Now boarding", "1 - 3 months": "In 1–3 months", "Just exploring": "Open ticket" };
-    var RO_VAL = { "Website / App": "Site / Aplicație", "Growth & Social": "Creștere și social media", "Open route": "Rută deschisă", "Indie Class": "Clasa Indie", "Startup Class": "Clasa Startup", "Growth Class": "Clasa Growth", "First Class": "Clasa întâi", "Open Class": "Clasă deschisă", "Now boarding": "Îmbarcare acum", "In 1–3 months": "În 1–3 luni", "Open ticket": "Bilet deschis", "When you are ready": "Când ești gata" };
+    var RO_VAL = { "Digital experience": "Experiență digitală", "Growth & Social": "Creștere și social media", "Open route": "Rută deschisă", "Indie Class": "Clasa Indie", "Startup Class": "Clasa Startup", "Growth Class": "Clasa Growth", "First Class": "Clasa întâi", "Open Class": "Clasă deschisă", "Now boarding": "Îmbarcare acum", "In 1–3 months": "În 1–3 luni", "Open ticket": "Bilet deschis", "When you are ready": "Când ești gata" };
     var tv = function (x) { return (RO && RO_VAL[x]) || x; };
     var MON = RO ? ["IAN", "FEB", "MAR", "APR", "MAI", "IUN", "IUL", "AUG", "SEP", "OCT", "NOI", "DEC"] : ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
     var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };

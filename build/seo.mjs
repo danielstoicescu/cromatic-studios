@@ -22,13 +22,13 @@ export const STUDIO = {
   founder: { name: "Daniel Stoicescu", jobTitle: role("Daniel", "Founder · Partner · Creative Architect"), sameAs: ["https://www.instagram.com/daniel.stoic/"] },
   ceo: { name: "Cristian Stoicescu", jobTitle: role("Cristian", "Partner · CEO & Strategy Master") },
   size: 10,
-  description: "Independent creative studio in Bucharest, Romania: brand strategy, identity design, websites and apps, video production and content for growth."
+  description: "Independent creative studio in Bucharest, Romania: brand strategy, identity design, digital experiences, video production and content for growth."
 };
 
 export const SERVICES = [
   ["Branding & Design", "Brand strategy, identity design, brand book, persona journeys, content design, generative AI for visuals."],
   ["Video Production", "Video production, photography, post production, sound design, generative AI for video."],
-  ["UX & UI Design", "Rapid prototyping, information architecture, high quality mockups, websites and apps, design systems."],
+  ["UX & UI Design", "Rapid prototyping, information architecture, high quality mockups, digital experiences, design systems."],
   ["Growth & Content", "Content strategy, Instagram growth, social post design, ad campaigns."]
 ];
 
@@ -36,27 +36,27 @@ export const WORK = [
   ["Slow Coffee Festival", "Brand, product", "The biggest coffee lovers community in the country; a brand universe upgraded year after year since 2021."],
   ["Two Minutes", "Brand, coffee, retail", "A specialty coffee shop brand made to be loved fast and remembered long, with the Two Min Lab and its coffee packaging."],
   ["Steam Coffee Shop", "Branding, growth, product", "A pioneer coffee brand refreshed for its community."],
-  ["Craft Coffee", "Branding, website", "The Romanian distributor of La Marzocco, Mazzer, PuQPress and Fellow: a brand and a shop built to equip the passion for coffee."],
-  ["Artisan Coffee Gear", "Brand universe, web", "Coffee gear in a tailor made brand world, from the letterform pattern to the webshop."],
+  ["Craft Coffee", "Branding, digital experience", "The Romanian distributor of La Marzocco, Mazzer, PuQPress and Fellow: a brand and a shop built to equip the passion for coffee."],
+  ["Artisan Coffee Gear", "Brand universe, digital experience", "Coffee gear in a tailor made brand world, from the letterform pattern to the digital experience."],
   ["OMA Coffee", "Brand", "A specialty coffee shop in Brașov, at the foot of the mountains."],
   ["Kómpus", "Brand", "Differentiating a coffee shop by enabling the founder's vision."],
   ["Sip Coffee & Wine", "Branding, communication", "A branding that fits one of the best designed coffee shops in town."],
   ["Yoshi Izakaya", "Communication, content", "A Japanese izakaya in central Bucharest."],
   ["7 Oale", "Brand", "A comfort soup brand with a mission against big fast food."],
   ["Berero", "Brand", "Brand identity."],
-  ["The Aesthetic Court", "Website, UX, UI", "A medical congress staged as a courtroom at the Palace of the Parliament in Bucharest, and its website built as the trial itself."],
+  ["The Aesthetic Court", "Digital experience, UX, UI", "A medical congress staged as a courtroom at the Palace of the Parliament in Bucharest, and its digital experience built as the trial itself."],
   ["ARCA Resort", "Packaging, caviar, livery", "Caviar tins, a delivery van and smoked-fish trays for a resort in Blăgești with its own ponds and production."],
   ["Antila", "Brand identity, illustration, packaging", "A charcuterie brand, 100% Romanian, with a bold wordmark, disruptive characters and colour-coded packaging."],
   ["UNDÉ", "Brand identity, signage", "ARCA's grocery stores: a hand-drawn basket and three formats, Market, Store and Concept."],
   ["Investimental", "UX, UI, product", "A retail broker helped to win in digital, with a product experience built for first-time investors."],
   ["Routine Paris", "Brand, identity", "A daily ritual brand with a Parisian address and an indie heart."],
   ["Assetto", "Product, brand", "Product and brand for a data-driven fintech platform."],
-  ["Cargus", "Website, 2023", "A website for a national courier that moves as fast as the parcels."],
+  ["Cargus", "Digital experience, 2023", "A digital experience for a national courier that moves as fast as the parcels."],
   ["Help4Brain", "Product, marketing", "Enabling a pharma challenger to become a leader."]
 ];
 
 export const FAQ = [
-  ["What does Cromatic Studios do?", "Cromatic Studios is an independent creative studio in Bucharest, Romania. We do brand strategy, identity design, websites and apps (UX and UI), video production and photography, and content and growth for social media."],
+  ["What does Cromatic Studios do?", "Cromatic Studios is an independent creative studio in Bucharest, Romania. We do brand strategy, identity design, digital experiences (UX and UI), video production and photography, and content and growth for social media."],
   ["Who do you work with?", "Indie and local businesses, startups, scale-ups and established companies. Many of our clients are specialty coffee brands (Slow Coffee Festival, Two Minutes, Steam, Craft Coffee, Artisan Coffee Gear, OMA Coffee), alongside fintech and digital products such as Investimental, Assetto and Help4Brain."],
   ["Who runs Cromatic Studios?", "Cromatic Studios was founded in 2014 by Daniel Stoicescu, who is still its creative architect. Today the studio is led by two partners, who are also brothers: Daniel Stoicescu, the founder, and Cristian Stoicescu, the CEO."],
   ["Where is the studio?", "Strada Olari 9, Bucharest, Romania. Come by for a coffee."],
@@ -93,7 +93,7 @@ export function studioNode(SITE, SAME_AS = [STUDIO.legalUrl]) {
     slogan: "Killer strategy. Outstanding design. Striking visuals. Powerful storytelling.",
     contactPoint: { "@type": "ContactPoint", contactType: "new projects", email: STUDIO.email, telephone: STUDIO.phone, availableLanguage: ["English", "Romanian"] },
     areaServed: [{ "@type": "Country", name: "Romania" }, { "@type": "Place", name: "European Union" }],
-    knowsAbout: ["Brand strategy", "Brand identity", "Visual identity design", "UX design", "UI design", "Web design", "Video production", "Photography", "Content strategy", "Social media growth", "Specialty coffee branding"],
+    knowsAbout: ["Brand strategy", "Brand identity", "Visual identity design", "UX design", "UI design", "Digital experience design", "Video production", "Photography", "Content strategy", "Social media growth", "Specialty coffee branding"],
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Services",
@@ -137,7 +137,7 @@ export function jsonLd(SITE, PROJECTS = [], SAME_AS = [STUDIO.legalUrl]) {
       "@type": "WebPage",
       "@id": `${SITE}/#page`,
       url: `${SITE}/`,
-      name: "Cromatic Studios · Branding, web & film studio in Bucharest",
+      name: "Cromatic Studios · Branding & digital experiences, Bucharest",
       isPartOf: { "@id": `${SITE}/#website` },
       about: { "@id": studio },
       primaryImageOfPage: `${SITE}/og.jpg`,
@@ -176,14 +176,14 @@ export function llmsTxt(SITE, D, pages = {}) {
   const noPage = PROJECTS.filter((p) => !p.page).map((p) => p.name);
   return `# Cromatic Studios
 
-> ${STUDIO.description} Founded in ${STUDIO.founded}; today at ${STUDIO.street}, Bucharest. Strategy first, then identity, websites and apps, film and content, for indie founders, startups and established companies.
+> ${STUDIO.description} Founded in ${STUDIO.founded}; today at ${STUDIO.street}, Bucharest. Strategy first, then identity, digital experiences, film and content, for indie founders, startups and established companies.
 
 This site (${SITE}/) tells the studio's story twice: as a plain website (${SITE}/, the home page) and as the Cromatic City, an interactive 3D drive through Bucharest (${SITE}/city/), with ${seen.size + studioPages.length} case studies at ${SITE}/work/<project>/ (listed below). The plain website is also in Romanian at ${SITE}/ro/ (case studies at ${SITE}/ro/proiecte/<project>/). The full text of every page is at ${SITE}/llms-full.txt.
 
 ## Studio facts
 
 - Name: ${STUDIO.name}
-- What: independent creative studio (branding agency): brand strategy, identity design, websites and apps (UX and UI), video production and photography, content and social media growth
+- What: independent creative studio (branding agency): brand strategy, identity design, digital experiences (UX and UI), video production and photography, content and social media growth
 - Address: ${STUDIO.street}, ${STUDIO.postalCode} Bucharest (Sector 2), Romania
 - Email: ${STUDIO.email}
 - Phone: ${STUDIO.phone}

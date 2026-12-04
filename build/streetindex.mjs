@@ -23,7 +23,7 @@ export const STREET_SLUG = { A: "coffee-street", B: "fintech-boulevard", C: "med
 export const CH = {
   dream: /strateg|position|naming|persona|brand universe|workshop/i,
   voice: /brand|identit|logo|label|visual|design/i,
-  world: /web|site|app|packag|box|film|video|product|merch|print|sticker|ui\b|ux|3d|label|tv/i,
+  world: /digital experience|web|site|app|packag|box|film|video|product|merch|print|sticker|ui\b|ux|3d|label|tv/i,
   crowd: /content|social|growth|campaign|communicat|photo|ads|motion|smart tv|event|festival|pr\b/i
 };
 export const chaptersOf = (p) => Object.keys(CH).filter((k) => CH[k].test(`${p.cat} ${p.desc}`));
@@ -48,15 +48,15 @@ const T = {
   en: {
     lang: "en", path: "/streetindex/", alt: "/ro/streetindex/", home: "/site/",
     title: "Street Index: branding work from Bucharest · Cromatic Studios",
-    desc: (n) => `${n} case studies on 4 streets: specialty coffee, banks and fintech, clinics and pharma, print. Brand strategy, identity, websites, film and content by Cromatic Studios, Bucharest.`,
+    desc: (n) => `${n} case studies on 4 streets: specialty coffee, banks and fintech, clinics and pharma, print. Brand strategy, identity, digital experiences, film and content by Cromatic Studios, Bucharest.`,
     listName: "Cromatic Studios projects, street by street",
     nav: [["#index", "Work"], ["/site/#studio", "Studio"], ["/site/#services", "Services"], ["/site/#contact", "Contact"]],
     wheel: "Take the wheel", eyebrow: "Cromatic Studios · Bucharest · since 2014",
     morph: "Someone could remember a", words: ["place", "facade", "brand"], h1a: "Nobody remembers a thumbnail.",
-    sub: (n) => `An independent studio for brand strategy, identity, websites, film and content. ${n} case studies on 4 streets of a city we built for them.`,
+    sub: (n) => `An independent studio for brand strategy, identity, digital experiences, film and content. ${n} case studies on 4 streets of a city we built for them.`,
     read: "Read the work", drive: "Drive in the Cromatic City", pause: "Pause the film", play: "Play the film",
     show: "Show me", on: "on", all: "all the work", every: "every street",
-    chapters: { dream: "brand strategy work", voice: "identity work", world: "websites, apps, packaging and film", crowd: "content and growth work" },
+    chapters: { dream: "brand strategy work", voice: "identity work", world: "digital experiences, packaging and film", crowd: "content and growth work" },
     search: "a client, a field, a street", searchLabel: "Search the work", clear: "Clear",
     count: (n, s, t, on) => `<b>${n} ${n === 1 ? "place" : "places"}</b> on ${s} ${s === 1 ? "street" : "streets"}${on ? `, of ${t}` : ""}`,
     view: ["Index", "Covers"], viewLabel: "View",
@@ -70,15 +70,15 @@ const T = {
   ro: {
     lang: "ro", path: "/ro/streetindex/", alt: "/streetindex/", home: "/ro/",
     title: "Indexul străzilor: branding din București · Cromatic Studios",
-    desc: (n) => `${n} studii de caz pe 4 străzi: cafea de specialitate, bănci și fintech, clinici și farma, print. Strategie de brand, identitate, website-uri, film și conținut de la Cromatic Studios, București.`,
+    desc: (n) => `${n} studii de caz pe 4 străzi: cafea de specialitate, bănci și fintech, clinici și farma, print. Strategie de brand, identitate, experiențe digitale, film și conținut de la Cromatic Studios, București.`,
     listName: "Proiectele Cromatic Studios, stradă cu stradă",
     nav: [["#index", "Proiecte"], ["/ro/#studio", "Studio"], ["/ro/#services", "Servicii"], ["/ro/#contact", "Contact"]],
     wheel: "Ia volanul", eyebrow: "Cromatic Studios · București · din 2014",
     morph: "Cineva ar putea ține minte", words: ["locul", "fațada", "brandul"], h1a: "Nimeni nu ține minte o miniatură.",
-    sub: (n) => `Un studio independent de strategie de brand, identitate, website-uri, film și conținut. ${n} studii de caz pe 4 străzi ale unui oraș construit pentru ele.`,
+    sub: (n) => `Un studio independent de strategie de brand, identitate, experiențe digitale, film și conținut. ${n} studii de caz pe 4 străzi ale unui oraș construit pentru ele.`,
     read: "Citește proiectele", drive: "Condu prin orașul Cromatic", pause: "Oprește filmul", play: "Pornește filmul",
     show: "Arată-mi", on: "de pe", all: "toate proiectele", every: "toate străzile",
-    chapters: { dream: "proiectele de strategie de brand", voice: "proiectele de identitate", world: "website-uri, aplicații, ambalaje și filme", crowd: "proiectele de conținut și creștere" },
+    chapters: { dream: "proiectele de strategie de brand", voice: "proiectele de identitate", world: "experiențe digitale, ambalaje și filme", crowd: "proiectele de conținut și creștere" },
     search: "un client, un domeniu, o stradă", searchLabel: "Caută în proiecte", clear: "Șterge",
     count: (n, s, t, on) => `<b>${n} ${n % 100 >= 20 || (n >= 100 && n % 100 === 0) ? "de " : ""}${n === 1 ? "loc" : "locuri"}</b> pe ${s} ${s === 1 ? "stradă" : "străzi"}${on ? `, din ${t}` : ""}`,
     view: ["Index", "Coperți"], viewLabel: "Vizualizare",

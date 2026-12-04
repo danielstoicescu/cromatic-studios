@@ -9,10 +9,10 @@ export const VENEVO = {
   slug: "venevo",
   name: "Venevo",
   tagline: "A dynamic brand for fractional startup investing. Fourteen ways to write one name.",
-  desc: "Venevo: brand positioning, two creative directions, a dynamic logo with fourteen letter alternatives, brand guidelines, website and key visuals for a fractional startup investing platform. By Cromatic Studios, Bucharest.",
+  desc: "Venevo: brand positioning, two creative directions, a dynamic logo with fourteen letter alternatives, brand guidelines, a digital experience and key visuals for a fractional startup investing platform. By Cromatic Studios, Bucharest.",
   title: "Now you can.",
   accent: { bg: "#7A5EAC", fg: "#ffffff", ink: "#40325E" },
-  info: ["Fractional startup investing", "For investors and creators", "Positioning, identity, guidelines, website"],
+  info: ["Fractional startup investing", "For investors and creators", "Positioning, identity, guidelines, digital experience"],
   cover: { img: m("d2-universe") },
   og: m("d2-universe"),
   hero: { img: m("d2-site-anim"), alt: "The Venevo homepage: Venture Opportunity in large type over a purple star that turns and changes shape" },
@@ -36,7 +36,7 @@ export const VENEVO = {
       pillar: "brand",
       pills: ["Direction", "one"],
       text: "UnBlurred Clarity goes from blur to empowering clarity. Growth, resilience and transparency as keywords. Black, purple, grey and blue. See-through surfaces, blur, gradients and glass. The wordmark comes into focus letter by letter, and the letters orbit a single dot.",
-      deliverables: ["Creative direction", "Logo study", "Typography and colours", "Stationery", "App and web concepts"],
+      deliverables: ["Creative direction", "Logo study", "Typography and colours", "Stationery", "Digital experience concepts"],
       media: [
         { statement: "From blur to empowering clarity.", sub: "The concept of the first direction.", bg: "#181818", fg: "#E5E5E4" },
         { img: m("d1-blur"), alt: "The lowercase venevo wordmark in white on black, the last letters still blurred" },
@@ -49,7 +49,7 @@ export const VENEVO = {
           { img: m("d1-stationery"), alt: "Black and grey business cards, a lanyard badge and a poster of blurred white dots", cap: "Cards, a badge and a poster of dots coming into focus" },
           { img: m("d1-app"), alt: "Three phone screens: a member card with a QR code, Today News, and a list of listings with prices" , cap: "App screens: a member card, the news, the listings" },
           { img: m("d1-site-hero"), alt: "A light grey homepage with the orbiting logo and the headline Transformative Ventures", cap: "Transformative Ventures, on the homepage" },
-          { img: m("d1-site-story"), alt: "Website cards: Our Story, Start Investing, a +400 monthly users tile and a market chart", cap: "Our Story, Start Investing, and a chart of the venture market" },
+          { img: m("d1-site-story"), alt: "Digital experience cards: Our Story, Start Investing, a +400 monthly users tile and a market chart", cap: "Our Story, Start Investing, and a chart of the venture market" },
           { img: m("d1-site-invest"), alt: "Glass cards over a photo: a 20K funding target, a 2025 market share forecast and a Buy Now button", cap: "Glass cards for funding targets and forecasts" }
         ] }
       ]
@@ -98,11 +98,11 @@ export const VENEVO = {
     },
     {
       pillar: "product",
-      pills: ["The", "website"],
-      text: "A dark homepage with a big headline and a star that never sits still. The menu opens on invest, how it works, listings and about us. The landing page speaks to creators and to investors in turn, then goes through security, the minimum investment and liquidity, and ends in the marketplace.",
-      deliverables: ["Landing page", "Homepage", "Mobile", "Marketplace"],
+      pills: ["Digital", "experience"],
+      text: "A dark homepage with a big headline and a star that never sits still. The menu opens on invest, how it works, listings and about us. The page speaks to creators and to investors in turn, then goes through security, the minimum investment and liquidity, and ends in the marketplace.",
+      deliverables: ["One-page digital experience", "Homepage", "Mobile", "Marketplace"],
       media: [
-        { site: { label: "Venevo landing page", d: { img: m("landing-scroll"), scroll: true, alt: "The Venevo landing page, scrolling: for creators, for investors, security, liquidity and the marketplace" } } },
+        { site: { label: "Venevo", d: { img: m("landing-scroll"), scroll: true, alt: "The Venevo page, scrolling: for creators, for investors, security, liquidity and the marketplace" } } },
         { img: m("d2-devices-anim"), alt: "The Venevo homepage on desktop and mobile, the purple star turning behind the headline", cap: "Desktop and mobile, the star turning behind the headline" },
         { img: m("macbook"), alt: "A laptop on a dark desk showing the Venevo marketplace table", cap: "The marketplace, on a laptop" },
         { img: m("d2-universe"), alt: "Phone and desktop screens in black and purple next to a grid of social posts", cap: "Phone, desktop and the social grid, side by side" }

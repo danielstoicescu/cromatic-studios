@@ -9,10 +9,10 @@ export const PAGES128 = [
     slug: "esd",
     name: "ESD",
     tagline: "The largest electronics service network in Romania, finally speaking for itself.",
-    desc: "ESD: positioning strategy, rebranding and website for the largest electronics service network in Romania. Brand strategy, logo, brandbook, extended graphics, fleet, merch and esdrom.ro. By Cromatic Studios, Bucharest.",
+    desc: "ESD: positioning strategy, rebranding and a digital experience for the largest electronics service network in Romania. Brand strategy, logo, brandbook, extended graphics, fleet, merch and esdrom.ro. By Cromatic Studios, Bucharest.",
     title: "For us, you are number 1.",
     accent: { bg: "#E30613", fg: "#ffffff", ink: "#b3000f" },
-    info: ["Electronics service, repairs, B2B", "Bucharest", "Positioning strategy, rebranding, brandbook, website UI and UX, social media"],
+    info: ["Electronics service, repairs, B2B", "Bucharest", "Positioning strategy, rebranding, brandbook, digital experience UI and UX, social media"],
     cover: { img: m("esd/van-top") },
     og: m("esd/van-top"),
     hero: { img: m("esd/book-cover"), alt: "The ESD logo at the end of three long red stripes, on black" },
@@ -55,11 +55,11 @@ export const PAGES128 = [
       },
       {
         pillar: "product",
-        text: "Once the two pillars were in place, the online presence followed: a website built on the same red, the same stripes and the same promise, “Pentru noi tu ești numărul 1”, plus a fresh social media communication strategy.",
-        deliverables: ["Website UI", "Website UX", "Social media strategy", "Social media implementation"],
+        text: "Once the two pillars were in place, the online presence followed: a digital experience built on the same red, the same stripes and the same promise, “Pentru noi tu ești numărul 1”, plus a fresh social media communication strategy.",
+        deliverables: ["Digital experience UI", "Digital experience UX", "Social media strategy", "Social media implementation"],
         media: [
-          { site: { label: "esdrom.ro", href: "https://esdrom.ro/", d: { img: m("esd/site-scroll"), scroll: true, alt: "The esdrom.ro homepage, scrolling" }, m: { img: m("esd/site-scroll-phone"), scroll: true, alt: "The esdrom.ro homepage on a phone, scrolling" } }, head: ["The", "website"], cap: "esdrom.ro: one-hour and one-day service, repair tracking, cost estimates and B2B display." },
-          { img: m("esd/phone"), alt: "The ESD website on a phone", cap: "The site on the phone" }
+          { site: { label: "esdrom.ro", href: "https://esdrom.ro/", d: { img: m("esd/site-scroll"), scroll: true, alt: "The esdrom.ro homepage, scrolling" }, m: { img: m("esd/site-scroll-phone"), scroll: true, alt: "The esdrom.ro homepage on a phone, scrolling" } }, head: ["Digital", "experience"], cap: "esdrom.ro: one-hour and one-day service, repair tracking, cost estimates and B2B display." },
+          { img: m("esd/phone"), alt: "The ESD digital experience on a phone", cap: "The digital experience on the phone" }
         ]
       }
     ],
@@ -75,10 +75,10 @@ export const PAGES128 = [
     slug: "techventures-bank",
     name: "Techventures Bank",
     tagline: "The first entrepreneurial bank in Romania, refreshed for a limitless mindset.",
-    desc: "TechVentures Bank: positioning strategy, rebranding, brandbook and website UI and UX for the first entrepreneurial bank in Romania. By Cromatic Studios, Bucharest.",
+    desc: "TechVentures Bank: positioning strategy, rebranding, brandbook and digital experience UI and UX for the first entrepreneurial bank in Romania. By Cromatic Studios, Bucharest.",
     title: "Part of your venture.",
     accent: { bg: "#1D2A42", fg: "#ffffff", ink: "#1D2A42" },
-    info: ["Banking, entrepreneurs", "2020", "Positioning strategy, rebranding, brandbook, website UI and UX"],
+    info: ["Banking, entrepreneurs", "2020", "Positioning strategy, rebranding, brandbook, digital experience UI and UX"],
     cover: { img: m("techventures-bank/storefront") },
     og: m("techventures-bank/storefront"),
     hero: { img: m("techventures-bank/mountain"), alt: "The TechVentures Bank wings above a snow-capped volcano" },
@@ -126,17 +126,17 @@ export const PAGES128 = [
       },
       {
         pillar: "product",
-        text: "Using both nature and architecture, we designed a website that inspires and takes a human approach to banking: account packages and savings shown through the same landscapes.",
-        deliverables: ["Website UI", "Website UX"],
+        text: "Using both nature and architecture, we designed a digital experience that inspires and takes a human approach to banking: account packages and savings shown through the same landscapes.",
+        deliverables: ["Digital experience UI", "Digital experience UX"],
         media: [
-          { img: m("techventures-bank/web-hero"), alt: "Website hero: a diver, Part of your venture", cap: "The homepage" },
-          { row: [{ img: m("techventures-bank/web-savings"), alt: "Website: savings products as landscape cards" }, { img: m("techventures-bank/web-accounts"), alt: "Website: current account packages" }] },
-          { img: m("techventures-bank/web-dream"), alt: "Website: a car in motion, follow your dream" }
+          { img: m("techventures-bank/web-hero"), alt: "Digital experience hero: a diver, Part of your venture", cap: "The homepage" },
+          { row: [{ img: m("techventures-bank/web-savings"), alt: "Digital experience: savings products as landscape cards" }, { img: m("techventures-bank/web-accounts"), alt: "Digital experience: current account packages" }] },
+          { img: m("techventures-bank/web-dream"), alt: "Digital experience: a car in motion, follow your dream" }
         ]
       }
     ],
     result: {
-      text: "A bank for entrepreneurs with a brand that says limitless and still feels safe: wings in metal, landscapes in navy, and a website that talks to people, not accounts."
+      text: "A bank for entrepreneurs with a brand that says limitless and still feels safe: wings in metal, landscapes in navy, and a digital experience that talks to people, not accounts."
     },
     related: ["esd", "longshield", "investimental"]
   },
@@ -146,10 +146,10 @@ export const PAGES128 = [
     slug: "longshield",
     name: "Longshield",
     tagline: "Long-term investments, under a shield built on the golden ratio.",
-    desc: "Longshield Investment Group: brand strategy, logo, brandbook, stationery, roll-ups and website for an investment group. By Cromatic Studios, Bucharest.",
+    desc: "Longshield Investment Group: brand strategy, logo, brandbook, stationery, roll-ups and a digital experience for an investment group. By Cromatic Studios, Bucharest.",
     title: "Long-term investments.",
     accent: { bg: "#253322", fg: "#E7B43C", ink: "#253322" },
-    info: ["Investments, financial services", "2023", "Brand strategy, logo, brandbook, stationery, print, website UI"],
+    info: ["Investments, financial services", "2023", "Brand strategy, logo, brandbook, stationery, print, digital experience UI"],
     cover: { img: m("longshield/desktop") },
     og: m("longshield/desktop"),
     hero: { img: m("longshield/phoenix"), alt: "A golden bird in flight, cut from gold leaf" },
@@ -190,11 +190,11 @@ export const PAGES128 = [
       },
       {
         pillar: "product",
-        text: "The website opens on “Investiții pe termen lung!” and the gold bird, with the share price and trading history one scroll away. On mobile, information comes in shield-shaped sections.",
-        deliverables: ["Website UI", "Mobile web design", "Social media"],
+        text: "The digital experience opens on “Investiții pe termen lung!” and the gold bird, with the share price and trading history one scroll away. On mobile, information comes in shield-shaped sections.",
+        deliverables: ["Digital experience UI", "Mobile design", "Social media"],
         media: [
-          { img: m("longshield/desktop"), alt: "The Longshield website on a desktop", cap: "Desktop" },
-          { row: [{ img: m("longshield/phone"), alt: "The website on a phone, held in hand" }, { img: m("longshield/tablet"), alt: "Share price page on a foldable" }, { img: m("longshield/web"), alt: "The full homepage" }] }
+          { img: m("longshield/desktop"), alt: "The Longshield digital experience on a desktop", cap: "Desktop" },
+          { row: [{ img: m("longshield/phone"), alt: "The digital experience on a phone, held in hand" }, { img: m("longshield/tablet"), alt: "Share price page on a foldable" }, { img: m("longshield/web"), alt: "The full homepage" }] }
         ]
       }
     ],
@@ -209,13 +209,13 @@ export const PAGES128 = [
     slug: "infinity-capital",
     name: "Infinity Capital",
     tagline: "Financial investments for visionary clients, in grey, yellow and a lot of growth.",
-    desc: "Infinity Capital Investments: visual identity, brand canvas, stationery, roll-ups, app and website for an investment company from Craiova. By Cromatic Studios.",
+    desc: "Infinity Capital Investments: visual identity, brand canvas, stationery, roll-ups and two digital experiences, an app and a news hub, for an investment company from Craiova. By Cromatic Studios.",
     title: "Investing in your vision.",
     accent: { bg: "#FFC20E", fg: "#111111", ink: "#8a6a00" },
-    info: ["Investments, financial services", "Craiova, 2023", "Visual identity, brand canvas, stationery, print, app UI, website UI"],
+    info: ["Investments, financial services", "Craiova, 2023", "Visual identity, brand canvas, stationery, print, app UI, digital experience UI"],
     cover: { img: m("infinity-capital/web") },
     og: m("infinity-capital/web"),
-    hero: { img: m("infinity-capital/web"), alt: "The Infinity Capital website on a laptop, with the fi mark behind" },
+    hero: { img: m("infinity-capital/web"), alt: "The Infinity Capital digital experience on a laptop, with the fi mark behind" },
     problem: {
       h: "Investments with a long view",
       p: [
@@ -241,8 +241,8 @@ export const PAGES128 = [
       },
       {
         pillar: "product",
-        text: "Report covers by category, an app that shows attractive long-term investments, roll-ups that say “Oferim investiții financiare pentru viziunea ta”, and a website for news and analysis.",
-        deliverables: ["App UI", "Website UI", "Roll-ups", "Report templates"],
+        text: "Report covers by category, an app that shows attractive long-term investments, roll-ups that say “Oferim investiții financiare pentru viziunea ta”, and a digital experience for news and analysis.",
+        deliverables: ["App UI", "Digital experience UI", "Roll-ups", "Report templates"],
         media: [
           { img: m("infinity-capital/digital"), alt: "Report covers and the Infinity app on a phone", cap: "Reports and the app" },
           { row: [{ img: m("infinity-capital/rollups"), alt: "Infinity roll-ups" }, { img: m("infinity-capital/portrait"), alt: "Portrait with the fi pin and a QR code" }] }
@@ -250,7 +250,7 @@ export const PAGES128 = [
       }
     ],
     result: {
-      text: "An identity that makes a serious investment company feel modern and bright, built and presented as one system, from a lapel pin to a website."
+      text: "An identity that makes a serious investment company feel modern and bright, built and presented as one system, from a lapel pin to a digital experience."
     },
     related: ["longshield", "techventures-bank", "investimental"]
   },
@@ -260,10 +260,10 @@ export const PAGES128 = [
     slug: "unchain-festival",
     name: "Unchain Festival",
     tagline: "The Davos of CEE fintech, inside a medieval fortress.",
-    desc: "Unchain Festival: brand strategy, archetype, customer profiles, visual identity and website direction for a fintech event at Oradea Fortress. By Cromatic Studios.",
+    desc: "Unchain Festival: brand strategy, archetype, customer profiles, visual identity and digital experience direction for a fintech event at Oradea Fortress. By Cromatic Studios.",
     title: "Unchain the Davos of CEE fintech.",
     accent: { bg: "#2A1238", fg: "#ffffff", ink: "#7B2CBF" },
-    info: ["Fintech event", "Oradea Fortress, 19–20 June 2024", "Brand strategy, customer profiles, visual identity, website UI"],
+    info: ["Fintech event", "Oradea Fortress, 19–20 June 2024", "Brand strategy, customer profiles, visual identity, digital experience UI"],
     cover: { img: m("unchain-festival/fortress") },
     og: m("unchain-festival/fortress"),
     hero: { img: m("unchain-festival/logo"), alt: "The UNCHAIN logo on dark purple, a red thread running through it" },
@@ -288,18 +288,18 @@ export const PAGES128 = [
         text: "We started from the core: an adventurous culture, clients who are creators of finance, a relaxed and confident voice. Then customer profiles drawn from real regulators, bankers, tech leaders and founders, and two creative directions, “Firul roșu” and “Unchained blocks”.",
         deliverables: ["Brand strategy", "Brand attributes", "Archetype", "Customer profiles", "Creative directions", "Logo"],
         media: [
-          { statement: "For two days, Oradea will be our fortress.", sub: "From the website copy.", bg: "#2A1238", fg: "#C77DFF" },
-          { img: m("unchain-festival/site-hero"), alt: "Website first fold: UNCHAIN, 19–20 June 2024, Oradea Fortress", cap: "The red thread enters the logo and becomes the tower" },
+          { statement: "For two days, Oradea will be our fortress.", sub: "From the festival's digital experience.", bg: "#2A1238", fg: "#C77DFF" },
+          { img: m("unchain-festival/site-hero"), alt: "Digital experience, first fold: UNCHAIN, 19–20 June 2024, Oradea Fortress", cap: "The red thread enters the logo and becomes the tower" },
           { row: [{ img: m("unchain-festival/blocks"), alt: "Building blocks: buttons, chain illustration, menus" }, { img: m("unchain-festival/statement"), alt: "For two days Oradea will be our fortress" }] }
         ]
       },
       {
         pillar: "product",
-        text: "The website, section by section: speakers framed by the thread, three gates to become an unchainer, a partner or a speaker, a fortress of blocks for the date, and the partners.",
-        deliverables: ["Website UI", "Website UX", "Design system"],
+        text: "The digital experience, section by section: speakers framed by the thread, three gates to become an unchainer, a partner or a speaker, a fortress of blocks for the date, and the partners.",
+        deliverables: ["Digital experience UI", "Digital experience UX", "Design system"],
         media: [
-          { img: m("unchain-festival/fortress"), alt: "Website: a fortress of blocks, 19–20 June 2024, Oradea Fortress", cap: "The second direction: unchained blocks" },
-          { row: [{ img: m("unchain-festival/speakers"), alt: "Website: speakers along the red thread" }, { img: m("unchain-festival/arches"), alt: "Website: three arched gates" }] },
+          { img: m("unchain-festival/fortress"), alt: "Digital experience: a fortress of blocks, 19–20 June 2024, Oradea Fortress", cap: "The second direction: unchained blocks" },
+          { row: [{ img: m("unchain-festival/speakers"), alt: "Digital experience: speakers along the red thread" }, { img: m("unchain-festival/arches"), alt: "Digital experience: three arched gates" }] },
           { row: [{ img: m("unchain-festival/become"), alt: "Become an unchainer, become a partner" }, { img: m("unchain-festival/sponsors"), alt: "Partners: Visa, Google Cloud, BCR" }] }
         ]
       }
@@ -315,10 +315,10 @@ export const PAGES128 = [
     slug: "patiline",
     name: "Patiline",
     tagline: "Artisan bread at scale, rebranded for HoReCa: always fresh, forever the same.",
-    desc: "Patiline Bakery: The Core 2.0 brand strategy, rebranding, sub-brand architecture, catalogue, fleet, packaging, expo stand and website for a B2B bakery. By Cromatic Studios.",
+    desc: "Patiline Bakery: The Core 2.0 brand strategy, rebranding, sub-brand architecture, catalogue, fleet, packaging, expo stand and a digital experience for a B2B bakery. By Cromatic Studios.",
     title: "Always fresh. Forever the same.",
     accent: { bg: "#EF3E46", fg: "#ffffff", ink: "#c8242c" },
-    info: ["Bakery, B2B, HoReCa", "2025", "Brand strategy, rebranding, brand architecture, catalogue, packaging, fleet, expo stand, website"],
+    info: ["Bakery, B2B, HoReCa", "2025", "Brand strategy, rebranding, brand architecture, catalogue, packaging, fleet, expo stand, digital experience"],
     cover: { img: m("patiline/van") },
     og: m("patiline/billboard"),
     hero: { img: m("patiline/billboard"), alt: "Always fresh. Forever the same. Patiline Bakery, with bread rolls and a croissant" },
@@ -350,12 +350,12 @@ export const PAGES128 = [
       },
       {
         pillar: "brand",
-        text: "The system at work: vans that arrive with “Am ajuns!”, shipping boxes, a catalogue for buns and brioche, a website that opens on “Your vision. Our bake-line.” and an expo stand you can see from across the hall.",
-        deliverables: ["Fleet livery", "Packaging", "Catalogue", "Website", "Expo stand", "Posters", "Banners"],
+        text: "The system at work: vans that arrive with “Am ajuns!”, shipping boxes, a catalogue for buns and brioche, a digital experience that opens on “Your vision. Our bake-line.” and an expo stand you can see from across the hall.",
+        deliverables: ["Fleet livery", "Packaging", "Catalogue", "Digital experience", "Expo stand", "Posters", "Banners"],
         media: [
           { img: m("patiline/van"), alt: "A Patiline van with “Am ajuns!” and a loyalty card", cap: "The fleet" },
           { row: [{ img: m("patiline/box"), alt: "Shipping box: always fresh, forever the same" }, { img: m("patiline/catalogue"), alt: "Catalogue spread: burger and hot dog buns" }] },
-          { img: m("patiline/website"), alt: "The Patiline website: Your vision. Our bake-line.", cap: "The website" },
+          { img: m("patiline/website"), alt: "The Patiline digital experience: Your vision. Our bake-line.", cap: "The digital experience" },
           { row: [{ img: m("patiline/stand"), alt: "The Patiline expo stand with visitors" }, { img: m("patiline/poster"), alt: "Poster: Order. Bake. Slice. Serve." }], cap: "The expo stand and its posters" }
         ]
       }

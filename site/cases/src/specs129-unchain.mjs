@@ -7,10 +7,10 @@ export const UNCHAIN = {
   slug: "unchain-festival",
   name: "Unchain Festival",
   tagline: "The summer festival for CEE fintech, inside a medieval fortress.",
-  desc: "Unchain Festival: brand strategy, visual identity and the unchainfestival.com website for the summer festival of CEE fintech at Oradea Fortress. Agenda, speakers, delegates, tickets, travel and partners, on desktop and phone. By Cromatic Studios.",
-  title: "A fortress for CEE fintech, built for the web.",
+  desc: "Unchain Festival: brand strategy, visual identity and the unchainfestival.com digital experience for the summer festival of CEE fintech at Oradea Fortress. Agenda, speakers, delegates, tickets, travel and partners, on desktop and phone. By Cromatic Studios.",
+  title: "A fortress for CEE fintech, built as a digital experience.",
   accent: { bg: "#0C001E", fg: "#ffffff", ink: "#7B2CBF" },
-  info: ["Fintech festival", "Oradea Fortress, Romania", "Brand strategy, visual identity, website UI and UX"],
+  info: ["Fintech festival", "Oradea Fortress, Romania", "Brand strategy, visual identity, digital experience UI and UX"],
   cover: { img: m("live-hero") },
   og: m("live-hero"),
   hero: { img: m("live-hero"), fixed: false, alt: "The unchainfestival.com first fold: The Summer Festival for CEE Fintech, 17–18 June 2026, Oradea Fortress, framed by neon fortress towers" },
@@ -18,24 +18,24 @@ export const UNCHAIN = {
     h: "Finance, unchained",
     p: [
       "Unchain brings <strong>regulators, bankers, tech companies, startups and investors</strong> to Oradea, near the border between Romania and Hungary, for two days on the grounds of a medieval fortress.",
-      "The festival needed a brand and a website that could do two jobs at once. Sell a serious, senior event to <strong>central banks, banks and fintechs</strong>. And make it feel like a festival: friendly, relaxed and a little magical.",
-      "The website carries most of the work. It has to explain the event, show the people on stage, sell passes, bring partners in and get delegates from 40+ countries to Oradea."
+      "The festival needed a brand and a digital experience that could do two jobs at once. Sell a serious, senior event to <strong>central banks, banks and fintechs</strong>. And make it feel like a festival: friendly, relaxed and a little magical.",
+      "The experience carries most of the work. It has to explain the event, show the people on stage, sell passes, bring partners in and get delegates from 40+ countries to Oradea."
     ],
     media: [{ row: [{ img: m("core"), alt: "Unchain's core: culture, clients, voice, feeling, impact, X factor" }, { img: m("archetype"), alt: "Unchain's archetype: creator and magician" }], cap: "From the strategy: the core and the archetype" }],
     quote: { text: "Unchain the Davos of CEE fintech!", cite: "Unchain's motto" }
   },
   solution: {
     h: "The red thread",
-    p: "One continuous line runs into the UNCHAIN logo and, as you scroll, builds a fortress. It never breaks. On the website the line draws neon towers around the first fold and banner frames around every heading, so each page reads as part of the same fortress.",
+    p: "One continuous line runs into the UNCHAIN logo and, as you scroll, builds a fortress. It never breaks. On screen, the line draws neon towers around the first fold and banner frames around every heading, so each page reads as part of the same fortress.",
     stat: "60 / 40",
     statText: "Creator and Magician, the archetype mix behind the brand"
   },
   chapters: [
     {
       pillar: "product",
-      pills: ["The", "website"],
+      pills: ["Digital", "experience"],
       text: "unchainfestival.com is the festival's front door. The homepage tells the whole story in one scroll: an aftermovie in a fortress frame, who comes, the topics, the speakers, the passes, the latest reports and the FAQ. A Tickets button and the menu stay pinned to the top on every page.",
-      deliverables: ["Website UI", "Website UX", "Design system", "Responsive layouts"],
+      deliverables: ["Digital experience UI", "Digital experience UX", "Design system", "Responsive layouts"],
       media: [
         { site: { label: "unchainfestival.com", href: "https://unchainfestival.com/", d: { img: m("site-scroll"), scroll: true, alt: "The unchainfestival.com homepage, scrolling" }, m: { img: m("site-scroll-phone"), scroll: true, alt: "The unchainfestival.com homepage on a phone, scrolling" } }, head: ["The", "homepage"], cap: "The homepage, desktop and phone: The Summer Festival for CEE Fintech, 17–18 June 2026." },
         { img: m("menu"), alt: "The open menu: Home, Festival, Agenda, Delegates, Startups, Travel, Partners, Blog, next to a photo of the fortress gate", cap: "The menu opens over a photo of the fortress gate. Eight pages, plus three ways in: business delegations, partners and speakers." },
@@ -56,7 +56,7 @@ export const UNCHAIN = {
     {
       pillar: "product",
       pills: ["Delegates", "& partners"],
-      text: "The site shows the room before you book it: 900+ business delegates, 500+ companies, 80% from fintech and financial services, 65% CEOs, founders and upper management. Visa leads the partner wall, followed by banking and gold partners, then sponsors, supporters and country pavilions.",
+      text: "The experience shows the room before you book it: 900+ business delegates, 500+ companies, 80% from fintech and financial services, 65% CEOs, founders and upper management. Visa leads the partner wall, followed by banking and gold partners, then sponsors, supporters and country pavilions.",
       deliverables: ["Stats modules", "Delegate breakdown", "Partner tiers", "Partner cards"],
       media: [
         { img: m("company"), alt: "In Good Company: presented by Visa, banking partners Raiffeisen Bank, BRD and Banca Transilvania, gold partners Leanpay, Monri and Payten, then the delegate numbers", cap: "In Good Company: the partners and the numbers, in one block." },
@@ -85,11 +85,11 @@ export const UNCHAIN = {
     },
     {
       pillar: "brand",
-      text: "Behind the website sits the brand. We started from the core: an adventurous culture, clients who are creators of finance, a relaxed and confident voice. Then customer profiles drawn from real regulators, bankers, tech leaders and founders, and two creative directions, “Firul roșu” and “Unchained blocks”. The thread and the blocks became the logo, the fortress and the parts the website is built from.",
+      text: "Behind it all sits the brand. We started from the core: an adventurous culture, clients who are creators of finance, a relaxed and confident voice. Then customer profiles drawn from real regulators, bankers, tech leaders and founders, and two creative directions, “Firul roșu” and “Unchained blocks”. The thread and the blocks became the logo, the fortress and the parts the digital experience is built from.",
       deliverables: ["Brand strategy", "Brand attributes", "Archetype", "Customer profiles", "Creative directions", "Logo"],
       media: [
         { field: "#2A1238", fg: "#ffffff", items: [{ img: m("logo"), alt: "The UNCHAIN logo on dark purple, a red thread running through it" }], cap: "The logo: a thread that runs through the word" },
-        { statement: "For two days, Oradea will be our fortress.", sub: "From the website copy.", bg: "#2A1238", fg: "#C77DFF" },
+        { statement: "For two days, Oradea will be our fortress.", sub: "From the festival's digital experience.", bg: "#2A1238", fg: "#C77DFF" },
         { rail: ["The", "first", "designs"], items: [
           { img: m("site-hero"), alt: "First design: UNCHAIN, Oradea Fortress, the red thread entering the logo" },
           { img: m("fortress"), alt: "First design: a fortress of blocks, Oradea Fortress" },
@@ -102,7 +102,7 @@ export const UNCHAIN = {
     }
   ],
   result: {
-    text: "A fintech event with a brand as unexpected as its venue, and a website that does the selling: the programme, the people, the passes and the way to Oradea, on every screen.",
+    text: "A fintech event with a brand as unexpected as its venue, and a digital experience that does the selling: the programme, the people, the passes and the way to Oradea, on every screen.",
     media: [
       { statement: "900+ business delegates. 500+ companies. 40+ countries.", sub: "The numbers the homepage shows for Unchain, the summer festival for CEE fintech.", bg: "#A115FA", fg: "#ffffff" }
     ]

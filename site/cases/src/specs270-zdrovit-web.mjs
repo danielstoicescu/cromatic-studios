@@ -18,7 +18,7 @@ const m = (p) => "m:" + p;
 // the helpers: the mockup names are the ones in brands/<slug>.json
 const shot = (slug, name, alt, cap) => ({ img: m(`${slug}/${name}`), alt, ...(cap ? { cap } : {}) });
 // the page's own scrolling device frames (gen.mjs "site" block): the desktop and phone captures, resized
-const siteBlock = (slug, label, { alt, altPhone, head = ["The", "landing page"], cap } = {}) => ({
+const siteBlock = (slug, label, { alt, altPhone, head = ["Digital", "experience"], cap } = {}) => ({
   site: {
     label, // (no href: Daniel, 21 Oct, the Zdrovit pages do not link out to the brands' sites)
     d: { img: m(`${slug}/site-scroll`), scroll: true, alt: alt || `The ${label} page, scrolling` },
@@ -52,11 +52,11 @@ const spotChapter = (slug) => {
 export const ASPASIA = {
   slug: "aspasia",
   name: "Aspasia",
-  tagline: "A one-page product site for Aspasia Collagen Beauty, a collagen supplement in 25 ml vials.",
-  desc: "Aspasia Collagen Beauty: aspasiabeauty.ro, the one-page product site, on desktop and phone, for a drinkable collagen supplement in the Zdrovit portfolio. By Cromatic Studios, Bucharest.",
+  tagline: "A one-page digital experience for Aspasia Collagen Beauty, a collagen supplement in 25 ml vials.",
+  desc: "Aspasia Collagen Beauty: aspasiabeauty.ro, the one-page digital experience, on desktop and phone, for a drinkable collagen supplement in the Zdrovit portfolio. By Cromatic Studios, Bucharest.",
   title: "Collagen you drink.",
   accent: { bg: "#7FD1DA", fg: "#0f3b40", ink: "#1c8f9c" },
-  info: ["Collagen supplement, Aspasia Collagen Beauty", "Romania · Zdrovit portfolio", "Landing page, desktop and mobile"],
+  info: ["Collagen supplement, Aspasia Collagen Beauty", "Romania · Zdrovit portfolio", "One-page digital experience, desktop and mobile"],
   cover: { img: m("aspasia/hero") },
   og: m("aspasia/hero"),
   hero: { img: m("aspasia/hero"), alt: "aspasiabeauty.ro in a browser window and on a phone: the Aspasia Collagen Beauty box, a vial and a woman's face, the line Creat special pentru o piele strălucitoare și sănătoasă din interior and a brown Comandă acum band" },
@@ -79,7 +79,7 @@ export const ASPASIA = {
       pillar: "product",
       pills: ["One", "page"],
       text: "The menu runs Colagen, ASPASIA®, Întrebări frecvente, Studii, Blog, Comandă, Contact, and each item drops you at its section. The hero sets the box, a vial and a face side by side under one line, “Creat special pentru o piele strălucitoare și sănătoasă din interior”, with a free delivery badge and a brown “Comandă acum” band. Below come the reasons, the product, the formula, the questions, the studies and the blog. The order block closes the page, above the Zdrovit address.",
-      deliverables: ["Landing page", "UX/UI design", "Desktop and mobile", "Navigation", "FAQ"],
+      deliverables: ["One-page digital experience", "UX/UI design", "Desktop and mobile", "Navigation", "FAQ"],
       media: [
         siteBlock("aspasia", "aspasiabeauty.ro", { cap: "aspasiabeauty.ro from the first screen to the footer, on desktop and phone." }),
         {
@@ -96,7 +96,7 @@ export const ASPASIA = {
     {
       pillar: "product",
       pills: ["The", "vial"],
-      text: "The product story, the way the site tells it. “De ce colagen?” opens with two rings, 30% and 70%, and a table of how much collagen the body loses with age. Then the box: 28 vials of drinkable solution, ready to take, and a note that this collagen is drunk, not spread on the skin. The formula gets a band of its own: the six ingredients in one line, an icon and a sentence for each, and a table of what one 25 ml vial holds, from 2500 mg of hydrolysed collagen peptides to 10 mg of zinc.",
+      text: "The product story, the way the digital experience tells it. “De ce colagen?” opens with two rings, 30% and 70%, and a table of how much collagen the body loses with age. Then the box: 28 vials of drinkable solution, ready to take, and a note that this collagen is drunk, not spread on the skin. The formula gets a band of its own: the six ingredients in one line, an icon and a sentence for each, and a table of what one 25 ml vial holds, from 2500 mg of hydrolysed collagen peptides to 10 mg of zinc.",
       deliverables: ["Product story", "Ingredient band", "Ingredients table", "Usage"],
       media: [
         shot("aspasia", "why", "De ce colagen?: two rings marked 30% and 70%, a face in a turquoise circle, a table of collagen loss by age and a brown band of text", "“De ce colagen?”: the reasons, in rings, a table and a brown band"),
@@ -141,7 +141,7 @@ const web = (o) => {
     chapters: [
       {
         pillar: "product", pills: ["One", "page"], text: o.page.text,
-        deliverables: o.page.deliverables || ["Landing page", "UX/UI design", "Desktop and mobile", "Navigation"],
+        deliverables: o.page.deliverables || ["One-page digital experience", "UX/UI design", "Desktop and mobile", "Navigation"],
         media: [siteBlock(s, o.label, { cap: `${o.label}, top to bottom, on desktop and phone.` }), ...(o.page.shots || []).map(sh)]
       },
       { pillar: "product", pills: o.story.pills, text: o.story.text, deliverables: o.story.deliverables, media: o.story.media.map(sh) },
@@ -159,33 +159,33 @@ const web = (o) => {
 export const BONILASH = web({
   slug: "bonilash", name: "Bonilash", label: "bonilash.ro",
   title: "Lashes, close up.",
-  tagline: "The product site for Bonilash, a lash serum and a brow serum: a pink home page, a page for each serum and a blog.",
-  desc: "Bonilash: bonilash.ro, the product site for a lash serum and a brow serum in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
+  tagline: "The digital experience for Bonilash, a lash serum and a brow serum: a pink home page, a page for each serum and a blog.",
+  desc: "Bonilash: bonilash.ro, the digital experience for a lash serum and a brow serum in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
   accent: { bg: "#F2D3DC", fg: "#4a1c2c", ink: "#a4506b" },
-  info: ["Lash and brow serums, Bonilash", "Romania · Zdrovit portfolio", "Product website, desktop and mobile"],
+  info: ["Lash and brow serums, Bonilash", "Romania · Zdrovit portfolio", "Digital experience, desktop and mobile"],
   heroAlt: "bonilash.ro in a browser window and on a phone: a woman holding the lash serum, beside the line Seruri gene și sprâncene - Inovație pentru regenerare vizibilă",
   problem: {
     h: "Two serums, one slim tube each",
     p: [
       "Bonilash makes two serums, one for lashes and one for brows. Each comes in a slim tube with a fine applicator.",
-      "Both go on in the evening, on clean skin, and the site is plain about time: the first results take weeks. It puts that next to the products, the reviews and the safety advice.",
+      "Both go on in the evening, on clean skin, and the digital experience is plain about time: the first results take weeks. It puts that next to the products, the reviews and the safety advice.",
       "bonilash.ro has a home page, a page for each serum and a blog, all reached from the menu."
     ]
   },
   solution: {
     h: "Pink, white and the product up close",
-    p: "The site takes its colours from the packs: soft pink fields, a lot of white and a deep rose for headings and buttons. The serums lie flat on pink, and the hero slides through portraits of a woman with the tube in her hand, each with the line “Gene cu până la 25% mai lungi”.",
+    p: "The digital experience takes its colours from the packs: soft pink fields, a lot of white and a deep rose for headings and buttons. The serums lie flat on pink, and the hero slides through portraits of a woman with the tube in her hand, each with the line “Gene cu până la 25% mai lungi”.",
     stat: "2",
     statText: "serums, one for lashes and one for brows, each with its own page"
   },
   page: {
     text: "The menu runs Acasă, Produse, Blog, Contact, with Bonilash® gene and Bonilash® sprâncene under Produse and a Comandă button at the end. The home page opens with the name, the line “Seruri gene și sprâncene - Inovație pentru regenerare vizibilă” and the portrait slider. Then come the two serums, the specialist articles, the reviews, an Instagram strip, the safety tips and the questions.",
-    deliverables: ["Product website", "UX/UI design", "Desktop and mobile", "Product pages", "Blog"],
+    deliverables: ["Digital experience", "UX/UI design", "Desktop and mobile", "Product pages", "Blog"],
     shots: [["reviews", "Articole de specialitate with a close-up of an eye, and Recenzii Bonilash®: a slider of customer reviews", "The articles, then the reviews"]]
   },
   story: {
     pills: ["Two", "serums"],
-    text: "Each serum gets a pink card with a product shot, a short promise in the site's words and two buttons, Comandă and Vezi detalii produs. The lash serum leads with “până la 25% mai lungi”, the brow serum with results “după doar 12 săptămâni de utilizare”. Further down, a strip of product photos opens the safety tips, listed one by one: keep it out of the eye, not on the lower lashes, only on clean skin, and no results overnight.",
+    text: "Each serum gets a pink card with a product shot, a short promise in the brand's words and two buttons, Comandă and Vezi detalii produs. The lash serum leads with “până la 25% mai lungi”, the brow serum with results “după doar 12 săptămâni de utilizare”. Further down, a strip of product photos opens the safety tips, listed one by one: keep it out of the eye, not on the lower lashes, only on clean skin, and no results overnight.",
     deliverables: ["Product cards", "Safety tips", "Reviews"],
     media: [
       ["products", "The two serums: three silver tubes on pink beside the lash serum's name, three gold tubes on pink beside the brow serum's", "The lash serum and the brow serum, each on its pink card"],
@@ -202,23 +202,23 @@ export const BONILASH = web({
     ],
     cap: "The first screen, the two serums and the safety tips, at 390 px wide"
   },
-  result: "Two serums, one pink site: the products, the reviews and the safety tips, in the colours of the pack.",
+  result: "Two serums, one pink digital experience: the products, the reviews and the safety tips, in the colours of the pack.",
   related: ["aspasia", "parasoftin", "lacium"]
 });
 
 export const GLUCOPIL = web({
   slug: "glucopil", name: "Glucopil", label: "glucopil.ro",
   title: "Blood sugar, explained.",
-  tagline: "The product site for Glucopil, a blood sugar supplement: high and low blood sugar explained before the box appears.",
-  desc: "Glucopil: glucopil.ro, the one-page product site for a blood sugar supplement in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
+  tagline: "The digital experience for Glucopil, a blood sugar supplement: high and low blood sugar explained before the box appears.",
+  desc: "Glucopil: glucopil.ro, the one-page digital experience for a blood sugar supplement in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
   accent: { bg: "#A9C9DD", fg: "#0d2f5c", ink: "#1f6aa5" },
-  info: ["Blood sugar supplement, Glucopil", "Romania · Zdrovit portfolio", "Landing page, desktop and mobile"],
+  info: ["Blood sugar supplement, Glucopil", "Romania · Zdrovit portfolio", "One-page digital experience, desktop and mobile"],
   heroAlt: "glucopil.ro in a browser window and on a phone: an older woman and a younger one sharing cake, beside the line Soluția avansată în menținerea optimă a nivelului de glicemie",
   problem: {
     h: "A number most people never see",
     p: [
       "Glucopil is a food supplement from Zdrovit for keeping blood sugar within normal limits. It comes as tablets, one taken twice a day.",
-      "Blood sugar is easy to ignore until it runs too high or too low. The site starts there: what glicemia is, and what each extreme feels like.",
+      "Blood sugar is easy to ignore until it runs too high or too low. The digital experience starts there: what glicemia is, and what each extreme feels like.",
       "Only then does it show the box, the plants inside and how to take it."
     ]
   },
@@ -261,16 +261,16 @@ export const GLUCOPIL = web({
 export const GRIPOVIT = web({
   slug: "gripovit", name: "Gripovit", label: "gripovit.ro",
   title: "Cold or flu?",
-  tagline: "The product site for Gripovit, a range of cold and flu sachets: how to tell the two apart, then the box for each.",
-  desc: "Gripovit: gripovit.ro, the one-page product site for a range of cold and flu sachets in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
+  tagline: "The digital experience for Gripovit, a range of cold and flu sachets: how to tell the two apart, then the box for each.",
+  desc: "Gripovit: gripovit.ro, the one-page digital experience for a range of cold and flu sachets in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
   accent: { bg: "#6E5BC6", fg: "#ffffff", ink: "#4b39a8" },
-  info: ["Cold and flu sachets, Gripovit", "Romania · Zdrovit portfolio", "Landing page, desktop and mobile"],
+  info: ["Cold and flu sachets, Gripovit", "Romania · Zdrovit portfolio", "One-page digital experience, desktop and mobile"],
   heroAlt: "gripovit.ro in a browser window and on a phone: a laughing family and the Gripovit MAX C boxes on the desktop, a mother and daughter on the phone, under the line Susține organismul în stările de răceală și gripă",
   problem: {
     h: "Two illnesses that look alike",
     p: [
       "Gripovit is a range of sachets from Zdrovit for colds and flu: Gripovit® MAX C, MAX C Hot Lemon, MAX C Ghimbir și miere, and Gripovit® JUNIOR for children.",
-      "A cold and the flu share many symptoms. The site opens with the difference: how each one starts, how long it lasts and what causes it.",
+      "A cold and the flu share many symptoms. The digital experience opens with the difference: how each one starts, how long it lasts and what causes it.",
       "Advice comes next, then the boxes."
     ]
   },
@@ -311,16 +311,16 @@ export const GRIPOVIT = web({
 export const LACIUM = web({
   slug: "lacium", name: "Lacium", label: "lacium.ro",
   title: "Nine strains, one capsule.",
-  tagline: "The product site for Lacium, a probiotic: five advantages, nine strains round a drawn gut, and good bacteria explained.",
-  desc: "Lacium: lacium.ro, the one-page product site for a probiotic in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
+  tagline: "The digital experience for Lacium, a probiotic: five advantages, nine strains round a drawn gut, and good bacteria explained.",
+  desc: "Lacium: lacium.ro, the one-page digital experience for a probiotic in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
   accent: { bg: "#BFE3F7", fg: "#173a7a", ink: "#d9661a" },
-  info: ["Probiotic, Lacium", "Romania · Zdrovit portfolio", "Landing page, desktop and mobile"],
+  info: ["Probiotic, Lacium", "Romania · Zdrovit portfolio", "One-page digital experience, desktop and mobile"],
   heroAlt: "lacium.ro in a browser window and on a phone: the orange Lacium box on a field of blue bacteria, with five claims in white tags",
   problem: {
     h: "Probiotics are not all the same",
     p: [
       "Lacium is a probiotic from Zdrovit, one capsule a day, with Lacium Junior for children.",
-      "The site starts from its own argument: the number of good bacteria and the number of strains matter. Lacium has <strong>9 strains</strong> of live cultures, plus inulin.",
+      "The digital experience starts from its own argument: the number of good bacteria and the number of strains matter. Lacium has <strong>9 strains</strong> of live cultures, plus inulin.",
       "The page makes those numbers easy to follow for someone who has never heard of a strain."
     ]
   },
@@ -361,16 +361,16 @@ export const LACIUM = web({
 export const OPTISOMN = web({
   slug: "optisomn", name: "Optisomn", label: "optisomn.ro",
   title: "Goodnight, in navy.",
-  tagline: "The product site for Optisomn, a range of sleep supplements: a night sky, the rules of a good night and four products.",
-  desc: "Optisomn: optisomn.ro, the one-page product site for a range of sleep supplements in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
+  tagline: "The digital experience for Optisomn, a range of sleep supplements: a night sky, the rules of a good night and four products.",
+  desc: "Optisomn: optisomn.ro, the one-page digital experience for a range of sleep supplements in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
   accent: { bg: "#14215e", fg: "#ffffff", ink: "#3a6fd8" },
-  info: ["Sleep supplements, Optisomn", "Romania · Zdrovit portfolio", "Landing page, desktop and mobile"],
+  info: ["Sleep supplements, Optisomn", "Romania · Zdrovit portfolio", "One-page digital experience, desktop and mobile"],
   heroAlt: "optisomn.ro in a browser window and on a phone: the Optisomn range among clouds in a night sky, and Noapte Bună! in pale yellow",
   problem: {
     h: "Sleep, on a page",
     p: [
       "Optisomn is a range of sleep supplements from Zdrovit, built round melatonin: Optisomn tablets, Optisomn vise plăcute, cherry-flavoured jellies and a spray.",
-      "Each product has its own dose and its own plant extracts. The site keeps them apart and keeps the page quiet, the way the subject asks for.",
+      "Each product has its own dose and its own plant extracts. The digital experience keeps them apart and keeps the page quiet, the way the subject asks for.",
       "It starts with sleep itself: why it matters, what insomnia does, and a few rules for a better night."
     ]
   },
@@ -411,16 +411,16 @@ export const OPTISOMN = web({
 export const PARASOFTIN = web({
   slug: "parasoftin", name: "Parasoftin", label: "parasoftin.ro",
   title: "One range, one colour per product.",
-  tagline: "The product site for Parasoftin, a foot care range: four products, each with a colour of its own.",
-  desc: "Parasoftin: parasoftin.ro, the one-page product site for a foot care range in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
+  tagline: "The digital experience for Parasoftin, a foot care range: four products, each with a colour of its own.",
+  desc: "Parasoftin: parasoftin.ro, the one-page digital experience for a foot care range in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
   accent: { bg: "#D6B8E6", fg: "#33195f", ink: "#5b2d9a" },
-  info: ["Foot care, Parasoftin", "Romania · Zdrovit portfolio", "Landing page, desktop and mobile"],
+  info: ["Foot care, Parasoftin", "Romania · Zdrovit portfolio", "One-page digital experience, desktop and mobile"],
   heroAlt: "parasoftin.ro in a browser window and on a phone: four Parasoftin packs fanned out beside bare feet on lilac, and the line Gama completă pentru îngrijirea corectă a picioarelor!",
   problem: {
     h: "Four products, one shelf",
     p: [
       "Parasoftin is a foot care range from Zdrovit: exfoliating socks, a regenerating mask, a hydrating mask and Parasoftin® Silk, a heel cream.",
-      "On a shelf the packs sit close together. The site gives each one its own space: what it does, who it is for and a button to order.",
+      "On a shelf the packs sit close together. The digital experience gives each one its own space: what it does, who it is for and a button to order.",
       "Then it talks about feet: ingrown nails, corns, cracks and calluses, and a list of tips."
     ]
   },
@@ -461,16 +461,16 @@ export const PARASOFTIN = web({
 export const PERIFERISAN = web({
   slug: "periferisan", name: "Periferisan", label: "periferisan.ro",
   title: "Nerves, mapped.",
-  tagline: "The product site for Periferisan, a range for the peripheral nervous system: the nerves explained, then two supplements and a gel.",
-  desc: "Periferisan: periferisan.ro, the product site for a range for the peripheral nervous system in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
+  tagline: "The digital experience for Periferisan, a range for the peripheral nervous system: the nerves explained, then two supplements and a gel.",
+  desc: "Periferisan: periferisan.ro, the digital experience for a range for the peripheral nervous system in the Zdrovit portfolio, on desktop and phone. By Cromatic Studios, Bucharest.",
   accent: { bg: "#3FA2DC", fg: "#ffffff", ink: "#1b5fa0" },
-  info: ["Peripheral nervous system support, Periferisan", "Romania · Zdrovit portfolio", "Landing page, desktop and mobile"],
+  info: ["Peripheral nervous system support, Periferisan", "Romania · Zdrovit portfolio", "One-page digital experience, desktop and mobile"],
   heroAlt: "periferisan.ro in a browser window and on a phone: the Periferisan GLYCO plus box and three round photos marked Dureri, Amorțeală and Furnicături",
   problem: {
     h: "A system most people can't name",
     p: [
       "Periferisan is a range from Zdrovit for the peripheral nervous system: Periferisan® GLYCO plus, Periferisan® capsules and Periferisan® gel.",
-      "Few people know what the peripheral nervous system is, but many know the pain, numbness and tingling the site talks about. It starts from those three words.",
+      "Few people know what the peripheral nervous system is, but many know the pain, numbness and tingling the digital experience talks about. It starts from those three words.",
       "Then it explains the nerves, neuropathy and the main ingredient, uridine 5-monophosphate (UMP), before the products."
     ]
   },
@@ -516,9 +516,9 @@ export const EXTEND = {
     ...P,
     chapters: [...P.chapters, {
       pillar: "product",
-      pills: ["The", "landing page"],
-      text: "help4brain.ro is one long landing page in deep blue. The menu runs Bacopa monnieri, Help4Brain®, Comandă, Blog, Contact. MEMORIA opens it: a blue brain with two short notes on how memory works. Then Creier sănătos, a brain drawn with what keeps it healthy on both sides, Bacopa monnieri with three cards, the main ingredients beside the box, and a set of Curiozități despre creier cards.",
-      deliverables: ["Landing page", "UX/UI design", "Desktop and mobile"],
+      pills: ["Digital", "experience"],
+      text: "help4brain.ro is one long page in deep blue. The menu runs Bacopa monnieri, Help4Brain®, Comandă, Blog, Contact. MEMORIA opens it: a blue brain with two short notes on how memory works. Then Creier sănătos, a brain drawn with what keeps it healthy on both sides, Bacopa monnieri with three cards, the main ingredients beside the box, and a set of Curiozități despre creier cards.",
+      deliverables: ["One-page digital experience", "UX/UI design", "Desktop and mobile"],
       media: [
         h4b("hero", "help4brain.ro in a browser window and on a phone: the Help4Brain logo, the menu and MEMORIA over a blue brain", "help4brain.ro on desktop and phone"),
         {

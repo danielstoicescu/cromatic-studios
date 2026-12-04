@@ -310,10 +310,10 @@ export const INFINITY = {
   slug: "infinity-capital",
   name: "Infinity Capital",
   tagline: "Brâncuși's Endless Column, closed into a ring, for an investment company from Craiova.",
-  desc: "Infinity Capital Investments, Craiova: an identity built on Brâncuși's Endless Column, with stationery, key visuals and a website. By Cromatic Studios.",
+  desc: "Infinity Capital Investments, Craiova: an identity built on Brâncuși's Endless Column, with stationery, key visuals and a digital experience. By Cromatic Studios.",
   title: "Be at the forefront of finance.",
   accent: { bg: C.slate, fg: C.mist, ink: "#3c475a" },
-  info: ["Investments, financial services", "Craiova, formerly SIF Oltenia", "Brand identity, symbol, illustration, stationery, key visuals, website UI"],
+  info: ["Investments, financial services", "Craiova, formerly SIF Oltenia", "Brand identity, symbol, illustration, stationery, key visuals, digital experience UI"],
   cover: { img: m("web") },
   og: m("web"),
   heroHtml: HERO,
@@ -321,7 +321,7 @@ export const INFINITY = {
     h: "Investments with a long view",
     p: [
       "Infinity Capital Investments, the former SIF Oltenia, offers <strong>financial investments to visionary clients</strong>, with the best team at their disposal and a voice at the forefront. It helps them reach <strong>long-term financial growth</strong>, and feel empowered doing it.",
-      "The brief was short: something new in approach, a simple website with a touch of the new, no pink or loud colours, and <strong>not the usual blue</strong>. And something that says the company believes in Romania, without saying it through colours."
+      "The brief was short: something new in approach, a simple digital experience with a touch of the new, no pink or loud colours, and <strong>not the usual blue</strong>. And something that says the company believes in Romania, without saying it through colours."
     ],
     media: [{ raw: ARCHETYPE }],
     quote: { text: "Something that shows we are a company that believes in Romania. Not through colours.", cite: "From the brief, in the client's own words" }
@@ -377,9 +377,9 @@ export const INFINITY = {
     },
     {
       pillar: "product",
-      pills: ["Website", "UI"],
-      text: "A website led by news and analysis: a home page with financial news and featured articles, article pages that open next to a gold panel with the zigzag flight, and an about page that reads well on a phone.",
-      deliverables: ["Website UI", "Home page", "Article page", "About page", "Mobile"],
+      pills: ["Digital", "experience"],
+      text: "A digital experience led by news and analysis: a home page with financial news and featured articles, article pages that open next to a gold panel with the zigzag flight, and an about page that reads well on a phone.",
+      deliverables: ["Digital experience UI", "Home page", "Article page", "About page", "Mobile"],
       media: [
         { raw: WEB, cap: "The home page, and the about page on a phone" },
         { img: m("web-article"), alt: "An article page: The financial scene, a headline about the construction sector, the author and date, and a gold panel with a zigzag line", cap: "An article page" }
@@ -387,7 +387,7 @@ export const INFINITY = {
     }
   ],
   result: {
-    text: "An investment brand that carries Romania in its symbol, not in its colours: Brâncuși's Endless Column, closed into a ring, from a business card and a lapel pin to the website.",
+    text: "An investment brand that carries Romania in its symbol, not in its colours: Brâncuși's Endless Column, closed into a ring, from a business card and a lapel pin to the digital experience.",
     media: [{ raw: END }]
   },
   related: ["longshield", "techventures-bank", "investimental"],

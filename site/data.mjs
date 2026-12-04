@@ -12,7 +12,7 @@ export const NAV = [
 export const CHAPTERS = [
   { k: "01", t: "The Dream", sub: "Brand Strategy", c: "#28C840", p: "Every brand starts as somebody's dream at a kitchen table. Two cups of coffee and a lot of hard questions later, the dream has a spine: your strategy, positioning, personas, the reason anyone should care.", items: ["Positioning", "Persona journeys", "Archetypes", "Naming", "Workshop at the table"] },
   { k: "02", t: "The Voice", sub: "Brand Experiences", c: "#B098C8", p: "Then the dream takes shape. A mark and a tone of voice, a box people keep, a space they walk into, a tee they wear. Everything people can see, hold and repeat about you when you are not in the room.", items: ["Identity design", "Packaging", "Brand book", "Spaces & merch", "Tone of voice"] },
-  { k: "03", t: "The World", sub: "Web & Apps", c: "#119BFE", p: "A voice needs a world to live in. Websites and apps. Places your customer can walk into and instantly feel who you are, before reading a single word.", items: ["UX & UI", "Rapid prototyping", "Websites & apps", "Design systems", "Information architecture"] },
+  { k: "03", t: "The World", sub: "Digital Experiences", c: "#119BFE", p: "A voice needs a world to live in. Digital experiences. Places your customer can walk into and instantly feel who you are, before reading a single word.", items: ["UX & UI", "Rapid prototyping", "Digital experiences", "Design systems", "Information architecture"] },
   { k: "04", t: "The Crowd", sub: "Video Production & Growth", c: "#F65342", p: "A beautiful world with nobody in it is a museum. We bring the crowd. First with films people actually watch, from brand films to reels. Then with social and content strategy and performance campaigns that keep them coming back.", items: ["Brand films", "Reels", "Social & content strategy", "Performance campaigns", "Instagram growth"] }
 ];
 
@@ -22,7 +22,7 @@ export const CHAPTERS = [
 export const SERVICE_CARDS = {
   "brand-strategy": { c: "#28C840", get: "Positioning, personas and your value proposition in one sentence, worked out with you around one table.", when: "You have the dream, but not the words for it yet." },
   "brand-identity": { c: "#FED012", get: "A mark, type and colour, a tone of voice and a brand book. Packaging and signage too.", when: "You are launching, or you have outgrown the way you look." },
-  "websites-apps": { c: "#119BFE", get: "Research, UX, interface design and development for websites, webshops and apps.", when: "Your customers meet you on a screen first." },
+  "websites-apps": { c: "#119BFE", get: "Research, UX, interface design and development for digital experiences, from a shop to an app.", when: "Your customers meet you on a screen first." },
   "video-production": { c: "#F65342", get: "TV ads, brand films, campaign shoots and product photography, with post and sound in house.", when: "The brand has to move, speak and be seen." },
   "social-media-content": { c: "#B098C8", get: "A content plan, reels, social design and ad campaigns, made month after month.", when: "The brand is ready and it needs its crowd." }
 };
@@ -30,7 +30,7 @@ export const SERVICE_CARDS = {
 export const SERVICES = [
   { t: "Branding & Design", c: "#28C840", items: ["Brand strategy", "Identity design", "Brand book", "Persona journeys", "Content design", "Generative AI for visuals"] },
   { t: "Video Production", c: "#FED012", items: ["Video production", "Photography", "Post production", "Sound design", "Generative AI for video"] },
-  { t: "UX & UI Design", c: "#B098C8", items: ["Rapid prototyping", "Information architecture", "High quality mockups", "Websites & apps", "Design systems"] },
+  { t: "UX & UI Design", c: "#B098C8", items: ["Rapid prototyping", "Information architecture", "High quality mockups", "Digital experiences", "Design systems"] },
   { t: "Growth & Content", c: "#F65342", items: ["Content strategy", "Instagram growth", "Social post design", "Ad campaigns"] }
 ];
 
@@ -45,29 +45,29 @@ export const PROJECTS = [
   { name: "Sip Coffee & Wine", cat: "Branding · Communication", c: "#C9A227", t: "#14120c", poster: "Design in a cup", img: "m:cs/Sip_portfolio-Cromaticstudios", desc: "Complementing one of the best designed coffee shops in town with a branding that fits.", street: "A", page: "sip-coffee-wine" },
   { name: "Pain Plaisir", cat: "Video · Photo · Product design", c: "#ffffff", t: "#111111", poster: "Le bon pain", street: "A", page: "pain-plaisir", desc: "A French-style bakery with a real oven at its heart. We made their video production, the photo shootings and the product design." },
   { name: "Yoshi Izakaya", cat: "Communication · Content", c: "#F4876F", t: "#2a0f0b", poster: "Izakaya, central Bucharest", img: "m:cs/Yoshy-Izacaya-cover-2", vid: "m:covers/yoshi", badge: "bYoshi", desc: "A Japanese izakaya in central Bucharest. Menu, content and photography.", street: "A", page: "yoshi-izakaya" },
-  { name: "Artisan Coffee Gear", cat: "Brand universe · Web", c: "#797c69", t: "#fff", poster: "Get to the core of your craft", img: "m:artisan-coffee-gear/gear", page: "artisan-coffee-gear", desc: "Coffee gear for passionate customers, in a tailor made environment with a personal voice. A whole brand world, from the letterform pattern to the webshop.", street: "A" },
+  { name: "Artisan Coffee Gear", cat: "Brand universe · Digital experience", c: "#797c69", t: "#fff", poster: "Get to the core of your craft", img: "m:artisan-coffee-gear/gear", page: "artisan-coffee-gear", desc: "Coffee gear for passionate customers, in a tailor made environment with a personal voice. A whole brand world, from the letterform pattern to the digital experience.", street: "A" },
   { name: "Slow Coffee Festival", cat: "Brand · Product · Since 2021", c: "#5B4B9E", t: "#fff", poster: "Year after year", img: "m:places/scf-poster", badge: "bScf", page: "slow-coffee-festival", desc: "The biggest coffee lovers community in the country. We upgrade its brand universe year after year, so every edition feels familiar and brand new at the same time.", street: "A" },
   { name: "Berero", cat: "Brand · Labels · Campaigns", c: "#f4f4f0", t: "#111111", poster: "BERERO", badge: "bBerero", page: "casa-berero", desc: "COMM and UNITY, two cans that spell one word, and the campaigns for Berero's six-packs.", street: "A" }, // r138e: "Berero", not "Casa Berero" (Daniel)
   { name: "Steam Coffee Shop", cat: "Branding · Growth · Product", c: "#2f9e4f", t: "#fff", poster: "Pioneers stay fresh", img: "steamCoverImg", vid: "m:covers/steam", vidPoster: "m:cs/Steam-Cromaticstudios-1", badge: "bSteam", page: "steam", desc: "A pioneer brand refreshed for its community. New energy for the people who were there from the start, and a clear invitation for the ones just arriving.", street: "A" },
-  { name: "Craft Coffee", cat: "Branding · Website", c: "#119BFE", t: "#0d0c09", poster: "The coffee equipment", img: "craftBox", page: "craft-coffee", desc: "The official distributor of La Marzocco, Mazzer, PuQPress and Fellow in Romania. A brand and a shop built to equip the passion for coffee.", street: "A" },
+  { name: "Craft Coffee", cat: "Branding · Digital experience", c: "#119BFE", t: "#0d0c09", poster: "The coffee equipment", img: "craftBox", page: "craft-coffee", desc: "The official distributor of La Marzocco, Mazzer, PuQPress and Fellow in Romania. A brand and a shop built to equip the passion for coffee.", street: "A" },
   { name: "Lapterra", cat: "Patisserie · Work in progress", c: "#6e1633", t: "#d9b45a", poster: "In the making", street: "A", wip: true, desc: "A cosy patisserie, in the making. Work in progress: more soon." },
   { name: "Kómpus", cat: "Brand", c: "#B098C8", t: "#14120c", poster: "Founder vision, bottled", img: "m:cs/Kompus-Cromaticstudios-cover", badge: "bKompus", desc: "Differentiating a coffee shop in the market by enabling the founder's vision.", street: "A", page: "kompus" },
   { name: "ARCA Resort", cat: "Packaging · Caviar · Livery", c: "#7a1f2b", t: "#f6f2ea", poster: "ARCA", img: "m:arca/caviar-photo", page: "arca-resort", desc: "Caviar tins, a van and smoked-fish trays for a resort-destination with its own ponds and production.", street: "A" },
   { name: "Antila", cat: "Brand · Illustration · Packaging", c: "#F2C200", t: "#1a1405", poster: "Super delicios", img: "m:antila/hero", page: "antila", desc: "A charcuterie brand with a bold wordmark, a cast of disruptive characters and packaging you spot from the end of the aisle.", street: "A" },
   { name: "UNDÉ", cat: "Brand · Signage · Merch", c: "#2b6fd6", t: "#ffffff", poster: "Băcănie & delicii", img: "m:unde/basket", page: "unde", desc: "ARCA's grocery stores: a hand-drawn basket and three formats, each in its own colour.", street: "A" },
-  { name: "Patiline", cat: "Distribution web · Photo · Rebranding", c: "#d71920", t: "#ffffff", poster: "Fresh off the line", street: "A", page: "patiline", desc: "Industrial bread and croissants, made by machines you can watch. We built their distribution website and website, shot their own-production bakery range, and rebranded Patiline Bakery." },
+  { name: "Patiline", cat: "Digital experiences · Photo · Rebranding", c: "#d71920", t: "#ffffff", poster: "Fresh off the line", street: "A", page: "patiline", desc: "Industrial bread and croissants, made by machines you can watch. We built their digital experiences, for distribution and for the brand, shot their own-production bakery range, and rebranded Patiline Bakery." },
   { name: "Bepco", cat: "Energy · Brand · Digital", c: "#2fae5a", t: "#ffffff", poster: "Energy, built", img: "m:cs/Bepco-1", page: "bepco", street: "B", desc: "An energy company with a brand and a digital presence to match the power it builds." },
   { name: "Investimental", cat: "UX · UI · Product", c: "#119BFE", t: "#0d0c09", poster: "Win in digital", img: "m:cs/Investimental-Cromaticstudios-1-e1759417114960", badge: "bInvestimental", desc: "The newest retail broker in the market, helped to win in digital. Information architecture, high quality mockups and a product experience built for first-time investors.", street: "B", page: "investimental" },
-  { name: "Infinity Capital", cat: "Identity · Digital", c: "#DCA54A", t: "#202631", poster: "Infinity", street: "B", page: "infinity-capital", desc: "Financial investments for visionary clients, from Craiova. Brâncuși's Endless Column closed into a ring, slate, ink and gold, stationery and a website." },
+  { name: "Infinity Capital", cat: "Identity · Digital", c: "#DCA54A", t: "#202631", poster: "Infinity", street: "B", page: "infinity-capital", desc: "Financial investments for visionary clients, from Craiova. Brâncuși's Endless Column closed into a ring, slate, ink and gold, stationery and a digital experience." },
   { name: "Assetto", cat: "Product · Brand", c: "#1f8a3a", t: "#fff", poster: "Tech in fintech", img: "m:cs/Assetto-Cromaticstudios-5", badge: "bAssetto", desc: "Putting the tech in fintech. Product and brand for a data-driven platform.", street: "B", page: "assetto" },
-  { name: "Longshield", cat: "Brand · Web", c: "#253322", t: "#E7B43C", poster: "Longshield", street: "B", page: "longshield", desc: "Long-term investments, under a shield drawn on the golden ratio. Strategy, logo, brandbook, stationery and website for an investment group." },
-  { name: "Venevo", cat: "Brand · Website · Fintech", c: "#7A5EAC", t: "#ffffff", poster: "Venture opportunity", img: "m:places/venevo", street: "B", page: "venevo", desc: "Fractional startup investing, for everyone. A dynamic V✳ logo, purple and yellow, and a website that opens the door to venture opportunities." },
-  { name: "ESD", cat: "Rebranding · Website", c: "#E30613", t: "#ffffff", poster: "ESD", street: "B", page: "esd", desc: "The largest electronics service network in Romania, speaking for itself at last. Positioning, rebranding, fleet and esdrom.ro." },
-  { name: "Unchain Festival", cat: "Festival · Brand", c: "#111111", t: "#ffffff", poster: "Unchained", street: "B", page: "unchain-festival", desc: "The Davos of CEE fintech, inside Oradea Fortress. Strategy, identity and a website where one red thread builds the fortress." },
+  { name: "Longshield", cat: "Brand · Digital experience", c: "#253322", t: "#E7B43C", poster: "Longshield", street: "B", page: "longshield", desc: "Long-term investments, under a shield drawn on the golden ratio. Strategy, logo, brandbook, stationery and a digital experience for an investment group." },
+  { name: "Venevo", cat: "Brand · Digital experience · Fintech", c: "#7A5EAC", t: "#ffffff", poster: "Venture opportunity", img: "m:places/venevo", street: "B", page: "venevo", desc: "Fractional startup investing, for everyone. A dynamic V✳ logo, purple and yellow, and a digital experience that opens the door to venture opportunities." },
+  { name: "ESD", cat: "Rebranding · Digital experience", c: "#E30613", t: "#ffffff", poster: "ESD", street: "B", page: "esd", desc: "The largest electronics service network in Romania, speaking for itself at last. Positioning, rebranding, fleet and esdrom.ro." },
+  { name: "Unchain Festival", cat: "Festival · Brand", c: "#111111", t: "#ffffff", poster: "Unchained", street: "B", page: "unchain-festival", desc: "The Davos of CEE fintech, inside Oradea Fortress. Strategy, identity and a digital experience where one red thread builds the fortress." },
   { name: "Witanalytica", cat: "Business intelligence · Brand", c: "#275c5c", t: "#ffffff", poster: "Data made easy", img: "m:places/witanalitica", street: "B", page: "witanalytica", desc: "Business intelligence in a calm, consultative voice. Deep teal, a line of orange and a mark built from a pie chart, a keyhole and an open circle." },
-  { name: "Techventures Bank", cat: "Rebranding · Website", c: "#1D2A42", t: "#ffffff", poster: "Techventures", street: "B", page: "techventures-bank", desc: "The first entrepreneurial bank in Romania, refreshed: silver wings, landscapes in navy and a website with a human approach to banking." },
+  { name: "Techventures Bank", cat: "Rebranding · Digital experience", c: "#1D2A42", t: "#ffffff", poster: "Techventures", street: "B", page: "techventures-bank", desc: "The first entrepreneurial bank in Romania, refreshed: silver wings, landscapes in navy and a digital experience with a human approach to banking." },
   { name: "Clinica Sante", cat: "Clinic · Brand · Film", c: "#2f9e4f", t: "#ffffff", poster: "Health is not an option", img: "m:cs/Clinica-Sante", page: "clinica-sante", street: "C", desc: "Recommended by doctors, signed off by patients: the Clinica Sante TV film and brand work." },
-  { name: "The Aesthetic Court", cat: "Website · UX · UI", c: "#1a0909", t: "#c89b3c", poster: "Toxin on trial", img: "m:tac/d-hero", page: "the-aesthetic-court", desc: "A medical congress staged as a courtroom at the Palace of the Parliament, and a website built as the trial itself.", street: "C" },
+  { name: "The Aesthetic Court", cat: "Digital experience · UX · UI", c: "#1a0909", t: "#c89b3c", poster: "Toxin on trial", img: "m:tac/d-hero", page: "the-aesthetic-court", desc: "A medical congress staged as a courtroom at the Palace of the Parliament, and a digital experience built as the trial itself.", street: "C" },
   { name: "Zdrovit", cat: "Beauty & Supplement Park", c: "#e30613", t: "#ffffff", poster: "Zdrovit", street: "C", desc: "Beauty & Supplement Park: the Zdrovit brands Cromatic Studios works for, in one place." }, // TASK-074: one place on the map, its brands in ZDROVIT_BRANDS below
   { name: "Sofmedica", cat: "Medical · A yard with a clinic", c: "#2b6fd6", t: "#ffffff", poster: "Sofmedica", street: "C", desc: "Sofmedica, with a small yard of its own and Medcity, the clinic, inside it. By Cromatic Studios." },
   { name: "Medcity", cat: "Clinic · In the Sofmedica yard", c: "#18a39b", t: "#ffffff", poster: "Medcity", street: "C", desc: "Medcity, the clinic inside the Sofmedica yard. By Cromatic Studios." },
@@ -79,7 +79,7 @@ export const PROJECTS = [
   { name: "Altius", cat: "Medical", c: "#16a89b", t: "#ffffff", poster: "Altius", img: "m:cs/Cromatic-Studios-Altius-8", page: "altius", street: "C", desc: "Medical brand and digital work by Cromatic Studios." },
   // r474e (Daniel): Zoetis is out of the portfolio for now (no case page, the card was not good enough). To bring it back:
   // { name: "Zoetis", cat: "Animal health", c: "#f2763b", t: "#2a1205", poster: "Zoetis", street: "C", desc: "Animal health communication by Cromatic Studios." },
-  { name: "Elithia", cat: "Medical", c: "#f08a70", t: "#2a0f08", poster: "Joyful motherhood", img: "m:cs/Elithia-Cromaticstudios-homepage", page: "elithia", street: "C", desc: "Making motherhood a soothing, joyful experience: brand, website and content for a women's health clinic." },
+  { name: "Elithia", cat: "Medical", c: "#f08a70", t: "#2a0f08", poster: "Joyful motherhood", img: "m:cs/Elithia-Cromaticstudios-homepage", page: "elithia", street: "C", desc: "Making motherhood soothing and joyful: brand, digital experience and content for a women's health clinic." },
   { name: "Echo School", cat: "Social media · Instagram", c: "#7b4fd6", t: "#ffffff", poster: "From gamer to creator", img: "m:echo-school/cover", page: "echo-school", street: "B", desc: "Two years of Instagram for a School of Technology, Digital Arts & Videogames in Bucharest: posts, stories, carousels, reels and campaigns." }, // r159: the case page is live
   { name: "Sticker Republic", cat: "Stickers · Print", c: "#FFD21F", t: "#111111", poster: "Stick it", street: "D", desc: "Stickers for everything and everyone: the little yellow house on the lane, plastered with its own work.", page: "sticker-republic" },
   { name: "Printoteca", cat: "Print on demand", c: "#ffffff", t: "#111111", poster: "Printed one by one", street: "D", desc: "Print on demand with no minimum orders: tees and hoodies printed one by one, for anyone who wants to sell their own.", page: "printoteca" }
@@ -235,19 +235,19 @@ export const CASES = {
   "the-aesthetic-court": {
     name: "The Aesthetic Court",
     c: "#1a0909", t: "#c89b3c", theme: "tac",
-    eyebrow: "The Aesthetics Court · Website · By Cromatic Studios",
+    eyebrow: "The Aesthetic Court · Digital experience · By Cromatic Studios",
     title: "Toxin on trial. Experts debate. The jury decides.",
-    lead: "A one-day aesthetic medicine congress staged as a courtroom, at the Palace of the Parliament in Bucharest. We built its website as the trial itself: the charge, the bench of experts, the order of proceedings, the jury's live vote and the verdict.",
-    meta: ["Website · UX · UI · Art direction", "Palace of the Parliament · Bucharest", "One trial. Many perspectives. One verdict."],
+    lead: "A one-day aesthetic medicine congress staged as a courtroom, at the Palace of the Parliament in Bucharest. We built its digital experience as the trial itself: the charge, the bench of experts, the order of proceedings, the jury's live vote and the verdict.",
+    meta: ["Digital experience · UX · UI · Art direction", "Palace of the Parliament · Bucharest", "One trial. Many perspectives. One verdict."],
     swatches: ["#120707", "#3a0d18", "#c89b3c", "#f4f0ea"],
     hero: "m:tac/d-hero", heroFrame: true,
     blocks: [
-      { h: "The charge", p: "The case file opens the site: botulinum toxin, accused of being the most used and least questioned molecule in aesthetic medicine. Paper, a court stamp and a date set the tone before anyone speaks.", imgs: ["m:tac/d-charge"], frame: true },
+      { h: "The charge", p: "The case file opens the experience: botulinum toxin, accused of being the most used and least questioned molecule in aesthetic medicine. Paper, a court stamp and a date set the tone before anyone speaks.", imgs: ["m:tac/d-charge"], frame: true },
       { h: "The bench", p: "Eight experts take the stand, each with a portrait card and a file to open: the speakers presented as witnesses for the defence and the prosecution.", imgs: ["m:tac/d-bench"], frame: true, phones: ["m:tac/m-bench"] },
       { h: "Order of proceedings", p: "The programme reads like a docket: registration, the opening of the court, three trials (upper face, mid face, lower face & neck), breaks, and the final jury vote.", imgs: ["m:tac/d-proceedings"], frame: true, tall: true },
       { h: "Where science faces judgment", p: "The venue: the Palace of the Parliament, at night. Over a hundred international experts in the room, eight speakers on the stand, one verdict decided live by the jury.", imgs: ["m:tac/d-venue"], frame: true, phones: ["m:tac/m-venue"] },
       { h: "Jury deliberation", p: "How the room works on the day: a motion is read, both sides argue, and every seat votes. The scales of justice, in the court's gold.", imgs: ["m:tac/d-jury"], frame: true, phones: ["m:tac/m-jury"] },
-      { h: "The verdict", p: "After the first edition, the site turns: the verdict is delivered, and the next date will be announced here.", imgs: ["m:tac/d-date", "m:tac/d-verdict"], frame: true }
+      { h: "The verdict", p: "After the first edition, the experience turns: the verdict is delivered, and the next date will be announced here.", imgs: ["m:tac/d-date", "m:tac/d-verdict"], frame: true }
     ],
     link: { href: "https://theaestheticscourt.com/", label: "Visit theaestheticscourt.com ↗" }
   },
@@ -318,14 +318,14 @@ export const CASES = {
       { h: "A pattern out of the letterform", p: "The A of Artisan folds into a repeating chevron: a texture that runs across tape, packaging and posters without ever repeating itself the same way twice.", imgs: ["art08", "art10"] },
       { h: "The gear, drawn as blueprints", p: "Every machine rendered as a technical illustration, so a shop can read the catalogue like a manual.", imgs: ["art09", "art15"] },
       { h: "Identity in the hand", p: "Business cards, washi tape, polo shirts, brochures: the system built to be touched.", imgs: ["art12", "art13"] },
-      { h: "The site", p: "“Get to the core of your craft.” A shop that reads like an atelier: botanical line art, generous space, the machines centre stage.", imgs: ["art17", "art18", "art19"] },
+      { h: "The digital experience", p: "“Get to the core of your craft.” A shop that reads like an atelier: botanical line art, generous space, the machines centre stage.", imgs: ["art17", "art18", "art19"] },
       { h: "Green beans, straight from the source", p: "Packaging and campaign for the raw side of the business: Fairtrade Columbia, brought in directly.", imgs: ["art22", "art23"] }
     ]
   },
   "craft-coffee": {
     name: "Craft Coffee",
     c: "#119BFE", t: "#0d0c09",
-    eyebrow: "Branding & website · By Cromatic Studios",
+    eyebrow: "Branding & digital experience · By Cromatic Studios",
     title: "Craft Coffee. The coffee equipment.",
     lead: "Craft Coffee distributes and services professional espresso and brew equipment, picked from the most respected names in the world. We built the brand that equips the passion, and the shop that sells it.",
     meta: ["Official distributor · La Marzocco · Mazzer · PuQPress · Fellow", "Str. Bratului 7, Sector 2 · Bucharest", "Brand · Identity · Packaging · Uniforms · Ecommerce"],
@@ -350,7 +350,7 @@ export const CANVASES = {
     eyebrow: "Witanalytica · Business intelligence · Brand canvas · By Cromatic Studios",
     title: "Data made easy.",
     lead: "Business intelligence for companies that want results, said in a calm, consultative voice. The mark grew from three shapes, a pie chart, a keyhole and an open circle. Around it: deep teal, a line of orange, plenty of light grey, and an approach in seven steps, from the problem statement to improvements that last.",
-    meta: ["Brand identity · Stationery · Presentations · Social · Website", "Campton · Fahkwang"],
+    meta: ["Brand identity · Stationery · Presentations · Social · Digital experience", "Campton · Fahkwang"],
     swatches: ["#275c5c", "#f58531", "#a2a5a5", "#109781"]
   },
   "oma-coffee": {

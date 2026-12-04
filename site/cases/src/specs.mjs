@@ -15,11 +15,11 @@ export const PAGES = [
   {
     slug: "artisan-coffee-gear",
     name: "Artisan Coffee Gear",
-    tagline: "Branding for a coffee gear shop: a whole brand universe, from the letterform pattern to the webshop.",
-    desc: "Artisan Coffee Gear, a branding project: brand strategy, archetype, visual identity, letterform pattern, technical illustration, packaging and webshop for a specialty coffee equipment brand. By Cromatic Studios, Bucharest.",
+    tagline: "Branding for a coffee gear shop: a whole brand universe, from the letterform pattern to the digital experience.",
+    desc: "Artisan Coffee Gear, a branding project: brand strategy, archetype, visual identity, letterform pattern, technical illustration, packaging and the digital experience for a specialty coffee equipment brand. By Cromatic Studios, Bucharest.",
     title: "Branding coffee gear for people who take coffee seriously.",
     accent: { bg: "#797c69", fg: "#ffffff", ink: "#5c5f4b" },
-    info: ["Branding project · Coffee equipment, retail", "2019", "Brand strategy, brand universe, visual identity, illustration, packaging, website"],
+    info: ["Branding project · Coffee equipment, retail", "2019", "Brand strategy, brand universe, visual identity, illustration, packaging, digital experience"],
     cover: { img: m("artisan-coffee-gear/gear") },
     og: m("artisan-coffee-gear/flatlay"),
     hero: { img: m("artisan-coffee-gear/flatlay"), alt: "A green beans pack, an invitation, an envelope, a copper kettle and a scoop, all in Artisan’s olive", fixed: false }, // slide 21
@@ -33,7 +33,7 @@ export const PAGES = [
     },
     solution: {
       h: "The One Who Knocks",
-      p: "We built the direction on three keywords: only the best coffee gear, understood, coffee community. The archetype is part Explorer, part Ruler, and every choice that followed, from type to the webshop, comes back to it.",
+      p: "We built the direction on three keywords: only the best coffee gear, understood, coffee community. The archetype is part Explorer, part Ruler, and every choice that followed, from type to screen, comes back to it.",
       stat: "60 / 40",
       statText: "Explorer and Ruler, the archetype mix behind every decision"
     },
@@ -63,8 +63,8 @@ export const PAGES = [
       },
       { // slides 15-16
         pillar: "marketing",
-        text: "Posters, flyers, website banners and social media visuals share one layout: a piece of gear standing tall, a botanical drawing behind it and a short line set wide. The posters name the two sides of the range, Barista Tools and Home Barista, and the brands Artisan distributes officially in Romania: Puqpress, Acaia and Rhinoware.",
-        deliverables: ["Posters", "Flyers", "Website banners", "Social media visuals"],
+        text: "Posters, flyers, digital banners and social media visuals share one layout: a piece of gear standing tall, a botanical drawing behind it and a short line set wide. The posters name the two sides of the range, Barista Tools and Home Barista, and the brands Artisan distributes officially in Romania: Puqpress, Acaia and Rhinoware.",
+        deliverables: ["Posters", "Flyers", "Digital banners", "Social media visuals"],
         media: [
           { row: [
             { img: m("artisan-coffee-gear/poster-barista"), alt: "Barista Tools poster: a walnut tamper in front of a botanical drawing" },
@@ -76,16 +76,16 @@ export const PAGES = [
       },
       { // slides 17-19
         pillar: "product",
-        text: "The website opens on one line, “Get to the core of your craft”, with a piece of gear lying across the botanical drawing. The menu follows the range: brands, grinding, roasting, brewing, barista tools, home barista, coffee &amp; more.",
-        deliverables: ["Website", "E-commerce UI"],
+        text: "The digital experience opens on one line, “Get to the core of your craft”, with a piece of gear lying across the botanical drawing. The menu follows the range: brands, grinding, roasting, brewing, barista tools, home barista, coffee &amp; more.",
+        deliverables: ["Digital experience", "E-commerce UI"],
         media: [
-          { statement: "“Get to the core of your craft.”", sub: "The line that opens the webshop.", bg: "#1e1d1d", fg: "#e4e1d8" },
-          { img: m("artisan-coffee-gear/site-imac"), alt: "The Artisan website on a desktop screen", cap: "The webshop on desktop" },
-          { img: m("artisan-coffee-gear/site-hero"), alt: "A web page with a La Marzocco machine over an exploded drawing: The world’s finest coffee machines? We have them!", cap: "The espresso machines get a section of their own" }, // slide 18 (Drive)
+          { statement: "“Get to the core of your craft.”", sub: "The line on the first screen.", bg: "#1e1d1d", fg: "#e4e1d8" },
+          { img: m("artisan-coffee-gear/site-imac"), alt: "The Artisan digital experience on a desktop screen", cap: "On desktop" },
+          { img: m("artisan-coffee-gear/site-hero"), alt: "A page with a La Marzocco machine over an exploded drawing: The world’s finest coffee machines? We have them!", cap: "The espresso machines get a section of their own" }, // slide 18 (Drive)
           { row: [
             { img: m("artisan-coffee-gear/site-mobile"), alt: "The home page on a phone: We get to the core of your passion, next to a grinder", full: true },
             { img: m("artisan-coffee-gear/site-stickers"), alt: "The Artisan sticker among other coffee brands’ stickers on a La Marzocco machine", full: true }
-          ], cap: "The site on a phone, and the sticker on a machine" }
+          ], cap: "On a phone, and the sticker on a machine" }
         ]
       },
       { // slides 20-23 (21, the flat lay, opens the page)
@@ -107,7 +107,7 @@ export const PAGES = [
       }
     ],
     result: {
-      text: "A complete brand universe, from the letterform pattern to the webshop, for a shop that wants to be part of the specialty coffee community, not just sell to it."
+      text: "A complete brand universe, from the letterform pattern to the digital experience, for a shop that wants to be part of the specialty coffee community, not just sell to it."
     },
     css: MOTION_CSS,
     js: MOTION_JS,
@@ -119,10 +119,10 @@ export const PAGES = [
     slug: "craft-coffee",
     name: "Craft Coffee",
     tagline: "A brand and a shop built to equip the passion for coffee.",
-    desc: "Craft Coffee: brand identity, packaging, uniforms, merch and the craftcoffee.ro online shop for the official La Marzocco distributor in Romania. By Cromatic Studios, Bucharest.",
+    desc: "Craft Coffee: brand identity, packaging, uniforms, merch and the craftcoffee.ro digital experience for the official La Marzocco distributor in Romania. By Cromatic Studios, Bucharest.",
     title: "Equipping the passion for coffee.",
     accent: { bg: "#5AA9F0", ink: "#1f64a8" },
-    info: ["Coffee equipment, distribution and service", "Str. Brațului 7, Bucharest", "Brand identity, badge system, packaging, uniforms, merch, e-commerce website"],
+    info: ["Coffee equipment, distribution and service", "Str. Brațului 7, Bucharest", "Brand identity, badge system, packaging, uniforms, merch, e-commerce digital experience"],
     cover: { img: "m:craft-coffee/patch" },
     og: "m:craft-coffee/site-desktop",
     hero: { img: "m:craft-coffee/site-desktop", alt: "The craftcoffee.ro homepage: The finest coffee equipment", r: 1.6 },
@@ -137,7 +137,7 @@ export const PAGES = [
     },
     solution: {
       h: "The finest equipment, stamped",
-      p: "A badge built like a seal of approval, a red and blue system for a company that both sells and services, and an online shop that puts the whole catalogue in front of buyers.",
+      p: "A badge built like a seal of approval, a red and blue system for a company that both sells and services, and a digital experience that puts the whole catalogue in front of buyers.",
       stat: "20+",
       statText: "venues equipped by Craft Coffee in recent years"
     },
@@ -154,8 +154,8 @@ export const PAGES = [
       },
       {
         pillar: "product",
-        text: "craftcoffee.ro: an online shop for professional espresso machines, grinders and brew gear, with a page for every partner brand, services, and a way to book a meeting with the team.",
-        deliverables: ["E-commerce website", "UI design", "Brand pages", "Product catalogue", "Booking requests"],
+        text: "craftcoffee.ro: a digital experience that sells professional espresso machines, grinders and brew gear, with a page for every partner brand, services, and a way to book a meeting with the team.",
+        deliverables: ["E-commerce digital experience", "UI design", "Brand pages", "Product catalogue", "Booking requests"],
         media: [
           { site: { label: "craftcoffee.ro", href: "https://craftcoffee.ro/", d: { img: "m:craft-coffee/site-scroll", scroll: true, alt: "The craftcoffee.ro homepage, scrolling" }, m: { img: "m:craft-coffee/site-scroll-phone", scroll: true, alt: "The craftcoffee.ro homepage on a phone, scrolling" } }, head: ["Online", "shop"], cap: "The homepage: the finest coffee equipment, the best sellers and the partner brands." },
           { row: [{ img: "m:craft-coffee/about-desktop", alt: "The About page: equipment carefully selected, tested with passion" }, { img: "m:craft-coffee/shop-desktop", alt: "The shop page with Fellow and La Marzocco products" }], cap: "The About page and the shop" }
@@ -174,10 +174,10 @@ export const PAGES = [
     slug: "elithia",
     name: "Elithia",
     tagline: "Making motherhood a soothing, joyful experience.",
-    desc: "Elithia: brand strategy, identity, website and social content for a women's health clinic in Bucharest founded by internationally experienced gynaecologists. By Cromatic Studios.",
+    desc: "Elithia: brand strategy, identity, digital experience and social content for a women's health clinic in Bucharest founded by internationally experienced gynaecologists. By Cromatic Studios.",
     title: "Making motherhood a soothing, joyful experience.",
     accent: { bg: "#F7B49A", ink: "#a2508f" },
-    info: ["Healthcare, women's health clinic", "Bucharest", "Brand strategy, branding, UI, web development, social media content"],
+    info: ["Healthcare, women's health clinic", "Bucharest", "Brand strategy, branding, UI, digital experience, social media content"],
     cover: v("2025/06/elithia-homepage.webm", 1.778, { poster: cs("2025/06/Elithia-Cromaticstudios-homepage.jpeg") }),
     og: cs("2025/06/Elithia-Cromaticstudios-homepage.jpeg"),
     hero: { img: cs("2025/06/Ribbon_Elithia.jpg"), alt: "The Elithia wordmark wrapped in ribbons naming its specialties", r: 2.658, fixed: false },
@@ -192,7 +192,7 @@ export const PAGES = [
     },
     solution: {
       h: "Care you can feel",
-      p: "We built a brand universe close to the founders' vision: a soft, rounded wordmark, a flowing symbol, a warm palette of peach, teal and lilac, and ribbons that carry the clinic's specialties. Then a website and social content that speak the same language.",
+      p: "We built a brand universe close to the founders' vision: a soft, rounded wordmark, a flowing symbol, a warm palette of peach, teal and lilac, and ribbons that carry the clinic's specialties. Then a digital experience and social content that speak the same language.",
       stat: "4 specialties",
       statText: "obstetrics, maternal-fetal medicine, gynaecology and breast care"
     },
@@ -217,9 +217,9 @@ export const PAGES = [
       {
         pillar: "product",
         text: "elithia.ro introduces the doctors first, explains each specialty in plain words and keeps an appointment one tap away, on every screen.",
-        deliverables: ["UX/UI design", "Web development", "Doctor profiles", "Service pages", "Appointment requests"],
+        deliverables: ["UX/UI design", "Digital experience build", "Doctor profiles", "Service pages", "Appointment requests"],
         media: [
-          { site: { label: "elithia.ro", href: "https://elithia.ro/", d: { video: cs("2025/06/elithia-homepage.webm"), r: 1.775, poster: cs("2025/06/Elithia-Cromaticstudios-homepage.jpeg"), alt: "Scrolling through the elithia.ro homepage" }, m: { img: "m:elithia/site-scroll-phone", scroll: true, alt: "The elithia.ro homepage on a phone, scrolling" } }, head: ["The", "website"], cap: "The homepage: the team, the specialties and the journey from the first check-up." },
+          { site: { label: "elithia.ro", href: "https://elithia.ro/", d: { video: cs("2025/06/elithia-homepage.webm"), r: 1.775, poster: cs("2025/06/Elithia-Cromaticstudios-homepage.jpeg"), alt: "Scrolling through the elithia.ro homepage" }, m: { img: "m:elithia/site-scroll-phone", scroll: true, alt: "The elithia.ro homepage on a phone, scrolling" } }, head: ["Digital", "experience"], cap: "The homepage: the team, the specialties and the journey from the first check-up." },
           { row: [{ img: "m:elithia/mmf", alt: "Maternal-fetal medicine: a couple holding an ultrasound print" }, { img: "m:elithia/breast-care", alt: "Breast care visual on a warm beige background" }], cap: "Imagery for the service pages" }
         ]
       }
@@ -300,13 +300,13 @@ export const PAGES = [
     slug: "arca-resort",
     name: "ARCA Resort",
     tagline: "Creating a truly authentic brand universe.",
-    desc: "ARCA Resort: brand architecture, identity, packaging, signage and website for a resort-destination in Blăgești, Bacău, built around its own ponds and products. By Cromatic Studios.",
+    desc: "ARCA Resort: brand architecture, identity, packaging, signage and a digital experience for a resort-destination in Blăgești, Bacău, built around its own ponds and products. By Cromatic Studios.",
     title: "Creating a truly authentic brand universe.",
     accent: { bg: "#8E2C3A", fg: "#ffffff", ink: "#7a1f2b" },
-    info: ["Tourism, Food &amp; Beverages", "Blăgești, Bacău", "Brand architecture, branding, design, packaging, signage, UI, web development"],
+    info: ["Tourism, Food &amp; Beverages", "Blăgești, Bacău", "Brand architecture, branding, design, packaging, signage, UI, digital experience"],
     cover: { img: cs("2025/06/arca-resort-cromaticstudios-covers-2.jpg") },
     og: cs("2025/06/arca-resort-cromaticstudios-covers-2.jpg"),
-    hero: { video: cs("2025/06/arca-hom.webm"), poster: cs("2025/06/arcar-resort-Cromaticstudios-1.jpg"), r: 1.778, alt: "The ARCA website, in motion" },
+    hero: { video: cs("2025/06/arca-hom.webm"), poster: cs("2025/06/arcar-resort-Cromaticstudios-1.jpg"), r: 1.778, alt: "The ARCA digital experience, in motion" },
     problem: {
       h: "A fish farm with big dreams",
       p: [
@@ -341,15 +341,15 @@ export const PAGES = [
       },
       {
         pillar: "product",
-        text: "Packaging for the products that carry ARCA's name: caviar tins, jars, smoked-fish trays and a delivery van, plus the resort's website.",
-        deliverables: ["Packaging design", "Caviar tins", "Jar labels", "Skin trays", "Vehicle livery", "Website UI", "Web development"],
+        text: "Packaging for the products that carry ARCA's name: caviar tins, jars, smoked-fish trays and a delivery van, plus the resort's digital experience.",
+        deliverables: ["Packaging design", "Caviar tins", "Jar labels", "Skin trays", "Vehicle livery", "Digital experience UI", "Digital experience build"],
         media: [
           { row: [{ img: "m:arca/caviar-pair", alt: "ARCA Caviar Gold Imperial and Imperial tins" }, { img: "m:arca/caviar-photo", alt: "ARCA Imperial caviar tins on a dark surface" }], cap: "ARCA Caviar, Gold Imperial and Imperial, in navy and burgundy" },
           { row: [{ img: "m:arca/caviar-colors", alt: "Caviar tins in purple and pink" }, { img: "m:arca/caviar-set", alt: "Six navy Gold Imperial tins" }, { img: "m:arca/caviar-set2", alt: "Caviar tins in black, burgundy and copper" }] },
           { row: [{ img: "m:arca/caviar-photo2", alt: "Caviar tins, front and back" }, { img: "m:arca/caviar-photo3", alt: "Two caviar tins from above" }, { img: "m:arca/caviar-photo4", alt: "Imperial and Gold Imperial tins side by side" }], cap: "The same tin, explored across colours and finishes before the final line-up" },
           { row: [{ img: cs("2025/07/arca-resort-cromaticstudios-18.jpg"), alt: "Jars of fish zacuscă from Blăgești" }, { img: "m:arca/tray", alt: "Kraft skin trays for smoked fish" }], cap: "Jars and skin trays for the smoked fish" },
           { row: [{ img: "m:arca/van-side", alt: "The ARCA delivery van with giant jars along its side" }, { img: "m:arca/van-back", alt: "The back of the ARCA van" }], cap: "The delivery van as a moving shelf" },
-          { site: { label: "arca-resort.ro", href: "https://arca-resort.ro/", d: { img: "m:arca-resort/site-scroll", scroll: true, alt: "The arca-resort.ro homepage, scrolling" }, m: { img: "m:arca-resort/site-scroll-phone", scroll: true, alt: "The arca-resort.ro homepage on a phone, scrolling" } }, head: ["The", "website"], cap: "arca-resort.ro: the restaurant, the stays, the events and the experiences." }
+          { site: { label: "arca-resort.ro", href: "https://arca-resort.ro/", d: { img: "m:arca-resort/site-scroll", scroll: true, alt: "The arca-resort.ro homepage, scrolling" }, m: { img: "m:arca-resort/site-scroll-phone", scroll: true, alt: "The arca-resort.ro homepage on a phone, scrolling" } }, head: ["Digital", "experience"], cap: "arca-resort.ro: the restaurant, the stays, the events and the experiences." }
         ]
       }
     ],
@@ -366,10 +366,10 @@ export const PAGES = [
     slug: "routine-paris",
     name: "Routine Paris",
     tagline: "Making in Romania a brand that can win in Paris.",
-    desc: "Routine Paris: brand strategy, the first perfume campaign, social media launch and e-shop for a perfume and cosmetics boutique going from Bucharest to Paris. By Cromatic Studios.",
+    desc: "Routine Paris: brand strategy, the first perfume campaign, social media launch and an e-commerce digital experience for a perfume and cosmetics boutique going from Bucharest to Paris. By Cromatic Studios.",
     title: "Making in Romania a brand that can win in Paris.",
     accent: { bg: "#D4B06A", ink: "#8c2a1c" },
-    info: ["Retail, Beauty &amp; Fashion", "Brand strategy, content strategy, social media, photo, video, design, packaging, UI, web development"],
+    info: ["Retail, Beauty &amp; Fashion", "Brand strategy, content strategy, social media, photo, video, design, packaging, UI, digital experience"],
     cover: v("2025/07/Routin-Cover.webm", 1.778, { poster: cs("2025/06/ROUTINE_SHY-EXTREME-5-1.jpg") }),
     og: cs("2025/06/ROUTINE_SHY-EXTREME-5-1.jpg"),
     hero: { video: cs("2025/07/Routin-Cover.webm"), poster: cs("2025/06/ROUTINE_SHY-EXTREME-5-1.jpg"), r: 1.778, alt: "A Routine Paris perfume bottle in a dark, glittering set" },
@@ -377,13 +377,13 @@ export const PAGES = [
       h: "From Little Paris to Paris",
       p: [
         "An ambitious <strong>perfume and cosmetics boutique</strong> from Bucharest, the city once called Little Paris, wanted to make it big in the heartland of elegance itself: <strong>Paris, France</strong>.",
-        "To get there it needed a <strong>strategy</strong>, a voice on social media, its <strong>first perfume campaign</strong> and an online shop to sell from."
+        "To get there it needed a <strong>strategy</strong>, a voice on social media, its <strong>first perfume campaign</strong> and a digital experience to sell from."
       ],
       media: [{ row: [{ img: cs("2025/06/ROUTINE_GAME-1.jpg"), alt: "A stone cube engraved with the Routine R" }, { img: cs("2025/06/ROUTINE_GAME-SONG-022.jpg"), alt: "A Routine Paris bottle on dark glitter" }], cap: "Stills from the first perfume campaign." }]
     },
     solution: {
       h: "Strategy first, then the launch",
-      p: "We met Routine Paris' ambition with a solid brand strategy, launched the brand on social media, created its first perfume campaign and built the e-shop to take it to market.",
+      p: "We met Routine Paris' ambition with a solid brand strategy, launched the brand on social media, created its first perfume campaign and built the digital experience that takes it to market.",
       stat: "First campaign",
       statText: "the perfume campaign that introduced Routine Paris"
     },
@@ -410,11 +410,11 @@ export const PAGES = [
       },
       {
         pillar: "product",
-        text: "An e-shop in French, built to sell the collection in its new market: perfumes, lifestyle and the story of the house.",
-        deliverables: ["E-commerce website", "UI design", "Web development"],
+        text: "A digital experience in French, built to sell the collection in its new market: perfumes, lifestyle and the story of the house.",
+        deliverables: ["E-commerce digital experience", "UI design", "Build"],
         media: [
-          { site: { label: "routineparis.com", href: "https://routineparis.com/", d: { video: cs("2025/06/homepage-scroll.webm"), poster: cs("2025/06/homepage-scroll-poster.jpg"), r: 1.886, alt: "Scrolling through the Routine Paris homepage" }, m: { img: cs("2025/06/Routine-Paris-mobil-1.jpg"), r: 0.528, alt: "The Routine Paris shop on a phone" } }, head: ["The", "e-shop"], cap: "The shop, in French, on desktop and phone." },
-          { row: [{ img: cs("2025/06/Routine-Paris-mobil-2.jpg"), alt: "The Parfums page on a phone" }, { img: cs("2025/06/Routine-Paris-mobil-3.jpg"), alt: "The Style de vie page on a phone" }, { img: cs("2025/06/web.jpg"), alt: "The Routine Paris shop on a laptop", full: true }] }
+          { site: { label: "routineparis.com", href: "https://routineparis.com/", d: { video: cs("2025/06/homepage-scroll.webm"), poster: cs("2025/06/homepage-scroll-poster.jpg"), r: 1.886, alt: "Scrolling through the Routine Paris homepage" }, m: { img: cs("2025/06/Routine-Paris-mobil-1.jpg"), r: 0.528, alt: "Routine Paris on a phone" } }, head: ["Digital", "experience"], cap: "In French, on desktop and phone." },
+          { row: [{ img: cs("2025/06/Routine-Paris-mobil-2.jpg"), alt: "The Parfums page on a phone" }, { img: cs("2025/06/Routine-Paris-mobil-3.jpg"), alt: "The Style de vie page on a phone" }, { img: cs("2025/06/web.jpg"), alt: "Routine Paris on a laptop", full: true }] }
         ]
       }
     ],
@@ -431,10 +431,10 @@ export const PAGES = [
     slug: "altius",
     name: "ALTIUS",
     tagline: "Consolidating the vet pharma leader's market position.",
-    desc: "ALTIUS: repositioning, a refreshed visual identity, website and video content for a leader in veterinary pharmaceutical distribution. By Cromatic Studios, Bucharest.",
+    desc: "ALTIUS: repositioning, a refreshed visual identity, a digital experience and video content for a leader in veterinary pharmaceutical distribution. By Cromatic Studios, Bucharest.",
     title: "Consolidating the vet pharma leader's market position.",
     accent: { bg: "#7CC9C3", ink: "#c2531a" },
-    info: ["Veterinary, Pharma", "Brand strategy, branding, UI, web development, video"],
+    info: ["Veterinary, Pharma", "Brand strategy, branding, UI, digital experience, video"],
     cover: { img: cs("2025/06/Cromatic-Studios-Altius-8.jpg") },
     og: cs("2025/06/Cromatic-Studios-Altius-11.jpg"),
     hero: { img: cs("2025/06/Cromatic-Studios-Altius-10.jpg"), alt: "ALTIUS cards with soft teal and orange gradients" },
@@ -465,10 +465,10 @@ export const PAGES = [
       },
       {
         pillar: "product",
-        text: "A website that presents the portfolio, the events and the articles ALTIUS publishes for vets, in the same soft, clinical palette.",
-        deliverables: ["UI design", "Web development"],
+        text: "A digital experience that presents the portfolio, the events and the articles ALTIUS publishes for vets, in the same soft, clinical palette.",
+        deliverables: ["UI design", "Digital experience build"],
         media: [
-          { row: [{ img: cs("2025/06/Cromatic-Studios-Altius-2.jpg"), alt: "The ALTIUS website on a laptop" }, { img: cs("2025/06/Cromatic-Studios-Altius-1.jpg"), alt: "Website sections for events and articles" }], cap: "The website, with events and articles for vets" }
+          { row: [{ img: cs("2025/06/Cromatic-Studios-Altius-2.jpg"), alt: "The ALTIUS digital experience on a laptop" }, { img: cs("2025/06/Cromatic-Studios-Altius-1.jpg"), alt: "Digital experience sections for events and articles" }], cap: "The digital experience, with events and articles for vets" }
         ]
       }
     ],
@@ -483,10 +483,10 @@ export const PAGES = [
     slug: "help-4-brain",
     name: "Help4Brain",
     tagline: "Enabling a pharma challenger to become a leader.",
-    desc: "Help4Brain by Zdrovit: brand and content strategy, social media launch, video, photo, influencer marketing and website for a nootropic supplement. By Cromatic Studios.",
+    desc: "Help4Brain by Zdrovit: brand and content strategy, social media launch, video, photo, influencer marketing and a digital experience for a nootropic supplement. By Cromatic Studios.",
     title: "Enabling a pharma challenger to become a leader.",
     accent: { bg: "#4DA3F0", ink: "#0d5fb3" },
-    info: ["Pharma, nootropics", "Brand strategy, content strategy, TV commercial, video, social media, ad campaigns, photo, influencer marketing, UI, web development"],
+    info: ["Pharma, nootropics", "Brand strategy, content strategy, TV commercial, video, social media, ad campaigns, photo, influencer marketing, UI, digital experience"],
     cover: v("2025/06/Help4brain.webm", 1.778, { poster: cs("2025/06/Cromatic-Studios-Help4brain-1.jpg") }),
     og: cs("2025/06/Cromatic-Studios-Help4brain-10.jpg"),
     hero: { img: cs("2025/06/Cromatic-Studios-Help4brain-10.jpg"), alt: "Three Help4Brain boxes on white plinths" },
@@ -528,10 +528,10 @@ export const PAGES = [
       },
       {
         pillar: "product",
-        text: "A website that explains the science in plain words: how memory works, the main ingredients and how to order.",
-        deliverables: ["UI design", "Web development", "Educational content"],
+        text: "A digital experience that explains the science in plain words: how memory works, the main ingredients and how to order.",
+        deliverables: ["UI design", "Digital experience build", "Educational content"],
         media: [
-          { site: { label: "help4brain.ro", href: "https://help4brain.ro/", d: { video: cs("2025/06/Help4brain.webm"), r: 1.778, poster: cs("2025/06/Cromatic-Studios-Help4brain-8.jpg"), alt: "Scrolling through the Help4Brain website" }, m: { img: cs("2025/06/mobil-hep4brain-1.jpg"), r: 0.528, alt: "The memory page on a phone" } }, head: ["The", "website"], cap: "The website, on desktop and phone." },
+          { site: { label: "help4brain.ro", href: "https://help4brain.ro/", d: { video: cs("2025/06/Help4brain.webm"), r: 1.778, poster: cs("2025/06/Cromatic-Studios-Help4brain-8.jpg"), alt: "Scrolling through the Help4Brain digital experience" }, m: { img: cs("2025/06/mobil-hep4brain-1.jpg"), r: 0.528, alt: "The memory page on a phone" } }, head: ["Digital", "experience"], cap: "The digital experience, on desktop and phone." },
           { row: [{ img: cs("2025/06/Cromatic-Studios-Help4brain-8.jpg"), alt: "Desktop page explaining memory", full: true }, { img: cs("2025/06/mobil-hep4brain-2.jpg"), alt: "Mobile page on hydration and sleep" }, { img: cs("2025/06/mobil-hep4brain-3.jpg"), alt: "Mobile page listing the main ingredients" }] }
         ]
       }
@@ -547,10 +547,10 @@ export const PAGES = [
     slug: "investimental",
     name: "Investimental",
     tagline: "Helping the newest retail broker in the market win in digital.",
-    desc: "Investimental: UX research, design systems, a web trading platform and a native mobile app for a retail broker, in twelve weeks. By Cromatic Studios, Bucharest.",
+    desc: "Investimental: UX research, design systems and a trading experience, in the browser and as a native app, for a retail broker, in twelve weeks. By Cromatic Studios, Bucharest.",
     title: "Helping the newest retail broker in the market win in digital.",
     accent: { bg: "#18306B", fg: "#ffffff", ink: "#2148b8" },
-    info: ["Banking &amp; Finance, investment", "UX research, UI design, design systems, digital platform, native mobile app"],
+    info: ["Banking &amp; Finance, investment", "UX research, UI design, design systems, digital experiences for the browser and mobile"],
     cover: { img: cs("2025/06/Investimental-Cromaticstudios-1-e1759417114960.jpg") },
     og: cs("2025/07/Investimental-Cromaticstudios-cover-1-1.jpg"),
     hero: { video: cs("2025/07/market-dashboard.webm"), r: 1.781, poster: cs("2025/07/Market-BUY-market-value.jpg"), alt: "The Investimental market dashboard in use" },
@@ -560,11 +560,11 @@ export const PAGES = [
         "As the <strong>youngest player</strong> in a very difficult market, retail broker Investimental needed to stand out from its competitors and become the choice of <strong>young, up-and-coming investors</strong>.",
         "It also ran <strong>separate platforms for each currency</strong>. The brief: merge them into <strong>one accessible, transparent trading solution</strong>, for novices and experts alike."
       ],
-      media: [{ img: cs("2025/07/Investimental-Cromaticstudios-cover-1-1.jpg"), alt: "The Investimental app on two phones", cap: "One platform, on web and mobile." }]
+      media: [{ img: cs("2025/07/Investimental-Cromaticstudios-cover-1-1.jpg"), alt: "The Investimental app on two phones", cap: "One experience, in the browser and on mobile." }]
     },
     solution: {
       h: "One platform for novices and experts",
-      p: "Twelve weeks from briefing to sign-off: research, wireframes, two design systems, high-fidelity web and native app designs, interactive prototypes and usability testing.",
+      p: "Twelve weeks from briefing to sign-off: research, wireframes, two design systems, high-fidelity designs for the browser and the native app, interactive prototypes and usability testing.",
       stat: "Design awards",
       statText: "won by the platform, now considered best practice in the market"
     },
@@ -572,10 +572,10 @@ export const PAGES = [
       {
         pillar: "product",
         text: "Stakeholder workshops and a side-by-side audit of Revolut, Trading 212 and Interactive Brokers defined three personas: the novice investor, the active trader and the institutional manager. KYC, GDPR and AML requirements were built into the flows from the start, and light and dark themes keep the data readable.",
-        deliverables: ["Stakeholder workshops", "User research", "Information architecture", "Wireframes", "Design systems, web and mobile", "Web trading platform", "Native mobile app", "Interactive prototypes", "Usability testing", "Developer handoff"],
+        deliverables: ["Stakeholder workshops", "User research", "Information architecture", "Wireframes", "Design systems, desktop and mobile", "Trading experience for the browser", "Native mobile app", "Interactive prototypes", "Usability testing", "Developer handoff"],
         media: [
-          { rail: ["Web", "platform"], items: [
-            { img: cs("2025/07/Web-1920-–-portofoliu-–-default.jpg"), alt: "Portfolio overview on the web platform" },
+          { rail: ["Browser", "experience"], items: [
+            { img: cs("2025/07/Web-1920-–-portofoliu-–-default.jpg"), alt: "Portfolio overview in the browser" },
             { img: cs("2025/07/Market-BUY-market-value.jpg"), alt: "Placing a market buy order" },
             { img: cs("2025/07/Transactions-buy-–-1.jpg"), alt: "Transactions view" },
             { img: cs("2025/07/Web-1920-–-portofoliu-–-bars-Order.jpg"), alt: "Portfolio with an order panel" },
@@ -593,7 +593,7 @@ export const PAGES = [
       }
     ],
     result: {
-      text: "A highly innovative digital platform and app that won design awards and is considered best practice in the market.",
+      text: "Two highly innovative digital experiences, a platform and an app, that won design awards and are considered best practice in the market.",
       media: [{ img: cs("2025/07/Order-details-–-sell-1.jpg"), alt: "Order details for a sell, in red" }]
     },
     related: ["assetto", "help-4-brain", "bepco"]
@@ -657,10 +657,10 @@ export const PAGES = [
     slug: "bepco",
     name: "Bepco",
     tagline: "Giving green energy the story it deserves.",
-    desc: "Bepco: brand facelift, logo animation, website and video content for a high-efficiency cogeneration energy company from Brașov. By Cromatic Studios.",
+    desc: "Bepco: brand facelift, logo animation, a digital experience and video content for a high-efficiency cogeneration energy company from Brașov. By Cromatic Studios.",
     title: "Giving green energy the story it deserves.",
     accent: { bg: "#3FB7A3", ink: "#17705f" },
-    info: ["Technology, energy solutions", "Brașov", "Brand facelift, brand development, design, animation, video production, UI, web development"],
+    info: ["Technology, energy solutions", "Brașov", "Brand facelift, brand development, design, animation, video production, UI, digital experience"],
     cover: { img: cs("2025/06/Bepco-1.jpg") },
     og: cs("2025/06/Bepco-1.jpg"),
     hero: { img: cs("2025/06/Bepco-1.jpg"), alt: "Bepco chevrons over a pine forest" },
@@ -675,9 +675,9 @@ export const PAGES = [
     },
     solution: {
       h: "Energy for change",
-      p: "A facelift for the identity, a hexagon mark built to move, and a website and video content that explain cogeneration in plain words.",
+      p: "A facelift for the identity, a hexagon mark built to move, and a digital experience and video content that explain cogeneration in plain words.",
       stat: "75%",
-      statText: "lower CO₂ emissions than the old Brașov plant, the number the new site leads with"
+      statText: "lower CO₂ emissions than the old Brașov plant, the number the new digital experience leads with"
     },
     chapters: [
       {
@@ -690,11 +690,11 @@ export const PAGES = [
       },
       {
         pillar: "product",
-        text: "A website that explains what Bepco does, how it works and what it means for the city, with hexagons as the building block of every section.",
-        deliverables: ["UI design", "Web development", "Animation"],
+        text: "A digital experience that explains what Bepco does, how it works and what it means for the city, with hexagons as the building block of every section.",
+        deliverables: ["UI design", "Digital experience build", "Animation"],
         media: [
-          { site: { label: "bepco.ro", href: "https://bepco.ro/", d: { img: "m:bepco/site-scroll", scroll: true, alt: "The bepco.ro homepage, scrolling" }, m: { img: "m:bepco/site-scroll-phone", scroll: true, alt: "The bepco.ro homepage on a phone, scrolling" } }, head: ["The", "website"], cap: "bepco.ro: integrated energy solutions, how they work, and sustainability in numbers." },
-          { row: [{ img: cs("2025/06/Bepco-web.png"), alt: "The Bepco site on a tablet: how we work" }, { img: cs("2025/06/Bepco-mobil-1.jpg"), alt: "Bepco mobile page: how we contribute" }, { img: cs("2025/06/Bepco-mobil-3.jpg"), alt: "Bepco mobile page: high-efficiency cogeneration" }] }
+          { site: { label: "bepco.ro", href: "https://bepco.ro/", d: { img: "m:bepco/site-scroll", scroll: true, alt: "The bepco.ro homepage, scrolling" }, m: { img: "m:bepco/site-scroll-phone", scroll: true, alt: "The bepco.ro homepage on a phone, scrolling" } }, head: ["Digital", "experience"], cap: "bepco.ro: integrated energy solutions, how they work, and sustainability in numbers." },
+          { row: [{ img: cs("2025/06/Bepco-web.png"), alt: "The Bepco digital experience on a tablet: how we work" }, { img: cs("2025/06/Bepco-mobil-1.jpg"), alt: "Bepco mobile page: how we contribute" }, { img: cs("2025/06/Bepco-mobil-3.jpg"), alt: "Bepco mobile page: high-efficiency cogeneration" }] }
         ]
       },
       {
@@ -721,7 +721,7 @@ export const PAGES = [
     desc: "Kómpus: a brand identity full of colour and joy, location branding and menus for a sandwich and coffee place in Constanța. By Cromatic Studios.",
     title: "Differentiating a coffee shop by enabling the founders' vision.",
     accent: { bg: "#F0A04B", ink: "#3d4fb5" },
-    info: ["Food &amp; Beverages, sandwiches and coffee", "Constanța", "Branding, location branding, UI, web development"],
+    info: ["Food &amp; Beverages, sandwiches and coffee", "Constanța", "Branding, location branding, UI, digital experience"],
     cover: { img: cs("2025/07/Kompus-Cromaticstudios-cover.jpg") },
     og: cs("2025/05/pf1-3.jpg"),
     hero: { img: cs("2025/05/pf1-3.jpg"), alt: "The Kómpus shop window: grab a sandwich, a coffee, a juice to go; taste the world", r: 2.178, fixed: false },
@@ -763,10 +763,10 @@ export const PAGES = [
     slug: "assetto",
     name: "Assetto",
     tagline: "Putting the tech in fintech.",
-    desc: "Assetto: brand strategy, an edgy visual universe, a landing page and a mobile app UI for a blockchain-based real estate startup. By Cromatic Studios.",
+    desc: "Assetto: brand strategy, an edgy visual universe and two digital experiences, a landing page and a mobile app UI, for a blockchain-based real estate startup. By Cromatic Studios.",
     title: "Putting the tech in fintech.",
     accent: { bg: "#C6F432", ink: "#4a7300" },
-    info: ["Real estate, Banking &amp; Finance", "Brand strategy, branding, communication design, mobile app, UI, web development"],
+    info: ["Real estate, Banking &amp; Finance", "Brand strategy, branding, communication design, UI, digital experiences"],
     cover: { img: cs("2025/07/Assetto-Cromaticstudios-5.jpg") },
     og: cs("2025/07/Assetto-Cromaticstudios-5.jpg"),
     hero: { img: cs("2025/07/Assetto-Cromaticstudios-5.jpg"), alt: "The Assetto mark glowing lime on dark green" },
@@ -780,9 +780,9 @@ export const PAGES = [
     },
     solution: {
       h: "Edgy by design",
-      p: "We established a brand strategy that matched Assetto's goals, an edgy visual universe, a stunning landing page and a top-notch app UI.",
+      p: "We established a brand strategy that matched Assetto's goals, an edgy visual universe and two digital experiences: a stunning landing page and a top-notch app UI.",
       stat: "Brand + app",
-      statText: "strategy, identity, landing page and mobile app UI"
+      statText: "strategy, identity and two digital experiences"
     },
     chapters: [
       {
@@ -795,8 +795,8 @@ export const PAGES = [
       },
       {
         pillar: "product",
-        text: "A landing page and a mobile app that make investing in real estate feel as simple as checking a balance.",
-        deliverables: ["Landing page", "Mobile app UI", "Web development"],
+        text: "Two digital experiences, a landing page and a mobile app, that make investing in real estate feel as simple as checking a balance.",
+        deliverables: ["One-page digital experience", "Mobile app UI", "Digital experience build"],
         media: [
           { img: cs("2025/07/Assetto-Cromaticstudios-8-e1759392893806.jpg"), alt: "The Assetto app on two phones on a plinth", cap: "The mobile app, in the same lime and black" }
         ]

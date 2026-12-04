@@ -106,7 +106,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   <div class="wrap ftr-in">
     <div>
       ${logo ? `<img class="ftr-logo" src="${logo.src}" alt="Cromatic Studios" width="${logo.w}" height="${logo.h}" loading="lazy">` : ""}
-      <p>Independent creative studio. Strategy, identity, web, film and content. Bucharest, since 2014.</p>
+      <p>Independent creative studio. Strategy, identity, digital experiences, film and content. Bucharest, since 2014.</p>
     </div>
     ${/* r363 (Daniel): the address, plainly, and a way there (Google Maps directions, a new tab); the data is STUDIO's (build/seo.mjs) */ ""}<address class="ftr-addr">
       <span class="ftr-k mono">The studio</span>
@@ -151,7 +151,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   // place's own photo, from covers.json), else its poster in the brand's colours.
   const DOMAINS = [
     { k: "brand", t: "Branding & Design", c: "#28C840", lead: "Strategy, names, identities, packaging: brands people repeat when you are not in the room." },
-    { k: "ux", t: "UX & UI Design", c: "#B098C8", lead: "Websites, apps and products, from the first flow to the last pixel." },
+    { k: "ux", t: "UX & UI Design", c: "#B098C8", lead: "Digital experiences and products, from the first flow to the last pixel." },
     { k: "growth", t: "Growth & Content", c: "#F65342", lead: "Content, social and campaigns with taste, not tricks." },
     { k: "video", t: "Video Production", c: "#FED012", lead: "And one more: film, photo and sound, made in house.", plus: true }
   ];
@@ -342,9 +342,9 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   };
   const SV5_DREAM = { "brand-strategy": "Branding", "brand-identity": "Branding", "websites-apps": "Website / App", "video-production": "Video", "social-media-content": "Growth & Social" }; // the boarding pass chip (build/boarding.mjs, data-v) each card ticks on the way to #contact
   const STREET_INK = { A: "#0d0c09", B: "#0d0c09", C: "#0d0c09", D: "#0d0c09", E: "#0d0c09" }; // r387: ink on the Coffee green (8.9:1) and the Fintech blue (6.4:1), was white (2.22, 2.93)
-  const SITE_TITLE = "Cromatic Studios · Branding, web & film studio in Bucharest"; // r356: <= 60 characters (the home page now)
+  const SITE_TITLE = "Cromatic Studios · Branding & digital experiences, Bucharest"; // r356: <= 60 characters (the home page now)
   // r356: <= 155 characters
-  const HOME_DESC = "Independent brand studio in Bucharest since 2014. Strategy, identity, websites and apps, film and content for indie brands. One coffee away.";
+  const HOME_DESC = "Independent brand studio in Bucharest since 2014. Strategy, identity, digital experiences, film and content for indie brands. One coffee away.";
   function home(covers = {}) {
     const ld = { "@context": "https://schema.org", "@graph": [
       studioNode(SITE, SAME_AS),
@@ -434,7 +434,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       // r456/r457 (Daniel, on beta 4.41: "closer than ever"; the type leads: a bigger title, "brand experiences" the one thing to
       // look at, in yellow): the lead-in and the key words are two spans, the key words yellow on their own ink plate (site.css r457).
       const h1 = `<h1 class="pw-h" id="pw-h">We’re here <span class="pw-l">for the brand</span> <span class="pw-k pw-x">experiences</span> <span class="pw-heart" aria-hidden="true"></span></h1><script>${/* r380 (beta): the h1's "signal lock". Split into inline word spans before the first paint (no flash, no layout change, the same line breaks, still one text block for LCP); the h1 keeps its real text, read once through aria-label. r456: the split goes into the lead-in and the key words' spans; the key words are .si-k. Never with reduced motion. */ ""}(function(){var h=document.getElementById("pw-h");if(!h||!h.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var i=0,k0=-1;h.setAttribute("aria-label",h.textContent.replace(/\\s+/g," ").replace(/💛/g,"").trim());var sp=function(el,key){[].slice.call(el.childNodes).forEach(function(n){if(n.nodeType===3){var f=document.createDocumentFragment();n.data.split(/(\\s+)/).forEach(function(p){if(!p)return;if(/^\\s+$/.test(p)){f.appendChild(document.createTextNode(p));return;}var s=document.createElement("span");s.className=key?"si-w si-k":"si-w";s.setAttribute("aria-hidden","true");s.textContent=p;s.setAttribute("data-t",p);s.style.setProperty("--i",i);if(key&&k0<0)k0=i;i++;f.appendChild(s);});el.replaceChild(f,n);}else if(n.nodeType===1){var c=n.classList;if(c.contains("pw-l")||c.contains("pw-k"))sp(n,key||c.contains("pw-k"));else n.style.setProperty("--i",i);}});};sp(h,false);h.style.setProperty("--n",i);h.style.setProperty("--k0",Math.max(k0,0));h.classList.add("si");})();</script>`;
-      const say = `<div class="f5-say"><p class="pw-offer"><span class="pw-o1">Strategy, identity, websites, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2014.</span></p>
+      const say = `<div class="f5-say"><p class="pw-offer"><span class="pw-o1">Strategy, identity, digital experiences, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2014.</span></p>
 <p class="pw-cta"><a class="btn pw-dream" href="#contact">${CTA_DOOR}</a> <a class="pw-city" href="/city/">or drive in the Cromatic City</a></p>
 </div>`; /* r480 (Daniel 10 Nov, "se adaugă un buton de contact care duce la boarding pass"; audits Nov): the door to contact in the fold, the city as a text link beside it */ /* r471 (Daniel, 12 Nov: "Made in Bucharest since 2014. - al doilea rand. si mai frumos formatate aceste doua fraze"): the offer and its signature, two lines always; r471b: the city is the one emphasised word (site.css r471b) */ // r457 (Daniel: "nici butonul de Drive ... poate chiar îl scoatem"): no way on in the fold at all; the drive stays in the menu and further down
       wall.lead = F5_PICK.slice(0, 3).map((x) => x.page);
@@ -511,7 +511,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       return `<section class="hk" id="hk" aria-labelledby="hk-h"><script>${/* before the first paint: the scroll moment exists only where the springs will run (motion allowed); without it the fold is one screen, still */ ""}try{if(/[?&]type=over\\b/.test(location.search))document.documentElement.classList.add("hk-over");if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.requestAnimationFrame)document.currentScript.parentNode.classList.add("hk-live")}catch(e){}</script>
     ${HK_GL_PRE}<div class="hk-type">
       ${h1}
-      <div class="hk-say"><p class="pw-offer hk-o"><span class="pw-o1">Strategy, identity, websites, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2014.</span></p>
+      <div class="hk-say"><p class="pw-offer hk-o"><span class="pw-o1">Strategy, identity, digital experiences, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2014.</span></p>
 <p class="pw-cta hk-cta"><a class="btn pw-dream" href="#contact">${CTA_DOOR}</a> <a class="pw-city" href="/city/">or drive in the Cromatic City</a></p></div>
     </div>
     <div class="hk-stage hk-back">${layer("b")}</div>
@@ -945,7 +945,7 @@ ${header(false)}
   ${hubHero("The crew · Bucharest · since 2014", "Brilliant humans, one coffee at a time", "An independent creative studio in Bucharest. We discover AI every day, and we still believe in the collective power of brilliant humans.", "#B098C8", "/work/")}
   <section class="wrap c2-lead hub-intro">
     <p>Cromatic Studios started in <strong>2014</strong> with two people and a company name written on a napkin. It was founded by <strong>Daniel Stoicescu</strong>, who is still the studio's creative architect. Today the studio is led by two partners, who are also brothers: <strong>Daniel Stoicescu</strong>, the founder, and <strong>Cristian Stoicescu</strong>, the CEO.</p>
-    <p>Strategy, identity, websites, film and content are made here, under one roof, for indie founders, startups and established companies.</p>
+    <p>Strategy, identity, digital experiences, film and content are made here, under one roof, for indie founders, startups and established companies.</p>
   </section>
   <section class="sec sec-alt" id="crew"><div class="wrap">
     <h2 class="ptitle">${pill("The", "#28C840", -2)} ${pill("crew", "#B098C8", 1.5)}</h2>

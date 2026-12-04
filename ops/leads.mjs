@@ -38,7 +38,7 @@ export const LEAD_ID_RE = /^L[0-9a-f]{16}$/;
 export const leadId = (r) => "L" + createHash("sha256").update(String(r.at) + "|" + String(r.email) + "|" + String(r.ref)).digest("hex").slice(0, 16);
 // the form's chips, in both languages, as one Romanian label. Whatever is not on this list is not counted, so free text can never reach a report
 const RO_CHIP = {
-  dreams: { "Branding": "Branding", "Website / App": "Site / aplicație", "Site / Aplicație": "Site / aplicație", "Video": "Video", "Growth & Social": "Creștere și social media", "Creștere și social media": "Creștere și social media", "Not sure yet": "Încă nu știu", "Încă nu știu": "Încă nu știu" },
+  dreams: { "Branding": "Branding", "Website / App": "Experiență digitală", "Site / Aplicație": "Experiență digitală", "Digital experience": "Experiență digitală", "Experiență digitală": "Experiență digitală", "Video": "Video", "Growth & Social": "Creștere și social media", "Creștere și social media": "Creștere și social media", "Not sure yet": "Încă nu știu", "Încă nu știu": "Încă nu știu" },
   biz: { "Indie / local": "Indie / locală", "Indie / locală": "Indie / locală", "Startup": "Startup", "Scale-up": "Scale-up", "Established": "Consacrată", "Consacrată": "Consacrată" },
   when: { "Yesterday :)": "Ieri", "Ieri :)": "Ieri", "1 - 3 months": "1 - 3 luni", "1 - 3 luni": "1 - 3 luni", "Just exploring": "Doar se uită", "Doar mă uit deocamdată": "Doar se uită" },
 };
