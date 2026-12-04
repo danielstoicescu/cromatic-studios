@@ -471,7 +471,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       const byPage = new Map();
       PROJECTS.forEach((x) => { if (x.page && !byPage.has(x.page)) byPage.set(x.page, x); });
       const cover = (pg) => existsSync(WALL_DIR + pg + ".webp");
-      const SHORT = { steam: "Steam", "unchain-festival": "Unchain", "the-aesthetic-court": "Aesthetic Court", "arca-resort": "ARCA", "slow-coffee-festival": "Slow Coffee", "sip-coffee-wine": "Sip", "techventures-bank": "Techventures", "casa-berero": "Berero" };
+      const SHORT = { steam: "Steam", "yoshi-izakaya": "Yoshi", "the-aesthetic-court": "Aesthetic Court", "arca-resort": "ARCA", "slow-coffee-festival": "Slow Coffee", "sip-coffee-wine": "Sip", "techventures-bank": "Techventures", "casa-berero": "Berero" };
       const VID = { steam: "m:covers/steam", "routine-paris": "m:covers/routine" };
       const HK = [
         ["two-minutes", 66, 7, -250, -6, "b", 70, -11, -400, 3],
@@ -479,7 +479,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
         ["oma-coffee", 11, 29, -380, 8, "b", null],
         ["clinica-sante", 57, 69, -440, -5, "b", 30, 8, -380, -3],
         ["casa-berero", 38, 43, 70, -4, "b", 62, 1, -420, 2],
-        ["unchain-festival", 64, 41, -680, 12, "b", 40, -13, -380, -3],
+        ["yoshi-izakaya", 50, 43, -164, -1, "b", 40, -13, -380, -3], // round 5: Unchain out (Daniel); Yoshi is the eye on a desktop and takes Unchain's place on a phone
         ["pain-plaisir", 11, 44, 150, -8, "f", 93, 9, 82, 5, 3],
         ["venevo", 52, 53, -520, -10, "b", null],
         ["antila", 86, 72, -260, 9, "b", null],
@@ -496,12 +496,15 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
         ["infinity-capital", 86, 8, -420, -6, "b", null],
       ].filter(([pg]) => byPage.has(pg) && cover(pg));
       if (HK.length < 12) return "";
-      const HKL = glLayout(HK); // hero-gl: the desktop composition (golden angle around a clear centre, 13 at rest and 7 waiting), site/hero-gl-layout.mjs
+      const HKL = glLayout(HK); // hero-gl: the desktop composition (golden angle around a clear centre and the eye in it: 14 at rest and 6 waiting), site/hero-gl-layout.mjs
       let eager = 0;
-      const card = ([pg, x, y, z, r, , mx, my, mz, mr, mzi, wait, xr, yr, rr, zr], i) => {
+      // round 5, 4:3 cards: a cover whose words run to its sides is fitted to the card's width instead of cut, its flat
+      // ground continued above and below (the canvas repeats the cover's edge; the picture's own box shows this colour)
+      const FITW = { "infinity-capital": "#505D6F", patiline: "#FFFFFF" };
+      const card = ([pg, x, y, z, r, , mx, my, mz, mr, mzi, wait, xr, yr, rr, zr, eye], i) => {
         const p = byPage.get(pg), ph = mx != null, v = VID[pg] && A(VID[pg]);
         const ld = ph && eager++ < 6 ? "eager" : "lazy";
-        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${pg}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
+        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}${eye ? " hk-e" : ""}${FITW[pg] ? " hk-fw" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${FITW[pg] ? `;--fb:${FITW[pg]}` : ""}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${pg}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
       };
       const layer = (l) => HKL.map((c, i) => (c[5] === l ? card(c, i) : "")).join("");
       const h1 = `<h1 class="hk-h" id="hk-h" data-i18n="block"><span class="hk-a">We’re here</span> <span class="hk-b">for the brand</span> <span class="hk-k">experiences</span></h1>`;

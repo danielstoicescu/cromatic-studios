@@ -26,15 +26,22 @@ export const HK_GL_PRE = `<script>${/* hero-gl: the drawn fold, decided before t
 //   - Projects are dealt to the places so that neighbours differ (colour and lightness), the lead projects nearest.
 // Reference frames: the title's boxes measured on the stage at 1440x900 and 390x844 (3 Dec, round 3 type); the stage
 // scales them with its own units, and the composition is in % of the stage.
-const LAB = { "two-minutes": [24, 11, 12], steam: [55, -55, 45], "oma-coffee": [38, -25, 20], "clinica-sante": [55, 3, 26], "casa-berero": [64, -23, 38], "unchain-festival": [22, 24, -28], "pain-plaisir": [45, 18, 28], venevo: [17, 2, -2], antila: [51, 1, 21], "slow-coffee-festival": [48, 1, 0], "sip-coffee-wine": [39, 0, -3], "techventures-bank": [61, 1, -8], "the-aesthetic-court": [8, 16, -1], bepco: [26, -16, 17], "arca-resort": [50, 8, 20], patiline: [87, 10, 6], "routine-paris": [58, 3, 0], kompus: [41, 0, 2], assetto: [5, -6, 7], "infinity-capital": [41, 0, -11] };
-const LEAD = ["steam", "pain-plaisir", "two-minutes", "casa-berero", "unchain-festival", "clinica-sante", "routine-paris", "oma-coffee", "antila", "venevo", "slow-coffee-festival", "sip-coffee-wine", "techventures-bank"];
+const LAB = { "two-minutes": [24, 11, 12], steam: [55, -55, 45], "oma-coffee": [38, -25, 20], "clinica-sante": [55, 3, 26], "casa-berero": [64, -23, 38], "pain-plaisir": [45, 18, 28], venevo: [17, 2, -2], antila: [51, 1, 21], "slow-coffee-festival": [48, 1, 0], "sip-coffee-wine": [39, 0, -3], "techventures-bank": [61, 1, -8], "the-aesthetic-court": [8, 16, -1], bepco: [26, -16, 17], "arca-resort": [50, 8, 20], patiline: [87, 10, 6], "routine-paris": [58, 3, 0], kompus: [41, 0, 2], assetto: [5, -6, 7], "infinity-capital": [41, 0, -11], "yoshi-izakaya": [33, 9, 17] };
+const LEAD = ["steam", "pain-plaisir", "two-minutes", "casa-berero", "arca-resort", "clinica-sante", "routine-paris", "oma-coffee", "antila", "venevo", "slow-coffee-festival", "sip-coffee-wine", "techventures-bank"];
+// Round 5 (Daniel, 4 Dec: "pe mijlocul ecranului ar mai merge încă un card"): the eye, one card in the middle of the
+// room between the title's lines, where the lens has its hole. A real lens is sharpest on its axis, so the card there
+// is drawn sharp (site/hero-gl.js keeps the hole and the ring off it) and the others are thrown out from around it.
+// Yoshi Izakaya: the newest full case (menu, content, photography), warm and alive, a different light from its
+// neighbours, and its people read at the small size the middle allows. Unchain is out of the fold (Daniel, round 5);
+// ARCA's sunset takes its place on the spiral.
+export const EYE = "yoshi-izakaya";
 const FRAMES = {
-  d: { W: 1440, H: 900, vis: 827, P: 1200, w0: 216, ar: 380 / 560, C: [720, 386], R: 281, A: 99, rx: 0.41, ry: 0.42, N: 13, nearZ: -400, target: 0.24, ladder: [300, 270, 240, 215, 195, 180, 168, 158, 148, 140, 132, 126, 120], tuck: 0, tuckK: 0.08, holeNear: 1.4, roScale: 0.9,
+  d: { W: 1440, H: 900, vis: 827, P: 1200, w0: 216, ar: 3 / 4, eyeW: 190, C: [720, 386], R: 281, A: 99, rx: 0.41, ry: 0.42, N: 13, nearZ: -400, target: 0.24, ladder: [300, 270, 240, 215, 195, 180, 168, 158, 148, 140, 132, 126, 120], tuck: 0, tuckK: 0.08, holeNear: 1.4, roScale: 0.9,
     // English and Romanian (the Romanian title is shaped differently: "Suntem aici pentru" wide, "experiențele" higher,
     // "de brand" bottom right): near cards keep clear of both, far cards may pass behind the Romanian lines too
     boxes: { a: [40, 45, 559, 106], b: [721, 151, 679, 106], k: [40, 480, 1285, 236], o: [40, 739, 532, 56], c: [937, 748, 463, 48],
       ra: [40, 45, 793, 86], rb: [1023, 631, 377, 86], rk: [40, 392, 1186, 213] } },
-  m: { W: 390, H: 844, vis: 779, P: 820, w0: 156, ar: 380 / 560, C: [195, 304], R: 122, A: 43 },
+  m: { W: 390, H: 844, vis: 779, P: 820, w0: 156, ar: 3 / 4, C: [195, 304], R: 122, A: 43 },
 };
 let rs = 7;
 const rnd = () => { rs = (rs * 16807) % 2147483647; return (rs - 1) / 2147483646; };
@@ -72,6 +79,10 @@ function desktop(ro = false, base = null) {
       const b0 = base && base[i];
       S.push(b0 ? { ...b0, x: b0.x, y: b0.y } : { i, th, x: cx + Math.cos(th) * r, y: cy + Math.sin(th) * r, j, lean: (rnd() * 2 - 1) * 2.5 });
     }
+    // the eye (round 5): fixed in the middle of the room, a middling card at the depth that gives it eyeW on the stage;
+    // the spiral relaxes around it as around any neighbour
+    const eyeZ = F.P - F.w0 * F.P / F.eyeW;
+    S.push({ i: F.N, eye: true, th: 0, rn: 0, x: cx, y: cy, z: eyeZ, j: 0, lean: -1.2 });
     for (let it = 0; it < 200; it++) {
       for (const s of S) {
         const dx = s.x - cx, dy = s.y - cy, th = Math.atan2(dy, dx), ex = Math.hypot(RX * Math.cos(th), RY * Math.sin(th));
@@ -82,7 +93,7 @@ function desktop(ro = false, base = null) {
       if (!base && it < 120 && it % 10 === 0) {
         // the biggest size first, to the place furthest out where it fits (under the tuck allowances, inside the frame's
         // bleed); then the next size, and so on
-        const free = new Set(S);
+        const free = new Set(S.filter((s) => !s.eye));
         (ro ? F.ladder.map((v) => Math.round(v * F.roScale)) : F.ladder).forEach((sz) => {
           const z = F.P - F.w0 * F.P / sz, w = sz, hh = sz * F.ar;
           const fit = (s) => { const b = [s.x - w / 2, s.y - hh / 2, w, hh]; let o = 0, ink = 0; for (const [k, b0] of Object.entries(B)) { const f = ov(b, grow(b0, 10)) / (w * hh); if (k === "a" || k === "b") ink += f; else o += Math.max(0, f - allow(k, z)); } o += Math.max(0, ink - allow("a", z)); return o + (s.y - hh / 2 < 18 ? 0.2 : 0) + (s.y + hh / 2 > F.vis ? 0.2 : 0) + (near(z) && s.y > B.k[1] + B.k[3] * 0.5 ? 1 : 0); }; // no big card down by the offer and the buttons
@@ -93,6 +104,7 @@ function desktop(ro = false, base = null) {
       }
       for (const s of S) { s.w = sizeOf(s.z); s.h = s.w * F.ar; s.box = [s.x - s.w / 2, s.y - s.h / 2, s.w, s.h]; }
       for (const s of S) {
+        if (s.eye) continue;
         let fx = 0, fy = 0;
         const dx = s.x - cx, dy = s.y - cy, d = Math.hypot(dx, dy) || 1, need = rin * (near(s.z) ? F.holeNear : 0.95) + Math.min(s.w, s.h) * 0.3;
         if (d < need) { fx += dx / d * (need - d) * 0.5; fy += dy / d * (need - d) * 0.5; }
@@ -121,6 +133,7 @@ function desktop(ro = false, base = null) {
     // score: what is still broken, and how far the paper share is from the target
     let bad = 0;
     for (const s of S) {
+      if (s.eye) { for (const t of S) if (t !== s) { const o = ov(s.box, t.box) / Math.min(s.w * s.h, t.w * t.h); if (o > 0.03) bad += (o - 0.03) * 8; } continue; }
       const dx = s.x - cx, dy = s.y - cy, d = Math.hypot(dx, dy);
       const nd = rin * (near(s.z) ? F.holeNear : 0.95) + Math.min(s.w, s.h) * 0.3; if (d < nd) bad += (nd - d) / 40;
       for (const [key, b0] of Object.entries(B)) { const o = ov(s.box, grow(b0, 12)) / (s.w * s.h), al = allow(key, s.z); if (o > al) bad += (o - al) * 6; }
@@ -128,7 +141,7 @@ function desktop(ro = false, base = null) {
       // frame scales a little unevenly with the header): the solutions with a clear gap win
       if (near(s.z)) for (const key of ["a", "b", "k"]) bad += ov(s.box, grow(B[key], 34)) / (s.w * s.h) * 4;
       if (s.y - s.h / 2 < 18 || s.y + s.h / 2 > F.vis) bad += 1;
-      for (const t of S) if (t.i > s.i) { const o = ov(s.box, t.box) / Math.min(s.w * s.h, t.w * t.h), lim = near(s.z) && near(t.z) ? 0.03 : 0.1; if (o > lim) bad += (o - lim) * 8; }
+      for (const t of S) if (t.i > s.i && !t.eye) { const o = ov(s.box, t.box) / Math.min(s.w * s.h, t.w * t.h), lim = near(s.z) && near(t.z) ? 0.03 : 0.1; if (o > lim) bad += (o - lim) * 8; }
     }
     let cov = 0, tot = 0;
     for (let y = 8; y < F.vis; y += 10) for (let x = 0; x < F.W; x += 10) {
@@ -138,7 +151,7 @@ function desktop(ro = false, base = null) {
       cov += inT ? 0.45 : 1;
     }
     cov /= tot;
-    const an = S.map((s) => Math.atan2(s.y - cy, s.x - cx)).sort((a, b) => a - b), gaps = an.map((a, i) => (i ? a - an[i - 1] : a + 2 * Math.PI - an[an.length - 1]));
+    const an = S.filter((s) => !s.eye).map((s) => Math.atan2(s.y - cy, s.x - cx)).sort((a, b) => a - b), gaps = an.map((a, i) => (i ? a - an[i - 1] : a + 2 * Math.PI - an[an.length - 1]));
     // balance: the cards' weight (area) centred on the clear centre, left against right, top against bottom; and the
     // big ones shared between the two sides (one big card on each side, not both on one)
     let aw = 0, ax = 0, ay = 0, bigL = 0, bigR = 0;
@@ -224,20 +237,31 @@ export function glLayout(HK) {
   const { best, waits, F, C, B } = desktop();
   // Romanian: its own search on a slightly smaller ladder (its title takes more of the frame); each card takes the
   // Romanian place of the same rank, so the biggest card is the biggest in both and the hierarchy holds
-  const ro = desktop(true), RB = ro.B, enR = [...best.S].sort((p, q) => q.z - p.z), roR = [...ro.best.S].sort((p, q) => q.z - p.z);
+  const spiral = (S) => S.filter((s) => !s.eye), eyeOf = (S) => S.find((s) => s.eye);
+  const ro = desktop(true), RB = ro.B, enR = spiral(best.S).sort((p, q) => q.z - p.z), roR = spiral(ro.best.S).sort((p, q) => q.z - p.z);
   const roOf = new Map(enR.map((s, r) => [s, roR[r]]));
+  roOf.set(eyeOf(best.S), eyeOf(ro.best.S));
   ro.best.S = best.S.map((s) => roOf.get(s));
-  const vis = LEAD.filter((p) => rows.has(p)).slice(0, F.N), rest = pages.filter((p) => !vis.includes(p));
-  const asg = deal(best.S, vis, LEAD, best.S.map((s, i) => Math.hypot(s.x - C[0], s.y - C[1]) < F.R + 30 || Math.hypot(ro.best.S[i].x - ro.C[0], ro.best.S[i].y - ro.C[1]) < F.R + 30));
+  const eye = rows.has(EYE) ? EYE : null;
+  const vis = LEAD.filter((p) => rows.has(p) && p !== eye).slice(0, F.N), rest = pages.filter((p) => !vis.includes(p) && p !== eye);
+  const SP = spiral(best.S), roSP = SP.map((s) => roOf.get(s));
+  const asgS = deal(SP, vis, LEAD, SP.map((s, i) => Math.hypot(s.x - C[0], s.y - C[1]) < F.R + 30 || Math.hypot(roSP[i].x - ro.C[0], roSP[i].y - ro.C[1]) < F.R + 30));
+  const asg = best.S.map((s) => (s.eye ? eye : asgS[SP.indexOf(s)]));
   const out = [];
   const pct = (v, d) => +(v / d * 100).toFixed(1);
   const onInk = (s, BX) => ["a", "b", "k"].some((k) => ov(s.box, BX[k]) > 0), top = enR[0];
   best.S.forEach((s, i) => {
+    if (!asg[i]) return;
     const r = rows.get(asg[i]), lean = 11 * Math.cos(s.th) * Math.min(1, s.rn) + s.lean, q = ro.best.S[i], lq = 11 * Math.cos(q.th) * Math.min(1, q.rn) + s.lean;
     // the front stage holds the lead card only (the biggest), and only where it touches no ink line in either language:
     // the DOM fold draws that stage over the title, and its card tops the phone's hand and deck (as in round 3)
-    r[1] = pct(s.x, F.W); r[2] = pct(s.y, F.H); r[3] = Math.round(s.z); r[4] = +lean.toFixed(1); r[5] = s === top && !onInk(s, B) && !onInk(q, RB) ? "f" : "b"; r[11] = 0;
-    r[12] = pct(q.x, F.W); r[13] = pct(q.y, F.H); r[14] = +lq.toFixed(1); r[15] = Math.round(q.z);
+    // round 5: the lead card keeps the front stage even where it touches an ink line (since Tudor's QA a card at rest
+    // is nudged clear of the words and one in flight goes pale, so the front stage cannot cover a word): it tops the
+    // phone's hand, as in rounds 3 and 4; never over the offer or its buttons
+    const offer = (t, BX) => ov(t.box, BX.o) > 0 || ov(t.box, BX.c) > 0;
+    r[1] = pct(s.x, F.W); r[2] = pct(s.y, F.H); r[3] = Math.round(s.z); r[4] = +lean.toFixed(1); r[5] = s === top && !offer(s, B) && !offer(q, RB) ? "f" : "b"; r[11] = 0;
+    r[12] = pct(q.x, F.W); r[13] = pct(q.y, F.H); r[14] = +lq.toFixed(1); r[15] = Math.round(q.z); r[16] = s.eye ? 1 : 0;
+    if (s.eye) { r[4] = s.lean; r[14] = s.lean; }
     out.push(r);
   });
   rest.forEach((p, i) => {

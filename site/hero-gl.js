@@ -92,7 +92,7 @@
       k.front = !!el.closest(".hk-front"); k.dom = i; k.czi = parseInt(cs.zIndex, 10) || 0;
       k.w0 = el.offsetWidth; k.h0 = el.offsetHeight; k.hx = el.offsetLeft + k.w0 / 2; k.hy = el.offsetTop + k.h0 / 2;
       k.z0 = num(cs, phone ? "--mz" : "--pz"); k.r0 = num(cs, phone ? "--mr" : "--pr");
-      k.wait = el.classList.contains("hk-w");
+      k.wait = el.classList.contains("hk-w"); k.eye = el.classList.contains("hk-e") && !phone; k.fw = el.classList.contains("hk-fw") ? 1 : 0;
       if (k.fresh) { k.fresh = false; k.z = k.z0; k.rz = k.r0; }
       var d = P / Math.max(80, P - k.z0);
       k.sx0 = ox + (k.hx - ox) * d; k.sy0 = oy + (k.hy - oy) * d; k.d0 = d; // where it is seen at rest
@@ -124,7 +124,7 @@
       var px = sw * (0.25 + 0.5 * gx / 16), py = gapT + (gapB - gapT) * (0.15 + 0.7 * gy / 12), dmin = 1e9;
       for (var i = 0; i < K.length; i++) {
         var k = K[i];
-        if (k.wait) continue;
+        if (k.wait || k.eye) continue; // (the eye sits in the hole: the hole is the room around it)
         var hw = k.w0 * k.d0 / 2, hh = k.h0 * k.d0 / 2, ex = Math.max(0, Math.abs(px - k.sx0) - hw), ey = Math.max(0, Math.abs(py - k.sy0) - hh);
         dmin = Math.min(dmin, Math.hypot(ex, ey));
       }
@@ -206,7 +206,7 @@
   var VS_C = "#version 300 es\n" +
     "layout(location=0) in vec2 a_uv;layout(location=1) in vec4 a_p;layout(location=2) in vec4 a_r;layout(location=3) in vec4 a_m;layout(location=4) in vec4 a_e;\n" +
     "uniform vec4 u_view;uniform vec2 u_o;\n" +
-    "out vec2 v_uv;out vec2 v_q;out vec2 v_h;out vec3 v_n;out float v_l;out float v_a;out float v_z;out float v_f;\n" +
+    "out vec2 v_uv;out vec2 v_q;out vec2 v_h;out vec3 v_n;out float v_l;out float v_a;out float v_z;out float v_f;out float v_w;out float v_s;\n" +
     // a card: its own pixels (y down, as the stylesheet), a sag across its width, then the stylesheet's own order
     // (scale, rotateX, rotateY, rotate), then the stage's perspective; w carries the depth so the picture is mapped
     // in perspective
@@ -216,26 +216,29 @@
     "mat3 rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 ry=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);mat3 rz=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);\n" +
     "mat3 m=rz*ry*rx;l=m*l;v_n=m*n;vec3 w=a_p.xyz+l;float wc=(u_view.z-w.z)/u_view.z;vec2 s=u_o+(w.xy-u_o)/wc;\n" +
     "gl_Position=vec4((s.x/u_view.x*2.-1.)*wc,(1.-s.y/u_view.y*2.)*wc,0.,wc);\n" +
-    "v_uv=a_uv;v_q=q;v_h=hs;v_l=a_m.z;v_a=a_m.w;v_z=a_p.z;v_f=a_e.x;}";
+    "v_uv=a_uv;v_q=q;v_h=hs;v_l=a_m.z;v_a=a_m.w;v_z=a_p.z;v_f=a_e.x;v_w=a_e.y;v_s=a_e.z;}";
   var FS_C = "#version 300 es\nprecision highp float;precision highp sampler2DArray;\n" +
-    "in vec2 v_uv;in vec2 v_q;in vec2 v_h;in vec3 v_n;in float v_l;in float v_a;in float v_z;in float v_f;\n" +
-    "uniform sampler2DArray u_tex;uniform sampler2D u_film;uniform vec4 u_film4;uniform vec3 u_paper;uniform vec3 u_light;uniform vec4 u_look;\n" +
+    "in vec2 v_uv;in vec2 v_q;in vec2 v_h;in vec3 v_n;in float v_l;in float v_a;in float v_z;in float v_f;in float v_w;in float v_s;\n" +
+    "uniform sampler2DArray u_tex;uniform sampler2D u_film;uniform vec4 u_film4;uniform vec3 u_paper;uniform vec3 u_light;uniform vec4 u_look;uniform float u_ia;\n" +
     "out vec4 o;\n" +
     "float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}\n" +
     "void main(){float d=box(v_q,v_h,u_look.x);float fw=max(fwidth(d),1e-3);float cov=clamp(.5-d/fw,0.,1.)*v_a;if(cov<=0.)discard;\n" +
     // the picture (the playing film for its own card, cut to the card like object-fit: cover)
-    "vec3 c=abs(v_l-u_film4.x)<.5?texture(u_film,.5+(v_uv-.5)*u_film4.zy).rgb:texture(u_tex,vec3(v_uv,v_l)).rgb;\n" +
+    // (round 5: the card is 4:3, the cover wider: cut at the sides, or fitted to the width with its edge rows repeated
+    // above and below for a cover whose words run to its sides, v_w)
+    "float ra=u_ia*v_h.y/v_h.x;vec2 tu=v_w>.5?vec2(v_uv.x,.5+(v_uv.y-.5)*ra):vec2(.5+(v_uv.x-.5)/ra,v_uv.y);\n" +
+    "vec3 c=abs(v_l-u_film4.x)<.5?texture(u_film,.5+(v_uv-.5)*u_film4.zy).rgb:texture(u_tex,vec3(tu,v_l)).rgb;\n" +
     // key light: darker as the face turns from the upper left (at most 18%), never brighter; the rim: 14% darker over
     // the last pixel and a third; haze: far cards go toward the paper, never see-through
-    "float lit=dot(normalize(v_n),u_light)/u_light.z;c*=1.-.18*(1.-smoothstep(.35,1.,lit));\n" +
+    "float lit=dot(normalize(v_n),u_light)/u_light.z;c*=1.-.18*(1.-v_s)*(1.-smoothstep(.35,1.,lit));\n" +
     "c*=1.-.14*(1.-smoothstep(0.,u_look.w,-d/fw));\n" +
-    "c=mix(c,u_paper,u_look.y*smoothstep(200.,1100.,-v_z));\n" +
+    "c=mix(c,u_paper,u_look.y*(1.-v_s)*smoothstep(200.,1100.,-v_z));\n" +
     // under the words, in flight, the whole card goes pale (Tudor's QA, M1/M2: never a card cut in two by a light)
     "c=mix(c,u_paper,.86*v_f);\n" +
     "o=vec4(c*cov,cov);}";
   var VS_L = "#version 300 es\nvoid main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));gl_Position=vec4(p*2.-1.,0.,1.);}";
   var FS_L = "#version 300 es\nprecision highp float;\n" +
-    "uniform sampler2D u_cards;uniform vec2 u_res;uniform vec2 u_c;uniform vec4 u_ring;uniform vec4 u_edge;uniform vec2 u_hole;uniform vec3 u_paper;uniform vec4 u_occ[24];uniform int u_n;\n" +
+    "uniform sampler2D u_cards;uniform vec2 u_res;uniform vec2 u_c;uniform vec4 u_ring;uniform vec4 u_edge;uniform vec2 u_hole;uniform vec3 u_paper;uniform vec4 u_occ[24];uniform int u_n;uniform vec4 u_eye;uniform vec2 u_eyr;\n" +
     "out vec4 o;\n" +
     // a spectrum along the smear: red at its inner end, green in the middle, blue at its outer end, a little greyed
     "vec3 spec(float f){vec3 e=vec3(f-.08,f-.5,f-.92);vec3 w=exp(-e*e*10.);return mix(w,vec3((w.r+w.g+w.b)/3.),.15);}\n" +
@@ -243,16 +246,22 @@
     // does any card come near this smear? (each card as a circle; most pixels of the ring have none and stay paper)
     "bool near(vec2 a,vec2 b){vec2 ab=b-a;float l2=max(dot(ab,ab),1e-3);for(int i=0;i<24;i++){if(i>=u_n)break;vec2 pc=u_occ[i].xy-a;vec2 dv=pc-ab*clamp(dot(pc,ab)/l2,0.,1.);if(dot(dv,dv)<u_occ[i].z*u_occ[i].z)return true;}return false;}\n" +
     "vec3 over(vec4 s){return s.rgb+u_paper*(1.-s.a);}\n" +
+    // inside the eye's rectangle (as seen, turned)? soft over a pixel and a half
+    "float eyeIn(vec2 p){if(u_eye.z<=0.)return 0.;vec2 e=p-u_eye.xy;e=vec2(u_eyr.x*e.x-u_eyr.y*e.y,u_eyr.y*e.x+u_eyr.x*e.y);vec2 qe=abs(e)-u_eye.zw;return clamp(.5-max(qe.x,qe.y)/1.5,0.,1.);}\n" +
 
     "void main(){vec2 p=gl_FragCoord.xy;vec2 d=p-u_c;float r=length(d);vec2 dir=r>.5?d/r:vec2(0.,1.);\n" +
     "float k=(r-u_ring.x)/u_ring.y;float L=u_ring.z*exp(-k*k);\n" +
     "L+=u_edge.x*smoothstep(u_edge.y,u_edge.z,length(d/(.5*u_res)));\n" +
     "vec3 col=over(texture(u_cards,p/u_res));\n" +
     "if(L>.75&&near(p-dir*L*.5,p+dir*L*.5)){int N=int(clamp(L/1.7,5.,20.));float j=ign(p)-.5;vec3 acc=vec3(0.),ws=vec3(0.);\n" +
-    "for(int i=0;i<20;i++){if(i>=N)break;float f=(float(i)+.5+j)/float(N);vec3 w=spec(f);acc+=over(texture(u_cards,(p+dir*L*(f-.5))/u_res))*w;ws+=w;}\n" +
+    "for(int i=0;i<20;i++){if(i>=N)break;float f=(float(i)+.5+j)/float(N);vec3 w=spec(f);vec2 ps=p+dir*L*(f-.5);acc+=mix(over(texture(u_cards,ps/u_res)),u_paper,eyeIn(ps))*w;ws+=w;}\n" +
     "col=acc/ws+(ign(p.yx+19.)-.5)/255.;}\n" +
     // the hole: cards dissolve into the paper toward the centre
     "col=mix(col,u_paper,u_ring.w*(1.-smoothstep(u_hole.x,u_hole.y,r)));\n" +
+    // the eye (round 5): the card in the hole is on the lens's axis, where a lens is sharpest: neither the ring nor the
+    // hole touch it (its own rectangle as seen, turned, with a pixel and a half of soft edge)
+    // (and the smear around it takes none of its colour: the eye is not part of the lensed field)
+    "float me=eyeIn(p);if(me>0.)col=mix(col,over(texture(u_cards,p/u_res)),me);\n" +
 
     "o=vec4(col,1.);}";
 
@@ -286,8 +295,8 @@
   function setup() {
     progC = prog(VS_C, FS_C); progL = prog(VS_L, FS_L);
     if (!linked(progC) || !linked(progL)) return false;
-    ["u_view", "u_o", "u_tex", "u_film", "u_film4", "u_paper", "u_light", "u_look"].forEach(function (n) { U["c" + n] = gl.getUniformLocation(progC, n); });
-    ["u_cards", "u_res", "u_c", "u_ring", "u_edge", "u_hole", "u_paper", "u_occ", "u_n"].forEach(function (n) { U["l" + n] = gl.getUniformLocation(progL, n); });
+    ["u_view", "u_o", "u_tex", "u_film", "u_film4", "u_paper", "u_light", "u_look", "u_ia"].forEach(function (n) { U["c" + n] = gl.getUniformLocation(progC, n); });
+    ["u_cards", "u_res", "u_c", "u_ring", "u_edge", "u_hole", "u_paper", "u_occ", "u_n", "u_eye", "u_eyr"].forEach(function (n) { U["l" + n] = gl.getUniformLocation(progL, n); });
     // the sheet: a strip across the width (the sag bends it along x only)
     var GX = 12, v = [], ix = [], i;
     for (i = 0; i <= GX; i++) v.push(i / GX, 0, i / GX, 1);
@@ -389,7 +398,7 @@
     });
   }
   var t = 0, last = 0, raf = 0, on = false, vis = true, SY = W.scrollY, lastSY = SY, vS = 0, vSp = 0, dip = 0, vdip = 0, hov = null, gh = 0, held = null;
-  var beatAt = -9, beaten = false, bstep = 0, lastIn = 0, lastSync = 0, odd = false, formedAt = -1, still = false, entryT0 = -1;
+  var beaten = false, calm = false, reoP = false, lastIn = 0, lastSync = 0, odd = false, formedAt = -1, still = false, entryT0 = -1;
   var AIR = 9, PMAX = 0, ptx = 0, pty = 0, pxs = 0, pys = 0, launched = false, firstT = -1;
   function launch() {
     var i, k;
@@ -440,12 +449,17 @@
       if (ed > 1 && ed < Rn) { var pu = 10 * (1 - ed / Rn) * gh * dep; txw += ex / ed * pu; tyw += ey / ed * pu; }
     }
     // the card under the pointer (or the keyboard) holds still: its centre stays on the spot where it was found (or the
-    // spot it was brought to, for a waiting card), it faces you, comes 40 px forward and grows 3%
+    // spot it was brought to, for a waiting card), it faces you, comes forward and grows 3%. Round 5 (Daniel: "să se facă
+    // crisp și frumoase când la hover, ca să le vezi exact ce scrie pe ele și eventual să și îndrepte"): it comes at least
+    // 60 px forward, and a far card comes to at least 86% of the size it has at depth 0, so its words can be read; it
+    // straightens to within 1.5 degrees of level; the canvas hands it to its own crisp picture (see draw)
+    // (the spot itself eases off the words with the hold: lqx, lqy)
+    var spx = k.lsx + (k.lqx || 0) * h, spy = k.lsy + (k.lqy || 0) * h;
     if (h > 0.001 && k.lsx != null) {
-      tzw = mix(tzw, k.zl + 50, h);
-      txw = mix(txw, (k.lsx - ox) * (P - k.z) / P + ox - k.hx, h);
-      tyw = mix(tyw, (k.lsy - oy) * (P - k.z) / P + oy - k.hy, h);
-      trz = mix(trz, k.r0 * 0.4, h); ts = 1 + 0.03 * h;
+      tzw = mix(tzw, Math.max(k.zl + 60, P * (1 - 1 / 0.86)), h);
+      txw = mix(txw, (spx - ox) * (P - k.z) / P + ox - k.hx, h);
+      tyw = mix(tyw, (spy - oy) * (P - k.z) / P + oy - k.hy, h);
+      trz = mix(trz, clamp(k.r0 * 0.12, -1.5, 1.5), h); ts = 1 + 0.03 * h;
     }
     // the entrance: thrown out of the light at the centre along its ray
     // the gather: carried on an arc and laid into its place in the ending (rotation leads, size lags)
@@ -453,7 +467,7 @@
       var ax = k.gx - k.hx, ay = k.gy - k.hy, arc = Math.sin(Math.PI * gp) * Math.min(90, 0.12 * k.dist) * k.side;
       txw = mix(txw, ax, gp) + k.apx * arc; tyw = mix(tyw, ay + ride, gp) + k.apy * arc;
       tzw = mix(tzw, k.gz + 26 * h, gp) + Math.sin(Math.PI * gp) * (k.front ? 70 : 110);
-      trz = mix(trz, k.gr, gr); try_ = mix(try_, k.gry, gr); trx = mix(trx, k.grx, gr); ts = mix(ts, k.gs * (1 + 0.04 * h), gs);
+      trz = mix(trz, mix(k.gr, k.gr * 0.15, h), gr); try_ = mix(try_, k.gry * (1 - h), gr); trx = mix(trx, k.grx * (1 - h), gr); ts = mix(ts, k.gs * (1 + 0.18 * h), gs);
     }
     // banking: a card leans into its own velocity (not the one under the pointer)
     var bank = 1 - h;
@@ -464,7 +478,8 @@
     if (k.entry) { var ok = 2 * Math.PI / 1.4; kk = mix(kk, ok * ok, k.entry); ze = mix(ze, 1, k.entry); }
     kk = mix(kk, 165, gp * gp); ze = mix(ze, 0.56, gp);
     if (h > 0.01) { kk = mix(kk, 224, h * (1 - gp)); ze = mix(ze, 1, h * (1 - gp)); }
-    var cd = 2 * ze * Math.sqrt(kk), kr = kk * 1.6, cr = 2 * Math.min(1, ze + 0.05) * Math.sqrt(kr);
+    // (round 5: under the pointer the turn settles with a whisper of give, damping 0.8: paper laid flat by a hand)
+    var cd = 2 * ze * Math.sqrt(kk), kr = kk * 1.6, cr = 2 * mix(Math.min(1, ze + 0.05), 0.8, h * (1 - gp)) * Math.sqrt(kr);
     var n = Math.ceil(dt * 120), h1 = dt / n;
     for (var j = 0; j < n; j++) {
       k.vx += (kk * (txw - k.x) - cd * k.vx) * h1; k.x += k.vx * h1;
@@ -477,7 +492,7 @@
     }
     // the hard cap (as the DOM fold): a hovered card's centre stays within 4 px of where the pointer came onto it
     if (h > 0.05 && k.lsx != null && gp < 0.5) {
-      var dq = P / Math.max(80, P - k.z), qx = ox + (k.hx + k.x - ox) * dq - k.lsx, qy = oy + (k.hy + k.y - oy) * dq - k.lsy, qd = Math.hypot(qx, qy);
+      var dq = P / Math.max(80, P - k.z), qx = ox + (k.hx + k.x - ox) * dq - spx, qy = oy + (k.hy + k.y - oy) * dq - spy, qd = Math.hypot(qx, qy);
       if (qd > 4) { var f2 = (1 - 4 / qd) / dq; k.x -= qx * f2; k.y -= qy * f2; k.vx *= 0.5; k.vy *= 0.5; }
     }
   }
@@ -509,13 +524,20 @@
   var LENS_D = [1, 1, 0.3, 1], LENS_M = [1.75, 1.45, 0.55, 1.6];
   function draw(sp) {
     if (!gl || lost || !fbo) return;
-    var n = 0, m = 0, filmL = -1, filmY = 1, fx, fy;
+    var n = 0, m = 0, filmL = -1, filmY = 1, fx, fy, eyeK = null, nowB = performance.now(), hb = HK(), bon = beaten && hb && hb.beat;
     ORD[0].concat(ORD[1]).forEach(function (k) {
       if (!k.ready || k.a <= 0.002 || n >= 32) return;
+      if (k.eye) eyeK = k;
+      // a held card shows its own picture, crisp at the screen's pixels (the link's image, .hk-sharp): once that is in,
+      // the canvas leaves it out (no ghost of the lens around it)
+      if (k.sharp && nowB - k.sharp > 260) return;
+      // the beat (round 5): out along its own radius from the ending's middle and a little bigger, on top of the springs;
+      // the links are not moved by it (a 4.5% swell does not change what is under the pointer)
+      var bb = bon && k.gp > 0.99 ? hb.beat.at(nowB, hb.beat.wave * Math.hypot(k.gx - bcx, k.gy - bcy)) * k.gp * (1 - clamp(k.h * 2, 0, 1)) : 0;
       var o = n * 16;
-      idata[o] = k.hx + k.x; idata[o + 1] = k.hy + k.y; idata[o + 2] = k.z; idata[o + 3] = k.s;
+      idata[o] = k.hx + k.x + (k.hx + k.x - bcx) * bb; idata[o + 1] = k.hy + k.y + (k.hy + k.y - bcy - ride) * bb; idata[o + 2] = k.z + 6 * bb / 0.045; idata[o + 3] = k.s * (1 + bb);
       idata[o + 4] = k.rz * R2D; idata[o + 5] = k.ry * R2D; idata[o + 6] = k.rx * R2D; idata[o + 7] = k.bend || 0;
-      idata[o + 8] = k.w0; idata[o + 9] = k.h0; idata[o + 10] = k.layer; idata[o + 11] = k.a; idata[o + 12] = k.fd || 0;
+      idata[o + 8] = k.w0; idata[o + 9] = k.h0; idata[o + 10] = k.layer; idata[o + 11] = k.a; idata[o + 12] = k.fd || 0; idata[o + 13] = k.fw; idata[o + 14] = clamp(k.h, 0, 1);
       n++;
       if (k.vid) { filmL = k.layer; filmY = k.vid.ar; }
       if (m < 24) { var r = radius(k) * 1.04 + 2; occ[m * 4] = k.sx * dpr; occ[m * 4 + 1] = (shh - k.sy) * dpr; occ[m * 4 + 2] = r * dpr; m++; }
@@ -528,7 +550,7 @@
       gl.useProgram(progC);
       gl.uniform4f(U.cu_view, sw, shh, P, 0); gl.uniform2f(U.cu_o, ox, oy);
       gl.uniform3f(U.cu_paper, paper[0], paper[1], paper[2]); gl.uniform3f(U.cu_light, LIGHT[0], LIGHT[1], LIGHT[2]);
-      gl.uniform4f(U.cu_look, phone ? 8 : 10, phone ? 0.3 : 0.38, 0, 1.35 * dpr);
+      gl.uniform4f(U.cu_look, phone ? 8 : 10, phone ? 0.3 : 0.38, 0, 1.35 * dpr); gl.uniform1f(U.cu_ia, texW / Math.max(1, texH));
       fx = filmY > 1 ? 1 / filmY : 1; fy = filmY < 1 ? filmY : 1;
       gl.uniform4f(U.cu_film4, filmL, fy, fx, 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.uniform1i(U.cu_tex, 0);
@@ -553,6 +575,8 @@
 
     gl.uniform3f(U.lu_paper, paper[0], paper[1], paper[2]);
     gl.uniform4fv(U.lu_occ, occ); gl.uniform1i(U.lu_n, m);
+    if (eyeK) { var es = eyeK.sd * eyeK.s * dpr; gl.uniform4f(U.lu_eye, eyeK.sx * dpr, (shh - eyeK.sy) * dpr, (eyeK.w0 * es / 2 + dpr) * Math.cos(eyeK.ry * R2D), (eyeK.h0 * es / 2 + dpr) * Math.cos(eyeK.rx * R2D)); gl.uniform2f(U.lu_eyr, Math.cos(eyeK.rz * R2D), Math.sin(eyeK.rz * R2D)); }
+    else gl.uniform4f(U.lu_eye, 0, 0, 0, 0);
     gl.bindVertexArray(vaoL); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindVertexArray(null);
     if (gpuQ && gpuQ.busy === 1) { gl.endQuery(gpuQ.TIME_ELAPSED_EXT); gpuQ.busy = 2; }
     if (gpuQ && gpuQ.busy === 2 && gl.getQueryParameter(gpuQ.q, gl.QUERY_RESULT_AVAILABLE)) {
@@ -591,7 +615,7 @@
     if (s !== k.lt || force) { k.lt = s; k.el.style.transform = s; stats.writes++; }
   }
   function stack() {
-    ORD.forEach(function (l) { l.forEach(function (k, i) { var z = String(i + 1); if (k.zi !== z) { k.zi = z; k.el.style.zIndex = z; } }); });
+    ORD.forEach(function (l) { l.forEach(function (k, i) { var z = k.sharp ? "60" : String(i + 1); if (k.zi !== z) { k.zi = z; k.el.style.zIndex = z; } }); });
   }
 
   // ---- the loop ----------------------------------------------------------------------------------------------------
@@ -626,9 +650,11 @@
     for (var j = 0, nn = Math.ceil(dt * 120), hh = dt / nn; j < nn; j++) { vdip += (om * om * (din - dip) - 2 * 0.6 * om * vdip) * hh; dip += vdip * hh; }
     gh += ((hov ? 1 : 0) - gh) * Math.min(1, dt * 3);
     var pl = 1 - Math.exp(-dt / 0.35); pxs += (ptx - pxs) * pl; pys += (pty - pys) * pl;
-    // the beat, once the ending has formed: lub, dub, then once more, softer (as the DOM fold)
-    var beat = 0;
-    if (beaten && bstep < 4) { var B = [[0, 1], [0.22, 0.6], [1.15, 0.55], [1.37, 0.33]][bstep]; if (t - beatAt >= B[0]) { beat = B[1]; bstep++; } }
+    // round 5: the beat goes on while the ending is formed and on the screen (sec.hk.beat, one clock with the DOM fold).
+    // Formed, beating, nobody touching the page and nothing settling: only the beat moves, so the frame is the beat and
+    // the draw (the springs are at rest; the links stay where they are)
+    var hb = HK(), hv = beaten && hb && hb.heartVis && hb.heartVis();
+    if (hv && calm && !hov && !held && !playing && now - lastIn > 400) { last = now; if (hb.beat) hb.beat.tick(now); draw(sp0); stats.beatF = (stats.beatF || 0) + 1; raf = requestAnimationFrame(frame); return; }
     var formed = live && K.length > 0, moving = false, stirring = false;
     for (var i = 0; i < K.length; i++) {
       var k = K[i];
@@ -650,9 +676,8 @@
         if (k.a >= 1 && !stats.all && K.every(function (o) { return o.wait || o.a >= 1; })) stats.all = Math.round(performance.now());
       }
       if (k.entry) k.entry = Math.max(0, k.entry - dt / 2.2);
-      if (beat && !k.held && k.gp > 0.99) { k.vx += (k.gx - bcx) * 1.15 * beat; k.vy += (k.gy - bcy) * 1.15 * beat; k.vs += 0.7 * beat; k.vz += 18 * beat; }
       step(k, dt, sp);
-      k.bend = clamp(0.025 - k.vz * 0.00045 + Math.hypot(k.vx, k.vy) * 0.00004, -0.07, 0.08);
+      k.bend = clamp(0.025 - k.vz * 0.00045 + Math.hypot(k.vx, k.vy) * 0.00004, -0.07, 0.08) * (1 - clamp(k.h, 0, 1)); // held: flat, as its own picture
       proj(k);
       // under the words (they move up with the scroll inside the section), the whole card goes pale; the card under the
       // pointer or the keyboard never does
@@ -661,9 +686,10 @@
       var hk1 = HK(), ft = 0;
       if (k.h > 0.5 || !hk1 || !hk1.pale) k.pOn = false;
       else {
+        var lo = hk1.lift ? hk1.lift() : 0, ky = k.sy - lo; // (the stages' lift, round 5)
         var hw2 = k.w0 * k.sd * k.s / 2, hh2 = k.h0 * k.sd * k.s / 2, fl2 = Math.min(1, Math.min(k.gp || 0, 1 - (k.gp || 0)) * 6 + (k.entry || 0)), sh2 = live ? SY - secTop : 0;
-        var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, hk1.under(k.sx + k.vx * k.sd * T, k.sy + k.vy * k.sd * T, hw2, hh2, k.rz, WB, clamp(sh2 + vS * T, 0, Dst), fl2)); return m; };
-        ft = hk1.pale(k, hk1.under(k.sx, k.sy, hw2, hh2, k.rz, WB, clamp(sh2, 0, Dst), fl2), t, ahead);
+        var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, hk1.under(k.sx + k.vx * k.sd * T, ky + k.vy * k.sd * T, hw2, hh2, k.rz, WB, clamp(sh2 + vS * T, 0, Dst), fl2)); return m; };
+        ft = hk1.pale(k, hk1.under(k.sx, ky, hw2, hh2, k.rz, WB, clamp(sh2, 0, Dst), fl2), t, ahead);
       }
       var fd0 = k.fd || 0; k.fd = fd0 + (ft - fd0) * (1 - Math.exp(-dt / (ft > fd0 ? 0.04 : 0.12))); // pale fast, back slowly
       if (Math.abs(k.fd - ft) > 0.01 || k.pP) stirring = true;
@@ -672,10 +698,12 @@
       if (spd > 0.6 || (k.a > 0 && k.a < 1)) stirring = true;
       if (spd > 24 || (k.a > 0 && k.a < 1) || k.entry > 0 || Math.abs(k.h - k.ht) > 0.01 || (k.u > 0 && k.u < 1)) moving = true;
     }
-    if (formed && !beaten) { beaten = true; beatAt = t; bstep = 0; sec.classList.add("hk-formed"); }
-    if (sp < 0.9 && beaten) { beaten = false; sec.classList.remove("hk-formed"); }
+    if (formed && !beaten) { beaten = true; if (hb && hb.beat) hb.beat.start(now); sec.classList.add("hk-formed"); }
+    if (sp < 0.9 && beaten) { beaten = false; if (hb && hb.beat) hb.beat.stop(); sec.classList.remove("hk-formed"); }
+    if (hb && hb.beat) hb.beat.tick(now);
+    calm = formed && !moving && !stirring && !reoP;
     playing = films();
-    var reo = reorder();
+    var reo = reorder(); reoP = reo;
     // only the film changes (the cards still): a frame is drawn when the film has a new one, not at the screen's rate
     if (moving || stirring || reo || !playing || films.fresh || hov) draw(sp);
     // the links: every frame while anything travels, five times a second at rest (the air moves them a pixel at most)
@@ -686,7 +714,7 @@
     }
     // done: a reduced-motion still once every card is in; the ending formed, beaten and still; nothing to draw at all
     if (!live && K.every(function (k) { return k.a >= 1 || !k.ready; }) && K.some(function (k) { return k.ready; })) { if (K.every(function (k) { return k.ready; })) return; }
-    if (formed && bstep >= 4 && t - beatAt > 2.4 && !stirring && !hov && !held && !playing) return;
+    if (formed && !hv && !stirring && !hov && !held && !playing) return;
     raf = requestAnimationFrame(frame);
   }
   var sp0 = 0, playing = false, modOff = false;
@@ -777,14 +805,16 @@
     });
   });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { if (!on) return; var h = HK(); if (h) h.measure(); readCards(); readEndings(); poke(); });
-  if (W.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting && !document.hidden; wake(); }).observe(sec);
-  document.addEventListener("visibilitychange", function () { vis = !document.hidden && sec.getBoundingClientRect().bottom > 0; wake(); });
+  var hush = function () { var h = HK(); if (!vis && h && h.beat) h.beat.sleep(); };
+  if (W.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting && !document.hidden; hush(); wake(); }).observe(sec);
+  document.addEventListener("visibilitychange", function () { vis = !document.hidden && sec.getBoundingClientRect().bottom > 0; hush(); wake(); });
   // the pointer and the keyboard: the card under it holds still (see step); pressed, it does not move a hair until the
   // button is up, so the click lands on what was pressed
   [].forEach.call(sec.querySelectorAll(".hk-c"), function (el) {
     var enter = function (e) {
       var k = byEl.get(el);
-      if (!on || !live || !k || K.indexOf(k) < 0) return;
+      if (!on || !k || K.indexOf(k) < 0) return;
+      if (!live) { el.classList.add("hk-sharp"); return; } // reduced motion: the crisp picture only, nothing moves (round 5)
       proj(k); k.lsx = k.sx; k.lsy = k.sy; k.ld = k.sd; k.zl = k.z;
       if (e && e.type === "focus" && !k.wait) {
         // its name hangs under it: a focused card low on the stage comes up until the card and its name clear the key word
@@ -796,10 +826,20 @@
         var f = Math.min(dx ? ((dx > 0 ? sw - hw : hw) - lcx) / dx : 1e9, dy ? ((dy > 0 ? shh - hh - 80 : hh) - lcy) / dy : 1e9);
         k.lsx = lcx + dx * f; k.lsy = lcy + dy * f; k.zl = 0; k.ld = 1;
       }
-      k.ht = 1; hov = k; poke();
+      if (!k.wait && sp0 < 0.05 && HK() && HK().heldSpot) { // at rest: it rises off the words as it grows (round 5)
+        var zt = Math.max(k.z + 60, P * (1 - 1 / 0.86)), dT = P / Math.max(80, P - zt), br = back.getBoundingClientRect();
+        var q = HK().heldSpot(k.lsx, k.lsy, k.w0 * dT * 0.515, k.h0 * dT * 0.515, e && e.clientX != null ? e.clientX - br.left : null, e && e.clientY != null ? e.clientY - br.top : null, clamp(SY - secTop, 0, Dst));
+        k.lqx = q[0]; k.lqy = q[1];
+      } else { k.lqx = k.lqy = 0; }
+      k.ht = 1; hov = k;
+      // round 5: its own picture comes up over the canvas, crisp at the screen's pixels, and it is stacked over its
+      // neighbours (it grows; the pointer stays on it)
+      if (!k.sharp) { k.sharp = performance.now(); el.classList.add("hk-sharp"); }
+      k.zi = "60"; el.style.zIndex = "60";
+      poke();
     };
-    var leave = function () { var k = byEl.get(el); if (!k) return; k.ht = 0; if (hov === k) hov = null; poke(); };
-    el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") enter(); });
+    var leave = function () { var k = byEl.get(el); if (!k) return; k.ht = 0; if (hov === k) hov = null; k.sharp = 0; el.classList.remove("hk-sharp"); k.zi = ""; stack(); poke(); };
+    el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") enter(e); });
     el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") leave(); });
     el.addEventListener("focus", enter); el.addEventListener("blur", leave);
     el.addEventListener("pointerdown", function (e) { var k = byEl.get(el); if (e.pointerType !== "mouse" || e.button !== 0 || !on || !k) return; k.held = true; held = k; });

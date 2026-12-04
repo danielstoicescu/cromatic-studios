@@ -14,3 +14,8 @@
 .hk.hk-gl .hk-say { position: relative; z-index: 4; }
 /* the seven cards that wait outside the frame for the heart (desktop): never shown or focusable without the motion */
 .hk:not(.hk-live) .hk-w { display: none; }
+/* round 5 (Daniel: "să se facă crisp și frumoase când la hover, ca să le vezi exact ce scrie pe ele"): the card under the
+   pointer or the keyboard shows its own picture over the canvas, drawn by the browser at the screen's pixels (no lens,
+   no haze, no misregistration); the canvas leaves it out once this is in, and draws it again as it goes */
+.hk.hk-gl .hk-c img { transition: opacity .2s cubic-bezier(.4, 0, .6, 1); }
+.hk.hk-gl .hk-c.hk-sharp img, .hk.hk-gl .hk-c.hk-sharp video.on { opacity: 1 !important; transition: opacity .2s cubic-bezier(.2, .7, .2, 1); }

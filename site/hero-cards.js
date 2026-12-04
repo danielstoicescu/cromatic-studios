@@ -65,16 +65,41 @@
   // 0 at rest and once landed, 1 on the way) its 3D turns and its speed reach up to 10 px further. Only the part on the screen counts (a card flying in from outside is judged
   // by what is seen of it). (Tudor's QA 2, N1: the box used to be 10% + 10 px bigger than the card all the way into the
   // ending, and blind to the card's turn, so cards that had landed clear of the words stayed pale)
+  // (round 5: a card only just coming in over the frame's edge, a sliver with no point of the 8 x 6 grid on the screen,
+  // is sampled again on a grid three times finer, so a card entering under a title line goes pale from its first pixels)
   function under(x, y, hw, hh, rz, B, sh, fl) {
     fl = (fl || 0) * 10; hw += fl; hh += fl;
     var co = Math.cos(rz * R2D), si = Math.sin(rz * R2D), n = 0, o = 0;
-    for (var j = 0; j < 6; j++) for (var i = 0; i < 8; i++) {
-      var u = ((i + 0.5) / 8 * 2 - 1) * hw, v = ((j + 0.5) / 6 * 2 - 1) * hh, px = x + u * co - v * si, py = y + u * si + v * co;
-      if (px < 0 || py < 0 || px > vw || py > vh) continue;
-      n++;
-      for (var k = 0; k < B.length; k++) { var w = B[k]; if (px > w.l - 8 && px < w.r + 8 && py > w.t - sh - 8 && py < w.b - sh + 8) { o++; break; } }
+    // nowhere near a word (its turned box against every word box): nothing to sample
+    var ex = Math.abs(hw * co) + Math.abs(hh * si), ey = Math.abs(hw * si) + Math.abs(hh * co), near = false;
+    for (var q = 0; q < B.length && !near; q++) { var bq = B[q]; near = x + ex > bq.l - 8 && x - ex < bq.r + 8 && y + ey > bq.t - sh - 8 && y - ey < bq.b - sh + 8; }
+    if (!near) return 0;
+    // (and round 5, the 4:3 cards are bigger: the grid is never coarser than 20 px, and a single point under a word is
+    // enough, so no corner the size of a letter sits on a word before the card goes pale)
+    var nx0 = Math.min(24, Math.max(8, Math.ceil(hw / 10))), ny0 = Math.min(18, Math.max(6, Math.ceil(hh / 10)));
+    for (var g = 1; g <= 3 && n < 4; g += 2) {
+      n = 0; o = 0;
+      var nx = nx0 * g, ny = ny0 * g;
+      for (var j = 0; j < ny; j++) for (var i = 0; i < nx; i++) {
+        var u = ((i + 0.5) / nx * 2 - 1) * hw, v = ((j + 0.5) / ny * 2 - 1) * hh, px = x + u * co - v * si, py = y + u * si + v * co;
+        if (px < 0 || py < 0 || px > vw || py > vh) continue;
+        n++;
+        for (var k = 0; k < B.length; k++) { var w = B[k]; if (px > w.l - 8 && px < w.r + 8 && py > w.t - sh - 8 && py < w.b - sh + 8) { o++; break; } }
+      }
+      if (n === nx * ny) break; // wholly on the screen: the coarse grid was enough
     }
-    return n ? o / n : 0;
+    return n && o ? Math.max(o / n, 0.03) : 0;
+  }
+  // round 5: where a held card should stand once it has grown to be read (half sizes hw, hh, around x, y), so the words
+  // do not cover it: clear of them by 10 px, but never so far that the pointer (px, py; null for the keyboard) would
+  // leave it (it rises off the words as it grows, under the hand; it never dodges); sh is the scroll inside the section
+  // (the yellow key word counts here too: cards may rest behind it, but one being read should come out from under it)
+  function heldSpot(x, y, hw, hh, px, py, sh) {
+    var kr = sec.querySelector(".hk-k").getBoundingClientRect(), sr = sec.getBoundingClientRect(), K0 = { l: kr.left - sr.left, r: kr.right - sr.left, t: kr.top - sr.top + 0.12 * kr.height, b: kr.bottom - sr.top - 0.1 * kr.height };
+    var B = WB.concat([K0]).map(function (b) { return { l: b.l, r: b.r, t: b.t - sh, b: b.b - sh }; }), q = clear(x, y, hw, hh, B, 10), f = 1;
+    if (px != null) for (; f > 0; f -= 0.05) if (Math.abs(px - x - q[0] * f) < hw - 6 && Math.abs(py - y - q[1] * f) < hh - 6) break;
+    f = Math.max(0, f);
+    return [q[0] * f, q[1] * f];
   }
   // pale or not, with hysteresis (N1: no blinking): a card goes pale once 3% of it lies under the words (two points of
   // the grid), and comes back once it has been clear of them (no point) for a quarter of a second, unless it is about to
@@ -107,15 +132,17 @@
     var rq0 = 0;
     W.addEventListener("resize", function () { cancelAnimationFrame(rq0); rq0 = requestAnimationFrame(fit); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, C: function () { return []; }, at: function () { return { yF: 1, secTop: sec.getBoundingClientRect().top + W.scrollY, bcx: 0, bcy: 0, mode: "still" }; }, measure: fit, poke: function () {} };
+    sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, heldSpot: heldSpot, C: function () { return []; }, at: function () { return { yF: 1, secTop: sec.getBoundingClientRect().top + W.scrollY, bcx: 0, bcy: 0, mode: "still" }; }, measure: fit, poke: function () {} };
     return;
   }
   var say = sec.querySelector(".hk-say"), key = sec.querySelector(".hk-k");
   var all = [].slice.call(sec.querySelectorAll(".hk-c")), C = [];
   var HEART = [".XX.XX.", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
+  var AR = 3 / 4; // round 5 (Daniel: "proporția cardurilor poate să fie puțin mai înaltă ... mai un 4x3"): every card is 4:3, so the heart stands taller
   var PH = ((/[?&]phone=(fan|sheet|deck)\b/.exec(location.search) || [])[1]) || "fan";
+  var hold = { n: 0, y0: 1, L: 0, Ls: 1, top: 0, bot: 0, off: -1 };
   var clr = 0, ride = 0, sv = 0, P = 1200, ox = 0, oy = 0, secTop = 0, D = 1, yF = 1, phone = false, bcx = 0, bcy = 0, sayR = null;
-  var t = 0, last = 0, raf = 0, vis = true, lastY = 0, beatAt = -9, beaten = false, bstep = 0, hovC = null, gh = 0;
+  var t = 0, last = 0, raf = 0, vis = true, lastY = 0, beaten = false, hovC = null, ZREAD = -195, gh = 0;
   var pm = { x: 0, y: 0, vx: 0, vy: 0, nx: 0, ny: 0, sx: 0, sy: 0, on: false, at: 0 };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var mix = function (a, b, k) { return a + (b - a) * k; };
@@ -128,7 +155,7 @@
   // the endings. Each returns its places (centre, turn, order on the table, when it lands) for a card width cw, and the
   // height it takes; they are laid out from a top edge given in screen pixels
   function heart(top, cw) {
-    var rows = HEART, cols = rows[0].length, nr = rows.length, gap = cw * 0.09, ch = cw * 380 / 560;
+    var rows = HEART, cols = rows[0].length, nr = rows.length, gap = cw * 0.09, ch = cw * AR;
     var Wd = cols * cw + (cols - 1) * gap, out = [];
     rows.forEach(function (row, ri) { for (var ci = 0; ci < cols; ci++) if (row[ci] === "X") out.push({ x: vw / 2 - Wd / 2 + cw / 2 + ci * (cw + gap), y: top + ch / 2 + ri * (ch + gap), r: null, up: (nr - 1 - ri) / (nr - 1) }); });
     return out;
@@ -136,7 +163,7 @@
   // a hand of six, fanned from a point below it: the back cards on the left, the front ones on the right (the order the
   // two stages already paint in), dealt from left to right
   function fan(top, cw) {
-    var ch = cw * 380 / 560, R = cw * 1.45, A = 16, out = [], minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9;
+    var ch = cw * AR, R = cw * 1.45, A = 16, out = [], minY = 1e9, maxY = -1e9, minX = 1e9, maxX = -1e9;
     for (var i = 0; i < 6; i++) {
       var a = (-1 + i * 0.4) * A, s = Math.sin(a * R2D), co = Math.cos(a * R2D);
       var x = vw / 2 + R * s, y = R * (1 - co);
@@ -150,24 +177,148 @@
   }
   // prints laid on the table: two by three, each a hair off square (its own small tilt), laid from the top row down
   function sheet(top, cw) {
-    var ch = cw * 380 / 560, gap = Math.max(10, cw * 0.07), out = [];
+    var ch = cw * AR, gap = Math.max(10, cw * 0.07), out = [];
     for (var r = 0; r < 3; r++) for (var c2 = 0; c2 < 2; c2++) out.push({ x: vw / 2 + (c2 - 0.5) * (cw + gap), y: top + ch / 2 + r * (ch + gap), r: null, up: r / 2 });
     out.h = 3 * ch + 2 * gap;
     return out;
   }
   // a deck, squared up by hand: each card a hair off the one under it
   function deck(top, cw) {
-    var ch = cw * 380 / 560, out = [], T = [-3.2, 2.1, -1.4, 2.8, -2.2, 0.6];
+    var ch = cw * AR, out = [], T = [-3.2, 2.1, -1.4, 2.8, -2.2, 0.6];
     for (var i = 0; i < 6; i++) out.push({ x: vw / 2 + (i - 2.5) * 3, y: top + ch / 2 + 12 + i * 3.4, r: T[i], up: i / 5, ord: i });
     out.h = ch + 30;
     return out;
   }
 
+  // ---- round 5: the hold and the heartbeat (shared with site/hero-gl.js through sec.hk) ----------------------------
+  var stages = [].slice.call(sec.querySelectorAll(".hk-stage"));
+  var C3 = function (u) { u = clamp(u, 0, 1); return u * u * u * u * (35 - 84 * u + 70 * u * u - 20 * u * u * u); };
+  // how far the stages are raised at a scroll y inside the section (see measure(): lift, alone, hand-over)
+  function liftAt(y) {
+    var u = (y - hold.y0) / Math.max(1, hold.n);
+    if (!(u > 0)) return 0;
+    var v = clamp((u - 0.8) / 0.2, 0, 1);
+    return hold.L * C3(u / 0.45) + hold.Ls * (v * v * v - v * v * v * v / 2);
+  }
+  // the stages carry the lift (both at once, a transform on two elements: the canvas, the links and the DOM cards move
+  // together and nothing inside them restyles), on whole device pixels so the canvas stays sharp where it stops
+  function lifted(force) {
+    var dp = W.devicePixelRatio || 1, o = Math.round(liftAt(SY - secTop) * dp) / dp;
+    if (o === hold.off && !force) return;
+    hold.off = o;
+    var tr = o ? "translate3d(0," + (-o) + "px,0)" : "";
+    stages.forEach(function (el) { el.style.transform = tr; });
+  }
+  // In the DOM fold the beat is the stages' own scale (the CSS property, so it composes with the lift's transform) about
+  // the ending's middle: every card goes out along its own radius and grows by the same fraction. It is baked into one
+  // Web Animation, thirteen beats long (three breaths), from the same pulse and started on the same clock, so the
+  // compositor plays it and the main thread does nothing while it beats. The drawn fold beats inside its canvas.
+  var beatAnim = null;
+  function domBeat(on) {
+    if (on && !beatAnim && bt0 >= 0 && stages[0].animate) {
+      var dur = bOnset(13), kf = [];
+      for (var i = 0, n = Math.round(dur * 60); i <= n; i++) kf.push({ scale: String(1 + BEAT.amp * pulse(i / 60)) });
+      bi = 0;
+      stages.forEach(function (el) { el.style.transformOrigin = bcx.toFixed(1) + "px " + (bcy + ride).toFixed(1) + "px"; });
+      beatAnim = stages.map(function (el) { var a = el.animate(kf, { duration: dur * 1000, iterations: Infinity }); a.startTime = bt0; return a; });
+    } else if (!on && beatAnim) { beatAnim.forEach(function (a) { a.cancel(); }); beatAnim = null; }
+  }
+  // is any of the ending on the screen? (the stage sticks to the top until the section's end lets it go)
+  function heartVis() {
+    var y = SY - secTop, st = Math.max(-y, Math.min(0, hold.secH - y - vh)), top = st + hold.top - hold.off, bot = st + hold.bot - hold.off;
+    return bot > 0 && top < vh && !document.hidden;
+  }
+  // The beat: a resting heart, 68 a minute, breathing in it (the interval shortens on the in-breath and lengthens on the
+  // out-breath, 3.5% over about four beats: sinus arrhythmia, the reason a real pulse never sounds like a metronome).
+  // Each beat is two sounds of the valves, lub then dub 0.32 s later and weaker (0.62); the ending answers each as
+  // tissue would, a damped spring kicked once (natural period 0.34 s, damping 0.5: it peaks 64 ms after the kick, falls
+  // back past rest by a sixth and settles), so the swell has no corner. The swell starts at the middle and reaches the
+  // edges about 90 ms later (0.22 ms a pixel), the way a contraction travels. Amplitude 4.5% of the ending's size.
+  var BEAT = { bpm: 68, s2: 0.32, a2: 0.62, amp: 0.045, wave: 0.00022 };
+  var bOn = [], bi = 0, BZ = 0.5, BW = 2 * Math.PI / 0.34, BWD = BW * Math.sqrt(1 - BZ * BZ);
+  var BN = (function () { var tp = Math.atan(BWD / (BZ * BW)) / BWD; return 1 / (Math.exp(-BZ * BW * tp) * Math.sin(BWD * tp)); })();
+  function bOnset(i) { while (bOn.length <= i) { var j = bOn.length; bOn.push(j ? bOn[j - 1] + 60 / BEAT.bpm * (1 + 0.035 * Math.sin(2 * Math.PI * j / 4.3)) : 0); } return bOn[i]; }
+  function bImp(u) { return u <= 0 || u > 1.5 ? 0 : Math.exp(-BZ * BW * u) * Math.sin(BWD * u) * BN; }
+  function pulse(s) {
+    if (s < 0) return 0;
+    while (bOnset(bi + 1) <= s) bi++;
+    while (bi > 0 && bOn[bi] > s) bi--;
+    var v = 0;
+    for (var i = Math.max(0, bi - 1); i <= bi; i++) { var u = s - bOn[i]; v += bImp(u) + BEAT.a2 * bImp(u - BEAT.s2); }
+    return v;
+  }
+  var bt0 = -1;
+  function beatStart(now) { if (bt0 < 0) { bt0 = now; bi = 0; } }
+  function beatStop() { bt0 = -1; snd.stop(); domBeat(false); }
+  // the swell (a fraction of the size) at now (ms), delay seconds later for a card further from the middle
+  function beatAt(now, delay) { return bt0 < 0 ? 0 : BEAT.amp * pulse((now - bt0) / 1000 - (delay || 0)); }
+  // The sound (?beat-sound=1 only, for Daniel to try): synthesised here, nothing downloaded. It starts only after a
+  // gesture on the page (a press, a key, a tap: the browser's own rule, and ours), never by itself; it plays only while
+  // the ending beats on the screen and stops when it leaves or the tab is hidden. Each valve: a sine falling an octave
+  // (105 to 52 Hz for lub, 128 to 64 Hz for dub, shorter), its octave above for small speakers, a 12 ms push of low
+  // noise for the knock; all under a 420 Hz low-pass. Scheduled on the audio clock 0.3 s ahead, from the same onsets
+  // as the swell, landing on its peak.
+  var snd = (function () {
+    var want = /[?&]beat-sound=1\b/.test(location.search), AC = null, master = null, noise = null, next = 0;
+    if (want) ["pointerdown", "keydown", "touchend"].forEach(function (ev) {
+      W.addEventListener(ev, function () {
+        try {
+          if (!AC) {
+            var K = W.AudioContext || W.webkitAudioContext; if (!K) return;
+            AC = new K();
+            var n = AC.createBuffer(1, Math.round(AC.sampleRate * 0.12), AC.sampleRate), d = n.getChannelData(0), sd = 3;
+            for (var i = 0; i < d.length; i++) { sd = (sd * 16807) % 2147483647; d[i] = sd / 1073741823.5 - 1; }
+            noise = n;
+          }
+          if (AC.state !== "running") AC.resume();
+        } catch (x) {}
+      }, { passive: true, capture: true });
+    });
+    function voice(at, f0, f1, dec, amp) {
+      var o = AC.createOscillator(), g = AC.createGain(), o2 = AC.createOscillator(), g2 = AC.createGain(), nz = AC.createBufferSource(), nf = AC.createBiquadFilter(), ng = AC.createGain();
+      o.frequency.setValueAtTime(f0, at); o.frequency.exponentialRampToValueAtTime(f1, at + dec * 2);
+      o2.frequency.setValueAtTime(f0 * 2, at); o2.frequency.exponentialRampToValueAtTime(f1 * 2, at + dec * 2);
+      g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(amp, at + 0.012); g.gain.setTargetAtTime(0, at + 0.02, dec);
+      g2.gain.setValueAtTime(0, at); g2.gain.linearRampToValueAtTime(amp * 0.4, at + 0.01); g2.gain.setTargetAtTime(0, at + 0.016, dec * 0.6);
+      nz.buffer = noise; nf.type = "lowpass"; nf.frequency.value = 260;
+      ng.gain.setValueAtTime(0, at); ng.gain.linearRampToValueAtTime(amp * 0.5, at + 0.004); ng.gain.setTargetAtTime(0, at + 0.008, 0.012);
+      o.connect(g); o2.connect(g2); nz.connect(nf); nf.connect(ng); g.connect(master); g2.connect(master); ng.connect(master);
+      var end = at + dec * 8 + 0.05; o.start(at); o2.start(at); nz.start(at); o.stop(end); o2.stop(end); nz.stop(at + 0.12);
+    }
+    return {
+      on: function () { return !!master; }, armed: function () { return !!AC; },
+      tick: function (now, active) {
+        if (!AC) return;
+        if (!active || bt0 < 0) { snd.stop(); return; }
+        if (AC.state !== "running") { AC.resume(); return; }
+        var s = (now - bt0) / 1000;
+        if (!master) {
+          master = AC.createGain(); master.gain.value = 0.7;
+          var lp = AC.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 420; master.connect(lp); lp.connect(AC.destination); master.lp = lp;
+          next = 0; while (bOnset(next) < s - 0.01) next++;
+        }
+        var lat = AC.outputLatency || AC.baseLatency || 0;
+        while (bOnset(next) < s + 0.3) {
+          var at = AC.currentTime + (bOnset(next) - s) + 0.03 - lat;
+          if (at > AC.currentTime - 0.01) { at = Math.max(at, AC.currentTime + 0.002); voice(at, 105, 52, 0.05, 0.9); voice(at + BEAT.s2, 128, 64, 0.035, 0.55); }
+          next++;
+        }
+      },
+      stop: function () {
+        if (!master) return;
+        var m = master; master = null;
+        try { m.gain.setTargetAtTime(0, AC.currentTime, 0.015); setTimeout(function () { m.disconnect(); m.lp.disconnect(); }, 200); } catch (x) {}
+      },
+      sleep: function () { snd.stop(); if (AC && AC.state === "running") AC.suspend(); }
+    };
+  })();
+  function beatTick(now) { snd.tick(now, bt0 >= 0 && vis && heartVis()); }
+
   function measure() {
     phone = phoneQ.matches;
     vw = document.documentElement.clientWidth; vh = back.clientHeight;
     var bcs = getComputedStyle(back);
-    P = parseFloat(bcs.perspective) || 1200;
+    P = parseFloat(bcs.perspective) || 1200; ZREAD = P * (1 - 1 / 0.86);
     var po = bcs.perspectiveOrigin.split(" ");
     ox = parseFloat(po[0]) || vw / 2; oy = parseFloat(po[1]) || vh * 0.46;
     secTop = sec.getBoundingClientRect().top + W.scrollY;
@@ -204,7 +355,7 @@
     clr = Math.max(0, gapH - 12);
     var mode = phone ? PH : "heart", cw, H, cells;
     if (mode === "heart") {
-      var unit = 5 * 380 / 560 + 4 * 0.09;
+      var unit = 5 * AR + 4 * 0.09;
       cw = Math.max(64, Math.min(vw * 0.084, 138, room / unit)); H = cw * unit;
     } else if (mode === "fan") {
       cw = Math.min(vw * 0.52, 250); var f0 = fan(0, cw);
@@ -221,13 +372,24 @@
     yF = Math.max(yF, 1);
     var eTop = top0 + block;
     cells = mode === "heart" ? heart(eTop, cw) : mode === "fan" ? fan(eTop, cw) : mode === "sheet" ? sheet(eTop, cw) : deck(eTop, cw);
-    // where the beat starts from: the heart's middle; a hand opens from its fan point
-    bcx = vw / 2; bcy = mode === "fan" ? cells.py : eTop + H / 2;
-    var dWant = Math.round(yF + vh * 0.02);
+    // where the beat swells from: the ending's own middle (round 5: a hand too, so it pulses in place instead of hopping
+    // away from its fan point)
+    bcx = vw / 2; bcy = eTop + H / 2;
+    // round 5 (Daniel: "după ce se strâng în inimă, inima să rămână singură pe mijlocul ecranului la scroll și să rămână
+    // bătând"): the hold. Once the gather is done the section goes on for HOLD more pixels of scroll; the stages stay
+    // where they stick while the words scroll away, and the ending rises to the middle of the screen as they go (lift),
+    // stays there alone, then eases into the page's own speed, so when the stage lets go it leaves at exactly the
+    // scroll's speed (no jolt). Lift: 0 to 45% of the hold (C3-smooth); alone: 45 to 80%; the hand-over: the last 20%,
+    // the stages' speed going 0 to 1 on a smoothstep (the shift there is the integral, half its length).
+    hold.n = Math.round(vh * (phone ? 1.05 : 1.2));
+    hold.y0 = yF + vh * 0.02; hold.L = Math.max(0, eTop + H / 2 - vh / 2); hold.Ls = 0.2 * hold.n;
+    var dWant = Math.round(hold.y0 + hold.n);
     if (Math.abs(dWant - D) > 2) { sec.style.setProperty("--hk-d", dWant + "px"); D = Math.max(1, sec.offsetHeight - vh); }
-    // the services follow the ending at the same distance on every screen: the empty paper under a small ending (a
-    // phone's) is taken back by pulling the next section up over it
-    sec.style.setProperty("--hk-pull", Math.max(0, Math.round(vh - (eTop + H) - Math.max(24, vh * 0.05))) + "px");
+    // the services follow the ending at the same distance on every screen: the empty paper under the ending (where the
+    // stage lets it go, raised by the whole lift) is taken back by pulling the next section up over it
+    sec.style.setProperty("--hk-pull", Math.max(0, Math.round(vh - (eTop + H - hold.L - hold.Ls / 2) - Math.max(24, vh * 0.05))) + "px");
+    hold.top = eTop; hold.bot = eTop + H; hold.secH = sec.offsetHeight;
+    lifted(true);
     C.forEach(function (c) { c.cw = cw; c.cx = c.hx; c.cy = c.hy - vh; c.delay = 0.3; c.cr = c.ht0; c.ord = null; });
     if (mode === "fan" || mode === "deck") {
       // a hand and a deck have an order on the table: the back stage's cards first, each stage left to right
@@ -267,13 +429,14 @@
     }
     // the card under the pointer (or the keyboard) stays where it was found: its centre is kept on that spot of the
     // screen whatever its depth does, it comes forward and faces you (its lean eases to a little of its own)
+    var spx = c.lsx + (c.lqx || 0) * h, spy = c.lsy + (c.lqy || 0) * h; // (the spot eases off the words with the hold)
     if (h > 0.001 && c.lsx != null) {
-      tz = mix(tz, c.zl + 50, h);
-      tx = mix(tx, (c.lsx - ox) * (P - c.z) / P + ox - c.hx, h);
-      ty = mix(ty, (c.lsy - oy) * (P - c.z) / P + oy - c.hy, h);
-      trz = mix(trz, c.r0 * 0.4, h);
+      tz = mix(tz, Math.max(c.zl + 60, ZREAD), h); // round 5: forward to at least 86% of the size it has at depth 0, to be read
+      tx = mix(tx, (spx - ox) * (P - c.z) / P + ox - c.hx, h);
+      ty = mix(ty, (spy - oy) * (P - c.z) / P + oy - c.hy, h);
+      trz = mix(trz, clamp(c.r0 * 0.12, -1.5, 1.5), h); // round 5: straightens to within 1.5 degrees of level
     }
-    var ts = mix(1 + h * 0.03, c.cw / c.w0 * (1 + h * 0.05), g);
+    var ts = mix(1 + h * 0.03, c.cw / c.w0 * (1 + h * 0.18), g); // in the ending a held card grows 18%, to be read
     tx += c.wx || 0; ty += c.wy || 0; // clear of the words at rest
     // the ending
     tx = mix(tx, c.cx - c.hx, g); ty = mix(ty, c.cy - c.hy + ride, g); tz = mix(tz, h * 30, g);
@@ -307,7 +470,7 @@
     }
     // the hard cap: a hovered card's centre stays within 4 px of where the pointer came onto it (6 px with its turn)
     if (h > 0.05 && c.lsx != null) {
-      var q = proj(c), ex = q[0] - c.lsx, ey = q[1] - c.lsy, ed = Math.hypot(ex, ey);
+      var q = proj(c), ex = q[0] - spx, ey = q[1] - spy, ed = Math.hypot(ex, ey);
       if (ed > 4) { var f2 = (1 - 4 / ed) / q[2]; c.x -= ex * f2; c.y -= ey * f2; c.vx *= 0.5; c.vy *= 0.5; }
     }
   }
@@ -318,6 +481,7 @@
     var op = Math.max(0.62, Math.min(1, 1 + c.z / (phone ? 2000 : 2600)));
     // in flight, a card under the words goes pale as a whole (over the paper)
     var pr = proj(c), hw = c.w0 * pr[2] * c.s / 2, hh = c.h0 * pr[2] * c.s / 2, fl = Math.min(1, Math.min(g, 1 - g) * 6);
+    pr[1] -= Math.max(0, hold.off); // the stages' lift (round 5)
     var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, under(pr[0] + c.vx * pr[2] * T, pr[1] + c.vy * pr[2] * T, hw, hh, c.rz, WB, clamp(lastY + sv * T, 0, D), fl)); return m; };
     var ft = c.h > 0.5 ? (c.pOn = false, 0) : pale(c, under(pr[0], pr[1], hw, hh, c.rz, WB, clamp(lastY, 0, D), fl), t, ahead);
     c.ft = ft; c.fd += (ft - c.fd) * (ft > c.fd ? 0.45 : 0.15);
@@ -340,7 +504,10 @@
   function frame(now) {
     raf = 0;
     if (!vis) return;
-    if (sec.classList.contains("hk-gl")) { lastY = SY - secTop; return; } // hero-gl draws and moves the cards (below)
+    if (sec.classList.contains("hk-gl")) { lastY = SY - secTop; domBeat(false); return; } // hero-gl draws and moves the cards (below)
+    // round 5: formed, beating on the screen, nobody touching the page, every card still: the compositor plays the beat
+    // and the loop sleeps (it keeps ticking only to schedule the sound, when that is on)
+    if (calmD && beaten && !hovC && !held && now - lastIn > 400 && heartVis()) { domBeat(true); beatTick(now); if (snd.armed()) raf = requestAnimationFrame(frame); return; }
     var y = SY - secTop, sp = clamp(y / yF, 0, 1);
     // nobody has touched the page for 2.5 s and the cards only drift: on a 60 Hz (or faster) screen every other frame is
     // enough (the drift moves a quarter of a pixel a frame); the springs integrate the time that passed either way
@@ -353,8 +520,7 @@
     if (now - pm.at > 60) { pm.vx *= 0.8; pm.vy *= 0.8; }
     gh += ((hovC ? 1 : 0) - gh) * Math.min(1, dt * 3); // the room around a hovered card opens slowly
     // the beat, once per stage whatever the frame rate: lub, dub 220 ms later, then once more, softer, a breath after
-    var beat = 0, bt = t - beatAt;
-    if (beaten && bstep < 4) { var B = [[0, 1], [0.22, 0.6], [1.15, 0.55], [1.37, 0.33]][bstep]; if (bt >= B[0]) { beat = B[1]; bstep++; } }
+    bNow = now;
     var formed = true, settling = false;
     // the ending is laid out for the words in their last place; while they are still lower than the gap allows (the
     // scroll has not reached the end of the gather), the cards that have landed wait just under them, and rise with
@@ -379,31 +545,38 @@
         }
       }
       // each beat swells the ending about 4% (every card out along its own radius, a little bigger) and the springs bring it back
-      if (beat && !c.held) { c.vx += (c.cx - bcx) * 1.15 * beat; c.vy += (c.cy - bcy) * 1.15 * beat; c.vs += 0.7 * beat; }
       step(c, dt, g);
       draw(c, g);
       if (c.pP || Math.abs(c.fd - c.ft) > 0.02) settling = true;
     }
-    if (formed && !beaten) { beaten = true; beatAt = t; bstep = 0; sec.classList.add("hk-formed"); }
-    if (sp < 0.9 && beaten) { beaten = false; sec.classList.remove("hk-formed"); }
+    if (formed && !beaten) { beaten = true; beatStart(now); sec.classList.add("hk-formed"); }
+    if (sp < 0.9 && beaten) { beaten = false; beatStop(); sec.classList.remove("hk-formed"); }
+    var hv = beaten && heartVis();
+    domBeat(hv);
+    beatTick(now);
     // the ending formed, the beat done and every card still: the loop sleeps until the next scroll or pointer
-    if (formed && !settling && bstep >= 4 && t - beatAt > 2.4 && now - lastIn > 1200 && !hovC && !held) { var still = true; for (var j = 0; j < C.length && still; j++) still = Math.abs(C[j].vx) + Math.abs(C[j].vy) + Math.abs(C[j].vs) * 100 < 0.6; if (still) return; }
+    var still = formed && !settling;
+    for (var j = 0; j < C.length && still; j++) still = Math.abs(C[j].vx) + Math.abs(C[j].vy) + Math.abs(C[j].vs) * 100 < 0.6;
+    calmD = still;
+    if (still && !hv && now - lastIn > 1200 && !hovC && !held) return;
     raf = requestAnimationFrame(frame);
   }
-  var odd = false, lastIn = 0, held = 0, fi = 16.7, lastF = 0;
+  var odd = false, lastIn = 0, held = 0, fi = 16.7, lastF = 0, bNow = 0, calmD = false;
   var go = function () { if (!raf && vis) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   var poke = function () { lastIn = performance.now(); go(); };
 
   // the scroll position comes from the scroll event (read there, where layout is clean); read inside the frame, after
   // the last frame's writes, it would force a style pass of its own every frame
   var SY = W.scrollY;
-  W.addEventListener("scroll", function () { SY = W.scrollY; poke(); }, { passive: true });
+  W.addEventListener("scroll", function () { SY = W.scrollY; lifted(); poke(); }, { passive: true });
   measure();
   lastY = SY - secTop;
   C.forEach(function (c) { draw(c, 0); }); // the same picture the stylesheet drew, now written by the script
   // hero-gl (round 4): while site/hero-gl.js draws the fold in WebGL (.hk-gl), this loop stands by; it keeps measuring
   // (the endings, the section's length) and hands its cards over, with their endings
-  sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke };
+  sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, heldSpot: heldSpot, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke,
+    // round 5: the hold (the stages' lift now, in px) and the beat, one clock for both folds
+    lift: function () { return Math.max(0, hold.off); }, heartVis: heartVis, beat: { start: beatStart, stop: beatStop, at: beatAt, tick: beatTick, wave: BEAT.wave, sleep: function () { snd.sleep(); } } };
   // the pointer (a mouse; touch has the scroll's push instead)
   sec.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse") return;
@@ -417,9 +590,17 @@
   // a card under the pointer or the keyboard: it stays where it is seen right now (that spot is kept), lifts a touch
   var release = function () { C.forEach(function (c) { if (c.held) { c.held = false; c.vx = c.vy = c.vz = c.vs = c.vrz = c.vry = c.vrx = 0; } }); held = 0; poke(); };
   C.forEach(function (c) {
-    var on = function () { var p = proj(c); c.lsx = p[0]; c.lsy = p[1]; c.ld = p[2]; c.zl = c.z; c.ht = 1; hovC = c; poke(); };
+    var on = function (e) {
+      var p = proj(c); c.lsx = p[0]; c.lsy = p[1]; c.ld = p[2]; c.zl = c.z; c.ht = 1; hovC = c;
+      if (clamp((SY - secTop) / yF, 0, 1) < 0.05) { // at rest: it rises off the words as it grows (round 5)
+        var zt = Math.max(c.z + 60, ZREAD), dT = P / Math.max(80, P - zt), br = back.getBoundingClientRect();
+        var q = heldSpot(p[0], p[1], c.w0 * dT * 0.515, c.h0 * dT * 0.515, e && e.clientX != null ? e.clientX - br.left : null, e && e.clientY != null ? e.clientY - br.top : null, clamp(SY - secTop, 0, D));
+        c.lqx = q[0]; c.lqy = q[1];
+      } else { c.lqx = c.lqy = 0; }
+      poke();
+    };
     var off = function () { c.ht = 0; if (hovC === c) hovC = null; poke(); };
-    c.el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") on(); });
+    c.el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") on(e); });
     c.el.addEventListener("pointerleave", function (e) { if (e.pointerType === "mouse") off(); });
     c.el.addEventListener("focus", on); c.el.addEventListener("blur", off);
     // pressed: frozen exactly where it is until the button comes up (the click lands on what was pressed)
@@ -430,8 +611,8 @@
   W.addEventListener("resize", function () { cancelAnimationFrame(rq); rq = requestAnimationFrame(function () { measure(); poke(); }); });
   // the title's own face can arrive after this script (the fallback wraps the offer differently): measure again then
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { measure(); poke(); });
-  if (W.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; vids(vis); go(); }).observe(sec);
-  document.addEventListener("visibilitychange", function () { vis = !document.hidden && sec.getBoundingClientRect().bottom > 0; vids(vis); go(); });
+  if (W.IntersectionObserver) new IntersectionObserver(function (es) { vis = es[es.length - 1].isIntersecting; vids(vis); if (!vis) { snd.stop(); domBeat(false); } go(); }).observe(sec);
+  document.addEventListener("visibilitychange", function () { vis = !document.hidden && sec.getBoundingClientRect().bottom > 0; vids(vis); if (document.hidden) snd.sleep(); go(); });
   go();
 
   // the films, on a desktop only (a phone keeps its stills: a 4-second loop is not worth 240 KB of someone's data plan):
