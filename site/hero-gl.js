@@ -39,7 +39,10 @@
     f();
     if (!domWait.on) { domWait.on = 1; window.addEventListener("scroll", f, { passive: true }); }
   }
-  if (!sec.classList.contains("hk-gl") || !window.requestAnimationFrame) { domWait(); return; }
+  // a script that lands after the pre-paint safety net gave the pictures back (.hk-gll, Tudor's QA 2, N4) still takes
+  // over: the DOM fold stays on screen until every picture is in the canvas, then the two swap on one frame (toGL)
+  var late = !sec.classList.contains("hk-gl") && sec.classList.contains("hk-gll");
+  if ((!sec.classList.contains("hk-gl") && !late) || !window.requestAnimationFrame) { domWait(); return; }
   sec.hkg = 1; // the script runs (the pre-paint safety net in the section stands down)
   var T0 = Math.round(performance.now());
   var W = window, Q = location.search, R2D = Math.PI / 180;
@@ -132,12 +135,12 @@
   }
   // the endings from Ilinca's measure: the heart's cells (re-dealt here so no two flights cross: a least-total-distance
   // assignment), the hand's places and order as she lays them
-  var mode = "heart", bcx = 0, bcy = 0, yF = 1, secTop = 0;
+  var mode = "heart", bcx = 0, bcy = 0, yF = 1, secTop = 0, clr = 0, ride = 0;
   function readEndings() {
     var h = HK();
     if (!h || !live) return;
     var at = h.at(), C = h.C(), cs = [];
-    mode = at.mode; bcx = at.bcx; bcy = at.bcy; yF = Math.max(1, at.yF); secTop = at.secTop;
+    mode = at.mode; bcx = at.bcx; bcy = at.bcy; yF = Math.max(1, at.yF); secTop = at.secTop; clr = at.clr || 0;
     K.forEach(function (k) { var c = null; for (var i = 0; i < C.length; i++) if (C[i].el === k.el) { c = C[i]; break; } k.c = c; if (c) cs.push(c); });
     if (!K.length || cs.length !== K.length) return;
     var cw = cs[0].cw;
@@ -448,7 +451,7 @@
     // the gather: carried on an arc and laid into its place in the ending (rotation leads, size lags)
     if (gp > 0) {
       var ax = k.gx - k.hx, ay = k.gy - k.hy, arc = Math.sin(Math.PI * gp) * Math.min(90, 0.12 * k.dist) * k.side;
-      txw = mix(txw, ax, gp) + k.apx * arc; tyw = mix(tyw, ay, gp) + k.apy * arc;
+      txw = mix(txw, ax, gp) + k.apx * arc; tyw = mix(tyw, ay + ride, gp) + k.apy * arc;
       tzw = mix(tzw, k.gz + 26 * h, gp) + Math.sin(Math.PI * gp) * (k.front ? 70 : 110);
       trz = mix(trz, k.gr, gr); try_ = mix(try_, k.gry, gr); trx = mix(trx, k.grx, gr); ts = mix(ts, k.gs * (1 + 0.04 * h), gs);
     }
@@ -612,6 +615,8 @@
       if (slowT.length >= 40) { slowT.sort(); if (slowT[20] > 0.024) { touchCap = 1.5; size(); slowT = null; } else slowT = []; }
     }
     var sp = live ? clamp((SY - secTop) / yF, 0, 1) : 0; sp0 = sp;
+    // landed cards wait just under the words until the words reach their place (Ilinca's ride, Tudor's QA 2, N1)
+    ride = live ? Math.max(0, (1 - sp) * yF - clr) : 0;
     // the scroll as inertia: its velocity low-passed (90 ms), its acceleration pushes the cards (they lag when it starts,
     // ride while it is steady, swing back when it stops), through a spring of 0.9 s, damping 0.6
     var vr = (SY - lastSY) / dt; lastSY = SY;
@@ -651,10 +656,17 @@
       proj(k);
       // under the words (they move up with the scroll inside the section), the whole card goes pale; the card under the
       // pointer or the keyboard never does
-      var hw2 = k.w0 * k.sd * k.s / 2, hh2 = k.h0 * k.sd * k.s / 2, hk1 = HK();
-      var ft = k.h > 0.5 || !hk1 || !hk1.under ? 0 : S(clamp(hk1.under(k.sx - hw2, k.sy - hh2, k.sx + hw2, k.sy + hh2, WB, live ? clamp(SY - secTop, 0, Dst) : 0, Math.min(1, (k.gp || 0) * 6 + (k.entry || 0))) / 0.03, 0, 1));
+      // (Tudor's QA 2, N1: judged on the card's own turned footprint (a grid of points), not a bigger box, and with hysteresis, so a card
+      // that has landed clear of the words is solid and one passing under two lines goes pale once, not twice)
+      var hk1 = HK(), ft = 0;
+      if (k.h > 0.5 || !hk1 || !hk1.pale) k.pOn = false;
+      else {
+        var hw2 = k.w0 * k.sd * k.s / 2, hh2 = k.h0 * k.sd * k.s / 2, fl2 = Math.min(1, (k.gp || 0) * 6 + (k.entry || 0)), sh2 = live ? SY - secTop : 0;
+        var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, hk1.under(k.sx + k.vx * k.sd * T, k.sy + k.vy * k.sd * T, hw2, hh2, k.rz, WB, clamp(sh2 + vS * T, 0, Dst), fl2)); return m; };
+        ft = hk1.pale(k, hk1.under(k.sx, k.sy, hw2, hh2, k.rz, WB, clamp(sh2, 0, Dst), fl2), t, ahead);
+      }
       var fd0 = k.fd || 0; k.fd = fd0 + (ft - fd0) * (1 - Math.exp(-dt / (ft > fd0 ? 0.04 : 0.12))); // pale fast, back slowly
-      if (Math.abs(k.fd - ft) > 0.01) stirring = true;
+      if (Math.abs(k.fd - ft) > 0.01 || k.pP) stirring = true;
       if (!(k.u >= 0.999)) formed = false;
       var spd = Math.abs(k.vx) + Math.abs(k.vy) + Math.abs(k.vz) * 0.5 + Math.abs(k.vs) * 100;
       if (spd > 0.6 || (k.a > 0 && k.a < 1)) stirring = true;
@@ -730,11 +742,17 @@
   paper = [m[1] / 255, m[2] / 255, m[3] / 255];
   stats.t = { script: T0, gl: Math.round(performance.now()) };
   readCards(); readEndings(); air(); size();
-  on = true; stats.mode = "gl"; domMode = false;
-  draw(0);
-  K.forEach(function (k) { sync(k, true); });
-  stack();
-  uploadAll();
+  if (late) {
+    // the DOM fold keeps the screen (Ilinca's loop moves it) while the pictures go into the canvas, hidden till then
+    stats.mode = "dom"; stats.late = true; canvas.style.visibility = "hidden"; waiting(true);
+    uploadAll(toGL);
+  } else {
+    on = true; stats.mode = "gl"; domMode = false;
+    draw(0);
+    K.forEach(function (k) { sync(k, true); });
+    stack();
+    uploadAll();
+  }
   sec.hkgl = { lens: function () { return { lcx: lcx, lcy: lcy, holeR: holeR, gapT: gapT, gapB: gapB, sw: sw, shh: shh, dpr: dpr }; }, stats: stats, gpu: function () { return gpuMs.slice(); }, K: function () { return K; }, lose: function () { var e = gl && gl.getExtension("WEBGL_lose_context"); return e; } };
 
   // ---- events --------------------------------------------------------------------------------------------------------

@@ -67,6 +67,8 @@ html[lang="ro"] .hk-h { --fl: clamp(44px, min(6.6vw, 12svh), 120px); }
 .hk a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 
 /* the cards */
+/* --nx/--ny: the nudge that keeps a still card clear of the words (reduced motion, the pre-paint safety net; set by
+   script where it runs, 0 without it) */
 /* --x/--y are where the card is seen; its box sits further out by its depth (k = (P - z) / P), so the perspective, centred
    at 50% 46%, draws it back exactly there and the authored composition is the one on screen */
 /* round 4 review: each language has its own composition on a desktop (the Romanian title is shaped differently);
@@ -75,7 +77,7 @@ html[lang="ro"] .hk-h { --fl: clamp(44px, min(6.6vw, 12svh), 120px); }
 html[lang="ro"] .hk-c[style*="--xr"] { --px: var(--xr); --py: var(--yr); --pz: var(--zr); --pr: var(--rr); }
 .hk-c { --k: calc(1 - var(--pz) / 1200); position: absolute; left: calc(50% + (var(--px) - 50) * var(--k) * 1%); top: calc(46% + (var(--py) - 46) * var(--k) * 1%); display: block; width: var(--w0); aspect-ratio: 560 / 380;
   margin: calc(var(--w0) * -.3393) 0 0 calc(var(--w0) / -2); border-radius: 10px; pointer-events: auto; will-change: transform;
-  transform: translate3d(0, 0, calc(var(--pz) * 1px)) rotate(calc(var(--pr) * 1deg)); opacity: max(.62, calc(1 + var(--pz) / 2600)); -webkit-tap-highlight-color: transparent;
+  transform: translate3d(var(--nx, 0px), var(--ny, 0px), calc(var(--pz) * 1px)) rotate(calc(var(--pr) * 1deg)); opacity: max(.62, calc(1 + var(--pz) / 2600)); -webkit-tap-highlight-color: transparent;
   transition-property: none !important; /* never the links' .18s transition (r480-C gives every link one, on "all") */ }
 /* a plain wrapper around what a card holds: when the springs restyle the card every frame, the restyle stops here (one
    element under each card instead of four or five; measured 40 elements a frame instead of 104, and no repaint) */
@@ -106,7 +108,7 @@ html[lang="ro"] .hk-c[style*="--xr"] { --px: var(--xr); --py: var(--yr); --pz: v
   .hk { --bc: 31; }
   html[lang="ro"] .hk { --bc: 25; }
   .hk-c { --k: calc(1 - var(--mz) / 820); left: calc(50% + (var(--mx) - 50) * var(--k) * 1%); top: calc(46% + (var(--bc) + var(--my) * var(--rs, 1) - 46) * var(--k) * 1%); border-radius: 8px; z-index: var(--mzi, auto);
-    transform: translate3d(0, 0, calc(var(--mz) * 1px)) rotate(calc(var(--mr) * 1deg)); opacity: max(.62, calc(1 + var(--mz) / 2000)); }
+    transform: translate3d(var(--nx, 0px), var(--ny, 0px), calc(var(--mz) * 1px)) rotate(calc(var(--mr) * 1deg)); opacity: max(.62, calc(1 + var(--mz) / 2000)); }
   .hk-d { display: none; }
   html[lang="ro"] .hk-k { margin-bottom: .3em; } /* the comma under ț clears "de brand" at phone sizes */
   .hk-say { gap: 12px; }

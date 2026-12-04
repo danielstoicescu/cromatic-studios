@@ -21,26 +21,105 @@
 // Speed shows as misregistration: two flat plates under each card, Cromatic yellow and blue, slip out of register along
 // the card's velocity and lock back as it settles (a print that moved on the press), our answer to an RGB fringe.
 // No card sits on the offer or the buttons (a soft wall pushes them off), so those words stay readable.
-// Off screen or in a hidden tab nothing runs; reduced motion never gets here (no .hk-live: a still fold, one screen).
+// Off screen or in a hidden tab nothing runs; reduced motion gets only the still fold, one screen, its cards nudged
+// clear of the words as the moving fold rests (no .hk-live: see fit() below).
 (function () {
   var sec = document.getElementById("hk");
   if (!sec) return;
   // every card on screen asks for its picture now: the markup keeps the desktop-only ones lazy (a phone never fetches
   // them), and WebKit's lazy loader is slow to see a picture inside a 3D transform (grey cards for a second or two)
   [].forEach.call(sec.querySelectorAll(".hk-c img[loading=lazy]"), function (im) { if (im.parentNode.offsetWidth) im.loading = "eager"; });
-  if (!sec.classList.contains("hk-live") || !window.requestAnimationFrame) return;
-  var W = window, phoneQ = matchMedia("(max-width: 700px)");
-  var back = sec.querySelector(".hk-back"), say = sec.querySelector(".hk-say"), key = sec.querySelector(".hk-k");
+  var W = window, phoneQ = matchMedia("(max-width: 700px)"), R2D = Math.PI / 180, vw = 0, vh = 0;
+  var back = sec.querySelector(".hk-back");
+  // the words the cards keep clear of (Tudor's QA, round 4: B2, M1-M3): the title's ink lines ("We're here", "for the
+  // brand"; in Romanian the lead-in and "de brand"), the offer and its two buttons, as boxes in the section's own pixels.
+  // At rest no card lies under them (clear(), a nudge out of the box); in flight a card that passes under them goes pale
+  // as a whole (pale()), so the words always read and no card is ever cut in two.
+  var WB = [];
+  function words() {
+    var sr = sec.getBoundingClientRect(), out = [];
+    [].forEach.call(sec.querySelectorAll(".hk-a, .hk-b, .hk-o, .hk-cta > *"), function (el) {
+      var r = el.getBoundingClientRect();
+      if (r.width && r.height) out.push({ l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top });
+    });
+    return out;
+  }
+  // how far a box (centre x, y; half sizes hw, hh) must move to clear every word (with a gap), the smaller way each time
+  function clear(x, y, hw, hh, B, gap) {
+    var dx = 0, dy = 0;
+    for (var it = 0; it < 6; it++) {
+      var moved = false;
+      for (var i = 0; i < B.length; i++) {
+        var b = B[i], l = b.l - gap, r = b.r + gap, t0 = b.t - gap, bt = b.b + gap, cx = x + dx, cy = y + dy;
+        var px = Math.min(cx + hw - l, r - (cx - hw)), py = Math.min(cy + hh - t0, bt - (cy - hh));
+        if (px <= 0 || py <= 0) continue;
+        if (py < px) dy += cy < (t0 + bt) / 2 ? -py : py; else dx += cx < (l + r) / 2 ? -px : px;
+        moved = true;
+      }
+      if (!moved) break;
+    }
+    return [dx, dy];
+  }
+  // how much of a card lies under the words (they move up by sh, the scroll inside the section): the card as it is seen,
+  // centre x, y, half sizes hw, hh, turned rz degrees on the screen, sampled on a grid of 8 x 6 points; in flight (fl)
+  // its 3D turns reach a few pixels further. Only the part on the screen counts (a card flying in from outside is judged
+  // by what is seen of it). (Tudor's QA 2, N1: the box used to be 10% + 10 px bigger than the card all the way into the
+  // ending, and blind to the card's turn, so cards that had landed clear of the words stayed pale)
+  function under(x, y, hw, hh, rz, B, sh, fl) {
+    fl = (fl || 0) * 4; hw += fl; hh += fl;
+    var co = Math.cos(rz * R2D), si = Math.sin(rz * R2D), n = 0, o = 0;
+    for (var j = 0; j < 6; j++) for (var i = 0; i < 8; i++) {
+      var u = ((i + 0.5) / 8 * 2 - 1) * hw, v = ((j + 0.5) / 6 * 2 - 1) * hh, px = x + u * co - v * si, py = y + u * si + v * co;
+      if (px < 0 || py < 0 || px > vw || py > vh) continue;
+      n++;
+      for (var k = 0; k < B.length; k++) { var w = B[k]; if (px > w.l - 8 && px < w.r + 8 && py > w.t - sh - 8 && py < w.b - sh + 8) { o++; break; } }
+    }
+    return n ? o / n : 0;
+  }
+  // pale or not, with hysteresis (N1: no blinking): a card goes pale once 3% of it lies under the words (two points of
+  // the grid), and comes back once it has been clear of them (no point) for a quarter of a second, unless it is about to
+  // pass under them again (ahead(): where the card and the words will be in a fifth, two fifths and three fifths of a
+  // second at their present speeds), so passing under a title line and then the offer is one pale passage, not two
+  // blinks; o keeps the state, now is in seconds
+  function pale(o, ov, now, ahead) {
+    if (ov >= 0.03) { o.pOn = true; o.pT = now; }
+    else if (o.pOn) { if (ov >= 0.01 || (ahead && ahead() >= 0.03)) o.pT = now; else if (now - o.pT > 0.25) o.pOn = false; }
+    o.pP = o.pOn && ov < 0.01; // clear, waiting to come back: the loops keep running until it has (o.pP)
+    return o.pOn ? 1 : 0;
+  }
+  // no motion (reduced motion, or a browser without frames): the same composition at rest as the moving fold, still
+  // (Tudor's QA 2, N2): each card is nudged out of the words in its own depth (--nx/--ny, read by the stylesheet), and the
+  // drawn fold (site/hero-gl.js) reads the same words and the same nudge from here
+  if (!sec.classList.contains("hk-live") || !window.requestAnimationFrame) {
+    var fit = function () {
+      vw = document.documentElement.clientWidth; vh = back.clientHeight; WB = words();
+      var bcs = getComputedStyle(back), po = bcs.perspectiveOrigin.split(" "), P0 = parseFloat(bcs.perspective) || 1200, ph = phoneQ.matches;
+      var px = parseFloat(po[0]), py = parseFloat(po[1]); if (!(px >= 0)) px = vw / 2; if (!(py >= 0)) py = vh * 0.46;
+      [].forEach.call(sec.querySelectorAll(".hk-c"), function (el) {
+        if (!el.offsetWidth) return;
+        var z0 = parseFloat(getComputedStyle(el).getPropertyValue(ph ? "--mz" : "--pz")) || 0, d = P0 / Math.max(80, P0 - z0);
+        var hx = el.offsetLeft + el.offsetWidth / 2, hy = el.offsetTop + el.offsetHeight / 2;
+        var q = clear(px + (hx - px) * d, py + (hy - py) * d, el.offsetWidth * d / 2, el.offsetHeight * d / 2, WB, 22);
+        el.style.setProperty("--nx", (q[0] / d).toFixed(1) + "px"); el.style.setProperty("--ny", (q[1] / d).toFixed(1) + "px");
+      });
+    };
+    fit();
+    var rq0 = 0;
+    W.addEventListener("resize", function () { cancelAnimationFrame(rq0); rq0 = requestAnimationFrame(fit); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+    sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, C: function () { return []; }, at: function () { return { yF: 1, secTop: sec.getBoundingClientRect().top + W.scrollY, bcx: 0, bcy: 0, mode: "still" }; }, measure: fit, poke: function () {} };
+    return;
+  }
+  var say = sec.querySelector(".hk-say"), key = sec.querySelector(".hk-k");
   var all = [].slice.call(sec.querySelectorAll(".hk-c")), C = [];
   var HEART = [".XX.XX.", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
   var PH = ((/[?&]phone=(fan|sheet|deck)\b/.exec(location.search) || [])[1]) || "fan";
-  var vw = 0, vh = 0, P = 1200, ox = 0, oy = 0, secTop = 0, D = 1, yF = 1, phone = false, bcx = 0, bcy = 0, sayR = null;
+  var clr = 0, ride = 0, sv = 0, P = 1200, ox = 0, oy = 0, secTop = 0, D = 1, yF = 1, phone = false, bcx = 0, bcy = 0, sayR = null;
   var t = 0, last = 0, raf = 0, vis = true, lastY = 0, beatAt = -9, beaten = false, bstep = 0, hovC = null, gh = 0;
   var pm = { x: 0, y: 0, vx: 0, vy: 0, nx: 0, ny: 0, sx: 0, sy: 0, on: false, at: 0 };
   var clamp = function (v, a, b) { return v < a ? a : v > b ? b : v; };
   var mix = function (a, b, k) { return a + (b - a) * k; };
   var smooth = function (k) { return k * k * (3 - 2 * k); };
-  var R2D = Math.PI / 180;
   // a fixed sequence, so every visit drifts the same way (the composition is authored, not dice)
   var seed = 7, rnd = function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; };
   var num = function (cs, k) { return parseFloat(cs.getPropertyValue(k)) || 0; };
@@ -84,46 +163,6 @@
     return out;
   }
 
-  // the words the cards keep clear of (Tudor's QA, round 4: B2, M1-M3): the title's ink lines ("We're here", "for the
-  // brand"; in Romanian the lead-in and "de brand"), the offer and its two buttons, as boxes in the section's own pixels.
-  // At rest no card lies under them (clear(), a nudge out of the box); in flight a card that passes under them goes pale
-  // as a whole (pale()), so the words always read and no card is ever cut in two.
-  var WB = [];
-  function words() {
-    var sr = sec.getBoundingClientRect(), out = [];
-    [].forEach.call(sec.querySelectorAll(".hk-a, .hk-b, .hk-o, .hk-cta > *"), function (el) {
-      var r = el.getBoundingClientRect();
-      if (r.width && r.height) out.push({ l: r.left - sr.left, t: r.top - sr.top, r: r.right - sr.left, b: r.bottom - sr.top });
-    });
-    return out;
-  }
-  // how far a box (centre x, y; half sizes hw, hh) must move to clear every word (with a gap), the smaller way each time
-  function clear(x, y, hw, hh, B, gap) {
-    var dx = 0, dy = 0;
-    for (var it = 0; it < 6; it++) {
-      var moved = false;
-      for (var i = 0; i < B.length; i++) {
-        var b = B[i], l = b.l - gap, r = b.r + gap, t0 = b.t - gap, bt = b.b + gap, cx = x + dx, cy = y + dy;
-        var px = Math.min(cx + hw - l, r - (cx - hw)), py = Math.min(cy + hh - t0, bt - (cy - hh));
-        if (px <= 0 || py <= 0) continue;
-        if (py < px) dy += cy < (t0 + bt) / 2 ? -py : py; else dx += cx < (l + r) / 2 ? -px : px;
-        moved = true;
-      }
-      if (!moved) break;
-    }
-    return [dx, dy];
-  }
-  // how much of a box (left, top, right, bottom) lies under the words, shifted up by the scroll inside the section
-  function under(l, t0, r, b, B, sh, fl) {
-    // in flight (fl) the box is a little bigger than the card's flat footprint (its turn and tilt reach further), and only the
-    // part on the screen counts (a card flying in from outside is judged by what is seen of it)
-    fl = fl || 0; var ex = ((r - l) * 0.1 + 10) * fl, ey = ((b - t0) * 0.12 + 10) * fl; l -= ex; r += ex; t0 -= ey; b += ey;
-    l = Math.max(l, 0); t0 = Math.max(t0, 0); r = Math.min(r, vw); b = Math.min(b, vh);
-    if (r <= l || b <= t0) return 0;
-    var a = Math.max(1, (r - l) * (b - t0)), o = 0;
-    for (var i = 0; i < B.length; i++) { var w = B[i]; o += Math.max(0, Math.min(r, w.r + 8) - Math.max(l, w.l - 8)) * Math.max(0, Math.min(b, w.b - sh + 8) - Math.max(t0, w.t - sh - 8)); }
-    return o / a;
-  }
   function measure() {
     phone = phoneQ.matches;
     vw = document.documentElement.clientWidth; vh = back.clientHeight;
@@ -151,6 +190,7 @@
       // at rest it keeps clear of the words (a nudge out of the box, in its own depth)
       var d = P / Math.max(80, P - c.z0), q = clear(ox + (c.hx - ox) * d, oy + (c.hy - oy) * d, c.w0 * d / 2, c.h0 * d / 2, WB, 22);
       c.wx = q[0] / d; c.wy = q[1] / d;
+      if (!o) { c.x = c.wx; c.y = c.wy; } // a fresh card starts where it rests, already clear (no nudge seen at load)
       C.push(c);
     });
     // the ending sits under the end of the title: when it is whole, "experiences" and the offer under it stand just above
@@ -159,6 +199,9 @@
     // that scroll plus a breath (2%, the springs land), then the three leave together, as one picture.
     var kTop = key.getBoundingClientRect().top - st, sBot = r.bottom - st;
     var gapH = Math.max(20, vh * (phone ? 0.03 : 0.035)), block = sBot - kTop + gapH, room = vh * 0.89 - block;
+    // how far the words may still be from their place before they would reach the ending (the gap, less the margin the
+    // pale test keeps round the words): until then the landed cards ride just under them (ride, Tudor's QA 2, N1)
+    clr = Math.max(0, gapH - 12);
     var mode = phone ? PH : "heart", cw, H, cells;
     if (mode === "heart") {
       var unit = 5 * 380 / 560 + 4 * 0.09;
@@ -233,7 +276,7 @@
     var ts = mix(1 + h * 0.03, c.cw / c.w0 * (1 + h * 0.05), g);
     tx += c.wx || 0; ty += c.wy || 0; // clear of the words at rest
     // the ending
-    tx = mix(tx, c.cx - c.hx, g); ty = mix(ty, c.cy - c.hy, g); tz = mix(tz, h * 30, g);
+    tx = mix(tx, c.cx - c.hx, g); ty = mix(ty, c.cy - c.hy + ride, g); tz = mix(tz, h * 30, g);
     trz = mix(trz, c.cr, g); try_ *= gi; trx *= gi;
     // banking into the motion (not for the card under the pointer)
     var bank = 1 - h;
@@ -274,9 +317,10 @@
     c.el.style.transform = "translate3d(" + c.x.toFixed(1) + "px," + c.y.toFixed(1) + "px," + c.z.toFixed(1) + "px) rotate(" + c.rz.toFixed(2) + "deg) rotateY(" + c.ry.toFixed(2) + "deg) rotateX(" + c.rx.toFixed(2) + "deg) scale(" + c.s.toFixed(4) + ")";
     var op = Math.max(0.62, Math.min(1, 1 + c.z / (phone ? 2000 : 2600)));
     // in flight, a card under the words goes pale as a whole (over the paper)
-    var pr = proj(c), hw = c.w0 * pr[2] * c.s / 2, hh = c.h0 * pr[2] * c.s / 2;
-    var ft = c.h > 0.5 ? 0 : smooth(clamp(under(pr[0] - hw, pr[1] - hh, pr[0] + hw, pr[1] + hh, WB, clamp(lastY, 0, D), Math.min(1, g * 6)) / 0.03, 0, 1));
-    c.fd += (ft - c.fd) * (ft > c.fd ? 0.45 : 0.15);
+    var pr = proj(c), hw = c.w0 * pr[2] * c.s / 2, hh = c.h0 * pr[2] * c.s / 2, fl = Math.min(1, g * 6);
+    var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, under(pr[0] + c.vx * pr[2] * T, pr[1] + c.vy * pr[2] * T, hw, hh, c.rz, WB, clamp(lastY + sv * T, 0, D), fl)); return m; };
+    var ft = c.h > 0.5 ? (c.pOn = false, 0) : pale(c, under(pr[0], pr[1], hw, hh, c.rz, WB, clamp(lastY, 0, D), fl), t, ahead);
+    c.ft = ft; c.fd += (ft - c.fd) * (ft > c.fd ? 0.45 : 0.15);
     op = Math.min(op, 1 - 0.86 * c.fd);
     if (Math.abs(op - c.op) > 0.012) { c.op = op; c.el.style.opacity = op.toFixed(3); }
     // a hand or a deck lies in its own order once the cards are on their way there
@@ -303,7 +347,7 @@
     fi += ((now - lastF) - fi) * 0.1; lastF = now; odd = !odd;
     if (odd && fi < 20 && sp <= 0 && now - lastIn > 2500 && !hovC && !held) { raf = requestAnimationFrame(frame); return; }
     var dt = Math.min(0.034, Math.max(0.001, (now - last) / 1000 || 0.016)); last = now; t += dt;
-    var dy = y - lastY; lastY = y;
+    var dy = y - lastY; lastY = y; sv += (dy / dt - sv) * Math.min(1, dt / 0.09); // the scroll's speed, smoothed (pale's look ahead)
     // the pointer: smoothed position (the camera) and a decaying velocity (the nudge)
     pm.sx += (pm.nx - pm.sx) * Math.min(1, dt * 3); pm.sy += (pm.ny - pm.sy) * Math.min(1, dt * 3);
     if (now - pm.at > 60) { pm.vx *= 0.8; pm.vy *= 0.8; }
@@ -311,7 +355,11 @@
     // the beat, once per stage whatever the frame rate: lub, dub 220 ms later, then once more, softer, a breath after
     var beat = 0, bt = t - beatAt;
     if (beaten && bstep < 4) { var B = [[0, 1], [0.22, 0.6], [1.15, 0.55], [1.37, 0.33]][bstep]; if (bt >= B[0]) { beat = B[1]; bstep++; } }
-    var formed = true;
+    var formed = true, settling = false;
+    // the ending is laid out for the words in their last place; while they are still lower than the gap allows (the
+    // scroll has not reached the end of the gather), the cards that have landed wait just under them, and rise with
+    // them: a card that has landed never sits under the words, so it never stays pale (Tudor's QA 2, N1)
+    ride = Math.max(0, yF - clamp(y, 0, yF) - clr);
     for (var i = 0; i < C.length; i++) {
       var c = C[i], g = smooth(clamp((sp - c.delay) / 0.56, 0, 1));
       if (g < 0.999) formed = false;
@@ -334,11 +382,12 @@
       if (beat && !c.held) { c.vx += (c.cx - bcx) * 1.15 * beat; c.vy += (c.cy - bcy) * 1.15 * beat; c.vs += 0.7 * beat; }
       step(c, dt, g);
       draw(c, g);
+      if (c.pP || Math.abs(c.fd - c.ft) > 0.02) settling = true;
     }
     if (formed && !beaten) { beaten = true; beatAt = t; bstep = 0; sec.classList.add("hk-formed"); }
     if (sp < 0.9 && beaten) { beaten = false; sec.classList.remove("hk-formed"); }
     // the ending formed, the beat done and every card still: the loop sleeps until the next scroll or pointer
-    if (formed && bstep >= 4 && t - beatAt > 2.4 && now - lastIn > 1200 && !hovC && !held) { var still = true; for (var j = 0; j < C.length && still; j++) still = Math.abs(C[j].vx) + Math.abs(C[j].vy) + Math.abs(C[j].vs) * 100 < 0.6; if (still) return; }
+    if (formed && !settling && bstep >= 4 && t - beatAt > 2.4 && now - lastIn > 1200 && !hovC && !held) { var still = true; for (var j = 0; j < C.length && still; j++) still = Math.abs(C[j].vx) + Math.abs(C[j].vy) + Math.abs(C[j].vs) * 100 < 0.6; if (still) return; }
     raf = requestAnimationFrame(frame);
   }
   var odd = false, lastIn = 0, held = 0, fi = 16.7, lastF = 0;
@@ -354,7 +403,7 @@
   C.forEach(function (c) { draw(c, 0); }); // the same picture the stylesheet drew, now written by the script
   // hero-gl (round 4): while site/hero-gl.js draws the fold in WebGL (.hk-gl), this loop stands by; it keeps measuring
   // (the endings, the section's length) and hands its cards over, with their endings
-  sec.hk = { words: function () { return WB; }, clear: clear, under: under, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, mode: phone ? PH : "heart" }; }, measure: measure, poke: poke };
+  sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke };
   // the pointer (a mouse; touch has the scroll's push instead)
   sec.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse") return;
