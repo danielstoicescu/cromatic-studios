@@ -58,7 +58,7 @@
   var num = function (cs, k) { return parseFloat(cs.getPropertyValue(k)) || 0; };
 
   // ---- the stage and the cards as the links lay them out ----------------------------------------------------------
-  var WB = [], Dst = 0, K = [], ORD = [[], []], byEl = new Map(), sw = 0, shh = 0, P = 1200, ox = 0, oy = 0, lcx = 0, lcy = 0, gapT = 0, gapB = 0, holeR = 200, phone = false, setKey = "";
+  var WB = [], Dst = 0, K = [], ORD = [[], []], byEl = new Map(), sw = 0, shh = 0, P = 1200, ox = 0, oy = 0, lcx = 0, lcy = 0, gapT = 0, gapB = 0, holeR = 200, eyeHole = false, phone = false, setKey = "";
   function readCards() {
     phone = phoneQ.matches;
     sw = back.clientWidth; shh = back.clientHeight;
@@ -119,7 +119,20 @@
   // is where no card is and nothing at rest dissolves; the ring's strongest smear sits just outside it, on the inner
   // edges of the nearest cards, the way a card coming out of the centre is caught by it
   function hole() {
-    var best = -1e9, bx = lcx, by = lcy, mid = (gapT + gapB) / 2, free = 0;
+    var best = -1e9, bx = lcx, by = lcy, mid = (gapT + gapB) / 2, free = 0, e = null;
+    // round 6: with an eye, the lens is on its axis (its centre is the eye's), and the hole is the room around the eye up to
+    // the nearest card (the cards now sit close around it, so the largest empty disc could be elsewhere)
+    for (var j = 0; j < K.length; j++) if (K[j].eye && !K[j].wait) e = K[j];
+    if (e) {
+      free = 1e9;
+      for (var q = 0; q < K.length; q++) {
+        var c = K[q]; if (c.wait || c.eye) continue;
+        var cw = c.w0 * c.d0 / 2, ch = c.h0 * c.d0 / 2;
+        free = Math.min(free, Math.hypot(Math.max(0, Math.abs(e.sx0 - c.sx0) - cw), Math.max(0, Math.abs(e.sy0 - c.sy0) - ch)));
+      }
+      lcx = e.sx0; lcy = e.sy0; holeR = free; eyeHole = true; return;
+    }
+    eyeHole = false;
     for (var gy = 0; gy <= 12; gy++) for (var gx = 0; gx <= 16; gx++) {
       var px = sw * (0.25 + 0.5 * gx / 16), py = gapT + (gapB - gapT) * (0.15 + 0.7 * gy / 12), dmin = 1e9;
       for (var i = 0; i < K.length; i++) {
@@ -567,9 +580,13 @@
     // the ring (a: 0.11 of the short side): its strongest smear a third of a ring-width outside the hole, as wide as 0.62
     // of a ring-width, up to 0.46 of one long; the hole fades cards into the paper inside 95% of the free radius
     var A = clamp(0.11 * sh0, 39, 125), LK = phone ? LENS_M : LENS_D, peak = Math.min(holeR + LK[2] * A, clamp(0.312 * sh0, 110, 350) - A * 0.7);
+    // round 6: around the eye the nearest cards sit close (Daniel: no moat), so the ring rides their inner edges, softer
+    // (a tenth of a ring-width out, 70% as wide and 40% of the smear): they read, and the light still bends toward the middle
+    var eyeL = eyeHole && !phone ? 0.4 : 1, eyeW = eyeHole && !phone ? 0.7 : 1;
+    if (eyeHole && !phone) peak = Math.min(peak, holeR + 0.1 * A);
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, fboTex); gl.uniform1i(U.lu_cards, 0);
     gl.uniform2f(U.lu_res, bw, bh); gl.uniform2f(U.lu_c, lcx * dpr, (shh - lcy) * dpr);
-    gl.uniform4f(U.lu_ring, peak * dpr, 0.62 * A * LK[1] * dpr, 0.46 * A * LK[0] * dpr * lens, 0.94 * hole);
+    gl.uniform4f(U.lu_ring, peak * dpr, 0.62 * A * LK[1] * eyeW * dpr, 0.46 * A * LK[0] * dpr * lens * eyeL, 0.94 * hole);
     gl.uniform2f(U.lu_hole, holeR * 0.55 * dpr, holeR * 0.95 * dpr);
     gl.uniform4f(U.lu_edge, 0.034 * sh0 * LK[3] * dpr * mix(0.4, 1, lens), 0.9, 1.45, 0);
 

@@ -112,6 +112,64 @@
     o.pP = o.pOn && ov < 0.01; // clear, waiting to come back: the loops keep running until it has (o.pP)
     return o.pOn ? 1 : 0;
   }
+  // round 6 (Daniel, 4 Dec: "ori facem experience să aibă transparența aia pe care ți-am arătat-o la referința"): the cards
+  // are seen through the yellow word. Over the paper the word stays exactly #FED012 and solid. Where a card lies under a
+  // letter, the letter shows that card as light in the yellow: its picture in greys, screened onto the yellow
+  // (Y + (1 - Y) x grey), so the yellow only ever gets lighter where the card is bright: never darker, never amber or olive.
+  // How: one layer over the title (.hk-thru: mix-blend-mode screen, black wherever nothing shows through) holds copies of
+  // the cards that reach the word (their pictures in greys, on a grey that lifts the yellow a little across the card) under
+  // a copy of the title that is black everywhere but the yellow word, white there (multiply), so the copies show only
+  // inside the yellow letters, never on the ink plate. Each copy follows its card (a MutationObserver on the card's style,
+  // which both engines write). The layer scrolls with the words, so the letters always match, and it shows only at rest at
+  // the top: it fades as the gather begins (the cards stay while the words go). Desktop only; ?type=solid keeps the solid
+  // word for comparison (?type=over, Luca's overprint, too); not with more contrast or forced colours.
+  function thru() {
+    if (/[?&]type=(solid|over)\b/.test(location.search) || !W.MutationObserver) return;
+    var lay = null, mo = null, pairs = [], ready = false, on = false, rq = 0;
+    var wide = matchMedia("(min-width: 701px)"), hc = matchMedia("(prefers-contrast: more), (forced-colors: active)");
+    function see() {
+      var v = !!lay && ready && sec.getBoundingClientRect().top > -2;
+      if (v !== on) { on = v; sec.classList.toggle("hk-see", v); }
+    }
+    function build() {
+      if (mo) { mo.disconnect(); mo = null; }
+      if (lay) { lay.parentNode.removeChild(lay); lay = null; }
+      pairs = []; see();
+      if (!wide.matches || hc.matches || document.documentElement.classList.contains("m-sky")) return;
+      var kEl = sec.querySelector(".hk-k"), kr = kEl && kEl.getBoundingClientRect(), m = 50;
+      if (!kr || !kr.width) return;
+      var cv = document.createElement("div"), tv = document.createElement("div"), ty = sec.querySelector(".hk-type").cloneNode(true);
+      cv.className = "hk-thru-c"; tv.className = "hk-thru-t";
+      [].forEach.call(ty.querySelectorAll("[id]"), function (e) { e.removeAttribute("id"); });
+      tv.appendChild(ty);
+      [].forEach.call(sec.querySelectorAll(".hk-c:not(.hk-w)"), function (el) {
+        var r = el.getBoundingClientRect(), im = el.querySelector("img");
+        if (!im || !r.width || r.right < kr.left - m || r.left > kr.right + m || r.bottom < kr.top - m || r.top > kr.bottom + m) return;
+        var c = document.createElement("span"), ci = document.createElement("img");
+        c.className = "hk-tc" + (el.classList.contains("hk-fw") ? " hk-fw" : "");
+        c.style.cssText = el.style.cssText;
+        ci.alt = ""; ci.decoding = "async"; ci.src = im.currentSrc || im.src;
+        c.appendChild(ci); cv.appendChild(c); pairs.push([el, c]);
+      });
+      if (!pairs.length) return;
+      lay = document.createElement("div"); lay.className = "hk-thru"; lay.setAttribute("aria-hidden", "true"); lay.inert = true;
+      lay.appendChild(cv); lay.appendChild(tv); sec.appendChild(lay);
+      mo = new MutationObserver(function (list) {
+        for (var i = 0; i < list.length; i++) for (var j = 0; j < pairs.length; j++) if (pairs[j][0] === list[i].target) pairs[j][1].style.cssText = pairs[j][0].style.cssText;
+      });
+      pairs.forEach(function (p) { mo.observe(p[0], { attributes: true, attributeFilter: ["style"] }); });
+      see();
+    }
+    var again = function () { cancelAnimationFrame(rq); rq = requestAnimationFrame(build); };
+    build();
+    // after the cards' entrance (the drawn fold throws them out of the light for about a second and a half; a card in
+    // flight under the words is pale, its copy would not be)
+    setTimeout(function () { ready = true; see(); }, sec.classList.contains("hk-live") ? 1800 : 0);
+    W.addEventListener("scroll", see, { passive: true });
+    W.addEventListener("resize", function () { clearTimeout(again.t); again.t = setTimeout(again, 200); });
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(again);
+  }
+  thru();
   // no motion (reduced motion, or a browser without frames): the same composition at rest as the moving fold, still
   // (Tudor's QA 2, N2): each card is nudged out of the words in its own depth (--nx/--ny, read by the stylesheet), and the
   // drawn fold (site/hero-gl.js) reads the same words and the same nudge from here

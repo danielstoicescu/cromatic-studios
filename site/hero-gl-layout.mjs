@@ -26,17 +26,25 @@ export const HK_GL_PRE = `<script>${/* hero-gl: the drawn fold, decided before t
 //   - Projects are dealt to the places so that neighbours differ (colour and lightness), the lead projects nearest.
 // Reference frames: the title's boxes measured on the stage at 1440x900 and 390x844 (3 Dec, round 3 type); the stage
 // scales them with its own units, and the composition is in % of the stage.
-const LAB = { "two-minutes": [24, 11, 12], steam: [55, -55, 45], "oma-coffee": [38, -25, 20], "clinica-sante": [55, 3, 26], "casa-berero": [64, -23, 38], "pain-plaisir": [45, 18, 28], venevo: [17, 2, -2], antila: [51, 1, 21], "slow-coffee-festival": [48, 1, 0], "sip-coffee-wine": [39, 0, -3], "techventures-bank": [61, 1, -8], "the-aesthetic-court": [8, 16, -1], bepco: [26, -16, 17], "arca-resort": [50, 8, 20], patiline: [87, 10, 6], "routine-paris": [58, 3, 0], kompus: [41, 0, 2], assetto: [5, -6, 7], "infinity-capital": [41, 0, -11], "yoshi-izakaya": [33, 9, 17] };
-const LEAD = ["steam", "pain-plaisir", "two-minutes", "casa-berero", "arca-resort", "clinica-sante", "routine-paris", "oma-coffee", "antila", "venevo", "slow-coffee-festival", "sip-coffee-wine", "techventures-bank"];
+const LAB = { "two-minutes": [24, 11, 12], steam: [55, -55, 45], "oma-coffee": [38, -25, 20], "clinica-sante": [55, 3, 26], "casa-berero": [64, -23, 38], "pain-plaisir": [45, 18, 28], venevo: [17, 2, -2], antila: [56, 24, 18], "slow-coffee-festival": [48, 1, 0], "sip-coffee-wine": [39, 0, -3], "techventures-bank": [61, 1, -8], "the-aesthetic-court": [8, 16, -1], bepco: [26, -16, 17], "arca-resort": [50, 8, 20], patiline: [87, 10, 6], "routine-paris": [58, 3, 0], kompus: [41, 0, 2], assetto: [5, -6, 7], "infinity-capital": [41, 0, -11], "yoshi-izakaya": [33, 9, 17] };
+const LEAD = ["steam", "pain-plaisir", "two-minutes", "casa-berero", "arca-resort", "clinica-sante", "routine-paris", "oma-coffee", "yoshi-izakaya", "venevo", "slow-coffee-festival", "sip-coffee-wine", "techventures-bank"];
 // Round 5 (Daniel, 4 Dec: "pe mijlocul ecranului ar mai merge încă un card"): the eye, one card in the middle of the
 // room between the title's lines, where the lens has its hole. A real lens is sharpest on its axis, so the card there
 // is drawn sharp (site/hero-gl.js keeps the hole and the ring off it) and the others are thrown out from around it.
 // Yoshi Izakaya: the newest full case (menu, content, photography), warm and alive, a different light from its
 // neighbours, and its people read at the small size the middle allows. Unchain is out of the fold (Daniel, round 5);
 // ARCA's sunset takes its place on the spiral.
-export const EYE = "yoshi-izakaya";
+// Round 6 (Daniel, 4 Dec: "aș prefera mai degrabă să fie în centru Antila, dar cu alt preview"): Antila is the eye, with
+// its own picture for the middle (the Moldavian sausages in their tray, the coral label and its character; warm, and it
+// reads at 190 px: site/onboarding/media/covers/antila-hero.webp, render.mjs HK_IMG). Yoshi goes back into the field.
+export const EYE = "antila";
 const FRAMES = {
-  d: { W: 1440, H: 900, vis: 827, P: 1200, w0: 216, ar: 3 / 4, eyeW: 190, C: [720, 386], R: 281, A: 99, rx: 0.41, ry: 0.42, N: 13, nearZ: -400, target: 0.24, ladder: [300, 270, 240, 215, 195, 180, 168, 158, 148, 140, 132, 126, 120], tuck: 0, tuckK: 0.08, holeNear: 1.4, roScale: 0.9,
+  d: { W: 1440, H: 900, vis: 827, P: 1200, w0: 216, ar: 3 / 4, eyeW: 190, C: [720, 386], R: 281, A: 99, rx: 0.41, ry: 0.42, N: 13, nearZ: -400, target: 0.24, ladder: [290, 255, 225, 200, 180, 165, 155, 146, 138, 130, 124, 118, 112], tuck: 0, tuckK: 0.08, farK: 0.3, farInk: 0.06, holeNear: 1.4, roScale: 0.9,
+    // farInk (round 6): a far card under an ink line by 6% at most (it was 40%, but the page nudges every resting card off
+    // the ink lines, Tudor's QA: the nudge sent some of them up under the header)
+    // round 6 (Daniel: the eye "prea singur", "să mai apropiem lucrurile de el"): the spiral starts closer (rIn) and the
+    // cards keep a gap from the eye's own box (eyeGap near, eyeGapF far) instead of a wide disc around the centre
+    rIn: 118, eyeGap: 30, eyeGapF: 22,
     // English and Romanian (the Romanian title is shaped differently: "Suntem aici pentru" wide, "experiențele" higher,
     // "de brand" bottom right): near cards keep clear of both, far cards may pass behind the Romanian lines too
     boxes: { a: [40, 45, 559, 106], b: [721, 151, 679, 106], k: [40, 480, 1285, 236], o: [40, 739, 532, 56], c: [937, 748, 463, 48],
@@ -56,7 +64,11 @@ const grow = (b, g) => [b[0] - g, b[1] - g, b[2] + 2 * g, b[3] + 2 * g];
 // (--xr/--yr/--rr, read by the stylesheet on html[lang="ro"]). Near cards may tuck a little under the ink lines (they are
 // drawn under the type, which blends over them), never under the offer or the buttons. Depth is spread wider (a few big
 // cards at the edges, small ones near the hole), so the field has a size hierarchy instead of thirteen thumbnails.
-const LANG_BOXES = (B, ro) => ro ? { a: B.ra, b: B.rb, k: B.rk, o: B.o, c: B.c } : { a: B.a, b: B.b, k: B.k, o: B.o, c: B.c };
+// (round 6) kb: the key word's letters without the empty top and bottom of its line ("experiences" has no ascender, only
+// the dot of the i, and one descender): 29% to 86% of the line box. A far card is judged against the letters (kb), a near
+// one against the whole line (k). "experiențele" has ascenders (ț, l) and the comma: its letters take the whole line.
+const body = (k) => [k[0], k[1] + 0.29 * k[3], k[2], 0.57 * k[3]];
+const LANG_BOXES = (B, ro) => ro ? { a: B.ra, b: B.rb, k: B.rk, kb: B.rk, o: B.o, c: B.c } : { a: B.a, b: B.b, k: B.k, kb: body(B.k), o: B.o, c: B.c };
 function centreOf(F, B) {
   // the middle of the room between the ink lines above the key word and the key word itself (Romanian: "de brand" is
   // under the key, so only the lead-in counts)
@@ -69,13 +81,20 @@ function desktop(ro = false, base = null) {
   const near = (z) => z > F.nearZ;
   // how much of a card may sit under each box: near cards a little under the ink lines, far ones more; nobody under the
   // offer or the buttons
-  const allow = (key, z) => key === "o" || key === "c" ? 0 : key === "k" ? (near(z) ? F.tuckK : 1) : (near(z) ? F.tuck : 0.4);
+  // round 6 (Daniel: the cards under "experiences" "sunt greu de accesat, nu se văd"): a far card may sit under the key
+  // word only by a corner (farK of its area, the box grown 10 px), so each is mostly seen and its middle can be clicked
+  const allow = (key, z) => key === "o" || key === "c" ? 0 : key === "k" ? (near(z) ? F.tuckK : 1) : key === "kb" ? (near(z) ? 1 : F.farK) : (near(z) ? F.tuck : F.farInk);
+  // where the key word sits right on the offer (English: 23 px between them at 1440x900), nobody rests in that slit under
+  // the word: those cards were the ones "prin spate"; they rise toward the middle instead (Romanian has room there)
+  const slit = B.o[1] - (B.k[1] + B.k[3]) < 60;
+  // the gap between a card's box and the eye's box (0 inside)
+  const eyeGapOf = (s, e) => Math.max(Math.abs(s.x - e.x) - (s.w + e.w) / 2, Math.abs(s.y - e.y) - (s.h + e.h) / 2);
   const run = (a0, sd) => {
     rs = 1000 + sd * 7919 + a0;
     const S = [];
     for (let i = 0; i < F.N; i++) {
       const th = a0 * Math.PI / 180 + i * GA, rho = Math.sqrt((i + 0.5) / F.N), h = rnd() * 2 - 1, j = (rnd() * 2 - 1) * 90;
-      const ex = Math.hypot(RX * Math.cos(th), RY * Math.sin(th)), r = rin + (ex * (1 + 0.12 * h) - rin) * rho;
+      const ex = Math.hypot(RX * Math.cos(th), RY * Math.sin(th)), r = F.rIn + (ex * (1 + 0.12 * h) - F.rIn) * rho;
       const b0 = base && base[i];
       S.push(b0 ? { ...b0, x: b0.x, y: b0.y } : { i, th, x: cx + Math.cos(th) * r, y: cy + Math.sin(th) * r, j, lean: (rnd() * 2 - 1) * 2.5 });
     }
@@ -96,7 +115,7 @@ function desktop(ro = false, base = null) {
         const free = new Set(S.filter((s) => !s.eye));
         (ro ? F.ladder.map((v) => Math.round(v * F.roScale)) : F.ladder).forEach((sz) => {
           const z = F.P - F.w0 * F.P / sz, w = sz, hh = sz * F.ar;
-          const fit = (s) => { const b = [s.x - w / 2, s.y - hh / 2, w, hh]; let o = 0, ink = 0; for (const [k, b0] of Object.entries(B)) { const f = ov(b, grow(b0, 10)) / (w * hh); if (k === "a" || k === "b") ink += f; else o += Math.max(0, f - allow(k, z)); } o += Math.max(0, ink - allow("a", z)); return o + (s.y - hh / 2 < 18 ? 0.2 : 0) + (s.y + hh / 2 > F.vis ? 0.2 : 0) + (near(z) && s.y > B.k[1] + B.k[3] * 0.5 ? 1 : 0); }; // no big card down by the offer and the buttons
+          const fit = (s) => { const b = [s.x - w / 2, s.y - hh / 2, w, hh]; let o = 0, ink = 0; for (const [k, b0] of Object.entries(B)) { const f = ov(b, grow(b0, 10)) / (w * hh); if (k === "a" || k === "b") ink += f; else o += Math.max(0, f - allow(k, z)); } o += Math.max(0, ink - allow("a", z)); return o + (s.y - hh / 2 < 18 ? 0.2 : 0) + (s.y + hh / 2 > F.vis ? 0.2 : 0) + (near(z) && s.y > B.k[1] + B.k[3] * 0.5 ? 1 : 0) + (slit && s.y > B.k[1] + B.k[3] * 0.45 ? 1 : 0); }; // no big card down by the offer and the buttons
           let pick = null, pv = 1e9;
           for (const s of free) { const v = fit(s) * 4 - s.rn; if (v < pv) { pv = v; pick = s; } }
           free.delete(pick); pick.z = Math.round(z + pick.j * 0.25);
@@ -106,8 +125,10 @@ function desktop(ro = false, base = null) {
       for (const s of S) {
         if (s.eye) continue;
         let fx = 0, fy = 0;
-        const dx = s.x - cx, dy = s.y - cy, d = Math.hypot(dx, dy) || 1, need = rin * (near(s.z) ? F.holeNear : 0.95) + Math.min(s.w, s.h) * 0.3;
-        if (d < need) { fx += dx / d * (need - d) * 0.5; fy += dy / d * (need - d) * 0.5; }
+        const dx = s.x - cx, dy = s.y - cy, d = Math.hypot(dx, dy) || 1, E = S[S.length - 1], gn = near(s.z) ? F.eyeGap : F.eyeGapF, eg = eyeGapOf(s, E);
+        if (eg < gn) { fx += dx / d * (gn - eg) * 0.5; fy += dy / d * (gn - eg) * 0.5; }
+        // and a gentle pull in toward the eye, so the nearest cards close the ring around it (no moat of paper)
+        else if (eg > gn + 6 && s.rn < 0.55) { fx -= dx / d * Math.min(6, (eg - gn - 6) * 0.08); fy -= dy / d * Math.min(6, (eg - gn - 6) * 0.08); }
         for (const [key, b0] of Object.entries(B)) {
           const al = allow(key, s.z);
           if (al >= 1) continue;
@@ -116,14 +137,25 @@ function desktop(ro = false, base = null) {
           const bx = b[0] + b[2] / 2, by = b[1] + b[3] / 2;
           const px = Math.min(s.box[0] + s.w - b[0], b[0] + b[2] - s.box[0]), py = Math.min(s.box[1] + s.h - b[1], b[1] + b[3] - s.box[1]);
           const k2 = 0.35 * (al > 0 ? (o - al) / o : 1);
-          if (py < px) fy += (s.y < by ? -1 : 1) * py * k2; else fx += (s.x < bx ? -1 : 1) * px * k2;
+          // (round 6: where the word sits on the offer, a card under it only ever goes up, toward the middle)
+          if (slit && (key === "k" || key === "kb")) fy -= (s.box[1] + s.h - b[1]) * k2;
+          else if (py < px) {
+            // (round 6: out the shorter way, unless that way leaves the frame: a card above the lead-in has no room there)
+            let up = s.y < by;
+            if (up && s.box[1] - (s.box[1] + s.h - b[1]) < 18) up = false;
+            fy += up ? -(s.box[1] + s.h - b[1]) * k2 : (b[1] + b[3] - s.box[1]) * k2;
+          } else fx += (s.x < bx ? -1 : 1) * px * k2;
         }
+        if (slit && s.y > B.k[1] + B.k[3] * 0.45) fy -= (s.y - B.k[1] - B.k[3] * 0.45) * 0.3;
         const bleed = near(s.z) ? 0.3 : 0;
         const lo = -s.w * bleed + s.w / 2 + 6, hi = F.W + s.w * bleed - s.w / 2 - 6, tp = s.h / 2 + 26, bt = F.vis - s.h / 2 - 8;
         if (s.x < lo) fx += (lo - s.x) * 0.4; if (s.x > hi) fx += (hi - s.x) * 0.4; if (s.y < tp) fy += (tp - s.y) * 0.4; if (s.y > bt) fy += (bt - s.y) * 0.4;
         for (const t of S) {
           if (t === s) continue;
           const same = near(s.z) === near(t.z), md = (same ? (near(s.z) ? 1.04 : 0.9) : 0.5) * (s.w + t.w) / 2, ex = s.x - t.x, ey = (s.y - t.y) * 1.3, dd = Math.hypot(ex, ey) || 1;
+          if (t.eye) continue; // (the eye keeps its own gap, above)
+          // round 6: a card behind another keeps its middle out from under it (so the middle takes a click and reads)
+          if (t.z > s.z) { const qx = t.w / 2 + 12 - Math.abs(s.x - t.x), qy = t.h / 2 + 12 - Math.abs(s.y - t.y); if (qx > 0 && qy > 0) { if (qx < qy * 1.3) fx += (s.x < t.x ? -1 : 1) * qx * 0.3; else fy += (s.y < t.y ? -1 : 1) * qy * 0.3; } }
           if (dd < md) { fx += ex / dd * (md - dd) * 0.25; fy += ey / dd * (md - dd) * 0.25; }
         }
         s.x += fx; s.y += fy;
@@ -135,12 +167,14 @@ function desktop(ro = false, base = null) {
     for (const s of S) {
       if (s.eye) { for (const t of S) if (t !== s) { const o = ov(s.box, t.box) / Math.min(s.w * s.h, t.w * t.h); if (o > 0.03) bad += (o - 0.03) * 8; } continue; }
       const dx = s.x - cx, dy = s.y - cy, d = Math.hypot(dx, dy);
-      const nd = rin * (near(s.z) ? F.holeNear : 0.95) + Math.min(s.w, s.h) * 0.3; if (d < nd) bad += (nd - d) / 40;
+      const eg = eyeGapOf(s, S[S.length - 1]), gn = near(s.z) ? F.eyeGap : F.eyeGapF; if (eg < gn - 2) bad += (gn - 2 - eg) / 10;
       for (const [key, b0] of Object.entries(B)) { const o = ov(s.box, grow(b0, 12)) / (s.w * s.h), al = allow(key, s.z); if (o > al) bad += (o - al) * 6; }
       // a near card that only just clears an ink line reads as a kiss (and touches it at other screen sizes, where the
       // frame scales a little unevenly with the header): the solutions with a clear gap win
       if (near(s.z)) for (const key of ["a", "b", "k"]) bad += ov(s.box, grow(B[key], 34)) / (s.w * s.h) * 4;
       if (s.y - s.h / 2 < 18 || s.y + s.h / 2 > F.vis) bad += 1;
+      if (slit && s.y > B.k[1] + B.k[3] * 0.45) bad += 1;
+      for (const t of S) if (t !== s && t.z > s.z && Math.abs(s.x - t.x) < t.w / 2 + 8 && Math.abs(s.y - t.y) < t.h / 2 + 8) bad += 1.5; // a middle under a nearer card
       for (const t of S) if (t.i > s.i && !t.eye) { const o = ov(s.box, t.box) / Math.min(s.w * s.h, t.w * t.h), lim = near(s.z) && near(t.z) ? 0.03 : 0.1; if (o > lim) bad += (o - lim) * 8; }
     }
     let cov = 0, tot = 0;
@@ -156,8 +190,14 @@ function desktop(ro = false, base = null) {
     // big ones shared between the two sides (one big card on each side, not both on one)
     let aw = 0, ax = 0, ay = 0, bigL = 0, bigR = 0;
     for (const s of S) { const a = s.w * s.h; aw += a; ax += a * (s.x - cx); ay += a * (s.y - cy); if (s.w > F.w0 * 1.15) { if (s.x < cx) bigL++; else bigR++; } }
-    const score = bad + Math.abs(cov - F.target) * 30 + Math.max(...gaps) * 0.4 + Math.abs(ax / aw) / F.W * 10 + Math.abs(ay / aw) / F.H * 3 + (Math.min(bigL, bigR) ? 0 : 2) + Math.abs(bigL - bigR) * 0.4;
-    return { score, a0, sd, cov, bad, S };
+    // round 6: no moat. The four cards nearest the eye sit at about their gap from it (the mean of their gaps, past 16 px
+    // more than the gap asked, costs)
+    const E = S[S.length - 1], gaps4 = S.filter((s) => !s.eye).map((s) => eyeGapOf(s, E)).sort((p, q) => p - q).slice(0, 4), moat = gaps4.reduce((p, q) => p + q, 0) / 4;
+    // round 6: and not a row of cards along the key word (the field stays a spiral): more than four cards touching its
+    // line cost
+    const onKey = S.filter((s) => !s.eye && ov(s.box, B.k) > 0).length;
+    const score = bad + Math.max(0, onKey - 4) * 1.2 + Math.max(0, moat - F.eyeGap - 16) / 12 + Math.abs(cov - F.target) * 30 + Math.max(...gaps) * 0.4 + Math.abs(ax / aw) / F.W * 10 + Math.abs(ay / aw) / F.H * 3 + (Math.min(bigL, bigR) ? 0 : 2) + Math.abs(bigL - bigR) * 0.4;
+    return { score, a0, sd, cov, bad, moat, S };
   };
   let best = null;
   if (base) best = run(0, 1);

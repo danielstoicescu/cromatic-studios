@@ -479,7 +479,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
         ["oma-coffee", 11, 29, -380, 8, "b", null],
         ["clinica-sante", 57, 69, -440, -5, "b", 30, 8, -380, -3],
         ["casa-berero", 38, 43, 70, -4, "b", 62, 1, -420, 2],
-        ["yoshi-izakaya", 50, 43, -164, -1, "b", 40, -13, -380, -3], // round 5: Unchain out (Daniel); Yoshi is the eye on a desktop and takes Unchain's place on a phone
+        ["yoshi-izakaya", 50, 43, -164, -1, "b", 40, -13, -380, -3], // round 5: Unchain out (Daniel); Yoshi takes Unchain's place on a phone. Round 6: back in the desktop field (Antila is the eye)
         ["pain-plaisir", 11, 44, 150, -8, "f", 93, 9, 82, 5, 3],
         ["venevo", 52, 53, -520, -10, "b", null],
         ["antila", 86, 72, -260, 9, "b", null],
@@ -501,10 +501,13 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       // round 5, 4:3 cards: a cover whose words run to its sides is fitted to the card's width instead of cut, its flat
       // ground continued above and below (the canvas repeats the cover's edge; the picture's own box shows this colour)
       const FITW = { "infinity-capital": "#505D6F", patiline: "#FFFFFF" };
+      // round 6 (Daniel: Antila in the middle "cu alt preview, nu cu ăla"): a card may have its own picture for the fold
+      // (560 x 380 like the covers, the 4:3 middle composed for the card); the cover stays the project's everywhere else
+      const HK_IMG = { antila: "antila-hero" };
       const card = ([pg, x, y, z, r, , mx, my, mz, mr, mzi, wait, xr, yr, rr, zr, eye], i) => {
         const p = byPage.get(pg), ph = mx != null, v = VID[pg] && A(VID[pg]);
         const ld = ph && eager++ < 6 ? "eager" : "lazy";
-        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}${eye ? " hk-e" : ""}${FITW[pg] ? " hk-fw" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${FITW[pg] ? `;--fb:${FITW[pg]}` : ""}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${pg}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
+        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}${eye ? " hk-e" : ""}${FITW[pg] ? " hk-fw" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${FITW[pg] ? `;--fb:${FITW[pg]}` : ""}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${HK_IMG[pg] || pg}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
       };
       const layer = (l) => HKL.map((c, i) => (c[5] === l ? card(c, i) : "")).join("");
       const h1 = `<h1 class="hk-h" id="hk-h" data-i18n="block"><span class="hk-a">We’re here</span> <span class="hk-b">for the brand</span> <span class="hk-k">experiences</span></h1>`;
