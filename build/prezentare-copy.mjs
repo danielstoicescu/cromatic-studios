@@ -75,7 +75,7 @@ export const COPY = {
       items: [["m:arca/caviar-photo", "ARCA Resort", "Caviar tins", "arca-resort"], ["m:casa-berero/comm-can", "Berero", "Cans & labels", "casa-berero"], ["m:pain-plaisir/box", "Pain Plaisir", "Pastry box", "pain-plaisir"], ["m:tracy-j/boxes-open", "Tracy J", "Gift boxes", "tracy-j"], ["m:darya-hope/rescue-range", "Darya Hope", "Bottles", "darya-hope"], ["m:unde/tote", "UNDÉ", "Tote & merch", "unde"], ["m:antila/carnati", "Antila", "Packaging", "antila"], ["m:toskani/pack-v1-trio", "Toskani MED", "Packaging", "toskani-med"], ["m:arca/van-side", "ARCA Resort", "Livery", "arca-resort"], ["m:casa-berero/merch-tees", "Berero", "Merch", "casa-berero"]] },
     work: { part: "The work", title: "The work", eyebrow: "05 · The work", h: "Every place [[on the map.|y|r]]", lead: "The website's portfolio, street by street: every street is an industry we know from the inside.",
       projects: "projects", cases: "case studies", caseOne: "case study", streetPart: "The work · {street}", readCase: "Case", wip: "Work in progress", total: "{projects} projects · {cases} case studies",
-      zdTitle: "In Zdrovit · Beauty &amp; Supplement Park", zdLead: "Every Zdrovit brand we work for, in one place on Medical Avenue." },
+      zdTitle: "In Zdrovit · Beauty &amp; Supplement Park", zdLead: "Every Zdrovit brand we work for, in one place on Medical & Beauty Street." },
     thanks: { part: "Thank you", title: "Thank you", h: "Thank you!", items: [["b", "Write", "mailto:cristian@cromaticstudios.com", "cristian@cromaticstudios.com"], ["g", "Visit", "https://cromaticstudios.com/", "cromaticstudios.com"], ["r", "Coffee", "", "Str. Olari 9, Bucharest"]] }
   }
   ,
@@ -150,7 +150,7 @@ export const COPY = {
       items: [["m:arca/caviar-photo", "ARCA Resort", "Cutii de caviar", "arca-resort"], ["m:casa-berero/comm-can", "Berero", "Doze & etichete", "casa-berero"], ["m:pain-plaisir/box", "Pain Plaisir", "Cutie de patiserie", "pain-plaisir"], ["m:tracy-j/boxes-open", "Tracy J", "Cutii cadou", "tracy-j"], ["m:darya-hope/rescue-range", "Darya Hope", "Flacoane", "darya-hope"], ["m:unde/tote", "UNDÉ", "Sacoșe & merch", "unde"], ["m:antila/carnati", "Antila", "Ambalaj", "antila"], ["m:toskani/pack-v1-trio", "Toskani MED", "Ambalaj", "toskani-med"], ["m:arca/van-side", "ARCA Resort", "Colantare auto", "arca-resort"], ["m:casa-berero/merch-tees", "Berero", "Merch", "casa-berero"]] },
     work: { part: "Portofoliul", title: "Portofoliul", eyebrow: "05 · Portofoliul", h: "Fiecare loc [[de pe hartă.|y|r]]", lead: "Portofoliul de pe site, stradă cu stradă: fiecare stradă e o industrie pe care o cunoaștem din interior.",
       projects: "proiecte", cases: "studii de caz", caseOne: "studiu de caz", streetPart: "Portofoliul · {street}", readCase: "Studiu", wip: "În lucru", total: "{projects} proiecte · {cases} studii de caz",
-      zdTitle: "În Zdrovit · Beauty &amp; Supplement Park", zdLead: "Toate brandurile Zdrovit pentru care lucrăm, într-un singur loc pe Medical Avenue." },
+      zdTitle: "În Zdrovit · Beauty &amp; Supplement Park", zdLead: "Toate brandurile Zdrovit pentru care lucrăm, într-un singur loc pe Medical & Beauty Street." },
     thanks: { part: "Mulțumim", title: "Mulțumim", h: "Mulțumim!", items: [["b", "Scrie-ne", "mailto:cristian@cromaticstudios.com", "cristian@cromaticstudios.com"], ["g", "Vezi", "https://cromaticstudios.com/ro/", "cromaticstudios.com"], ["r", "Cafea", "", "Str. Olari 9, București"]] }
   }
 };

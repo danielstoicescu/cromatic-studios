@@ -952,6 +952,7 @@ ${header(false)}
     <ul class="crew team-crew">${CREW.map((n, i) => { const f = A(CREW_FACE_VARS[n]); const ci = CREW_INFO[n] || {}; return `<li id="${n.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}" style="--cc:${CREW_COLORS[i % CREW_COLORS.length]}"><span class="cr-face">${f ? `<img src="${f.src}" width="${f.w}" height="${f.h}" alt="${esc(FULL[n] || n)}" loading="lazy" decoding="async">` : ""}</span><span class="cr-name">${esc(FULL[n] || n)}</span>${ci.role ? `<span class="cr-role mono">${esc(ci.role)}</span>` : ""}${ci.bio ? `<span class="cr-bio">${esc(ci.bio)}</span>` : ""}${ci.instagram ? `<a class="cr-link" href="${ci.instagram}" target="_blank" rel="noopener">Instagram ↗</a>` : ""}</li>`; }).join("")}</ul>
   </div></section>
   <section class="sec sec-alt"><div class="wrap"><div class="photos">${CREW_PHOTOS.map((p) => `<figure${p.big ? ' class="ph-big"' : ""}>${img(p.src, p.cap)}<figcaption class="mono">${esc(p.cap)}</figcaption></figure>`).join("")}</div></div></section>
+  <section class="sec" id="ai"><div class="wrap c2-lead hub-intro"><!-- r492 (SEO plan, Daniel 5 Dec): the studio's position on AI --><p>We use AI every day. For research, for first sketches, for the hundred small jobs that used to eat an afternoon. It makes us faster. The calls stay with us, at a table on Strada Olari. We believe in the collective power of <strong><em>brilliant</em></strong> humans, their good taste and empathy.</p></div></section>
   ${hubEnd}
 </main>
 ${footer}`;
@@ -1068,13 +1069,24 @@ ${footer}`;
       </div>
     </a></div></section>` : "";
     const F = L.finale || {};
-    const robots = '<meta name="robots" content="noindex, follow">';
+    // r492 (Daniel 5 Dec: "landing pages publice cu coffee street si medical street"): a landing with "public" in its
+    // config is a page of the site: indexed, its own address in both languages (hreflang, sitemap, llms.txt), a street
+    // story and a FAQ for search, JSON-LD, the logo back to the home page and the services linked
+    const PUB = !!L.public;
+    const robots = PUB ? "" : '<meta name="robots" content="noindex, follow">';
+    const faq = PUB ? (L.faq || []).map((x) => [esc(x.q), esc(x.a)]) : [];
+    const ld = PUB ? hubLd(L.path, L.title, L.desc, [["Industries", "/site/#work"], [L.streetName || L.vertical, L.path]], [
+      { "@type": "Service", "@id": `${SITE}${L.path}#service`, name: L.title.replace(/ · Cromatic Studios$/, ""), serviceType: "Branding and design", provider: { "@id": `${SITE}/#studio` }, areaServed: { "@type": "Country", name: "Romania" } },
+      listLd(L.path, L.cases, `${L.streetName || L.vertical}: case studies`), ...(faq.length ? [faqLd(L.path, faq)] : [])]) : null;
+    const story = PUB && (L.intro || []).length ? `<section class="sec" id="street"><div class="wrap"><p class="eyebrow mono" data-rv>${esc(L.introEyebrow || L.streetName || "")}</p>${L.introTitle ? title2(L.introTitle) : ""}
+    <div class="hub-intro" style="gap:14px;margin-top:28px">${L.intro.map((x) => `<p>${esc(x)}</p>`).join("")}${L.hub ? `<p><a href="${esc(L.hub.href)}">${esc(L.hub.t)}</a></p>` : ""}</div></div></section>` : "";
     // ?v=b swaps the headline before the first paint; lp-js arms the reveal (no script: everything shows)
     const vScript = `<script>(function(){var c=document.documentElement.classList;c.add("lp-js");setTimeout(function(){if(!window.__lpOk)c.remove("lp-js")},3000);try{if(/[?&]v=b\\b/.test(location.search))c.add("lp-b")}catch(e){}})();</script>`;
-    const h = head({ title: L.title, desc: L.desc, path: L.path, preload: `${vScript}\n<style id="lp-css">${L.assets?.css || ""}</style>` }).replace(/<meta name="robots"[^>]*>/, robots);
+    let h = head({ title: L.title, desc: L.desc, path: L.path, ld, preload: `${vScript}\n<style id="lp-css">${L.assets?.css || ""}</style>` });
+    if (!PUB) h = h.replace(/<meta name="robots"[^>]*>/, robots);
     return `${h}
 <a class="skip" href="#main">Skip to content</a>
-<header class="hdr lp-hdr"><div class="wrap hdr-in"><span class="brand">${logo ? `<img src="${logo.src}" alt="Cromatic Studios" width="${logo.w}" height="${logo.h}">` : "Cromatic Studios"}</span>${toTool("header")}</div>
+<header class="hdr lp-hdr"><div class="wrap hdr-in">${PUB ? '<a class="brand" href="/">' : '<span class="brand">'}${logo ? `<img src="${logo.src}" alt="Cromatic Studios" width="${logo.w}" height="${logo.h}">` : "Cromatic Studios"}${PUB ? "</a>" : "</span>"}${toTool("header")}</div>
   <div class="lp-road" aria-hidden="true"><span class="lp-mini">${lpCar(false)}</span><i class="lp-goal"></i></div></header>
 <main id="main" class="case hub lp" style="--bc:${col};--bt:#111" data-lp="${esc(L.slug)}" data-free="${esc(L.freebieHref)}">
   <section class="c-hero c2-hero hub-hero lp-hero">
@@ -1099,14 +1111,16 @@ ${footer}`;
   <section class="sec sec-alt" id="work"><div class="wrap"><p class="eyebrow mono" data-rv>${esc(L.casesEyebrow)}</p>${title2(L.casesTitle)}
     ${bentoGrid(projects, covers, ` style="--dc:${col}"`)}
     ${nudge("cases")}</div></section>
+  ${story}
   ${drive}
   <section class="sec"><div class="wrap"><p class="eyebrow mono" data-rv>${esc(L.servicesEyebrow)}</p>${title2(L.servicesTitle)}
-    <div class="lp-svc">${svcs.map((s, i) => `<article data-rv style="--i:${i}"><h3>${esc(s.name)}</h3><ul>${s.includes.slice(0, 4).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></article>`).join("")}</div>
+    <div class="lp-svc">${svcs.map((s, i) => `<article data-rv style="--i:${i}"><h3>${PUB ? `<a href="/services/${s.slug}/">${esc(s.name)}</a>` : esc(s.name)}</h3><ul>${s.includes.slice(0, 4).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></article>`).join("")}</div>
     ${nudge("services")}</div></section>
   <section class="sec sec-alt"><div class="wrap"><p class="eyebrow mono" data-rv>${esc(L.stepsEyebrow)}</p>${title2(L.stepsTitle)}
     <div class="chapters">${L.steps.map((x, i) => `<article class="chap" style="--cc:${["#28C840", "#B098C8", "#119BFE", "#F65342"][i % 4]}"><span class="chap-k mono">${String(i + 1).padStart(2, "0")}</span><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p>${x.free ? `<a class="lp-free-chip" href="#freebie" data-lp-cta="step">${esc(L.stepsFree)}</a>` : ""}</article>`).join("")}</div>
     ${nudge("steps")}</div></section>
   ${proof}
+  ${faq.length ? hubFaq(faq) : ""}
   <section class="lp-final" id="freebie" aria-labelledby="lpf-h"><div class="wrap">
     <div class="lpf-box" data-rv>
       <span class="lpf-sticker" aria-hidden="true">${esc(F.sticker)}</span>

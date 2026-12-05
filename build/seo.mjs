@@ -60,6 +60,7 @@ export const FAQ = [
   ["Who do you work with?", "Indie and local businesses, startups, scale-ups and established companies. Many of our clients are specialty coffee brands (Slow Coffee Festival, Two Minutes, Steam, Craft Coffee, Artisan Coffee Gear, OMA Coffee), alongside fintech and digital products such as Investimental, Assetto and Help4Brain."],
   ["Who runs Cromatic Studios?", "Cromatic Studios was founded in 2014 by Daniel Stoicescu, who is still its creative architect. Today the studio is led by two partners, who are also brothers: Daniel Stoicescu, the founder, and Cristian Stoicescu, the CEO."],
   ["Where is the studio?", "Strada Olari 9, Bucharest, Romania. Come by for a coffee."],
+  ["Do you use AI?", "Yes, every day, the way we use a camera or a pen tablet. It lets us try more directions before we pick one. The taste is still ours. No brand leaves the studio until a person here has looked at it and said yes. We believe in the collective power of brilliant humans, their good taste and empathy."], // r492 (SEO plan, Daniel 5 Dec)
   ["How do I start a project?", "Complete the boarding pass at the end of the drive, or write to hi@cromaticstudios.com. We answer within one working day."]
 ];
 
@@ -206,7 +207,11 @@ ${SERVICES.map(([n, d]) => `- ${n}: ${d}`).join("\n")}
 
 ${Object.keys(pages).filter((u) => u.startsWith("/industries/")).map((u) => `- [${pages[u].title.replace(/ · Cromatic Studios$/, "")}](${SITE}${u}): ${pages[u].fullDesc}`).join("\n")}
 
-## Services in depth
+${Object.keys(pages).some((u) => pages[u].street && !u.startsWith("/ro/")) ? `## Street pages (one street of the map, for one kind of brand)
+
+${Object.keys(pages).filter((u) => pages[u].street && !u.startsWith("/ro/")).map((u) => `- [${pages[u].title.replace(/ · Cromatic Studios$/, "")}](${SITE}${u}): ${pages[u].fullDesc}`).join("\n")}
+
+` : ""}## Services in depth
 
 ${Object.keys(pages).filter((u) => u.startsWith("/services/")).map((u) => `- [${pages[u].title.replace(/ · Cromatic Studios$/, "")}](${SITE}${u}): ${pages[u].fullDesc}`).join("\n")}
 ${pages["/team/"] ? `- [The team](${SITE}/team/): ${pages["/team/"].fullDesc}` : ""}

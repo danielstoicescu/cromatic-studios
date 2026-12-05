@@ -36,8 +36,8 @@ export const SERVICES = [
 
 // route: which road it sits on in the drive; page: slug of its own case page
 // r122: 1:1 with the map: every place on the map, street by street (A Coffee Street, B Fintech
-// Boulevard, C Medical Avenue with the Zdrovit yard, D The Shortest Shortcut)
-export const STREETS = { A: ["Coffee Street", "#28C840"], B: ["Fintech Boulevard", "#119BFE"], C: ["Medical Avenue", "#F28BA8"], D: ["The Shortest Shortcut", "#FED012"] };
+// Boulevard, C Medical & Beauty Street with the Zdrovit yard, D The Shortest Shortcut)
+export const STREETS = { A: ["Coffee Street", "#28C840"], B: ["Fintech Boulevard", "#119BFE"], C: ["Medical & Beauty Street", "#F28BA8"], D: ["The Shortest Shortcut", "#FED012"] };
 export const PROJECTS = [
   { name: "Two Minutes", cat: "Brand · Boxes · Film", c: "#111111", t: "#fff", poster: "Two minutes, forever", img: "tmCover", badge: "bTm", page: "two-minutes", desc: "A specialty coffee shop brand made to be loved fast and remembered long. Two minutes to fall for it, a lifetime as a regular.", street: "A" },
   { name: "Two Min Lab", cat: "Flavour lab · Identity", c: "#C6402E", t: "#ffffff", poster: "Made in the yard", street: "A", page: "two-minutes", desc: "The Two Minutes flavour laboratory, micro-roastery and kitchen, with a mark and signs of its own." }, // r340 (Daniel): the lab's drinks are off the site for now
@@ -71,7 +71,7 @@ export const PROJECTS = [
   { name: "Zdrovit", cat: "Beauty & Supplement Park", c: "#e30613", t: "#ffffff", poster: "Zdrovit", street: "C", desc: "Beauty & Supplement Park: the Zdrovit brands Cromatic Studios works for, in one place." }, // TASK-074: one place on the map, its brands in ZDROVIT_BRANDS below
   { name: "Sofmedica", cat: "Medical · A yard with a clinic", c: "#2b6fd6", t: "#ffffff", poster: "Sofmedica", street: "C", desc: "Sofmedica, with a small yard of its own and Medcity, the clinic, inside it. By Cromatic Studios." },
   { name: "Medcity", cat: "Clinic · In the Sofmedica yard", c: "#18a39b", t: "#ffffff", poster: "Medcity", street: "C", desc: "Medcity, the clinic inside the Sofmedica yard. By Cromatic Studios." },
-  { name: "Clinica Dr. K", cat: "Aesthetics medical center", c: "#b88a6e", t: "#ffffff", poster: "Clinica Dr. K", street: "C", desc: "Clinica Dr. K, an aesthetics medical center on Medical Avenue. By Cromatic Studios." },
+  { name: "Clinica Dr. K", cat: "Aesthetics medical center", c: "#b88a6e", t: "#ffffff", poster: "Clinica Dr. K", street: "C", desc: "Clinica Dr. K, an aesthetics medical center on Medical & Beauty Street. By Cromatic Studios." },
   { name: "Toskani MED", cat: "Brand strategy · Packaging · Barcelona", c: "#E8A33D", t: "#2a1a05", poster: "Layers of beauty", street: "C", page: "toskani-med", desc: "Non-invasive aesthetics for doctors who care, from Barcelona. Their core, their archetype, two visual concepts and packaging for new ranges." },
   { name: "Darya Hope", cat: "Brand strategy · Social media · Packaging", c: "#f08fb0", t: "#2a0f17", poster: "Science based skincare", img: "m:darya-hope/rescue-bottles", page: "darya-hope", street: "C", desc: "The Core of a science based skincare brand, ideas for its social media and the Rescue Drops packaging." }, // r179: its case page
   { name: "Tracy J", cat: "Brand strategy · Identity · Packaging", c: "#62c6a6", t: "#0c2a20", poster: "Get your glow on!", img: "m:tracy-j/jar-pink", page: "tracy-j", street: "C", desc: "The Core of a skincare brand with a joyous voice, its visual identity, packaging and brand universe." }, // r179: its case page

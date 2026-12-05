@@ -76,7 +76,10 @@ export function loadLandings(root, { PROJECTS, INDUSTRIES = [], SERVICE_PAGES = 
       return v;
     };
     const { campaign, cases: _c, caseFilter: _f, services: _s, ...words } = c;
-    const L = { ...R(words, ""), slug, path: `/lp/${slug}/`, cases, services, freebieHref: c.freebie?.href || "/thecore30/lite" };
+    // r492: "public": { "path": "/x/", "ro": "/ro/y/" } makes it a page of the site (indexed, in the sitemap), not an ads landing
+    const pub = c.public && /^\/[a-z0-9-]+\/$/.test(c.public.path || "") && /^\/ro\/[a-z0-9-]+\/$/.test(c.public.ro || "") ? c.public : null;
+    if (c.public && !pub) warn(`"public" needs a path like "/coffee-branding/" and a ro like "/ro/branding-cafea/"; built as an ads landing`);
+    const L = { ...R(words, ""), slug, path: pub ? pub.path : `/lp/${slug}/`, public: !!pub, roPath: pub ? pub.ro : `/ro/lp/${slug}/`, cases, services, freebieHref: c.freebie?.href || "/thecore30/lite" };
     L.headA = L.headline?.a || ""; L.headB = L.headline?.b || L.headA;
     if ((L.steps || []).length !== 4) warn(`${L.steps.length} steps (4 expected)`);
     if ((L.benefits || []).length !== 3) warn(`${L.benefits.length} benefits (3 expected)`);

@@ -1,0 +1,252 @@
+{
+  "slug": "coffee-street",
+  "vertical": "Coffee brands",
+  "lang": "both",
+  "color": "#28C840",
+  "title": {
+    "en": "Coffee Street: specialty coffee branding · Cromatic Studios",
+    "ro": "Branding pentru cafea de specialitate · Cromatic Studios"
+  },
+  "desc": {
+    "en": "Specialty coffee branding from Bucharest: identity, packaging and content for coffee shops, roasters and festivals. Two Minutes, Steam, Slow Coffee Festival.",
+    "ro": "Branding pentru cafea de specialitate, din București: identitate, ambalaje și conținut pentru cafenele, prăjitorii și festivaluri. Two Minutes, Steam, SCF."
+  },
+  "eyebrow": {
+    "en": "Coffee Street · specialty coffee branding, Bucharest",
+    "ro": "Coffee Street · branding pentru cafea de specialitate, București"
+  },
+  "headline": {
+    "a": {
+      "en": "Coffee is where we grew up.",
+      "ro": "Am crescut printre cafenele."
+    },
+    "b": {
+      "en": "A brand as good as your coffee.",
+      "ro": "Un brand la fel de bun ca espresso-ul tău."
+    }
+  },
+  "lead": {
+    "en": "Two Minutes, Steam, Slow Coffee Festival, Craft Coffee. Cups, boxes, shops and festivals, designed a few streets away from where the coffee is poured.",
+    "ro": "Two Minutes, Steam, Slow Coffee Festival, Craft Coffee. Pahare, cutii, cafenele și festivaluri, desenate la câteva străzi de locul unde se toarnă cafeaua."
+  },
+  "logos": [
+    "Two Minutes",
+    "Steam Coffee Shop",
+    "Slow Coffee Festival",
+    "Kómpus"
+  ],
+  "benefitsTitle": [
+    {
+      "en": "Made for",
+      "ro": "Gândit pentru"
+    },
+    {
+      "en": "the counter",
+      "ro": "tejghea"
+    }
+  ],
+  "benefits": [
+    {
+      "t": {
+        "en": "A brand that works on a cup",
+        "ro": "Un brand care stă bine pe pahar"
+      },
+      "p": {
+        "en": "A mark, a palette and a voice that hold up on a paper cup, a bag of beans, a shop front and a phone screen.",
+        "ro": "Un semn, o paletă și o voce care rezistă pe paharul de carton, pe punga de boabe, pe vitrină și pe ecranul telefonului."
+      }
+    },
+    {
+      "t": {
+        "en": "Packaging people pick up",
+        "ro": "Ambalaje pe care le iei în mână"
+      },
+      "p": {
+        "en": "Boxes, bags and labels designed to be picked up like a favourite book, with the story of the coffee inside.",
+        "ro": "Cutii, pungi și etichete făcute să fie luate de pe raft ca o carte preferată, cu povestea cafelei înăuntru."
+      }
+    },
+    {
+      "t": {
+        "en": "Content for your regulars",
+        "ro": "Conținut pentru clienții fideli"
+      },
+      "p": {
+        "en": "Content, events and merch for the people who were there from the start, and a clear invitation for the ones just walking in.",
+        "ro": "Conținut, evenimente și merch pentru cei care au fost acolo de la început și o invitație limpede pentru cei care abia intră pe ușă."
+      }
+    }
+  ],
+  "casesEyebrow": {
+    "en": "Coffee Street · six cases",
+    "ro": "Coffee Street · șase studii de caz"
+  },
+  "casesTitle": [
+    {
+      "en": "From bean",
+      "ro": "De la boabe"
+    },
+    {
+      "en": "to shelf",
+      "ro": "la raft"
+    }
+  ],
+  "cases": [
+    "two-minutes",
+    "steam",
+    "slow-coffee-festival",
+    "craft-coffee",
+    "artisan-coffee-gear",
+    "kompus"
+  ],
+  "services": [
+    "brand-strategy",
+    "brand-identity",
+    "websites-apps",
+    "social-media-content"
+  ],
+  "proofTitle": [
+    {
+      "en": "Years,",
+      "ro": "Ani,"
+    },
+    {
+      "en": "not weeks",
+      "ro": "nu săptămâni"
+    }
+  ],
+  "proof": [
+    {
+      "n": "10",
+      "case": "two-minutes",
+      "t": {
+        "en": "years with Two Minutes, our client and our neighbour on Aricescu",
+        "ro": "ani alături de Two Minutes, clientul și vecinul nostru de pe Aricescu"
+      }
+    },
+    {
+      "n": "2021",
+      "case": "slow-coffee-festival",
+      "t": {
+        "en": "the year we started on Slow Coffee Festival. We have upgraded its brand every edition since.",
+        "ro": "anul în care am început cu Slow Coffee Festival. De atunci, îi reîmprospătăm brandul la fiecare ediție."
+      },
+      "from": "2014"
+    },
+    {
+      "n": "15",
+      "t": {
+        "en": "case studies on Coffee Street: coffee shops, roasters, a festival, bakeries and more",
+        "ro": "studii de caz pe Coffee Street: cafenele, prăjitorii, un festival, brutării și altele"
+      }
+    }
+  ],
+  "nudges": {
+    "proof": {
+      "t": {
+        "en": "Ten years started with one coffee. Yours starts with seven minutes.",
+        "ro": "Zece ani au început cu o cafea. Ai tăi încep cu șapte minute."
+      },
+      "go": {
+        "en": "Get The Core Lite",
+        "ro": "Ia The Core Lite"
+      }
+    }
+  },
+  "drive": {
+    "stills": [
+      "map-tm",
+      "map-steam",
+      "drive-fork",
+      "map-olari"
+    ]
+  },
+  "public": {
+    "path": "/coffee-branding/",
+    "ro": "/ro/branding-cafea/"
+  },
+  "streetName": "Coffee Street",
+  "introEyebrow": {
+    "en": "Coffee Street",
+    "ro": "Coffee Street"
+  },
+  "introTitle": [
+    {
+      "en": "Where we",
+      "ro": "Unde am"
+    },
+    {
+      "en": "grew up",
+      "ro": "crescut"
+    }
+  ],
+  "intro": [
+    {
+      "en": "Coffee Street is where Cromatic Studios grew up. Two Minutes has been our client and our neighbour on Aricescu for ten years. Steam, Sip, Kómpus and OMA Coffee in Brașov followed. So did Craft Coffee and Artisan Coffee Gear, the people who bring in the machines and the grinders. And since 2021 we have upgraded the brand of Slow Coffee Festival, the country's biggest coffee community, every edition.",
+      "ro": "Coffee Street e strada pe care a crescut Cromatic Studios. Two Minutes ne e client și vecin pe Aricescu de zece ani. Au urmat Steam, Sip, Kómpus și OMA Coffee din Brașov. Apoi Craft Coffee și Artisan Coffee Gear, cei care aduc espressoarele și râșnițele. Din 2021 reîmprospătăm brandul Slow Coffee Festival, cea mai mare comunitate de iubitori de cafea din țară, la fiecare ediție."
+    },
+    {
+      "en": "Specialty coffee branding asks for more than a logo. The mark has to work on a paper cup, a bag of beans, a shop front, a van and a reel, often in the same week. We start with the Core, one sentence about who you are for. Then come the identity, the packaging, the shop and the feed. All of it designed a few streets away from where the coffee is poured.",
+      "ro": "Un brand de cafea de specialitate cere mai mult decât un logo. Semnul trebuie să stea bine pe paharul de carton, pe punga de boabe, pe vitrină, pe dubă și într-un reel, de multe ori în aceeași săptămână. Pornim de la Core, o frază despre cine ești și pentru cine. Urmează identitatea, ambalajul, cafeneaua și feed-ul. Toate desenate la câteva străzi de locul unde se toarnă cafeaua."
+    }
+  ],
+  "hub": {
+    "href": "/industries/coffee-food-drink/",
+    "t": {
+      "en": "The whole street, with food and drink too →",
+      "ro": "Toată strada, cu mâncare și băuturi →"
+    }
+  },
+  "faq": [
+    {
+      "q": {
+        "en": "Who designs specialty coffee brands in Bucharest?",
+        "ro": "Cine face branding pentru cafenele de specialitate în București?"
+      },
+      "a": {
+        "en": "Cromatic Studios, an independent brand studio at Strada Olari 9, founded in 2014. Our coffee clients include Two Minutes, Steam Coffee Shop, Sip Coffee and Wine, OMA Coffee in Brașov, Kómpus in Constanța, Craft Coffee, Artisan Coffee Gear and Slow Coffee Festival.",
+        "ro": "Cromatic Studios, un studio independent de branding de pe Strada Olari 9, înființat în 2014. Printre clienții noștri de cafea sunt Two Minutes, Steam Coffee Shop, Sip Coffee and Wine, OMA Coffee din Brașov, Kómpus din Constanța, Craft Coffee, Artisan Coffee Gear și Slow Coffee Festival."
+      }
+    },
+    {
+      "q": {
+        "en": "What does a coffee branding project include?",
+        "ro": "Ce include un proiect de branding pentru cafea?"
+      },
+      "a": {
+        "en": "Usually the Core first, a sentence about who you are for and why they should pick you. Then the identity, with a mark, colours, type and a tone of voice. After that come the things guests touch: cups, bags, boxes, menus, signage and merch, plus a digital experience and social content.",
+        "ro": "De obicei întâi Core-ul, o frază despre pentru cine ești și de ce te-ar alege. Apoi identitatea, cu semn, culori, litere și ton al vocii. După aceea vin lucrurile pe care oaspeții le ating: pahare, pungi, cutii, meniuri, semnalistică și merch, plus o experiență digitală și conținut pentru social media."
+      }
+    },
+    {
+      "q": {
+        "en": "Do you design coffee packaging?",
+        "ro": "Faceți ambalaje pentru cafea?"
+      },
+      "a": {
+        "en": "Yes. We designed the coffee boxes and story cards for Two Minutes, made to be picked up like a favourite book. Craft Coffee got a badge system, packaging, uniforms and merch.",
+        "ro": "Da. Am desenat cutiile de cafea și cartonașele cu povești pentru Two Minutes, făcute să fie luate de pe raft ca o carte preferată. Craft Coffee a primit un sistem de insigne, ambalaje, uniforme și merch."
+      }
+    },
+    {
+      "q": {
+        "en": "Can you refresh a café brand without losing the regulars?",
+        "ro": "Puteți schimba brandul unei cafenele fără să pierdeți clienții fideli?"
+      },
+      "a": {
+        "en": "That was the Steam brief. A pioneer of Bucharest specialty coffee had started to blend in. We began with surveys and interviews with guests, kept the steaming cup they recognise, and built a bolder voice and a palette pulled from the shop around one idea, belonging.",
+        "ro": "Asta a fost cererea Steam. Un pionier al cafelei de specialitate din București începuse să se piardă în mulțime. Am pornit de la sondaje și interviuri cu oaspeții, am păstrat ceașca aburindă pe care o recunosc și am construit o voce mai curajoasă și o paletă luată din cafenea, în jurul unei singure idei, apartenența."
+      }
+    },
+    {
+      "q": {
+        "en": "Do you work with coffee brands outside Bucharest?",
+        "ro": "Lucrați cu branduri de cafea din afara Bucureștiului?"
+      },
+      "a": {
+        "en": "Yes. OMA Coffee is in Brașov and Kómpus is in Constanța. Slow Coffee Festival gathers coffee people from the whole country.",
+        "ro": "Da. OMA Coffee e în Brașov, iar Kómpus în Constanța. Slow Coffee Festival adună oameni ai cafelei din toată țara."
+      }
+    }
+  ]
+}
