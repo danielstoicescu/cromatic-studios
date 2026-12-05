@@ -504,8 +504,26 @@ const OLD = {
   // Romanian one (it sent everyone to /ro/#contact)
   // r480 (Nov audit; Daniel 10 Nov: "/services/ redirect"): the folders above the service and industry pages answer:
   // services go to the home's services, industries to the work hub, street by street
-  "/services/": "/#services", "/ro/servicii/": "/ro/#services", "/industries/": "/work/", "/ro/industrii/": "/ro/proiecte/"
+  "/services/": "/#services", "/ro/servicii/": "/ro/#services", "/industries/": "/work/", "/ro/industrii/": "/ro/proiecte/",
+  // r491 (SEO plan, 5 Dec; Daniel: "pe live direct"): the old WordPress addresses still in the Wayback archive that
+  // gave 404. Renamed case studies go to their case, the old service and category pages to today's service pages,
+  // the people pages to the team, old portfolio items without a case today to the work hub
+  "/work/sip/": "/work/sip-coffee-wine/", "/work/artisan/": "/work/artisan-coffee-gear/", "/work/tech-bank/": "/work/techventures-bank/",
+  "/work/slow-coffee-fest-2021/": "/work/slow-coffee-festival/", "/slow-coffee-festival/": "/work/slow-coffee-festival/", "/rdw/": "/work/rdw-2023/",
+  "/about/": "/team/", "/the-team/": "/team/", "/the-company-cromatic-studios/": "/team/", "/daniel/": "/team/", "/ana/": "/team/", "/razvan/": "/team/",
+  "/portfolio/": "/work/", "/case-studies/": "/work/", "/case-study-bunnyshell/": "/work/",
+  "/branding-design-cromatic-studios/": "/services/brand-identity/", "/brand-architects/": "/services/brand-strategy/",
+  "/portfolio_category/branding/": "/services/brand-identity/", "/portfolio_category/publishing-print/": "/services/brand-identity/",
+  "/portfolio_category/video-production/": "/services/video-production/", "/portfolio_category/animation/": "/services/video-production/", "/animated-columns/video-production/": "/services/video-production/",
+  "/portfolio_category/web-app-design-ui/": "/services/websites-apps/", "/portfolio_category/web-app-development/": "/services/websites-apps/",
+  "/portfolio_category/web-app-ui-design/": "/services/websites-apps/", "/portfolio_category/web-design-and-development/": "/services/websites-apps/",
+  "/tab_slider/audit/": "/services/brand-strategy/", "/tab_slider/creative-concept/": "/services/brand-identity/", "/tab_slider/building-testing/": "/services/websites-apps/",
+  "/contact-the-studios/": "/#contact", "/contacts-page/": "/#contact"
 };
+// r491: old portfolio items (top level, /portfolio/, /portofoliu/, /work/) whose client has no case page today: the work hub.
+// A /portofoliu/<slug>/ or /portfolio/<slug>/ with a case page today goes to that case
+const OLD_WORK = new Set("ace-custom apan aubergine avizierul-meu bibliopolis crosspoint direct-booking dr-ronny eastcom fox-in-a-box full-truck-logistic gadgetway-2 imobiliare-herastrau laistung mirabai-jewellry nordis origo patchouli smart-driving zip-up".split(" "));
+const OLD_TOP_WORK = new Set("crosspoint gadgetway origo casa-roma blaga-events floreasca-residence puskin-11 imobiliare-herastrau-website alina-cotta sauvage bracelona-go redis-market-varianta-1".split(" "));
 // r356 (Daniel, 28 Oct: "Poți face mutarea direct pe live"): the website is the home page, the 3D map lives at /city/.
 // /site/ goes home for good; an old deep link into the map (a parameter the map reads, or a campaign link from the
 // stories and QR codes, which all landed on the map) still lands in the map, its query kept. A bare click id
@@ -516,13 +534,24 @@ function homeMove(pathname, search) {
   if (pathname === "/" && search.length > 1 && CITY_Q.test(search.slice(1))) return "/city/" + search;
   return null;
 }
-const GONE = /^\/(?:testestes|online-core-beta|author\/[^/]+|feed|comments\/feed|wp-sitemap[^/]*\.xml|sitemap_index\.xml|xmlrpc\.php)\/?$/;
+// r491: + the old proposals, test and shop pages, testimonials and the login (gone for good)
+const GONE = /^\/(?:testestes|online-core-beta|author\/[^/]+|feed|feed-2|comments\/feed|wp-sitemap[^/]*\.xml|sitemap_index\.xml|xmlrpc\.php|wp-login\.php|(?:apan|ftl|pwr|the-concept|the-north)-proposal|cart|shop|sample-page|scroll-test|slide-1|info-box|file-handling|nam-iaculis-nisi-at-nulla|landing-page-ih|portofolio-loading|check-me-out|alina-2|cromatic-homepage\/[^/]+|testimonial\/[^/]+|its-so-on-and-its-coming-soon)\/?$/;
 // the new address of an old WordPress page (or null)
 function oldTarget(pathname) {
   let p = pathname;
   if (!p.endsWith("/") && !/\.[a-z0-9]+$/i.test(p)) p += "/";
   let to = OLD[p];
   if (!to) { const m = /^\/proiecte\/([\w-]+)\/$/.exec(p); if (m && files.has(`/ro/proiecte/${m[1]}/index.html`)) to = `/ro/proiecte/${m[1]}/`; }
+  // r491: the old people pages, portfolio items and their /amp/ copies
+  if (!to) {
+    const q = p.replace(/amp\/$/, "");
+    let m;
+    if (/^\/(?:about-cromaticstudios|studio)\/(?:[\w-]+\/)?$/.test(q)) to = "/team/";
+    else if ((m = /^\/(?:portofoliu|portfolio)\/([\w-]+)\/$/.exec(q))) to = files.has(`/work/${m[1]}/index.html`) ? `/work/${m[1]}/` : "/work/";
+    else if ((m = /^\/work\/([\w-]+)\/$/.exec(q)) && OLD_WORK.has(m[1])) to = "/work/";
+    else if ((m = /^\/([\w-]+)\/$/.exec(q)) && OLD_TOP_WORK.has(m[1])) to = "/work/";
+    else if (q !== p && OLD[q]) to = OLD[q];
+  }
   return to || null;
 }
 // r136 (N39): where a request ends up after every rule (old WordPress address, /index.html, the trailing slash), so a
