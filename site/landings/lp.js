@@ -24,7 +24,7 @@
     if (!a) return;
     if (a.hasAttribute("data-lp-drive")) return ev("lp_drive_click", { position: a.getAttribute("data-lp-drive") });
     var free = a.hasAttribute("data-lp-free"), pos = a.getAttribute(free ? "data-lp-free" : "data-lp-cta");
-    ev("lp_cta_click", { position: pos, target: free ? "core_lite" : "freebie_block" });
+    ev("lp_cta_click", { position: pos, target: free ? "core_lite" : a.getAttribute("href") === "#contact" ? "boarding_pass" : "freebie_block" });
     if (free) ev("lp_freebie_start", { position: pos });
   }, true);
   var f = d.getElementById("czp-form") || d.getElementById("bform"); // r359: the new boarding pass

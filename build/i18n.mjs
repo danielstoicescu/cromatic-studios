@@ -196,7 +196,9 @@ html.embed .cs-bar{display:none}
     html = html.replace("</head>", `${links}\n</head>`);
     const other = lang === "ro" ? enPath : ro, label = lang === "ro" ? "EN" : "RO", name = lang === "ro" ? "English" : "Română";
     const sw = `<a class="lang-sw" href="${other}" hreflang="${label.toLowerCase()}" lang="${label.toLowerCase()}" title="${name}">${label}</a>`;
-    if (/<a class="drive-btn[ "]/.test(html)) html = html.replace(/<a class="drive-btn(?=[ "])/, `${sw}<a class="drive-btn`); // r365: the class may carry more (dk-host)
+    // r493: the landings' header (logo + one CTA) takes the switch beside its CTA; fixed on top of it, it covered the button
+    if (/<header class="hdr lp-hdr">/.test(html)) html = html.replace(/(<header class="hdr lp-hdr"><div class="wrap hdr-in">[\s\S]*?)(<a class="btn[^>]*>[\s\S]*?<\/a>)(<\/div>)/, (m, a, btn, end) => `${a}<span class="lp-hdr-r">${sw}${btn}</span>${end}`);
+    else if (/<a class="drive-btn[ "]/.test(html)) html = html.replace(/<a class="drive-btn(?=[ "])/, `${sw}<a class="drive-btn`); // r365: the class may carry more (dk-host)
     // r480 (Daniel 10 Nov: case pages get the site header; on phones the logo and a breadcrumb): a page that had the
     // "← Cromatic Studios" pill gets the shared case header instead (build/build.mjs caseHeader), language switch inside
     else if (caseHeader && /<a class="cs-back"[^>]*>[^<]*<\/a>/.test(html)) { html = html.replace(/<a class="cs-back"[^>]*>[^<]*<\/a>/, () => caseHeader(html, enPath, lang, other, label, name)); if (!/<main[^>]*\bid=/.test(html)) html = html.replace(/<main\b/, '<main id="main"'); } // r480b: the skip link's target

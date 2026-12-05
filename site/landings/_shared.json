@@ -6,6 +6,26 @@
     "en": "Get The Core Lite, free",
     "ro": "Ia The Core Lite, gratuit"
   },
+  "ctaPublic": {
+    "en": "Get on board",
+    "ro": "Urcă la bord"
+  },
+  "talkPublic": {
+    "title": [
+      {
+        "en": "Tell us everything,",
+        "ro": "Povestește-ne tot,"
+      },
+      {
+        "en": "one coffee away",
+        "ro": "la o cafea distanță"
+      }
+    ],
+    "lead": {
+      "en": "Fill in the boarding pass and we answer within one working day. You get a copy too. Or just come by Strada Olari 9. The door is open, the coffee is on.",
+      "ro": "Completează cartea de îmbarcare și îți răspundem într-o zi lucrătoare. Primești și tu o copie. Sau treci pe Strada Olari 9. Ușa e deschisă, cafeaua e pe foc."
+    }
+  },
   "ctaMeta": {
     "en": "~7 minutes · free · by email",
     "ro": "~7 minute · gratuit · pe mail"

@@ -2,6 +2,8 @@
    language of /onboarding/ and the map's welcome card: ink keylines, hard shadows, pills that tip, the house bounce.
    Transforms and opacity only; nothing moves with reduced motion (bottom of the file). */
 .lp-hdr .hdr-in { justify-content: space-between; }
+.lp-hdr .lp-hdr-r { margin-left: auto; display: flex; align-items: center; min-width: 0; }
+.lp-hdr .lp-hdr-r .lang-sw { margin: 0 8px 0 0; }
 .lp-hdr .btn { margin-left: auto; padding: 10px 18px; font-size: 15px; white-space: nowrap; }
 .lp-hdr { --p: 0; }
 /* the road to the freebie: a lane under the header, the yellow ride drives it as you scroll */
@@ -16,6 +18,8 @@ html.lp-b .lp-va, html:not(.lp-b) .lp-vb { display: none; }
 
 /* hero: the words, and a boarding pass for the freebie beside them */
 .lp-hero .wrap { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, .65fr); gap: 20px 48px; align-items: center; }
+.lp-hero-solo .wrap { grid-template-columns: minmax(0, 1fr); }
+.lp-hero-solo .hub-lead { max-width: 40em; }
 .lp-hero .lp-hero-txt { min-width: 0; }
 .lp-hero .hub-lead { max-width: 36em; }
 .lp-hero .btns { margin-top: 26px; align-items: center; }
@@ -187,7 +191,7 @@ html.lp-b .lp-va, html:not(.lp-b) .lp-vb { display: none; }
 .lp-talk { padding: clamp(48px, 6vw, 80px) 0; }
 .lp-talk .contact { align-items: start; }
 .lp-talk .ptitle { font-size: clamp(26px, 3.4vw, 40px); }
-.lp-talk details { min-width: 0; }
+.lp-talk details, .lp-talk .lp-form-open { min-width: 0; }
 .lp-talk summary { list-style: none; cursor: pointer; display: inline-flex; }
 .lp-talk summary::-webkit-details-marker { display: none; }
 .lp-talk details[open] summary { display: none; }
@@ -256,4 +260,9 @@ html.lp-b .lp-va, html:not(.lp-b) .lp-vb { display: none; }
   .lpd-car { left: 46%; }
   .lp .bento.in a.bcard, .lp-ticket { transform: none !important; }
   .lpf-items li > i svg { stroke-dashoffset: 0; transition: none; }
+}
+/* r493: the language switch now sits beside the header CTA; on a phone the logo gives it the room */
+@media (max-width: 440px) {
+  .lp-hdr .brand img { max-width: 40vw; height: auto; }
+  .lp-hdr .lp-hdr-r .lang-sw { min-width: 38px; height: 34px; padding: 0 10px; margin-right: 6px; }
 }

@@ -1027,10 +1027,16 @@ ${footer}`;
   function landingPage(L, covers = {}) {
     const col = L.color || "#FED012";
     const freeHref = `${esc(L.freebieHref)}?src=${esc(L.slug)}`;
-    const toTool = (pos, cls = "btn btn-y", label = L.cta) => `<a class="${cls}" href="${freeHref}" data-lp-free="${pos}">${STAR}<span>${esc(label)}</span></a>`;
+    // r493 (Daniel 5 Dec: "nu cred că vreau să punem The Core Lite live... nici tagul din dreapta"): on a public page
+    // the CTAs open the boarding pass on the page; no ticket, nudges, lite chip, finale or sticky bar. The Core Lite
+    // stays on the ads landings (/lp/), which are noindex.
+    const PUBC = !!L.public;
+    const toTool = (pos, cls = "btn btn-y", label = L.cta) => PUBC
+      ? `<a class="${cls}" href="#contact" data-lp-cta="contact-${pos}">${STAR}<span>${esc(L.ctaPublic || "Get on board")}</span></a>`
+      : `<a class="${cls}" href="${freeHref}" data-lp-free="${pos}">${STAR}<span>${esc(label)}</span></a>`;
     const title2 = (t, rv = true) => `<h2 class="ptitle"${rv ? " data-rv" : ""}>${pill(esc(t[0]), col, -1.5)}${t[1] ? ` ${pill(esc(t[1]), "#FED012", 1)}` : ""}</h2>`;
     const words = (t) => esc(t).split(" ").map((w, k) => `<span class="w" style="--k:${k}">${w}</span>`).join(" ");
-    const nudge = (k) => { const n = L.nudges?.[k]; return n ? `<div class="lp-nudge" data-rv><span class="lp-orb" aria-hidden="true"></span><p>${esc(n.t)}</p><a href="#freebie" data-lp-cta="nudge-${k}"><span>${esc(n.go)}</span> <i aria-hidden="true">→</i></a></div>` : ""; };
+    const nudge = (k) => { const n = PUBC ? null : L.nudges?.[k]; return n ? `<div class="lp-nudge" data-rv><span class="lp-orb" aria-hidden="true"></span><p>${esc(n.t)}</p><a href="#freebie" data-lp-cta="nudge-${k}"><span>${esc(n.go)}</span> <i aria-hidden="true">→</i></a></div>` : ""; };
     const logoCard = (name, i) => {
       const p = PROJECTS.find((x) => x.name === name);
       const inner = p?.badge && A(p.badge) ? img(p.badge, name) : `<b class="lp-wm">${esc(name)}</b>`;
@@ -1068,7 +1074,7 @@ ${footer}`;
         <div class="lpd-car"><i class="lpd-puff"></i><i class="lpd-puff"></i><i class="lpd-puff"></i>${lpCar(true)}</div>
       </div>
     </a></div></section>` : "";
-    const F = L.finale || {};
+    const F = L.finale || {}, TK = PUBC && L.talkPublic ? { ...L.talk, ...L.talkPublic } : L.talk;
     // r492 (Daniel 5 Dec: "landing pages publice cu coffee street si medical street"): a landing with "public" in its
     // config is a page of the site: indexed, its own address in both languages (hreflang, sitemap, llms.txt), a street
     // story and a FAQ for search, JSON-LD, the logo back to the home page and the services linked
@@ -1087,22 +1093,22 @@ ${footer}`;
     return `${h}
 <a class="skip" href="#main">Skip to content</a>
 <header class="hdr lp-hdr"><div class="wrap hdr-in">${PUB ? '<a class="brand" href="/">' : '<span class="brand">'}${logo ? `<img src="${logo.src}" alt="Cromatic Studios" width="${logo.w}" height="${logo.h}">` : "Cromatic Studios"}${PUB ? "</a>" : "</span>"}${toTool("header")}</div>
-  <div class="lp-road" aria-hidden="true"><span class="lp-mini">${lpCar(false)}</span><i class="lp-goal"></i></div></header>
+  ${PUB ? "" : `<div class="lp-road" aria-hidden="true"><span class="lp-mini">${lpCar(false)}</span><i class="lp-goal"></i></div>`}</header>
 <main id="main" class="case hub lp" style="--bc:${col};--bt:#111" data-lp="${esc(L.slug)}" data-free="${esc(L.freebieHref)}">
-  <section class="c-hero c2-hero hub-hero lp-hero">
+  <section class="c-hero c2-hero hub-hero lp-hero${PUB ? " lp-hero-solo" : ""}">
     <div class="wrap">
       <div class="lp-hero-txt">
         <p class="eyebrow mono">${esc(L.eyebrow)}</p>
         <h1 class="c2-title"><span class="lp-va">${words(L.headA)}</span><span class="lp-vb">${words(L.headB)}</span></h1>
         <p class="lead hub-lead">${esc(L.lead)}</p>
-        <div class="btns">${toTool("hero")}<span class="lp-meta">${esc(L.ctaMeta)}</span></div>
+        <div class="btns">${toTool("hero")}${PUB ? "" : `<span class="lp-meta">${esc(L.ctaMeta)}</span>`}</div>
       </div>
-      <a class="lp-ticket" href="#freebie" data-lp-cta="ticket">
+      ${PUB ? "" : `<a class="lp-ticket" href="#freebie" data-lp-cta="ticket">
         <span class="lpt-head"><span>${esc(L.ticket.label)}</span><i aria-hidden="true">✈</i></span>
         <span class="lpt-rows">${L.ticket.rows.map((r) => `<span class="lpt-row"><small>${esc(r.k)}</small><b>${esc(r.v)}</b></span>`).join("")}</span>
         <span class="lpt-cut" aria-hidden="true"></span>
         <span class="lpt-foot"><i class="lpt-bars" aria-hidden="true"></i><span class="lpt-go">${esc(L.ticket.go)}</span></span>
-      </a>
+      </a>`}
       <div class="lp-logos" aria-label="${esc(L.logosLabel)}">${L.logos.map(logoCard).join("")}</div>
     </div></section>
   <section class="sec"><div class="wrap"><p class="eyebrow mono" data-rv>${esc(L.benefitsEyebrow)}</p>${title2(L.benefitsTitle)}
@@ -1117,11 +1123,11 @@ ${footer}`;
     <div class="lp-svc">${svcs.map((s, i) => `<article data-rv style="--i:${i}"><h3>${PUB ? `<a href="/services/${s.slug}/">${esc(s.name)}</a>` : esc(s.name)}</h3><ul>${s.includes.slice(0, 4).map((x) => `<li>${esc(x.t)}</li>`).join("")}</ul></article>`).join("")}</div>
     ${nudge("services")}</div></section>
   <section class="sec sec-alt"><div class="wrap"><p class="eyebrow mono" data-rv>${esc(L.stepsEyebrow)}</p>${title2(L.stepsTitle)}
-    <div class="chapters">${L.steps.map((x, i) => `<article class="chap" style="--cc:${["#28C840", "#B098C8", "#119BFE", "#F65342"][i % 4]}"><span class="chap-k mono">${String(i + 1).padStart(2, "0")}</span><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p>${x.free ? `<a class="lp-free-chip" href="#freebie" data-lp-cta="step">${esc(L.stepsFree)}</a>` : ""}</article>`).join("")}</div>
+    <div class="chapters">${L.steps.map((x, i) => `<article class="chap" style="--cc:${["#28C840", "#B098C8", "#119BFE", "#F65342"][i % 4]}"><span class="chap-k mono">${String(i + 1).padStart(2, "0")}</span><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p>${x.free && !PUB ? `<a class="lp-free-chip" href="#freebie" data-lp-cta="step">${esc(L.stepsFree)}</a>` : ""}</article>`).join("")}</div>
     ${nudge("steps")}</div></section>
   ${proof}
   ${faq.length ? hubFaq(faq) : ""}
-  <section class="lp-final" id="freebie" aria-labelledby="lpf-h"><div class="wrap">
+  ${PUB ? "" : `<section class="lp-final" id="freebie" aria-labelledby="lpf-h"><div class="wrap">
     <div class="lpf-box" data-rv>
       <span class="lpf-sticker" aria-hidden="true">${esc(F.sticker)}</span>
       <div class="lp-teller" role="img" aria-label="${esc(F.teller)}">
@@ -1140,21 +1146,21 @@ ${footer}`;
         <p class="lpf-note">${esc(F.note)}</p>
       </div>
     </div>
-  </div></section>
+  </div></section>`}
   <section id="contact" class="sec lp-talk">
     <div class="wrap contact">
       <div class="c-txt">
-        <p class="eyebrow mono">${esc(L.talk.eyebrow)}</p>
-        <h2 class="ptitle">${pill(esc(L.talk.title[0]), "#119BFE", -2)} ${pill(esc(L.talk.title[1]), "#F65342", 1.5)}</h2>
-        <p class="sec-lead">${esc(L.talk.lead)}</p>
+        <p class="eyebrow mono">${esc(TK.eyebrow)}</p>
+        <h2 class="ptitle">${pill(esc(TK.title[0]), "#119BFE", -2)} ${pill(esc(TK.title[1]), "#F65342", 1.5)}</h2>
+        <p class="sec-lead">${esc(TK.lead)}</p>
       </div>
-      <details><summary class="btn">${esc(L.talk.open)}</summary>
+      ${PUB ? `<div class="lp-form-open">${form}</div>` : `<details><summary class="btn">${esc(L.talk.open)}</summary>
       ${form}
-      </details>
+      </details>`}
     </div>
   </section>
 </main>
-<div class="lp-sticky" aria-hidden="true"><span class="lp-orb" aria-hidden="true"></span><span class="lps-t"><b>${esc(F.title)}</b><small>${esc(L.ctaMeta)}</small></span>${toTool("sticky").replace("<a ", '<a tabindex="-1" ')}</div>
+${PUB ? "" : `<div class="lp-sticky" aria-hidden="true"><span class="lp-orb" aria-hidden="true"></span><span class="lps-t"><b>${esc(F.title)}</b><small>${esc(L.ctaMeta)}</small></span>${toTool("sticky").replace("<a ", '<a tabindex="-1" ')}</div>`}
 <footer class="ftr lp-ftr"><div class="cz-foot" data-czf></div></footer>
 <script>${L.assets?.js || ""}</script>
 </body></html>`;
