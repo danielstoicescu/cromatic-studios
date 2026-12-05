@@ -19,7 +19,9 @@ export const RO_SLUGS = {
   "/services/brand-identity/": "/ro/servicii/identitate-vizuala/",
   "/services/websites-apps/": "/ro/servicii/site-uri-si-aplicatii/",
   "/services/video-production/": "/ro/servicii/productie-video/",
-  "/services/social-media-content/": "/ro/servicii/continut-social-media/"
+  "/services/social-media-content/": "/ro/servicii/continut-social-media/",
+  "/services/rebranding/": "/ro/servicii/rebranding/", // r494
+  "/services/packaging-design/": "/ro/servicii/design-de-ambalaj/"
 };
 export const roPath = (p) => RO_SLUGS[p] || (p.startsWith("/work/") ? "/ro/proiecte/" + p.slice(6) : null);
 

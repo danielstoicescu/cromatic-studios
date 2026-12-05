@@ -15,8 +15,7 @@ export const INDUSTRIES = [
     intro: [
       "Coffee is where we grew up. <a href=\"/work/two-minutes/\">Two Minutes</a> has been our client and our neighbour for a decade, and in the Cromatic City we always stop there for four double espressos. Then the street filled up. Specialty shops like <a href=\"/work/steam/\">Steam</a>, Sip and OMA Coffee in Brașov. Equipment brands like <a href=\"/work/craft-coffee/\">Craft Coffee</a> and Artisan Coffee Gear. And <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, the biggest coffee lovers community in the country, whose brand universe we have upgraded every edition since 2021.",
       "Food and drink followed the coffee. A French-style bakery with a pastry that deserved its own name. A craft beer with two cans that spell one word. A charcuterie brand you spot from the end of the aisle. A fish farm that grew into a resort, with its own caviar. A B2B bakery that wanted to look like a partner. Each one got the same order of work. Strategy first, then a mark, a box, a shop and a feed that all sound alike.",
-      "The sector asks a lot of a brand. It has to work on a cup, a shelf, a van and a phone screen, often on the same day. It has to make a regular feel at home and give a stranger a reason to walk in. We design for both, from our studio at Strada Olari 9 in Bucharest, for coffee, food and drink brands across Romania.",
-      "Only here for the coffee? <a href=\"/coffee-branding/\">Specialty coffee branding</a> has a page of its own."
+      "The sector asks a lot of a brand. It has to work on a cup, a shelf, a van and a phone screen, often on the same day. It has to make a regular feel at home and give a stranger a reason to walk in. We design for both, from our studio at Strada Olari 9 in Bucharest, for coffee, food and drink brands across Romania."
     ],
     offer: [
       { t: "Coffee shop branding", p: "Logos, palettes, menus, cups and in-store posters for the places people queue at. Sip got two semicircles drawn from its arches, Kómpus a world map of sandwiches, and Steam a refreshed steaming cup with a line its team can say out loud." },
@@ -83,8 +82,7 @@ export const INDUSTRIES = [
     intro: [
       "Healthcare asks a brand for two things at once. It has to be precise enough for a doctor and warm enough for a patient who is worried. On Medical & Beauty Street we design for both. <a href=\"/work/elithia/\">Elithia</a>, a women's health clinic in Bucharest founded by internationally experienced gynaecologists, got a soft wordmark, ribbons that carry its specialties and a digital experience that puts the doctors first. <a href=\"/work/clinica-sante/\">Clinica Sante</a>, a national network of medical laboratories, got a TV spot and a line people repeat.",
       "The street runs well past Bucharest. <a href=\"/work/toskani-med/\">Toskani MED</a>, an aesthetic medicine company in Barcelona that works with doctors, started from the Core and left with two packaging concepts, both carrying one line, designed by the skin architects in Barcelona. <a href=\"/work/routine-paris/\">Routine Paris</a> took a perfume boutique from Bucharest to Paris. <a href=\"/work/the-aesthetic-court/\">The Aesthetic Court</a> staged a congress as a courtroom at the Palace of the Parliament, and we built its digital experience as the trial.",
-      "Pharma has its own rules. <a href=\"/work/help-4-brain/\">Help4Brain</a>, a nootropic produced by Zdrovit, needed to educate people in a market where most hear about a supplement from a doctor or a pharmacist. <a href=\"/work/altius/\">ALTIUS</a>, a leader in veterinary pharmaceutical distribution, needed to look like the leader it is. Both got strategy, a digital experience and video, made by the same studio in Bucharest. ALTIUS then kept us on as its long-term video partner, including Vets Congress.",
-      "Here for a beauty product? <a href=\"/beauty-medical-branding/\">Beauty products branding</a> has a page of its own, with skincare, aesthetic medicine and clinics side by side."
+      "Pharma has its own rules. <a href=\"/work/help-4-brain/\">Help4Brain</a>, a nootropic produced by Zdrovit, needed to educate people in a market where most hear about a supplement from a doctor or a pharmacist. <a href=\"/work/altius/\">ALTIUS</a>, a leader in veterinary pharmaceutical distribution, needed to look like the leader it is. Both got strategy, a digital experience and video, made by the same studio in Bucharest. ALTIUS then kept us on as its long-term video partner, including Vets Congress."
     ],
     offer: [
       { t: "Clinic branding and digital experiences", p: "Elithia got a wordmark, a flowing symbol, a palette of peach, teal and lilac, a business card for each doctor in a colour of their own, and elithia.ro, which introduces the doctors first and keeps an appointment one tap away." },
@@ -340,5 +338,94 @@ export const SERVICE_PAGES = [
       ["Do you make the content or only plan it?", "Both. We write the content strategy, then shoot the photo and video, design the posts, carousels and stories, and run the campaigns. For Printoteca we filmed two song reels in the atelier. For Steam we shot the shop across a full season."]
     ],
     industries: ["coffee-food-drink", "healthcare", "print-merch"]
+  }
+];
+
+// r494 (Daniel 5 Dec, SEO plan: "totul în afară de prețuri"): secondary service pages, closer looks inside a main
+// service. Same shape as SERVICE_PAGES plus `parent`; rendered by servicePage at /services/<slug>/ (RO slugs in
+// build/i18n.mjs), linked from the parent's "Closer up" row. Kept out of the home cards, the case pages' service links
+// and the landings, which list the five main services only.
+export const SERVICE_SUBPAGES = [
+  {
+    slug: "rebranding",
+    parent: "brand-identity",
+    name: "Rebranding",
+    chapter: "The Voice",
+    title: "Rebranding & brand refresh studio in Bucharest",
+    desc: "Rebrands, refreshes and repositioning for brands that outgrew their look. Bepco, ESD, Techventures Bank, Patiline and ALTIUS, by Cromatic Studios.",
+    eyebrow: "The Voice · Rebranding",
+    h1: "Keep what people love. Fix the rest.",
+    lead: "Rebranding at Cromatic Studios starts from what your customers already recognise. We keep it, sharpen it and rebuild the rest around a strategy you can say out loud.",
+    intro: [
+      "Most brands that call us are not starting from zero. They have customers, a logo people know and a few years of habits. A rebrand should not throw that away. So we begin by finding what still works, the mark, the colour, the line people repeat, and we protect it. Then we fix what holds the brand back.",
+      "Sometimes it is a <strong>facelift</strong>. <a href=\"/work/bepco/\">Bepco</a> kept its hexagon, refreshed and animated, in teals that tie energy to the forests around Brașov. <a href=\"/work/steam/\">Steam</a> kept the steaming cup its guests recognise. Sometimes it goes deeper. <a href=\"/work/esd/\">ESD</a>, the largest electronics service network in Romania, spent years speaking through Samsung, Huawei, Philips and Sony and needed a voice of its own. <a href=\"/work/altius/\">ALTIUS</a> was repositioned first, then refreshed.",
+      "A rebrand only counts when it reaches the street. <a href=\"/work/patiline/\">Patiline</a>, a B2B bakery, now shows up as a partner, from the vans at the back door to the stand at the trade fair. <a href=\"/work/techventures-bank/\">Techventures Bank</a> got a refresh in its visual universe and in the way it talks. What do your customers already love about you?"
+    ],
+    includes: [
+      { t: "Brand audit", p: "We look at what you have before we change anything. The logo, the colours, the packaging, the digital experience, and what customers say when you are not in the room." },
+      { t: "Repositioning", p: "When the market has moved, the strategy moves first. ALTIUS, a leader in veterinary pharma distribution, needed a clear repositioning to consolidate its market status. The identity came after." },
+      { t: "Logo refresh", p: "We redraw the mark you have instead of replacing it. Bepco's hexagon was refreshed and animated. ALTIUS got a logo refresh, a colour system of teal and orange, and icons for every product area." },
+      { t: "A new identity", p: "When the old look cannot carry the brand forward, we design a new one. ESD's logo turns its E into a number 1, and its tilted stripes carry speed for a reason." },
+      { t: "Brand architecture", p: "A rebrand is a good moment to sort the family. Patiline got one brand for each channel, Urban Bun, Sandwich+ and Primo." },
+      { t: "Tone of voice", p: "A refresh is also in the words. Techventures Bank got “Part of your venture”. Patiline got a manifesto, “Tomorrow's craft. Today's partnership.”" },
+      { t: "Roll-out", p: "We take the new identity onto everything that carries it. Vans, shipping boxes, catalogues, stationery, signage, merch and the digital experience, in the order your business needs them." },
+      { t: "Brand book", p: "The new rules, written down, so the rebrand holds long after launch. Brandbooks for ESD and Techventures Bank." }
+    ],
+    process: [
+      { t: "Audit", p: "We list what people recognise and what gets in the way. Customer interviews, a look at the competition and every place the brand already lives." },
+      { t: "Strategy first", p: "We decide what the brand stands for now, at the table with your team. If the position has moved, we write a new Core before we touch the logo." },
+      { t: "Keep, change, drop", p: "We sort every asset into three piles. Then we design, testing the new identity next to the old one, so the change feels right to the people who already know you." },
+      { t: "Roll-out", p: "We plan the switch with you, from the first van or box to the last business card, and write the brand book that keeps it consistent." }
+    ],
+    cases: ["bepco", "esd", "techventures-bank", "patiline", "altius", "steam"],
+    faq: [
+      ["What is the difference between a rebrand and a refresh?", "A refresh keeps the core of the identity and sharpens it, with a new drawing of the mark, a cleaner palette or better type. A rebrand can change the strategy, the name or the whole look. Bepco got a facelift for its hexagon mark. ESD got a new positioning, a new logo and a brandbook."],
+      ["Will we lose the customers who know our current logo?", "Not if the rebrand keeps what they recognise. Steam kept the steaming cup its guests know and gained logo lockups, one typeface and a palette pulled from the shop. Bepco's hexagon stayed and learned to move."],
+      ["Do you rebrand B2B and established companies?", "Yes, most of our rebrands are. Patiline, a B2B bakery for HoReCa. ESD, the largest electronics service network in Romania. ALTIUS in veterinary pharma distribution, Bepco in cogeneration and Techventures Bank, the first entrepreneurial bank in Romania."],
+      ["Do we need a new strategy for a rebrand?", "Usually yes, even a short one. A new look without a reason is a guess. ALTIUS was repositioned before its identity was refreshed, and ESD's rebrand started from a positioning strategy."],
+      ["What happens after the new identity is ready?", "We roll it out with you. Patiline's rebrand went onto the fleet, the shipping boxes, a catalogue, the digital experience and an expo stand. After the Bepco rebrand we stayed on to make video content for the company."]
+    ],
+    industries: ["finance-fintech", "coffee-food-drink", "healthcare"]
+  },
+
+  {
+    slug: "packaging-design",
+    parent: "brand-identity",
+    name: "Packaging design",
+    chapter: "The Voice",
+    title: "Packaging design studio in Bucharest",
+    desc: "Boxes, cans, labels and packaging systems, drawn from the brand. Two Minutes, Berero, Toskani MED, Tracy J and Darya Hope, by Cromatic Studios.",
+    eyebrow: "The Voice · Packaging design",
+    h1: "From idea to shelf.",
+    lead: "Cromatic Studios designs packaging in Bucharest for coffee, food, drink and skincare. Boxes, cans, labels and whole systems, drawn from the brand and made to be picked up.",
+    intro: [
+      "Packaging is where people pick a brand up. It gets a second on the shelf and a minute in the hand. We design it together with the identity, so the box already sounds like the brand before anyone opens it.",
+      "Coffee taught us most of it. <a href=\"/work/two-minutes/\">Two Minutes</a> coffee boxes are made to be picked up like favourite books. <a href=\"/work/artisan-coffee-gear/\">Artisan Coffee Gear</a>'s pack takes the olive, a botanical drawing and the wide type. <a href=\"/work/craft-coffee/\">Craft Coffee</a>'s badge reads as a seal on every box. <a href=\"/work/casa-berero/\">Berero</a>'s two cans, COMM and UNITY, spell one word side by side.",
+      "Skincare asks for a different kind of care. <a href=\"/work/tracy-j/\">Tracy J</a> got seven product categories, from the box to the jars and bottles. <a href=\"/work/darya-hope/\">Darya Hope</a> got one system that runs from Rescue Drops to the shampoos and conditioners. <a href=\"/work/toskani-med/\">Toskani MED</a>'s TKN HA 3 box carries the line from the workshop. Which of your products deserves a box people keep?"
+    ],
+    includes: [
+      { t: "Packaging strategy", p: "We start with who buys, where and why. The Core of the brand decides what the pack says first, and what it can leave out." },
+      { t: "Systems for a whole range", p: "One system, so every product belongs to the family. Seven categories for Tracy J. Five colours for Darya Hope's Rescue Drops, and the same system on its shampoos and conditioners." },
+      { t: "Boxes and gift boxes", p: "Boxes made to be kept. Two Minutes coffee boxes, the Buchet de anemone box Pain Plaisir sells at Christmas, and the TKN HA 3 boxes for Toskani MED." },
+      { t: "Cans, bottles and labels", p: "Labels that work in a fridge, on a bar and in a photo. COMM and UNITY can labels for Berero, Antila's charcuterie labels, a cold brew label for Artisan Coffee Gear." },
+      { t: "Tins, trays and stickers", p: "The small formats that make a product feel considered. ARCA Resort's caviar tins and smoked-fish trays, and the flavour stickers for Pain Plaisir's Anemone." },
+      { t: "Dielines and print files", p: "We prepare the dielines and print-ready files for every size in the range. Darya Hope's packaging system came with its dielines." },
+      { t: "Packshots and photography", p: "We shoot the pack once it exists, for the shop, the deck and the feed. Berero's cans in their own colours, the Anemone up close for Pain Plaisir." }
+    ],
+    process: [
+      { t: "The Core first", p: "We agree on what the brand stands for and who picks it up. On a shelf full of competitors, that decides what the front of the pack says." },
+      { t: "Concepts", p: "We explore more than one direction on real shapes. Toskani MED saw two visual concepts, Layers of beauty and Body Lines, before one went on the box." },
+      { t: "The system", p: "The chosen direction becomes a system for the whole range, with colours, type, a grid and the rules for the next product you launch." },
+      { t: "Print and launch", p: "Dielines, print files and mockups, then photography for the shop and the feed. The pack goes out dressed like the rest of the brand." }
+    ],
+    cases: ["two-minutes", "casa-berero", "toskani-med", "tracy-j", "darya-hope", "artisan-coffee-gear", "craft-coffee", "pain-plaisir", "arca-resort", "antila"],
+    faq: [
+      ["Do you design packaging without a full rebrand?", "Yes. Pain Plaisir wanted one pastry, the Anemone, to stand out as a product of its own, on the shelf, in a gift box and on Instagram. It got a combination mark, a pattern, a box and flavour stickers."],
+      ["Do you design packaging for skincare and cosmetics?", "Yes. Tracy J got an identity and seven product categories, from the box to the jars and bottles. Darya Hope got a packaging system from Rescue Drops to its hair care. Toskani MED, an aesthetic medicine company in Barcelona, got the TKN HA 3 boxes."],
+      ["Can you design packaging for a whole range?", "That is how we prefer it. One system with room for the next product. Tracy J's seven categories and Darya Hope's five colours each sit in one family you recognise from across the shop."],
+      ["Do you design coffee packaging?", "Often. Two Minutes coffee boxes, Artisan Coffee Gear's pack for 100% arabica brought directly from Colombia, its cold brew label, and Craft Coffee's boxes with the badge. Coffee is the street we grew up on."],
+      ["Do you prepare the files for print?", "Yes. We deliver dielines, print-ready files and the rules for the range, and we shoot the finished pack for the shop and social media."]
+    ],
+    industries: ["coffee-food-drink", "healthcare"]
   }
 ];

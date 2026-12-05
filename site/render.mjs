@@ -7,7 +7,7 @@ import { SAME_AS, clip } from "../build/seo-pages.mjs";
 import { existsSync } from "node:fs";
 import { HK_GL_PRE, glLayout } from "./hero-gl-layout.mjs";
 const HUBS = await import("./hubs.mjs").catch(() => ({}));
-const INDUSTRIES = HUBS.INDUSTRIES || [], SERVICE_PAGES = HUBS.SERVICE_PAGES || [];
+const INDUSTRIES = HUBS.INDUSTRIES || [], SERVICE_PAGES = HUBS.SERVICE_PAGES || [], SERVICE_SUB = HUBS.SERVICE_SUBPAGES || []; // r494: secondary service pages
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const strip = (h) => String(h).replace(/<[^>]+>/g, "");
@@ -906,11 +906,14 @@ ${footer}`;
   }
 
   function servicePage(slug, covers = {}) {
-    const d = SERVICE_PAGES.find((x) => x.slug === slug);
+    const d = SERVICE_PAGES.find((x) => x.slug === slug) || SERVICE_SUB.find((x) => x.slug === slug);
+    // r494 (Daniel 5 Dec: "paginile astea oricum vor fi doar pentru seo si indexare, nu le legam nicaieri din site"):
+    // a secondary page links out to its parent and the other services; nothing on the site links in (sitemap, hreflang, llms.txt only)
+    const par = d.parent ? SERVICE_PAGES.find((x) => x.slug === d.parent) : null;
     const col = ({ "The Dream": "#28C840", "The Voice": "#B098C8", "The World": "#119BFE", "The Crowd": "#F65342" })[d.chapter] || "#FED012";
     const path = `/services/${slug}/`, title = `${d.title} · Cromatic Studios`;
     const inds = (d.industries || []).map((k) => INDUSTRIES.find((x) => x.slug === k)).filter(Boolean);
-    const ld = hubLd(path, title, d.desc, [["Services", "/site/#services"], [d.name, path]], [
+    const ld = hubLd(path, title, d.desc, [["Services", "/site/#services"], ...(par ? [[par.name, `/services/${par.slug}/`]] : []), [d.name, path]], [
       { "@type": "Service", "@id": `${SITE}${path}#service`, name: d.name, serviceType: d.name, description: d.desc, provider: { "@id": `${SITE}/#studio` }, areaServed: [{ "@type": "Country", name: "Romania" }, { "@type": "Place", name: "European Union" }],
         hasOfferCatalog: { "@type": "OfferCatalog", name: d.name, itemListElement: d.includes.map((x) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: x.t, description: strip(x.p) } })) } },
       listLd(path, d.cases, `${d.name}: case studies`), faqLd(path, d.faq)]);
@@ -927,7 +930,7 @@ ${header(false)}
     <h2 class="ptitle">${pill("The work", col, -1.5)}</h2>${hubCases(d.cases, covers, col)}</div></section>
   ${inds.length ? `<section class="sec sec-alt"><div class="wrap"><p class="eyebrow mono">Industries we know from the inside</p><div class="hub-links">${inds.map((x) => `<a href="/industries/${x.slug}/"><b>${esc(x.streetName)}</b><span>${esc(x.lead)}</span><i>→</i></a>`).join("")}</div></div></section>` : ""}
   ${hubFaq(d.faq)}
-  <section class="sec"><div class="wrap"><p class="eyebrow mono">Other services</p><div class="more">${SERVICE_PAGES.filter((x) => x.slug !== slug).map((o) => `<a href="/services/${o.slug}/" style="--bc:#FED012;--bt:#111">${esc(o.name)} <i>→</i></a>`).join("")}</div></div></section>
+  <section class="sec"><div class="wrap"><p class="eyebrow mono">Other services</p><div class="more">${[...(par ? [par] : []), ...SERVICE_PAGES.filter((x) => x.slug !== slug && x !== par), ...SERVICE_SUB.filter((x) => x.slug !== slug && x.parent === d.parent && par)].map((o) => `<a href="/services/${o.slug}/" style="--bc:#FED012;--bt:#111">${esc(o.name)} <i>→</i></a>`).join("")}</div></div></section>
   ${hubEnd}
 </main>
 ${footer}`;
@@ -1165,5 +1168,5 @@ ${PUB ? "" : `<div class="lp-sticky" aria-hidden="true"><span class="lp-orb" ari
 <script>${L.assets?.js || ""}</script>
 </body></html>`;
   }
-  return { footerBlock: footer.replace(/<\/body><\/html>\s*$/, ""), workStreets, home, casePage, canvasPage, industryPage, workPage, servicePage, teamPage, privacyPage, landingPage, industrySlugs: INDUSTRIES.map((x) => x.slug), serviceSlugs: SERVICE_PAGES.map((x) => x.slug), slugs: Object.keys(CASES), canvasSlugs: Object.keys(CANVASES).filter((k) => canvases[k]) };
+  return { footerBlock: footer.replace(/<\/body><\/html>\s*$/, ""), workStreets, home, casePage, canvasPage, industryPage, workPage, servicePage, teamPage, privacyPage, landingPage, industrySlugs: INDUSTRIES.map((x) => x.slug), serviceSlugs: [...SERVICE_PAGES, ...SERVICE_SUB].map((x) => x.slug), slugs: Object.keys(CASES), canvasSlugs: Object.keys(CANVASES).filter((k) => canvases[k]) };
 }
