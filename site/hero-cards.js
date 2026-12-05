@@ -60,6 +60,89 @@
     }
     return [dx, dy];
   }
+  // Round 6 fixes (Tudor's B1): the composition is solved once on a 1440 x 900 frame and scaled to the screen, but the
+  // stage scales its places with its height and the cards with its width, so on a short laptop window (1440 x 780,
+  // 1280 x 720) a far card's middle slid under a nearer one and a click on it opened its neighbour. Here the rest is
+  // solved again on the screen as it is, for the DOM fold, the still fold and the drawn fold alike (hero-gl.js asks for
+  // it): each card clear of the words (clear()), then no card's middle under a nearer card (M px round the nearer
+  // card's box, room for the drift and the hand's parallax), every middle on the screen, and no card within EG px of the
+  // eye's box. A broken pair is mended by the shortest move of either card that keeps it clear of the words and leaves
+  // less broken than before (the nearer card moves at a cost, the eye never); a pair nothing can mend is left, never
+  // chased. Where nothing is broken nothing moves, so the approved composition at 1440 x 900 stays as it was.
+  // L: the cards as seen at rest, [{ x, y, hw, hh, a: turn in degrees, r: stacking rank (higher paints over), e: the
+  // eye }]; sw, sh: the stage. Returns each card's nudge [dx, dy] in screen pixels. A nearer card and the eye are
+  // judged by the box round them as turned (gw, gh), the words by the card's own box (as clear() always has).
+  function rest(L, B, sw, sh) {
+    var M = 16, EG = 14, n = L.length, P = [], i;
+    for (i = 0; i < n; i++) {
+      var o0 = L[i], q0 = clear(o0.x, o0.y, o0.hw, o0.hh, B, 22), ca = Math.abs(Math.cos((o0.a || 0) * R2D)), sa = Math.abs(Math.sin((o0.a || 0) * R2D));
+      o0.gw = o0.hw * ca + o0.hh * sa; o0.gh = o0.hw * sa + o0.hh * ca;
+      P.push([o0.x + q0[0], o0.y + q0[1]]);
+    }
+    // (a phone keeps its six as they are: their own places, B6, only clear of the words)
+    if (phoneQ.matches) return P.map(function (p, k) { return [p[0] - L[k].x, p[1] - L[k].y]; });
+    var eye = -1; for (i = 0; i < n; i++) if (L[i].e) eye = i;
+    // the part of the stage on the screen at the top of the page (the stage starts under the header): a card's middle
+    // stays on it, or no click reaches it (Tudor's sweep at 1024 x 600)
+    var vis = Math.min(sh, W.innerHeight - Math.max(0, sec.getBoundingClientRect().top + W.scrollY));
+    var off = function (pa) { return pa[0] < 24 || pa[0] > sw - 24 || pa[1] < 24 || pa[1] > vis - 24; }; // (24: room for the drift)
+    // a's middle under b (b paints over a)
+    var cov = function (a, b, pa, pb) { return L[b].r > L[a].r && Math.abs(pa[0] - pb[0]) < L[b].gw + M && Math.abs(pa[1] - pb[1]) < L[b].gh + M; };
+    var eyeNear = function (a, pa) { if (eye < 0 || a === eye) return false; var e = L[eye], pe = P[eye]; return Math.max(Math.abs(pa[0] - pe[0]) - L[a].gw - e.gw, Math.abs(pa[1] - pe[1]) - L[a].gh - e.gh) < EG; };
+    var bad = function (a, pa) {
+      var o = L[a], q = clear(pa[0], pa[1], o.hw, o.hh, B, 20), out = pa[0] < o.hw * 0.2 - 0.5 || pa[0] > sw - o.hw * 0.2 + 0.5 || pa[1] < o.hh * 0.6 - 0.5 || pa[1] > vis - Math.max(24, o.hh * 0.6) + 0.5;
+      return Math.abs(q[0]) + Math.abs(q[1]) > 0.5 || out ? 1000 : 0; // (never onto the words, never out to the frame's edge)
+    };
+    // everything broken at once (keys), a middle that takes no click weighing ten times the eye's gap. A move is taken
+    // if the weight goes down, or stays and breaks nothing that was mended before (one pair traded for another, never
+    // back), so nothing is flung about chasing one pair
+    var broken = function () {
+      var v = { w: 0, k: [] };
+      for (var k = 0; k < n; k++) {
+        if (off(P[k])) { v.w += 10; v.k.push(k + ",2"); }
+        if (eyeNear(k, P[k])) { v.w += 1; v.k.push(k + ",1"); }
+        for (var q = 0; q < n; q++) if (q !== k && cov(k, q, P[k], P[q])) { v.w += 10; v.k.push(k + "," + q + ",0"); }
+      }
+      return v;
+    };
+    var skip = {}, done = {}, T = broken();
+    for (var it = 0; it < 40 && T.w > 0; it++) {
+      // the first pair still to mend: a middle off the screen, then a middle under a nearer card, then the eye's gap
+      var fix = null;
+      ["2", "0", "1"].forEach(function (ty) { if (!fix) T.k.forEach(function (key) { if (!fix && !skip[key] && key.slice(-1) === ty) fix = key; }); });
+      if (!fix) break;
+      var f = fix.split(",").map(Number), a = f[0], ty = f[f.length - 1], b = ty === 0 ? f[1] : ty === 1 ? eye : a, C = [], pa = P[a], pb = P[b], A = L[a], Bb = L[b];
+      if (ty === 2) {
+        // back onto the screen, the shorter way, or all the way in
+        // (and on up or down, step by step, to the first place clear of the words)
+        var cx = Math.min(Math.max(pa[0], A.hw * 0.2), sw - A.hw * 0.2), cy = Math.min(Math.max(pa[1], A.hh * 0.6), vis - Math.max(24, A.hh * 0.6));
+        C.push([a, [cx, pa[1]]], [a, [pa[0], cy]], [a, [cx, cy]]);
+        for (var st = 1; st <= 40; st++) [0, -1, 1, -2, 2].forEach(function (sx) { C.push([a, [cx + sx * A.gw, cy + (cy < pa[1] ? -1 : 1) * st * 10]]); });
+      } else if (ty === 1) {
+        // out of the eye's gap, the four ways
+        var gx = A.gw + Bb.gw + EG + 1, gy = A.gh + Bb.gh + EG + 1;
+        C.push([a, [pb[0] - gx, pa[1]]], [a, [pb[0] + gx, pa[1]]], [a, [pa[0], pb[1] - gy]], [a, [pa[0], pb[1] + gy]]);
+      } else {
+        // a's middle out from under b: a moves (four ways, four corners), or b moves the other way
+        var mx = Bb.gw + M + 1, my = Bb.gh + M + 1;
+        C.push([a, [pb[0] - mx, pa[1]]], [a, [pb[0] + mx, pa[1]]], [a, [pa[0], pb[1] - my]], [a, [pa[0], pb[1] + my]]);
+        C.push([a, [pb[0] - mx, pb[1] - my]], [a, [pb[0] + mx, pb[1] - my]], [a, [pb[0] - mx, pb[1] + my]], [a, [pb[0] + mx, pb[1] + my]]);
+        if (b !== eye) C.push([b, [pa[0] + mx, pb[1]]], [b, [pa[0] - mx, pb[1]]], [b, [pb[0], pa[1] + my]], [b, [pb[0], pa[1] - my]]);
+      }
+      var best = null, bv = 1e9, bT = null;
+      C.forEach(function (c) {
+        var k = c[0], p = c[1], o = P[k], bd = bad(k, p);
+        if (bd >= 1000) return;
+        P[k] = p; var t2 = broken(); P[k] = o;
+        if (t2.w > T.w || t2.k.indexOf(fix) >= 0 || (t2.w === T.w && t2.k.some(function (key) { return done[key]; }))) return;
+        var v = Math.hypot(p[0] - o[0], p[1] - o[1]) * (k !== a ? 1.5 : 1) + bd + t2.w * 30;
+        if (v < bv) { bv = v; best = c; bT = t2; }
+      });
+      if (!best) { skip[fix] = 1; continue; }
+      P[best[0]] = best[1]; T = bT; done[fix] = 1;
+    }
+    return P.map(function (p, k) { return [p[0] - L[k].x, p[1] - L[k].y]; });
+  }
   // how much of a card lies under the words (they move up by sh, the scroll inside the section): the card as it is seen,
   // centre x, y, half sizes hw, hh, turned rz degrees on the screen, sampled on a grid of 8 x 6 points; in flight (fl,
   // 0 at rest and once landed, 1 on the way) its 3D turns and its speed reach up to 10 px further. Only the part on the screen counts (a card flying in from outside is judged
@@ -94,10 +177,14 @@
   // do not cover it: clear of them by 10 px, but never so far that the pointer (px, py; null for the keyboard) would
   // leave it (it rises off the words as it grows, under the hand; it never dodges); sh is the scroll inside the section
   // (the yellow key word counts here too: cards may rest behind it, but one being read should come out from under it)
-  function heldSpot(x, y, hw, hh, px, py, sh) {
+  // (round 6 fixes: rw, rh, the card's half sizes as it rests. The pointer stays inside the card as it is now too, not
+  // only once it has grown, or a small card under the yellow word slid out from under the hand on its way up and the
+  // click fell on the paper: Tudor's sweep, RO 1024 x 768)
+  function heldSpot(x, y, hw, hh, px, py, sh, rw, rh) {
     var kr = sec.querySelector(".hk-k").getBoundingClientRect(), sr = sec.getBoundingClientRect(), K0 = { l: kr.left - sr.left, r: kr.right - sr.left, t: kr.top - sr.top + 0.12 * kr.height, b: kr.bottom - sr.top - 0.1 * kr.height };
     var B = WB.concat([K0]).map(function (b) { return { l: b.l, r: b.r, t: b.t - sh, b: b.b - sh }; }), q = clear(x, y, hw, hh, B, 10), f = 1;
-    if (px != null) for (; f > 0; f -= 0.05) if (Math.abs(px - x - q[0] * f) < hw - 6 && Math.abs(py - y - q[1] * f) < hh - 6) break;
+    var lw = Math.min(hw, rw || hw) - 6, lh = Math.min(hh, rh || hh) - 6;
+    if (px != null) for (; f > 0; f -= 0.05) if (Math.abs(px - x - q[0] * f) < lw && Math.abs(py - y - q[1] * f) < lh) break;
     f = Math.max(0, f);
     return [q[0] * f, q[1] * f];
   }
@@ -116,48 +203,92 @@
   // are seen through the yellow word. Over the paper the word stays exactly #FED012 and solid. Where a card lies under a
   // letter, the letter shows that card as light in the yellow: its picture in greys, screened onto the yellow
   // (Y + (1 - Y) x grey), so the yellow only ever gets lighter where the card is bright: never darker, never amber or olive.
-  // How: one layer over the title (.hk-thru: mix-blend-mode screen, black wherever nothing shows through) holds copies of
-  // the cards that reach the word (their pictures in greys, on a grey that lifts the yellow a little across the card) under
-  // a copy of the title that is black everywhere but the yellow word, white there (multiply), so the copies show only
-  // inside the yellow letters, never on the ink plate. Each copy follows its card (a MutationObserver on the card's style,
-  // which both engines write). The layer scrolls with the words, so the letters always match, and it shows only at rest at
-  // the top: it fades as the gather begins (the cards stay while the words go). Desktop only; ?type=solid keeps the solid
-  // word for comparison (?type=over, Luca's overprint, too); not with more contrast or forced colours.
+  // How: a layer over the key word only (.hk-thru: its box, a little round the letters and never over another line of
+  // the title, the offer or its links, in columns where such a line cuts in; mix-blend-mode screen, black wherever
+  // nothing shows through) holds copies of the cards that reach the word (their pictures in greys, on a grey that lifts
+  // the yellow a little across the card) inside a stage of the fold's own size moved to match, under a mask of the
+  // word's letters, white on black (multiply), so the copies show only inside the yellow letters, never on the ink plate. The mask's letters are drawn by the stylesheet
+  // from an attribute (::before, content: attr(data-k)): the layer holds no text, no second h1, no offer and no links, so
+  // what reads the page (screen readers, axe, Lighthouse) finds the title once and the offer on the paper (round 6 fixes,
+  // Tudor's B2: the old layer covered the whole fold and copied the title). Each copy follows its card (a
+  // MutationObserver on the card's style, which both engines write). The layer scrolls with the words, so the letters
+  // always match, and it shows only at rest at the top: it fades as the gather begins (the cards stay while the words go).
+  // Desktop only; ?type=solid keeps the solid word for comparison (?type=over, Luca's overprint, too); not with more
+  // contrast or forced colours.
   function thru() {
     if (/[?&]type=(solid|over)\b/.test(location.search) || !W.MutationObserver) return;
-    var lay = null, mo = null, pairs = [], ready = false, on = false, rq = 0;
+    var lays = [], mo = null, pairs = [], ready = false, on = false, rq = 0;
     var wide = matchMedia("(min-width: 701px)"), hc = matchMedia("(prefers-contrast: more), (forced-colors: active)");
     function see() {
-      var v = !!lay && ready && sec.getBoundingClientRect().top > -2;
+      var v = lays.length > 0 && ready && sec.getBoundingClientRect().top > -2;
       if (v !== on) { on = v; sec.classList.toggle("hk-see", v); }
     }
     function build() {
       if (mo) { mo.disconnect(); mo = null; }
-      if (lay) { lay.parentNode.removeChild(lay); lay = null; }
+      lays.forEach(function (l) { l.parentNode.removeChild(l); }); lays = [];
       pairs = []; see();
       if (!wide.matches || hc.matches || document.documentElement.classList.contains("m-sky")) return;
       var kEl = sec.querySelector(".hk-k"), kr = kEl && kEl.getBoundingClientRect(), m = 50;
       if (!kr || !kr.width) return;
-      var cv = document.createElement("div"), tv = document.createElement("div"), ty = sec.querySelector(".hk-type").cloneNode(true);
-      cv.className = "hk-thru-c"; tv.className = "hk-thru-t";
-      [].forEach.call(ty.querySelectorAll("[id]"), function (e) { e.removeAttribute("id"); });
-      tv.appendChild(ty);
-      [].forEach.call(sec.querySelectorAll(".hk-c:not(.hk-w)"), function (el) {
-        var r = el.getBoundingClientRect(), im = el.querySelector("img");
-        if (!im || !r.width || r.right < kr.left - m || r.left > kr.right + m || r.bottom < kr.top - m || r.top > kr.bottom + m) return;
-        var c = document.createElement("span"), ci = document.createElement("img");
-        c.className = "hk-tc" + (el.classList.contains("hk-fw") ? " hk-fw" : "");
-        c.style.cssText = el.style.cssText;
-        ci.alt = ""; ci.decoding = "async"; ci.src = im.currentSrc || im.src;
-        c.appendChild(ci); cv.appendChild(c); pairs.push([el, c]);
+      // the layer's box: the word's line, reaching a little past it for the letters' overhang and their hairline weight,
+      // cut back where another line of the title, the offer or a link starts. Where such a line takes only part of the
+      // width ("de brand" under "experiențele"), the box is cut in columns, each as tall as it may be (so the comma under
+      // the ț keeps its see-through and nothing reaches over "de brand")
+      var sr = sec.getBoundingClientRect(), ks = getComputedStyle(kEl), fs = parseFloat(ks.fontSize) || 100;
+      var L0 = kr.left - sr.left - 0.06 * fs, R0 = kr.right - sr.left + 0.06 * fs, T0 = kr.top - sr.top - 0.15 * fs, B0 = kr.bottom - sr.top + 0.3 * fs;
+      var kt = kr.top - sr.top, kb = kr.bottom - sr.top, xs = [L0, R0], cols = [];
+      var cut = words().filter(function (b) { return b.r > L0 && b.l < R0 && (b.t >= kb - 0.2 * fs ? b.t < B0 : b.b <= kt + 0.2 * fs ? b.b > T0 : false); });
+      cut.forEach(function (b) { if (b.l > L0 && b.l < R0) xs.push(b.l - 1); if (b.r > L0 && b.r < R0) xs.push(b.r + 1); });
+      xs.sort(function (p, q) { return p - q; });
+      for (var i = 0; i + 1 < xs.length; i++) {
+        var l = xs[i], r = xs[i + 1], t = T0, bo = B0;
+        if (r - l < 1) continue;
+        cut.forEach(function (b) { if (b.r <= l || b.l >= r) return; if (b.t >= kb - 0.2 * fs) bo = Math.min(bo, b.t - 1); else if (b.b <= kt + 0.2 * fs) t = Math.max(t, b.b + 1); });
+        var lc = cols[cols.length - 1];
+        if (lc && Math.abs(lc[1] - l) < 0.01 && lc[2] === t && lc[3] === bo) lc[1] = r; else if (bo > t) cols.push([l, r, t, bo]);
+      }
+      // two columns at most (the offer and its two links under the English word would make six): the neighbours whose
+      // joining gives up the least room join first
+      while (cols.length > 2) {
+        var bi = 0, bl = 1e12;
+        for (var c = 0; c + 1 < cols.length; c++) {
+          var A = cols[c], Bc = cols[c + 1], t2 = Math.max(A[2], Bc[2]), b2 = Math.min(A[3], Bc[3]);
+          var loss = (A[3] - A[2] - (b2 - t2)) * (A[1] - A[0]) + (Bc[3] - Bc[2] - (b2 - t2)) * (Bc[1] - Bc[0]);
+          if (loss < bl) { bl = loss; bi = c; }
+        }
+        var P1 = cols[bi], P2 = cols[bi + 1];
+        cols.splice(bi, 2, [P1[0], P2[1], Math.max(P1[2], P2[2]), Math.min(P1[3], P2[3])]);
+      }
+      var cards = [].filter.call(sec.querySelectorAll(".hk-c:not(.hk-w)"), function (el) {
+        var r = el.getBoundingClientRect();
+        return el.querySelector("img") && r.width && !(r.right < kr.left - m || r.left > kr.right + m || r.bottom < kr.top - m || r.top > kr.bottom + m);
       });
-      if (!pairs.length) return;
-      lay = document.createElement("div"); lay.className = "hk-thru"; lay.setAttribute("aria-hidden", "true"); lay.inert = true;
-      lay.appendChild(cv); lay.appendChild(tv); sec.appendChild(lay);
+      if (!cards.length) return;
+      cols.forEach(function (cl) {
+        var x0 = cl[0], y0 = cl[2], lay = document.createElement("div"), cv = document.createElement("div"), tv = document.createElement("div"), kv = document.createElement("div");
+        lay.className = "hk-thru"; lay.setAttribute("aria-hidden", "true"); lay.inert = true;
+        lay.style.cssText = "left:" + x0.toFixed(2) + "px;top:" + y0.toFixed(2) + "px;width:" + (cl[1] - x0).toFixed(2) + "px;height:" + (cl[3] - y0).toFixed(2) + "px";
+        cv.className = "hk-thru-c"; tv.className = "hk-thru-t"; kv.className = "hk-thru-k";
+        cv.style.cssText = "left:" + (-x0).toFixed(2) + "px;top:" + (-y0).toFixed(2) + "px;width:" + back.clientWidth + "px;height:" + back.clientHeight + "px";
+        kv.setAttribute("data-k", kEl.textContent);
+        kv.style.cssText = "left:" + (kr.left - sr.left - x0).toFixed(2) + "px;top:" + (kt - y0).toFixed(2) + "px;font-size:" + ks.fontSize + ";line-height:" + ks.lineHeight + ";letter-spacing:" + ks.letterSpacing + ";font-weight:" + ks.fontWeight + ";font-family:" + ks.fontFamily + ";font-feature-settings:" + ks.fontFeatureSettings + ";font-kerning:" + ks.fontKerning;
+        tv.appendChild(kv);
+        cards.forEach(function (el) {
+          var rr = el.getBoundingClientRect();
+          if (rr.right - sr.left < cl[0] - m || rr.left - sr.left > cl[1] + m || rr.bottom - sr.top < cl[2] - m || rr.top - sr.top > cl[3] + m) return; // (only the cards that reach this column)
+          var im = el.querySelector("img"), c = document.createElement("span"), ci = document.createElement("img");
+          c.className = "hk-tc" + (el.classList.contains("hk-fw") ? " hk-fw" : "");
+          c.style.cssText = el.style.cssText;
+          ci.alt = ""; ci.decoding = "async"; ci.src = im.currentSrc || im.src;
+          c.appendChild(ci); cv.appendChild(c); pairs.push([el, c]);
+        });
+        if (!cv.firstChild) return;
+        lay.appendChild(cv); lay.appendChild(tv); sec.appendChild(lay); lays.push(lay);
+      });
       mo = new MutationObserver(function (list) {
         for (var i = 0; i < list.length; i++) for (var j = 0; j < pairs.length; j++) if (pairs[j][0] === list[i].target) pairs[j][1].style.cssText = pairs[j][0].style.cssText;
       });
-      pairs.forEach(function (p) { mo.observe(p[0], { attributes: true, attributeFilter: ["style"] }); });
+      cards.forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ["style"] }); });
       see();
     }
     var again = function () { cancelAnimationFrame(rq); rq = requestAnimationFrame(build); };
@@ -178,19 +309,20 @@
       vw = document.documentElement.clientWidth; vh = back.clientHeight; WB = words();
       var bcs = getComputedStyle(back), po = bcs.perspectiveOrigin.split(" "), P0 = parseFloat(bcs.perspective) || 1200, ph = phoneQ.matches;
       var px = parseFloat(po[0]), py = parseFloat(po[1]); if (!(px >= 0)) px = vw / 2; if (!(py >= 0)) py = vh * 0.46;
-      [].forEach.call(sec.querySelectorAll(".hk-c"), function (el) {
+      var E = [], L = [];
+      [].forEach.call(sec.querySelectorAll(".hk-c"), function (el, i) {
         if (!el.offsetWidth) return;
         var z0 = parseFloat(getComputedStyle(el).getPropertyValue(ph ? "--mz" : "--pz")) || 0, d = P0 / Math.max(80, P0 - z0);
         var hx = el.offsetLeft + el.offsetWidth / 2, hy = el.offsetTop + el.offsetHeight / 2;
-        var q = clear(px + (hx - px) * d, py + (hy - py) * d, el.offsetWidth * d / 2, el.offsetHeight * d / 2, WB, 22);
-        el.style.setProperty("--nx", (q[0] / d).toFixed(1) + "px"); el.style.setProperty("--ny", (q[1] / d).toFixed(1) + "px");
+        E.push([el, d]); L.push({ x: px + (hx - px) * d, y: py + (hy - py) * d, hw: el.offsetWidth * d / 2, hh: el.offsetHeight * d / 2, a: parseFloat(getComputedStyle(el).getPropertyValue(ph ? "--mr" : "--pr")) || 0, r: (el.closest(".hk-front") ? 1000 : 0) + i, e: el.classList.contains("hk-e") && !ph });
       });
+      rest(L, WB, vw, vh).forEach(function (q, i) { var el = E[i][0], d = E[i][1]; el.style.setProperty("--nx", (q[0] / d).toFixed(1) + "px"); el.style.setProperty("--ny", (q[1] / d).toFixed(1) + "px"); });
     };
     fit();
     var rq0 = 0;
     W.addEventListener("resize", function () { cancelAnimationFrame(rq0); rq0 = requestAnimationFrame(fit); });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
-    sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, heldSpot: heldSpot, C: function () { return []; }, at: function () { return { yF: 1, secTop: sec.getBoundingClientRect().top + W.scrollY, bcx: 0, bcy: 0, mode: "still" }; }, measure: fit, poke: function () {} };
+    sec.hk = { words: function () { return WB; }, clear: clear, rest: rest, under: under, pale: pale, heldSpot: heldSpot, C: function () { return []; }, at: function () { return { yF: 1, secTop: sec.getBoundingClientRect().top + W.scrollY, bcx: 0, bcy: 0, mode: "still" }; }, measure: fit, poke: function () {} };
     return;
   }
   var say = sec.querySelector(".hk-say"), key = sec.querySelector(".hk-k");
@@ -420,19 +552,21 @@
   // Round 6: the switch (Luca's round 5 proposal, Daniel had no way to turn the sound on). One plain underlined line of
   // text under the heart's tip, set like "or drive in the Cromatic City": no pill, no icon, no box. It shows only while
   // the heart is on the screen and alone with it (it fades before the services come up over it), is a real button
-  // (aria-pressed, in the tab order only while shown), and remembers the choice (localStorage). Never with reduced
-  // motion: there is no heart there (this script does not run that far).
+  // (in the tab order only while shown), and remembers the choice (localStorage). Never with reduced motion: there is no
+  // heart there (this script does not run that far). Its label is what a press does, "Hear it beat" / "Quiet" (RO
+  // "Ascultă cum bate" / "Liniște"), with no aria-pressed (round 6 fixes, Tudor's S1: a changing label with a pressed
+  // state read "Quiet, pressed"; an action label alone reads as it looks).
   var sl = document.createElement("div"), sb = document.createElement("button"), RO = /^ro\b/.test(document.documentElement.lang || "");
-  sl.className = "hk-sl"; sb.type = "button"; sb.className = "hk-snd"; sb.setAttribute("aria-pressed", "false"); sb.tabIndex = -1;
+  sl.className = "hk-sl"; sb.type = "button"; sb.className = "hk-snd"; sb.tabIndex = -1;
   sl.appendChild(sb); sec.appendChild(sl);
   var sbOn = null, sbShown = false;
   function sndUI() {
     var v = snd.audible();
     if (v === sbOn) return;
-    sbOn = v; sb.setAttribute("aria-pressed", v ? "true" : "false");
+    sbOn = v;
     sb.textContent = v ? (RO ? "Liniște" : "Quiet") : (RO ? "Ascultă cum bate" : "Hear it beat");
   }
-  sb.addEventListener("click", function () { snd.set(sb.getAttribute("aria-pressed") !== "true"); poke(); });
+  sb.addEventListener("click", function () { snd.set(!sbOn); poke(); });
   // shown while the ending beats on the screen alone: the words gone, its tip and the switch clear of the bottom edge and
   // of the services coming up under it
   function sndShow() {
@@ -469,12 +603,20 @@
       c.z0 = num(cs, phone ? "--mz" : "--pz"); c.r0 = num(cs, phone ? "--mr" : "--pr");
       c.w0 = el.offsetWidth; c.h0 = el.offsetHeight;
       if (!o) { c.z = c.z0; c.rz = c.r0; c.fd = 0; }
-      // at rest it keeps clear of the words (a nudge out of the box, in its own depth)
-      var d = P / Math.max(80, P - c.z0), q = clear(ox + (c.hx - ox) * d, oy + (c.hy - oy) * d, c.w0 * d / 2, c.h0 * d / 2, WB, 22);
-      c.wx = q[0] / d; c.wy = q[1] / d;
-      if (!o) { c.x = c.wx; c.y = c.wy; } // a fresh card starts where it rests, already clear (no nudge seen at load)
+      c.dom = i; c.fresh = !o;
       C.push(c);
     });
+    // at rest each card keeps clear of the words and of its neighbours' middles (rest(): a nudge in its own depth); the
+    // waiting cards (outside the frame) only clear the words
+    var RL = [], RC = [];
+    C.forEach(function (c) {
+      var d = P / Math.max(80, P - c.z0), x = ox + (c.hx - ox) * d, y = oy + (c.hy - oy) * d;
+      c.wx = 0; c.wy = 0;
+      if (c.el.classList.contains("hk-w")) { var q = clear(x, y, c.w0 * d / 2, c.h0 * d / 2, WB, 22); c.wx = q[0] / d; c.wy = q[1] / d; }
+      else { RL.push({ x: x, y: y, hw: c.w0 * d / 2, hh: c.h0 * d / 2, a: c.r0, r: (c.front ? 1000 : 0) + c.dom, e: !phone && c.el.classList.contains("hk-e") }); RC.push([c, d]); }
+    });
+    rest(RL, WB, vw, vh).forEach(function (q, i) { var c = RC[i][0], d = RC[i][1]; c.wx = q[0] / d; c.wy = q[1] / d; });
+    C.forEach(function (c) { if (c.fresh) { c.x = c.wx; c.y = c.wy; c.fresh = false; } }); // a fresh card starts where it rests, already clear (no nudge seen at load)
     // the ending sits under the end of the title: when it is whole, "experiences" and the offer under it stand just above
     // it and the three are centred on the screen (never closer than 6% to the top, and the gather always gets at least
     // 45% of a screen of scroll); it is as big as the width and that height allow. The section is exactly as long as
@@ -738,7 +880,7 @@
   C.forEach(function (c) { draw(c, 0); }); // the same picture the stylesheet drew, now written by the script
   // hero-gl (round 4): while site/hero-gl.js draws the fold in WebGL (.hk-gl), this loop stands by; it keeps measuring
   // (the endings, the section's length) and hands its cards over, with their endings
-  sec.hk = { words: function () { return WB; }, clear: clear, under: under, pale: pale, heldSpot: heldSpot, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, bby: bby, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke,
+  sec.hk = { words: function () { return WB; }, clear: clear, rest: rest, under: under, pale: pale, heldSpot: heldSpot, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, bby: bby, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke,
     // round 5: the hold (the stages' lift now, in px) and the beat, one clock for both folds
     lift: function () { return Math.max(0, hold.off); }, hold: hold, heartVis: heartVis, beat: { start: beatStart, stop: beatStop, at: beatAt, tick: beatTick, wave: BEAT.wave, get amp() { return bAmp; }, render: bakeBeat, sleep: function () { snd.sleep(); } } };
   // the pointer (a mouse; touch has the scroll's push instead)
@@ -758,7 +900,7 @@
       var p = proj(c); c.lsx = p[0]; c.lsy = p[1]; c.ld = p[2]; c.zl = c.z; c.ht = 1; hovC = c;
       if (clamp((SY - secTop) / yF, 0, 1) < 0.05) { // at rest: it rises off the words as it grows (round 5)
         var zt = Math.max(c.z + 60, ZREAD), dT = P / Math.max(80, P - zt), br = back.getBoundingClientRect();
-        var q = heldSpot(p[0], p[1], c.w0 * dT * 0.515, c.h0 * dT * 0.515, e && e.clientX != null ? e.clientX - br.left : null, e && e.clientY != null ? e.clientY - br.top : null, clamp(SY - secTop, 0, D));
+        var q = heldSpot(p[0], p[1], c.w0 * dT * 0.515, c.h0 * dT * 0.515, e && e.clientX != null ? e.clientX - br.left : null, e && e.clientY != null ? e.clientY - br.top : null, clamp(SY - secTop, 0, D), c.w0 * p[2] / 2, c.h0 * p[2] / 2);
         c.lqx = q[0]; c.lqy = q[1];
       } else { c.lqx = c.lqy = 0; }
       poke();

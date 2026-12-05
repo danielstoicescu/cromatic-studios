@@ -45,11 +45,13 @@ html[lang="ro"] .hk-k { font-size: calc(var(--fk) * .9); margin-bottom: .12em; }
    ?type=over, Luca's overprint (motion-spec.md D1): ink and the yellow word printed over every card (multiply): black
    stays black, the yellow lets the photographs show through it, tinted. Never an outline: fills only, in both. */
 .hk-a, .hk-b, .hk-k { position: relative; z-index: 3; }
-.hk-a, .hk-b { color: #eeeeec; mix-blend-mode: difference; }
-html.hk-over :is(.hk-a, .hk-b) { color: #0d0c09; mix-blend-mode: multiply; }
+/* (drawn as #111113 turned by invert(1) into #eeeeec before the blend: the same pixels, and a contrast checker that reads
+   the colour without the blend now reads near-ink on paper, which is what the eye sees; Tudor's round 6 B2) */
+.hk-a, .hk-b { color: #111113; filter: invert(1); mix-blend-mode: difference; }
+html.hk-over :is(.hk-a, .hk-b) { color: #0d0c09; filter: none; mix-blend-mode: multiply; }
 html.hk-over .hk-k { mix-blend-mode: multiply; }
 /* where the blend would get in the way of reading: more contrast asked for, forced colours, the sky mod */
-@media (prefers-contrast: more), (forced-colors: active) { html .hk-a, html .hk-b { color: #0d0c09; mix-blend-mode: normal; } html .hk-k { mix-blend-mode: normal; } }
+@media (prefers-contrast: more), (forced-colors: active) { html .hk-a, html .hk-b { color: #0d0c09; filter: none; mix-blend-mode: normal; } html .hk-k { mix-blend-mode: normal; } }
 html[lang="ro"] .hk-h { --fl: clamp(44px, min(6.6vw, 12svh), 120px); }
 /* (round 1 brought the plate into register as the page opened, a text-shadow animation; it could leave a stale sliver
    of the shadow beside the "s" in Chromium, so the word now arrives already in register) */
@@ -81,9 +83,15 @@ html[lang="ro"] .hk-h { --fl: clamp(44px, min(6.6vw, 12svh), 120px); }
    at 50% 46%, draws it back exactly there and the authored composition is the one on screen */
 /* round 4 review: each language has its own composition on a desktop (the Romanian title is shaped differently);
    --px/--py/--pz/--pr are the place in use, the Romanian one where the page is Romanian and the card has one */
+/* round 6 fixes (Tudor's S2; Daniel, round 6: the cards brought closer): the places spread with the stage, 1% of it per
+   unit, but the cards stop growing at 230 px (1533 px wide), so on a wide screen the field drifted apart (the eye's gap
+   17 px at 1440, 68 at 1920, 152 at 2560). Past that the places spread with the cards instead (--hx, --hy: one unit is
+   1% of the stage, or what 1% is at 1440 x 900 for a card of this size, whichever is less) */
+.hk { --hx: min(1%, calc(var(--w0) / 15)); --hy: min(1%, calc(var(--w0) / 24)); }
+.hk .hk-w { --hx: 1%; --hy: 1%; } /* (the seven that wait stay outside the frame, wherever it is) */
 .hk-c { --px: var(--x); --py: var(--y); --pz: var(--z); --pr: var(--r); }
 html[lang="ro"] .hk-c[style*="--xr"] { --px: var(--xr); --py: var(--yr); --pz: var(--zr); --pr: var(--rr); }
-.hk-c { --k: calc(1 - var(--pz) / 1200); position: absolute; left: calc(50% + (var(--px) - 50) * var(--k) * 1%); top: calc(46% + (var(--py) - 46) * var(--k) * 1%); display: block; width: var(--w0); aspect-ratio: 4 / 3;
+.hk-c { --k: calc(1 - var(--pz) / 1200); position: absolute; left: calc(50% + (var(--px) - 50) * var(--k) * var(--hx)); top: calc(46% + (var(--py) - 46) * var(--k) * var(--hy)); display: block; width: var(--w0); aspect-ratio: 4 / 3;
   margin: calc(var(--w0) * -.375) 0 0 calc(var(--w0) / -2); border-radius: 10px; pointer-events: auto; will-change: transform;
   transform: translate3d(var(--nx, 0px), var(--ny, 0px), calc(var(--pz) * 1px)) rotate(calc(var(--pr) * 1deg)); opacity: max(.62, calc(1 + var(--pz) / 2600)); -webkit-tap-highlight-color: transparent;
   transition-property: none !important; /* never the links' .18s transition (r480-C gives every link one, on "all") */ }
@@ -107,15 +115,17 @@ html[lang="ro"] .hk-c[style*="--xr"] { --px: var(--xr); --py: var(--yr); --pz: v
    exactly #FED012, solid; inside a letter over a card, the card in greys screened onto the yellow (the yellow only gets
    lighter where the card is bright: never darker, never amber or olive). The copies' grey is 0.15 + 0.72 x the picture's
    lightness (a #858585 ground under the picture at 72%), so the card lifts the yellow a touch even where it is dark. */
-.hk-thru { position: absolute; left: 0; top: 0; z-index: 3; width: 100%; height: 100svh; background: #000; mix-blend-mode: screen; isolation: isolate; pointer-events: none;
+/* round 6 fixes (Tudor's B2): the layer is the key word's box only (set by the script), not the whole fold, and it holds
+   no text: the mask's letters come from data-k through ::before, so the title is read once and the offer sits on paper */
+.hk-thru { position: absolute; left: 0; top: 0; z-index: 3; width: 0; height: 0; overflow: hidden; background: #000; mix-blend-mode: screen; isolation: isolate; pointer-events: none;
   opacity: 0; visibility: hidden; transition: opacity .15s linear, visibility 0s linear .15s; }
 .hk.hk-see .hk-thru { opacity: 1; visibility: visible; transition: opacity .2s linear; }
-.hk-thru-c { position: absolute; inset: 0; perspective: var(--pp); perspective-origin: 50% 46%; }
+.hk-thru-c { position: absolute; perspective: var(--pp); perspective-origin: 50% 46%; }
 .hk-thru-t { position: absolute; inset: 0; background: #000; mix-blend-mode: multiply; }
-.hk-thru-t .hk-type { color: #000; }
-.hk-thru-t :is(.hk-a, .hk-b, .hk-say) { visibility: hidden; }
-.hk-thru-t .hk-k { --y: #fff; color: #fff; text-shadow: var(--kw); mix-blend-mode: normal; }
-.hk-tc { --px: var(--x); --py: var(--y); --pz: var(--z); --pr: var(--r); --k: calc(1 - var(--pz) / 1200); position: absolute; left: calc(50% + (var(--px) - 50) * var(--k) * 1%); top: calc(46% + (var(--py) - 46) * var(--k) * 1%);
+.hk-thru-k { position: absolute; display: block; margin: 0; color: #fff; white-space: nowrap; --d: .011em;
+  text-shadow: var(--d) 0 0 #fff, calc(-1 * var(--d)) 0 0 #fff, 0 var(--d) 0 #fff, 0 calc(-1 * var(--d)) 0 #fff, var(--d) var(--d) 0 #fff, calc(-1 * var(--d)) var(--d) 0 #fff, var(--d) calc(-1 * var(--d)) 0 #fff, calc(-1 * var(--d)) calc(-1 * var(--d)) 0 #fff; }
+.hk-thru-k::before { content: attr(data-k); }
+.hk-tc { --px: var(--x); --py: var(--y); --pz: var(--z); --pr: var(--r); --k: calc(1 - var(--pz) / 1200); position: absolute; left: calc(50% + (var(--px) - 50) * var(--k) * var(--hx)); top: calc(46% + (var(--py) - 46) * var(--k) * var(--hy));
   display: block; width: var(--w0); aspect-ratio: 4 / 3; margin: calc(var(--w0) * -.375) 0 0 calc(var(--w0) / -2); border-radius: 10px; overflow: hidden; background: #858585; will-change: transform;
   transform: translate3d(var(--nx, 0px), var(--ny, 0px), calc(var(--pz) * 1px)) rotate(calc(var(--pr) * 1deg)); }
 html[lang="ro"] .hk-tc[style*="--xr"] { --px: var(--xr); --py: var(--yr); --pz: var(--zr); --pr: var(--rr); }
@@ -167,7 +177,7 @@ html.m-sky .hk-thru { display: none; }
    and the key word keeps its yellow weight without the ink plate (ink is light in the sky) */
 html.m-sky .hk { background: transparent; }
 html.m-sky .hk-h { display: block; font-size: calc(var(--fl) * .82); font-weight: 400; letter-spacing: -.03em; }
-html.m-sky :is(.hk-a, .hk-b) { color: var(--ink); mix-blend-mode: normal; }
+html.m-sky :is(.hk-a, .hk-b) { color: var(--ink); filter: none; mix-blend-mode: normal; }
 html.m-sky .hk-k { mix-blend-mode: normal; }
 html.m-sky .hk-b { display: block; text-align: right; }
 html.m-sky .hk-k { margin-top: .2em; font-size: calc(var(--fk) * .82); text-shadow: var(--kw); }

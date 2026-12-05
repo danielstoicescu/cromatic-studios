@@ -99,14 +99,21 @@
       k.mass = Math.sqrt(Math.max(0.35, k.w0 * d / 200)); // heavier when bigger on the screen (200 px weighs 1)
       if (k.sx == null) { k.sx = k.sx0; k.sy = k.sy0; k.sd = d; }
       k.near = clamp((k.z0 + 1100) / 1300, 0, 1);
-      // at rest it keeps clear of the words (the title's ink lines, the offer, its buttons): a nudge out of the box in its
-      // own depth (Tudor's QA, B2: on tablets and small laptops the composition put cards under "We're here")
-      var hk = HK(), q = hk && hk.clear ? hk.clear(k.sx0, k.sy0, k.w0 * d / 2, k.h0 * d / 2, WB, 22) : [0, 0];
-      k.wx = q[0] / d; k.wy = q[1] / d; k.sx0 += q[0]; k.sy0 += q[1];
-      // at rest each card turns a little toward the centre (B4), so the key light shades the outer ones a touch more
-      k.ry0 = -14 * clamp((k.sx0 - lcx) / (sw / 2), -1.2, 1.2); k.rx0 = 9 * clamp((k.sy0 - lcy) / (shh / 2), -1.2, 1.2);
       K.push(k); keys.push(i);
     });
+    // at rest each card keeps clear of the words (the title's ink lines, the offer, its buttons): a nudge out of the box in
+    // its own depth (Tudor's QA, B2: on tablets and small laptops the composition put cards under "We're here"); and
+    // (round 6 fixes, Tudor's B1) the same rest as the DOM fold, hero-cards.js rest(): no card's middle under a nearer
+    // card, a gap round the eye; the waiting cards only clear the words
+    var hk = HK(), RL = [], RK = [];
+    K.forEach(function (k) {
+      var d = k.d0, q = [0, 0];
+      if (k.wait || !(hk && hk.rest)) { if (hk && hk.clear) q = hk.clear(k.sx0, k.sy0, k.w0 * d / 2, k.h0 * d / 2, WB, 22); k.wx = q[0] / d; k.wy = q[1] / d; k.sx0 += q[0]; k.sy0 += q[1]; }
+      else { RL.push({ x: k.sx0, y: k.sy0, hw: k.w0 * d / 2, hh: k.h0 * d / 2, a: k.r0, r: (k.front ? 1000 : 0) + k.dom, e: k.eye }); RK.push(k); }
+    });
+    if (RL.length) hk.rest(RL, WB, sw, shh).forEach(function (q, i) { var k = RK[i], d = k.d0; k.wx = q[0] / d; k.wy = q[1] / d; k.sx0 += q[0]; k.sy0 += q[1]; });
+    // at rest each card turns a little toward the centre (B4), so the key light shades the outer ones a touch more
+    K.forEach(function (k) { k.ry0 = -14 * clamp((k.sx0 - lcx) / (sw / 2), -1.2, 1.2); k.rx0 = 9 * clamp((k.sy0 - lcy) / (shh / 2), -1.2, 1.2); });
     hole();
     // paint order per stage, as the stylesheet stacks them (z-index, then the document's order)
     ORD = [K.filter(function (k) { return !k.front; }), K.filter(function (k) { return k.front; })].map(function (l) { return l.sort(function (a, b) { return a.czi - b.czi || a.dom - b.dom; }); });
@@ -853,7 +860,7 @@
       }
       if (!k.wait && sp0 < 0.05 && HK() && HK().heldSpot) { // at rest: it rises off the words as it grows (round 5)
         var zt = Math.max(k.z + 60, P * (1 - 1 / 0.86)), dT = P / Math.max(80, P - zt), br = back.getBoundingClientRect();
-        var q = HK().heldSpot(k.lsx, k.lsy, k.w0 * dT * 0.515, k.h0 * dT * 0.515, e && e.clientX != null ? e.clientX - br.left : null, e && e.clientY != null ? e.clientY - br.top : null, clamp(SY - secTop, 0, Dst));
+        var q = HK().heldSpot(k.lsx, k.lsy, k.w0 * dT * 0.515, k.h0 * dT * 0.515, e && e.clientX != null ? e.clientX - br.left : null, e && e.clientY != null ? e.clientY - br.top : null, clamp(SY - secTop, 0, Dst), k.w0 * k.ld / 2, k.h0 * k.ld / 2);
         k.lqx = q[0]; k.lqy = q[1];
       } else { k.lqx = k.lqy = 0; }
       k.ht = 1; hov = k;
