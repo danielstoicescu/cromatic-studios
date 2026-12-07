@@ -870,7 +870,7 @@ ${footer}`;
   // r480 (Daniel, 10 Nov: "/work/ = hub simplu: cele 4 străzi + pass, fără filtre"): every case, street by street, as on
   // the home page but without the street clips (a light page), then the way to the boarding pass
   function workPage(covers = {}) {
-    const path = "/work/", title = "Work · Cromatic Studios";
+    const path = "/work/", title = "Branding & packaging portfolio · Cromatic Studios";
     const desc = "Every Cromatic Studios case, street by street: specialty coffee and food, banks and fintech, clinics and pharma, print and stickers.";
     const all = [];
     const streets = Object.entries(STREETS).map(([k, [street, col]]) => {
