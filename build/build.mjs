@@ -346,6 +346,8 @@ reduced motion and no loader: at once, as before */(function(){var s=document.cr
 writeFileSync(join(pub, "index.html"), html);
 copyFileSync(src("og.jpg"), join(pub, "og.jpg"));
 writeFileSync(join(pub, "robots.txt"), robotsTxt(SITE_URL));
+// r499 (Daniel 7 Dec): Google Search Console ownership file for https://cromaticstudios.com/, keep it (removing it unverifies)
+writeFileSync(join(pub, "google8bd085d5c705e845.html"), "google-site-verification: google8bd085d5c705e845.html");
 writeFileSync(join(pub, "site.webmanifest"), manifest());
 for (const f of ["icon.svg", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "icon-maskable-512.png", "favicon-spin.png", "cup-spin.png"]) copyFileSync(src(f), join(pub, f));
 writeFileSync(join(pub, "favicon.ico"), icoFromPng(readFileSync(src("favicon-32.png"))));
