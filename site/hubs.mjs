@@ -430,30 +430,30 @@ export const SERVICE_SUBPAGES = [
   },
 
   // r503 (Daniel 8 Dec, SEO plan m5 "Pagini pentru naming și audit de brand"; names confirmed by Daniel: Urban Bun,
-  // Sandwich+ and Primo for Patiline, Anemone and Buchet de anemone for Pain Plaisir, Two Minutes / Venevo)
+  // Sandwich+ and Primo for Patiline, Anemone and Buchet de anemone for Pain Plaisir, Two Minutes, Venevo; 8 Dec: "am creat si numele venevo")
   {
     slug: "naming",
     parent: "brand-strategy",
     name: "Naming",
     chapter: "The Dream",
     title: "Brand naming studio in Bucharest",
-    desc: "Names for brands, products and sub-brands, found in the strategy. Two Minutes, Urban Bun, Sandwich+ and Primo, the Anemone, by Cromatic Studios.",
+    desc: "Names for brands, products and sub-brands, found in the strategy. Two Minutes, Venevo, Urban Bun, Sandwich+, Primo and the Anemone, by Cromatic Studios.",
     eyebrow: "The Dream · Naming",
     h1: "The first word people say about you.",
     lead: "Naming at Cromatic Studios starts from the Core. We find names for brands, products and sub-brands in Bucharest, and say them out loud before anyone draws a logo.",
     intro: [
       "A name is the part of the brand people carry home. They say it to a friend, type it into a search bar, write it on a shopping list. So we do not start with a list of clever words. We start with the strategy, <strong>the Core</strong>, and look for a name that already sounds like the brand it has to carry.",
-      "<a href=\"/work/two-minutes/\">Two Minutes</a> is a promise in two words. Two minutes to fall for it, a lifetime as a regular. <a href=\"/work/pain-plaisir/\">Pain Plaisir</a> had a pastry that deserved its own name. The Anemone is croissant dough folded at four points, and its Christmas gift box became Buchet de anemone. The name and the mark came from the same idea, the four-point fold.",
+      "<a href=\"/work/two-minutes/\">Two Minutes</a> is a promise in two words. Two minutes to fall for it, a lifetime as a regular. <a href=\"/work/venevo/\">Venevo</a> is ours too, the name of a platform that opens startup investing up to everyone. <a href=\"/work/pain-plaisir/\">Pain Plaisir</a> had a pastry that deserved its own name. The Anemone is croissant dough folded at four points, and its Christmas gift box became Buchet de anemone. The name and the mark came from the same idea, the four-point fold.",
       "Most naming happens inside a family. <a href=\"/work/patiline/\">Patiline</a>, a B2B bakery, needed one brand for each channel: Urban Bun for street food, Sandwich+ for Italian breads, Primo for HoReCa rolls and loaves. Each name tells a buyer which shelf it belongs to. What should people call the thing you are building?"
     ],
     includes: [
       { t: "Naming brief", p: "We write down what the name has to do before we look for one. Who says it, where they see it, what it must never sound like, and which markets it has to travel to." },
-      { t: "Brand names", p: "Names for a new company or a new brand. Two Minutes carries the whole promise of the coffee shop in its name." },
+      { t: "Brand names", p: "Names for a new company or a new brand. Two Minutes carries the whole promise of the coffee shop in its name. Venevo names a platform for fractional startup investing." },
       { t: "Product names", p: "A product that deserves to stand on its own gets a name of its own. Pain Plaisir's Anemone, and the Buchet de anemone gift box for Christmas." },
       { t: "Sub-brands and ranges", p: "Names that sort a family. Urban Bun, Sandwich+ and Primo give each Patiline channel a name of its own under one master brand." },
       { t: "Out loud, in two languages", p: "Every candidate gets read aloud in Romanian and in English, written by hand and put on a box, a van or a sign. Names that only work on paper drop out." },
       { t: "Taglines and lines", p: "A name rarely works alone. Venevo's X factor fits in three words, now you can. Techventures Bank got “Part of your venture”." },
-      { t: "From name to mark", p: "Once the name is chosen, the identity grows from it. Venevo got a dynamic logo with fourteen letter alternatives. The Anemone became a quatrefoil, four folds in the pastry, four lobes in the mark." }
+      { t: "From name to mark", p: "Once the name is chosen, the identity grows from it. The Venevo name grew into a dynamic logo with fourteen letter alternatives. The Anemone became a quatrefoil, four folds in the pastry, four lobes in the mark." }
     ],
     process: [
       { t: "The Core first", p: "We agree on what the brand stands for, its archetype and its voice. A name that fights the strategy will lose, however good it sounds." },
