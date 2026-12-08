@@ -17,6 +17,7 @@ export const STUDIO = {
   postalCode: "024056",
   city: "București",
   geo: { lat: 44.43886, lng: 26.11626 }, // OpenStreetMap, Strada Olari 9 (Sector 2)
+  hours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "10:00", closes: "17:00" }, // r501 (Daniel 8 Dec: "de luni pana vineri de la 10 la 5 pe olari 9"), same as GBP, Clutch, Facebook
   country: "RO",
   founded: "2014",
   founder: { name: "Daniel Stoicescu", jobTitle: role("Daniel", "Founder · Partner · Creative Architect"), sameAs: ["https://www.instagram.com/daniel.stoic/"] },
@@ -91,6 +92,7 @@ export function studioNode(SITE, SAME_AS = [STUDIO.legalUrl]) {
     address: { "@type": "PostalAddress", streetAddress: STUDIO.street, postalCode: STUDIO.postalCode, addressLocality: "Bucharest", addressRegion: STUDIO.city, addressCountry: STUDIO.country },
     geo: { "@type": "GeoCoordinates", latitude: STUDIO.geo.lat, longitude: STUDIO.geo.lng },
     hasMap: "https://www.google.com/maps/search/?api=1&query=Cromatic+Studios+Strada+Olari+9+Bucuresti",
+    openingHoursSpecification: [{ "@type": "OpeningHoursSpecification", dayOfWeek: STUDIO.hours.days, opens: STUDIO.hours.opens, closes: STUDIO.hours.closes }],
     slogan: "Killer strategy. Outstanding design. Striking visuals. Powerful storytelling.",
     contactPoint: { "@type": "ContactPoint", contactType: "new projects", email: STUDIO.email, telephone: STUDIO.phone, availableLanguage: ["English", "Romanian"] },
     areaServed: [{ "@type": "Country", name: "Romania" }, { "@type": "Place", name: "European Union" }],
