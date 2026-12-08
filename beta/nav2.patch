@@ -1645,7 +1645,7 @@ index 00000000..42e01a3b
 +})();`
 +};
 diff --git a/site/data.mjs b/site/data.mjs
-index abf7761c..7eb19f40 100644
+index abf7761c..d3d9f662 100644
 --- a/site/data.mjs
 +++ b/site/data.mjs
 @@ -40,7 +40,8 @@ export const SERVICES = [
@@ -1695,8 +1695,8 @@ index abf7761c..7eb19f40 100644
 +      { lp: "catalog", h: "One shop window", pt: ["One shop", "window"], p: "Cozonaci, cakes, boxes and gift sets, each with its photo, its weight and the price of the shop you picked. Change the shop and the prices follow." },
 +      { lp: "steps", h: "Baked the night before", pt: ["Baked the", "night before"], p: "The cozonac page shows how it is made, in seven short clips filmed by Lapterra in their own lab." },
 +      { lp: "phones", h: "Made for the phone", pt: ["Made for", "the phone"], p: "lapterra.ro on a phone, screen by screen: the shop, the calendar, the cart, the checkout, and the small pages too, down to the 404." },
-+      { lp: "hood", h: "Under the hood", pt: ["Under", "the hood"], p: "An order does not stop at the screen. It lands straight in the client's ERP (Nexus), with the customer's name, the pickup day and a status that stays in sync. No one types it in twice." },
-+      { lp: "shops", h: "Three shops and a courier", pt: ["Three shops", "and a courier"], p: "Suceava, Iași and București, and a courier for the rest of Romania. The photos are from opening day in Iași." },
++      { lp: "hood", h: "Under the hood", pt: ["Under", "the hood"], p: "An order does not stop at the screen. It lands straight in the client's ERP, with the customer's name, the pickup day and a status that stays in sync. No one types it in twice." },
++      { lp: "shops", h: "Three shops and a courier", pt: ["Three shops", "and a courier"], p: "Suceava, Iași and București, and a courier for the rest of Romania." },
 +      { lp: "credits" }
 +    ]
 +  },
@@ -1752,7 +1752,7 @@ index abf7761c..7eb19f40 100644
    },
    "the-aesthetic-court": {
 diff --git a/site/i18n/ro.json b/site/i18n/ro.json
-index 0549a54f..a691625a 100644
+index 0549a54f..8652f55e 100644
 --- a/site/i18n/ro.json
 +++ b/site/i18n/ro.json
 @@ -1628,6 +1628,114 @@
@@ -1923,7 +1923,7 @@ index 0549a54f..a691625a 100644
   "Steps, from strategy to growth": "Pași, de la strategie la creștere",
   "Banks, investments, fintech, energy &amp; tech": "Bănci, investiții, fintech, energie și tech",
   "Banks, brokers, investment groups, a fintech festival, an energy company and a school of technology and digital arts, made clear and human. <a class=\"dom-more\" href=\"/industries/finance-fintech/\">Banks, investments, fintech, energy &amp; tech: the whole street →</a>": "Bănci, brokeri, grupuri de investiții, un festival de fintech, o companie de energie și o școală de tehnologie și arte digitale, făcute clare și omenești. <a class=\"dom-more\" href=\"/industries/finance-fintech/\">Bănci, investiții, fintech, energie și tech: toată strada →</a>",
-@@ -5400,5 +5554,286 @@
+@@ -5400,5 +5554,290 @@
   "Back of a black oversized T-shirt: Bloom, stir, plunge. In that order., in pale orange": "Spatele unui tricou negru oversized: Bloom, stir, plunge. In that order., în portocaliu pal",
   "Back of a black oversized T-shirt: Slow is the new fast, in lilac": "Spatele unui tricou negru oversized: Slow is the new fast, în lila",
   "Front of a black oversized T-shirt, the yellow festival logo at the hem": "Tricou negru oversized, din față, cu logo-ul galben al festivalului la tiv",
@@ -2062,7 +2062,6 @@ index 0549a54f..a691625a 100644
 + "Every night, the day's sales land in the owners' inbox.": "În fiecare seară, vânzările zilei ajung în inboxul proprietarilor.",
 + "Story recorded on the production panel in its demo mode, with invented orders: order 2460 arrives in Received, then Confirm, Put into production and Mark as ready move it across the columns.": "Story înregistrat în panoul de producție, în modul demo, cu comenzi inventate: comanda 2460 apare la Primite, apoi Confirmă, Pune în producție și Marchează ca gata o mută din coloană în coloană.",
 + "The production panel, with demo orders. A new order drops in, gets confirmed, goes into production, is ready.": "Panoul de producție, cu comenzi demo. Intră o comandă nouă, e confirmată, intră în producție, e gata.",
-+ "What mattered most to Lapterra: orders go straight into Nexus, with the customer's name, the delivery date and a status that stays in sync.": "Ce a contat cel mai mult pentru Lapterra: comenzile ajung direct în Nexus, cu numele clientului, data livrării și un status care rămâne sincronizat.",
 + "Three shops and a courier": "Trei cofetării și un curier",
 + "Suceava, Iași and București, and a courier for the rest of Romania. These are from opening day in Iași.": "Suceava, Iași și București, plus un curier pentru restul țării. Fotografiile sunt din ziua deschiderii de la Iași.",
 + "The boxes on the shelf, under the stucco, on opening day in Iași": "Cutiile pe raft, sub stucatură, în ziua deschiderii de la Iași",
@@ -2104,7 +2103,6 @@ index 0549a54f..a691625a 100644
 + "Vanilla Meringue": "Vanilla Meringue",
 + "Biscuiți pufoși, 550 g": "Biscuiți pufoși, 550 g",
 + "Biscuiți pufoși": "Biscuiți pufoși",
-+ "Nexus ERP": "Nexus ERP",
 + "Fan Courier": "Fan Courier",
 + "NETOPIA": "NETOPIA",
 + "Bogdan Botofei · Plan B Studio": "Bogdan Botofei · Plan B Studio",
@@ -2119,7 +2117,6 @@ index 0549a54f..a691625a 100644
 + "Sent anywhere in Romania by Fan Courier. The AWB makes itself.": "Pleacă oriunde în țară cu Fan Courier. AWB-ul se face singur.",
 + "Paid by card when it travels by courier, in the shop when you pick it up.": "Se plătește cu cardul când pleacă prin curier și în cofetărie când îl ridici.",
 + "Pick a shop first. The price on every card follows it.": "Întâi alegi cofetăria. Prețul de pe fiecare card se ia după ea.",
-+ "Lands in the client's ERP (Nexus) with your name and pickup date.": "Ajunge în ERP-ul clientului (Nexus), cu numele tău și ziua de ridicare.",
 + "Preordered by city and pickup day, then baked the night before.": "Se precomandă pe oraș și zi de ridicare, apoi se coace cu o seară înainte.",
 + "Weight and allergens on its page, in the same place on every product.": "Gramajul și alergenii pe pagina lui, în același loc la fiecare produs.",
 + "Shows up on the shop's production panel the night before.": "Apare în panoul de producție al cofetăriei cu o seară înainte.",
@@ -2131,12 +2128,9 @@ index 0549a54f..a691625a 100644
 + "Lab clips: Lapterra": "Clipuri din laborator: Lapterra",
 + "Lab clips": "Clipuri din laborator",
 + "Customer": "Client",
-+ "The client's ERP (Nexus)": "ERP-ul clientului (Nexus)",
 + "Card payments (NETOPIA)": "Plăți cu cardul (NETOPIA)",
 + "Customer account": "Contul clientului",
 + "Built for one bakery, no platform underneath. The dots are orders on the move.": "Construit pentru o singură cofetărie, fără nicio platformă dedesubt. Punctele sunt comenzi pe drum.",
-+ "What mattered most to Lapterra: orders go straight into the client's ERP (Nexus), with the customer's name, the delivery date and a status that stays in sync.": "Ce a contat cel mai mult pentru Lapterra: comenzile ajung direct în ERP-ul clientului (Nexus), cu numele clientului, data livrării și un status care rămâne sincronizat.",
-+ "How lapterra.ro is wired: the customer orders on lapterra.ro; the order goes two-way to the client's ERP (Nexus); card payments come in through NETOPIA; Fan Courier gets the shipment; the customer account follows the status; the production panel shows each shop, Suceava, Iași and București, what to bake; every night an email goes to the owners.": "Cum e legat lapterra.ro: clientul comandă pe lapterra.ro; comanda merge în ambele sensuri cu ERP-ul clientului (Nexus); plățile cu cardul intră prin NETOPIA; Fan Courier primește expedierea; contul clientului urmărește statusul; panoul de producție arată fiecărei cofetării, Suceava, Iași și București, ce are de copt; în fiecare seară pleacă un e-mail către proprietari.",
 + "Digital experience · Preorders · Checkout": "Experiență digitală · Precomenzi · Coș și plată",
 + "Live since 2 December 2026": "Online din 2 decembrie 2026",
 + "Copy #41040d": "Copiază #41040d",
@@ -2190,9 +2184,9 @@ index 0549a54f..a691625a 100644
 + "The footer": "Subsolul",
 + "12 screens · drag": "12 ecrane · trage",
 + "Under | the hood": "Sub | capotă",
-+ "An order does not stop at the screen. It lands straight in the client's ERP (Nexus), with the customer's name, the pickup day and a status that stays in sync. No one types it in twice.": "O comandă nu se oprește pe ecran. Ajunge direct în ERP-ul clientului (Nexus), cu numele clientului, ziua de ridicare și un status care rămâne sincronizat. Nimeni n-o mai scrie a doua oară.",
 + "Three shops | and a courier": "Trei cofetării | și un curier",
 + "Suceava, Iași and București, and a courier for the rest of Romania. The photos are from opening day in Iași.": "Suceava, Iași și București, plus un curier pentru restul țării. Fotografiile sunt din ziua deschiderii de la Iași.",
++ "Suceava, Iași and București, and a courier for the rest of Romania.": "Suceava, Iași și București, plus un curier pentru restul țării.",
 + "lapterra.ro on a phone, screen by screen: the shop, the calendar, the cart, the checkout, and the small pages too, down to the 404.": "lapterra.ro pe telefon, ecran cu ecran: cofetăria, calendarul, coșul, finalizarea și paginile mici, până la 404.",
 + "Photo: Bogdan Botofei · Plan B Studio": "Foto: Bogdan Botofei · Plan B Studio",
 + "The lapterra.ro sign in page on a laptop: Intră în cont, one field for the email, over the drawn hills of Bucovina, where the sun sets, the oven lights up and morning comes as you scroll": "Pagina de intrare în cont de pe lapterra.ro, pe laptop: Intră în cont, un singur câmp pentru email, peste dealurile desenate ale Bucovinei, unde apune soarele, se aprinde cuptorul și vine dimineața pe măsură ce derulezi",
@@ -2209,10 +2203,20 @@ index 0549a54f..a691625a 100644
 + "Opened in November 2026. These photos are from that day.": "Deschisă în noiembrie 2026. Pozele sunt din ziua aceea.",
 + "By Fan Courier, paid by card when you order.": "Cu Fan Courier, plătești cu cardul când comanzi.",
 + "Towards the left end of the table": "Spre capătul din stânga al mesei",
-+ "Towards the right end of the table": "Spre capătul din dreapta al mesei"
++ "Towards the right end of the table": "Spre capătul din dreapta al mesei",
++ "Lands in the client's ERP with your name and pickup date.": "Ajunge în ERP-ul clientului, cu numele tău și ziua de ridicare.",
++ "An order does not stop at the screen. It lands straight in the client's ERP, with the customer's name, the pickup day and a status that stays in sync. No one types it in twice.": "O comandă nu se oprește pe ecran. Ajunge direct în ERP-ul clientului, cu numele clientului, ziua de ridicare și un status care rămâne sincronizat. Nimeni n-o mai scrie a doua oară.",
++ "What mattered most to Lapterra: orders go straight into the client's ERP, with the customer's name, the delivery date and a status that stays in sync.": "Ce a contat cel mai mult pentru Lapterra: comenzile ajung direct în ERP-ul clientului, cu numele clientului, data livrării și un status care rămâne sincronizat.",
++ "The client's ERP": "ERP-ul clientului",
++ "How an order travels: the customer orders on lapterra.ro; the order lands in the client's ERP; the production panel shows the shop what to bake; the customer picks it up in Suceava, Iași or București, or Fan Courier brings it. Card payments come in through NETOPIA, the customer account follows the status, and every night an email goes to the owners.": "Drumul unei comenzi: clientul comandă pe lapterra.ro; comanda ajunge în ERP-ul clientului; panoul de producție îi arată cofetăriei ce are de copt; clientul o ridică din Suceava, Iași sau București, sau i-o aduce Fan Courier. Plata cu cardul trece prin NETOPIA, contul clientului urmărește starea comenzii, iar în fiecare noapte proprietarii primesc un email.",
++ "the order": "comanda",
++ "lands in the ERP": "intră în ERP",
++ "what to bake": "ce e de copt",
++ "picked up in the shop": "ridicată din cofetărie",
++ "or brought by courier": "sau adusă de curier"
  }
 diff --git a/site/i18n/ro.keep-en.json b/site/i18n/ro.keep-en.json
-index 4cef3eb1..176f28d2 100644
+index 4cef3eb1..4f15d84b 100644
 --- a/site/i18n/ro.keep-en.json
 +++ b/site/i18n/ro.keep-en.json
 @@ -25,6 +25,17 @@
@@ -2233,7 +2237,7 @@ index 4cef3eb1..176f28d2 100644
   "Now you can.": "client tagline",
   "From blur to empowering clarity.": "Venevo's first concept, named in English",
   "We are the ever growing future.": "Venevo's second concept, named in English",
-@@ -40,5 +51,46 @@
+@@ -40,5 +51,45 @@
   "Beauty &amp; Supplement Park": "TASK-074 (Daniel, 21 Oct): the Zdrovit park's descriptor stays in English on the Romanian site",
   "But someone could remember a <span class=\"cb-morph\"><span>place.</span><span aria-hidden=\"true\">facade.</span><span aria-hidden=\"true\">brand.</span></span>": "r144 / r346: the opening's lines stay in English (now opening the portfolio)",
   "Nine worlds over the same streets. One will feel like yours. That’s how the right brand feels.": "r144 / r346",
@@ -2268,7 +2272,6 @@ index 4cef3eb1..176f28d2 100644
 + "Vanilla Meringue": "r503 Lapterra case: product name, unit or proper noun, the same in RO",
 + "Biscuiți pufoși, 550 g": "r503 Lapterra case: product name, unit or proper noun, the same in RO",
 + "Biscuiți pufoși": "r503 Lapterra case: product name, unit or proper noun, the same in RO",
-+ "Nexus ERP": "r503 Lapterra case: product name, unit or proper noun, the same in RO",
 + "Fan Courier": "r503 Lapterra case: product name, unit or proper noun, the same in RO",
 + "NETOPIA": "r503 Lapterra case: product name, unit or proper noun, the same in RO",
 + "Bogdan Botofei · Plan B Studio": "r503 Lapterra case: product name, unit or proper noun, the same in RO",
@@ -2283,10 +2286,10 @@ index 4cef3eb1..176f28d2 100644
  }
 diff --git a/site/lp-case.css b/site/lp-case.css
 new file mode 100644
-index 00000000..0a7721c3
+index 00000000..5c410d2c
 --- /dev/null
 +++ b/site/lp-case.css
-@@ -0,0 +1,333 @@
+@@ -0,0 +1,348 @@
 +/* lapterra-case (Daniel, 8 Dec 2026): the Lapterra case page only (site/lp-case.mjs, site/lp-case.js). Everything is under
 +   .theme-lp, so no other page changes. r503c (Daniel, 8 Dec): the page is ours, a Cromatic case about Lapterra. Our paper,
 +   our ink, our case hero, our frames (1px ink, rounded, the site's .bw browser and .ph phone), our cards (white, 1px ink,
@@ -2460,11 +2463,11 @@ index 00000000..0a7721c3
 +
 +/* ---------- One shop window ---------- */
 +.lt-cat-g { display: grid; grid-template-columns: minmax(0, 1fr) min(300px, 26vw); gap: clamp(28px, 4vw, 64px); align-items: center; }
-+.lt-cat-g2, .lt-duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); align-items: start; margin-top: clamp(48px, 6vw, 90px); }
++.lt-cat-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); align-items: start; margin-top: clamp(48px, 6vw, 90px); }
 +@media (max-width: 760px) {
 +  .lt-cat-g { grid-template-columns: 1fr; gap: 26px; }
 +  .lt-cat-b { width: min(72vw, 300px); justify-self: center; }
-+  .lt-cat-g2, .lt-duo { grid-template-columns: 1fr; gap: 40px; }
++  .lt-cat-g2 { grid-template-columns: 1fr; gap: 40px; }
 +}
 +
 +/* ---------- Made for the phone: our phone frames in the site's rail ---------- */
@@ -2503,12 +2506,19 @@ index 00000000..0a7721c3
 +   Nodes are HTML (crisp, translated), lines and dots SVG; laptops a radial map (viewBox 1000 × 680), phones a trunk with
 +   branches (360 × 920). The lines draw in with the scroll; the dots are orders on the move. */
 +.lt-hub { margin: 0 0 clamp(40px, 5vw, 72px); padding: clamp(28px, 4vw, 56px) clamp(14px, 3vw, 48px) clamp(20px, 3vw, 36px); background: var(--n); color: var(--cr); border: 1px solid var(--ink); border-radius: 28px; view-timeline: --lt-hub block; }
-+.lt-hub-in { position: relative; aspect-ratio: 1000 / 680; max-width: 980px; margin: 0 auto; }
++.lt-hub-in { position: relative; aspect-ratio: 1000 / 640; max-width: 980px; margin: 0 auto; }
 +.lt-hsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 +.lt-hsvg-m { display: none; }
 +.lt-hl { fill: none; stroke: #EDCC88; stroke-width: 2.5; stroke-linejoin: round; }
-+.lt-hl-s { stroke-opacity: .75; stroke-width: 2; }
++/* r503g: the order's loop in gold; the parts that hang off it on thin dashed cream lines, without dots. Pickup orders ride
++   in gold, courier orders in cream, so the two ways back to the customer read apart */
++.lt-hl { stroke-width: 3; stroke-linecap: round; }
++.lt-hs { fill: none; stroke: rgb(255 253 241 / .45); stroke-width: 1.5; stroke-dasharray: 3 6; stroke-linecap: round; }
 +.lt-hp { fill: #EDCC88; }
++.lt-hp-c { fill: var(--cr); }
++.lt-hchev { fill: none; stroke: #EDCC88; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
++.theme-lp .lt-hn-side { z-index: 1; padding: 7px 12px 8px; background: var(--n); color: var(--cr); font-weight: 600; font-size: clamp(12px, 1.25vw, 15px); border: 1px solid rgb(255 253 241 / .5); }
++.lt-hstep { position: absolute; left: var(--x); top: var(--y); z-index: 1; translate: var(--dtx, -50%) -50%; white-space: nowrap; font-size: 11px; line-height: 1.2; letter-spacing: .08em; color: color-mix(in srgb, var(--cr) 74%, var(--n)); pointer-events: none; }
 +.lt-hn { position: absolute; left: var(--x); top: var(--y); z-index: 2; translate: -50% -50%; padding: 10px 16px 11px; background: var(--cr); color: var(--n); font-weight: 700; font-size: clamp(13px, 1.5vw, 18px); line-height: 1.15; letter-spacing: -.005em; white-space: nowrap; border: 1px solid var(--ink); border-radius: 12px; }
 +/* r503d: the customer is the hero node: bigger, white, a gold drop, a soft pulse around it (on a pseudo-element, so the
 +   scroll-driven entrance keeps its own animation) and a small red heart that beats */
@@ -2519,7 +2529,7 @@ index 00000000..0a7721c3
 +.lt-heart svg { display: block; width: 100%; height: 100%; fill: #F65342; filter: drop-shadow(0 2px 0 var(--ink)); }
 +@keyframes lt-beat { 0%, 44%, 100% { transform: scale(1); } 14% { transform: scale(1.16); } 28% { transform: scale(1.05); } }
 +.lt-hn-s { background: var(--go); color: var(--ink); font-weight: 600; font-size: clamp(12px, 1.3vw, 16px); padding: 8px 14px 9px; }
-+.lt-hcore { position: absolute; left: var(--x); top: var(--y); z-index: 2; width: 19%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--cr); color: var(--n); display: grid; place-content: center; justify-items: center; gap: 8px; }
++.lt-hcore { position: absolute; left: var(--x); top: var(--y); z-index: 2; width: 16%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--cr); color: var(--n); display: grid; place-content: center; justify-items: center; gap: 8px; }
 +.lt-hcore svg { width: clamp(40px, 5.4vw, 68px); height: auto; fill: #7C2128; }
 +.lt-hcore b { font-size: clamp(14px, 1.8vw, 22px); font-weight: 700; letter-spacing: -.01em; }
 +.lt-hring { position: absolute; inset: -7%; border-radius: 50%; border: 2px solid var(--go); opacity: 0; animation: lt-hring 2.4s linear infinite; pointer-events: none; }
@@ -2532,14 +2542,17 @@ index 00000000..0a7721c3
 +  .lt-hub.is-tl .lt-hl { stroke-dasharray: 1; animation: lt-hdraw linear both; animation-timeline: --lt-hub; animation-range: cover calc(6% + var(--i) * 1.6%) cover calc(24% + var(--i) * 1.6%); }
 +  .lt-hub.is-tl .lt-hcore { animation: lt-hpop linear both; animation-timeline: --lt-hub; animation-range: cover 4% cover 16%; }
 +  .lt-hub.is-tl .lt-hn { animation: lt-hpop linear both; animation-timeline: --lt-hub; animation-range: cover calc(14% + var(--i) * 1.6%) cover calc(26% + var(--i) * 1.6%); }
++  .lt-hub.is-tl .lt-hs, .lt-hub.is-tl .lt-hstep, .lt-hub.is-tl .lt-hchev { animation: lt-hfade linear both; animation-timeline: --lt-hub; animation-range: cover calc(16% + var(--i) * 1.6%) cover calc(28% + var(--i) * 1.6%); }
 +  .lt-hub.is-tl .lt-hps { animation: lt-hfade linear both; animation-timeline: --lt-hub; animation-range: cover 30% cover 38%; }
 +}
 +.lt-hub.is-io .lt-hl { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .2s ease-out calc(var(--i) * 50ms); }
-+.lt-hub.is-io .lt-hn, .lt-hub.is-io .lt-hps { opacity: 0; transition: opacity .2s ease-out calc(120ms + var(--i, 8) * 50ms); }
++.lt-hub.is-io .lt-hn, .lt-hub.is-io .lt-hps, .lt-hub.is-io .lt-hs, .lt-hub.is-io .lt-hstep, .lt-hub.is-io .lt-hchev { opacity: 0; transition: opacity .2s ease-out calc(120ms + var(--i, 8) * 50ms); }
 +.lt-hub.is-io.on .lt-hl { stroke-dashoffset: 0; }
-+.lt-hub.is-io.on .lt-hn, .lt-hub.is-io.on .lt-hps { opacity: 1; }
++.lt-hub.is-io.on .lt-hn, .lt-hub.is-io.on .lt-hps, .lt-hub.is-io.on .lt-hs, .lt-hub.is-io.on .lt-hstep, .lt-hub.is-io.on .lt-hchev { opacity: 1; }
 +@media (max-width: 700px) {
-+  .lt-hub-in { aspect-ratio: 360 / 920; max-width: 420px; }
++  .lt-hub-in { aspect-ratio: 360 / 960; max-width: 420px; }
++  .lt-hstep { left: var(--mx); top: var(--my); translate: var(--mtx, -50%) -50%; font-size: 10px; }
++  .theme-lp .lt-hn-side { font-size: 12px; padding: 6px 10px 7px; }
 +  .lt-hsvg-d { display: none; }
 +  .lt-hsvg-m { display: block; }
 +  .lt-hn { left: var(--mx); top: var(--my); width: max-content; max-width: 46%; white-space: normal; text-align: center; font-size: 14px; padding: 9px 10px 10px; }
@@ -2551,7 +2564,7 @@ index 00000000..0a7721c3
 +  .lt-hcore b { font-size: 15px; }
 +}
 +@media (prefers-reduced-motion: reduce) {
-+  .lt-hub .lt-hl, .lt-hub .lt-hn, .lt-hub .lt-hcore { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; scale: 1 !important; }
++  .lt-hub .lt-hl, .lt-hub .lt-hn, .lt-hub .lt-hcore, .lt-hub .lt-hs, .lt-hub .lt-hstep, .lt-hub .lt-hchev { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; scale: 1 !important; }
 +  .lt-hub .lt-hps, .lt-hring { display: none; }
 +  .lt-hn-hero::before, .lt-heart { animation: none !important; }
 +}
@@ -2579,10 +2592,14 @@ index 00000000..0a7721c3
 +.lt-shops-ph .ph { width: 100%; max-width: none; }
 +.lt-shopl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: clamp(16px, 2vw, 26px); }
 +.lt-shop { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: clamp(20px, 2.2vw, 30px); background: #fff; border: var(--line); border-radius: var(--rad); box-shadow: 0 5px 0 var(--ink); }
++.lt-stop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 +.lt-shop .mono { font-size: var(--fs-1); color: var(--muted); }
++/* lapterra.ro's drawing for each shop (and the courier's van), one thin line, ink; gold on the burgundy card */
++.lt-sico { flex: none; display: block; width: clamp(64px, 6.4vw, 96px); height: auto; color: var(--ink); margin: -4px -4px 0 0; }
++.lt-shop.is-n .lt-sico { color: var(--go); }
 +.lt-shop b { margin-top: auto; font-size: clamp(32px, 3.7vw, 58px); font-weight: 900; letter-spacing: -.03em; line-height: .98; color: var(--ink); }
 +.lt-sa { font-size: var(--fs-3); line-height: 1.4; color: #2e2c27; }
-+.lt-sx { margin-top: 4px; font-size: var(--fs-2); line-height: 1.45; color: #3a3833; max-width: 22em; }
++.lt-sx { margin-top: 2px; font-size: var(--fs-2); line-height: 1.45; color: #3a3833; max-width: 22em; }
 +.lt-shop.is-g { background: color-mix(in srgb, var(--go) 34%, #fff); }
 +.lt-shop.is-n { background: var(--n); }
 +.lt-shop.is-n .mono { color: var(--go); }
@@ -2599,7 +2616,8 @@ index 00000000..0a7721c3
 +  .lt-shops-top { grid-template-columns: 1fr; gap: 60px; }
 +  .lt-shops-ph { right: 14px; bottom: -32px; width: 30vw; }
 +  .lt-shopl { grid-auto-rows: auto; }
-+  .lt-shop b { font-size: 34px; margin-top: 18px; }
++  .lt-shop b { font-size: 34px; margin-top: 14px; }
++  .lt-sico { width: 64px; }
 +  .lt-shops-g { grid-template-columns: 1fr 1fr; }
 +  .lt-ph-a { grid-column: 1 / -1; }
 +  .lt-ph-b, .lt-ph-c { aspect-ratio: 3 / 4; }
@@ -2849,10 +2867,10 @@ index 00000000..74f13280
 +})();
 diff --git a/site/lp-case.mjs b/site/lp-case.mjs
 new file mode 100644
-index 00000000..46c0bfc5
+index 00000000..de15b11b
 --- /dev/null
 +++ b/site/lp-case.mjs
-@@ -0,0 +1,367 @@
+@@ -0,0 +1,389 @@
 +// lapterra-case (Daniel, 8 Dec 2026): the Lapterra case page, interactive. Everything here belongs to that page only.
 +// r503c: our own case-page system (the site's case hero, .bw/.ph frames, cards, two-pill titles), fresh screens of lapterra.ro
 +// (each story beside the same step on a laptop, a rail of phone screens). r503d: no home page end to end, no map under the
@@ -2880,7 +2898,7 @@ index 00000000..46c0bfc5
 +  { id: "cutie-prajituri-asortate", x: 0.143, y: 0.665, lab: "r", n: "Cutie prăjituri asortate", w: "900 g", f: "Sent anywhere in Romania by Fan Courier. The AWB makes itself." },
 +  { id: "cutie-nuci-artizanale", x: 0.178, y: 0.612, lab: "l", n: "Cutie nuci artizanale", w: "500 g", f: "Paid by card when it travels by courier, in the shop when you pick it up." },
 +  { id: "cutie-dobos", x: 0.112, y: 0.765, n: "Cutie doboș", w: "cca 300 g, 9 bucăți", f: "Pick a shop first. The price on every card follows it." },
-+  { id: "cozonac-glazurat", x: 0.292, y: 0.385, n: "Cozonac Glazurat", w: "800 g", f: "Lands in the client's ERP (Nexus) with your name and pickup date." },
++  { id: "cozonac-glazurat", x: 0.292, y: 0.385, n: "Cozonac Glazurat", w: "800 g", f: "Lands in the client's ERP with your name and pickup date." },
 +  { id: "cozonac", x: 0.285, y: 0.58, down: true, n: "Cozonac Lapterra cu nucă și rahat", w: "1500 g", f: "Preordered by city and pickup day, then baked the night before." },
 +  { id: "mix-ciocolata", x: 0.392, y: 0.515, n: "Mix ciocolată de casă", w: "350 g", f: "Weight and allergens on its page, in the same place on every product." },
 +  { id: "tava-mie-de-foi", x: 0.432, y: 0.745, n: "Tavă o mie de foi", w: "500 g", f: "Shows up on the shop's production panel the night before." },
@@ -3078,10 +3096,6 @@ index 00000000..46c0bfc5
 +    <div class="c2-rail lt-rail"><div class="c2-track" tabindex="0" aria-label="How a cozonac is made, seven steps, scroll sideways">${items.join("")}</div>
 +      <div class="wrap c2-rail-ui"><button class="c2-rb prev" aria-label="Previous">←</button><button class="c2-rb next" aria-label="Next">→</button><span class="c2-count mono">${items.length} steps · drag</span></div></div>
 +    <div class="wrap"><p class="lt-credit mono">Lab clips: Lapterra</p></div>
-+    <div class="wrap lt-duo c2-reveal">
-+      ${frameD("lab6-d", [700, 1200, 1800], "(max-width: 860px) 92vw, 44vw", "The lab page of lapterra.ro on a laptop: Pașii pe care îi respectăm cu sfințenie, step 6 of 6, the box with the star on the lid, drawn in line, with the six steps along the bottom", "The lab page: six steps, the same for every cake, down to the box.")}
-+      ${frameD("poveste-d", [700, 1200, 1800], "(max-width: 860px) 92vw, 44vw", "The story page of lapterra.ro on a laptop: Cum a început totul?, on burgundy, next to the photo of the founder at the opening in Iași", "The story page: how it all started, in the founder's words.")}
-+    </div>
 +  </section>`;
 +  }
 +
@@ -3108,64 +3122,78 @@ index 00000000..46c0bfc5
 +  </section>`;
 +  }
 +
-+  // ---------- 05 Under the hood: the map of the system (the hub from the Instagram carousel, slide 9, rebuilt as HTML + SVG
-+  // with the case's real parts: Daniel, 8 Dec), what each part does, and the production panel (story 6, demo data).
-+  // The client's ERP is named as theirs first (Daniel, 8 Dec: "the client's ERP (Nexus)"). ----------
-+  // Nodes: [key, label, desktop x, y (viewBox 1000 × 680), phone x, y (viewBox 360 × 920), flow, kind]. flow: "in" = pulses
-+  // travel towards the site, "out" = away from it, "both" = two-way. The shops hang off the production panel.
-+  const HUB = { d: [500, 300], m: [180, 96] };
++  // ---------- 05 Under the hood (r503g, Daniel, 8 Dec: "the customer's route should read better"): the way an order goes,
++  // drawn as one loop. From the customer through lapterra.ro into the client's ERP, then the production panel, then the shop
++  // where it is picked up, or Fan Courier, and back to the customer. The dots ride that loop (orders on the move). Card
++  // payments, the customer account and the nightly email hang off it on thin dashed lines, without dots. Laptops: a loop
++  // round the map (viewBox 1000 × 640); phones: down the middle and back up both sides (360 × 960). No product name for the
++  // ERP on this page (Daniel, 8 Dec): "the client's ERP". ----------
++  const HUB = { d: [400, 170], m: [180, 190] };
++  // [key, label, desktop x, y, phone x, y, kind]
 +  const NODES = [
-+    ["cust", "Customer", 120, 300, 92, 236, "in"],
-+    ["erp", "The client's ERP (Nexus)", 245, 108, 268, 318, "both"],
-+    ["pay", "Card payments (NETOPIA)", 755, 108, 92, 400, "in"],
-+    ["cour", "Fan Courier", 880, 300, 268, 482, "out"],
-+    ["acct", "Customer account", 205, 492, 92, 564, "out"],
-+    ["mail", "Nightly email", 795, 492, 268, 646, "out"],
-+    ["panel", "Production panel", 500, 520, 180, 748, "out"]
++    ["cust", "Customer", 130, 330, 180, 56, "hero"],
++    ["erp", "The client's ERP", 760, 170, 180, 330, "route"],
++    ["panel", "Production panel", 760, 420, 180, 440, "route"],
++    ["cour", "Fan Courier", 910, 510, 270, 610, "route"],
++    ["pay", "Card payments (NETOPIA)", 400, 46, 180, 790, "side"],
++    ["acct", "Customer account", 400, 330, 180, 850, "side"],
++    ["mail", "Nightly email", 560, 420, 180, 910, "side"]
 +  ];
-+  const SHOPS = [["Suceava", 330, 628, 64, 860], ["Iași", 500, 640, 180, 872], ["București", 670, 628, 296, 860]];
++  const SHOPS = [["Suceava", 380, 520, 90, 560], ["Iași", 490, 520, 90, 610], ["București", 600, 520, 90, 660]];
++  // the steps along the loop: [words, desktop x, y, align, phone x, y, align] (c = centred on the point, l = starting at it)
++  const STEPS = [
++    ["the order", 262, 150, "c", 194, 101, "l"],
++    ["lands in the ERP", 580, 150, "c", 194, 290, "l"],
++    ["what to bake", 776, 296, "l", 194, 388, "l"],
++    ["picked up in the shop", 262, 546, "c", 90, 730, "c"],
++    ["or brought by courier", 500, 626, "c", 270, 730, "c"]
++  ];
++  const ROUTE = {
++    d: { a: "M130 330V200Q130 170 160 170H760V420", p: "M760 420V490Q760 520 730 520H200Q170 520 170 490V330", c: "M760 420H880Q910 420 910 450V570Q910 600 880 600H120Q90 600 90 570V330",
++      s: ["M400 66V90", "M400 250V310", "M635 420H665"],
++      // chevrons that say which way the loop runs (they stay with reduced motion, when no dot moves): [x, y, direction]
++      v: [[130, 258, "u"], [650, 170, "r"], [760, 330, "d"], [692, 520, "l"], [170, 440, "u"], [700, 600, "l"], [90, 460, "u"]] },
++    m: { a: "M180 56V490", p: "M180 490Q180 510 160 510H110Q90 510 90 530V680Q90 700 70 700H42Q22 700 22 680V76Q22 56 42 56H180", c: "M180 490Q180 510 200 510H250Q270 510 270 530V680Q270 700 290 700H318Q338 700 338 680V76Q338 56 318 56H180",
++      s: ["M180 520V910"],
++      v: [[180, 410, "d"], [90, 540, "d"], [270, 560, "d"], [22, 400, "u"], [338, 400, "u"]] }
++  };
 +  // the Lapterra star from lapterra.ro (components/Stea.tsx), drawn in bordo on the cream disc
 +  const STAR = (() => { try { const t = readFileSync(new URL("./lp-night.js", import.meta.url), "utf8"); const a = /STEA_PATH = "([^"]+)"/.exec(t), b = /STEA_DOTS_PATH = "([^"]+)"/.exec(t); return a && b ? `<svg viewBox="0 0 287.36 288.73" aria-hidden="true" focusable="false"><path d="${a[1]}"/><path d="${b[1]}"/></svg>` : ""; } catch { return ""; } })();
 +  // r503d (Daniel, 8 Dec): the customer is the hero of the map, bigger, with a soft pulse and a small red heart that beats;
 +  // with reduced motion both stand still and the heart stays
 +  const HEART = `<span class="lt-heart" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M12 21.2s-7.6-4.7-9.7-9.3C.8 8.5 2.9 4.3 6.9 4.3c2.2 0 3.8 1.2 5.1 3 1.3-1.8 2.9-3 5.1-3 4 0 6.1 4.2 4.6 7.6-2.1 4.6-9.7 9.3-9.7 9.3z"/></svg></span>`;
 +  function hubSvg(L) {
-+    const [hx, hy] = HUB[L], k = L === "d" ? 0 : 2, W = L === "d" ? 1000 : 360, H = L === "d" ? 680 : 920;
-+    // phones: one trunk down the middle, each part on a short branch (a radial map does not fit 360 px with readable labels)
-+    const path = (x, y) => L === "d" ? `M${hx} ${hy}L${x} ${y}` : `M${hx} ${hy}V${y}H${x}`;
-+    const panel = NODES.find((n) => n[0] === "panel");
-+    const [px, py] = [panel[2 + k], panel[3 + k]];
-+    const lines = [], pulses = [];
-+    NODES.forEach((n, i) => {
-+      const d = path(n[2 + k], n[3 + k]), rev = L === "d" ? `M${n[2 + k]} ${n[3 + k]}L${hx} ${hy}` : `M${n[2 + k]} ${n[3 + k]}H${hx}V${hy}`;
-+      lines.push(`<path class="lt-hl" d="${d}" pathLength="1" style="--i:${i}"/>`);
-+      const dur = L === "d" ? 2.4 : 2.8, at = (i * 0.29) % 1;
-+      const go = (dd, j) => `<circle class="lt-hp" r="${L === "d" ? 6 : 5}"><animateMotion dur="${dur}s" begin="${(-(at + j * 0.5) * dur).toFixed(2)}s" repeatCount="indefinite" path="${dd}"/></circle>`;
-+      // two dots per line: both away from the site (out), both towards it (in), or one each way (two-way)
-+      if (n[6] === "out") pulses.push(go(d, 0), go(d, 1)); else if (n[6] === "in") pulses.push(go(rev, 0), go(rev, 1)); else pulses.push(go(d, 0), go(rev, 1));
-+    });
-+    SHOPS.forEach((s2, j) => {
-+      const [x, y] = [s2[1 + k], s2[2 + k]], d = L === "d" ? `M${px} ${py}L${x} ${y}` : `M${px} ${py}V${y - 26}H${x}V${y}`;
-+      lines.push(`<path class="lt-hl lt-hl-s" d="${d}" pathLength="1" style="--i:${NODES.length + j}"/>`);
-+      pulses.push(`<circle class="lt-hp" r="${L === "d" ? 5 : 4}"><animateMotion dur="1.8s" begin="${(-j * 0.6).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`);
-+    });
++    const R = ROUTE[L], W = L === "d" ? 1000 : 360, H = L === "d" ? 640 : 960;
++    const join = (a, b) => a + b.replace(/^M[\d.]+ [\d.]+/, "");
++    const pick = join(R.a, R.p), cour = join(R.a, R.c);
++    const dot = (d, dur, k, n, cls = "") => `<circle class="lt-hp${cls}" r="${L === "d" ? 6 : 5}"><animateMotion dur="${dur}s" begin="${(-k * dur / n).toFixed(2)}s" repeatCount="indefinite" path="${d}"/></circle>`;
++    const lines = [
++      `<path class="lt-hl" d="${R.a}" pathLength="1" style="--i:0"/>`,
++      `<path class="lt-hl" d="${R.p}" pathLength="1" style="--i:3"/>`,
++      `<path class="lt-hl lt-hl-c" d="${R.c}" pathLength="1" style="--i:5"/>`,
++      ...R.s.map((d, i) => `<path class="lt-hs" d="${d}" style="--i:${7 + i}"/>`),
++      ...R.v.map(([x, y, w], i) => { const D = { r: [1, 0], l: [-1, 0], d: [0, 1], u: [0, -1] }[w], a = 4.5, e = 6; const [dx, dy] = D; return `<path class="lt-hchev" d="M${x - dx * a - dy * e} ${y - dy * a - dx * e}L${x + dx * a} ${y + dy * a}L${x - dx * a + dy * e} ${y - dy * a + dx * e}" style="--i:${4 + i}"/>`; })
++    ];
++    const pulses = [0, 1, 2, 3, 4].map((k) => dot(pick, L === "d" ? 11 : 12, k, 5)).concat([0, 1].map((k) => dot(cour, L === "d" ? 13 : 14, k + .5, 2, " lt-hp-c")));
 +    return `<svg class="lt-hsvg lt-hsvg-${L}" viewBox="0 0 ${W} ${H}" aria-hidden="true" focusable="false">${lines.join("")}<g class="lt-hps">${pulses.join("")}</g></svg>`;
 +  }
 +  function hubMap() {
-+    const pos = (x, y, mx, my) => `--x:${(x / 10).toFixed(1)}%;--y:${(y / 6.8).toFixed(2)}%;--mx:${(mx / 3.6).toFixed(2)}%;--my:${(my / 9.2).toFixed(2)}%`;
++    const pos = (x, y, mx, my) => `--x:${(x / 10).toFixed(1)}%;--y:${(y / 6.4).toFixed(2)}%;--mx:${(mx / 3.6).toFixed(2)}%;--my:${(my / 9.6).toFixed(2)}%`;
++    const K = { hero: " lt-hn-hero", route: "", side: " lt-hn-side" };
 +    return `<figure class="lt-hub" data-lt-hub>
-+      <div class="lt-hub-in" role="img" aria-label="How lapterra.ro is wired: the customer orders on lapterra.ro; the order goes two-way to the client's ERP (Nexus); card payments come in through NETOPIA; Fan Courier gets the shipment; the customer account follows the status; the production panel shows each shop, Suceava, Iași and București, what to bake; every night an email goes to the owners.">
++      <div class="lt-hub-in" role="img" aria-label="How an order travels: the customer orders on lapterra.ro; the order lands in the client's ERP; the production panel shows the shop what to bake; the customer picks it up in Suceava, Iași or București, or Fan Courier brings it. Card payments come in through NETOPIA, the customer account follows the status, and every night an email goes to the owners.">
 +        ${hubSvg("d")}${hubSvg("m")}
 +        <div class="lt-hcore" style="${pos(HUB.d[0], HUB.d[1], HUB.m[0], HUB.m[1])}"><span class="lt-hring"></span>${STAR}<b>lapterra.ro</b></div>
-+        ${NODES.map((n, i) => `<span class="lt-hn${n[0] === "cust" ? " lt-hn-hero" : ""}" style="${pos(n[2], n[3], n[4], n[5])};--i:${i}">${esc(n[1])}${n[0] === "cust" ? HEART : ""}</span>`).join("")}
++        ${NODES.map((n, i) => `<span class="lt-hn${K[n[6]]}" style="${pos(n[2], n[3], n[4], n[5])};--i:${i}">${esc(n[1])}${n[6] === "hero" ? HEART : ""}</span>`).join("")}
 +        ${SHOPS.map((s2, j) => `<span class="lt-hn lt-hn-s" style="${pos(s2[1], s2[2], s2[3], s2[4])};--i:${NODES.length + j}">${esc(s2[0])}</span>`).join("")}
++        ${STEPS.map(([t, x, y, a, mx, my, ma], k) => `<span class="lt-hstep mono" style="${pos(x, y, mx, my)};--dtx:${a === "l" ? "0" : "-50%"};--mtx:${ma === "l" ? "0" : "-50%"};--i:${k + 2}">${esc(t)}</span>`).join("")}
 +      </div>
 +      <figcaption class="lt-hcap">Built for one bakery, no platform underneath. The dots are orders on the move.</figcaption>
 +    </figure>`;
 +  }
 +  function hood(b, num) {
 +    const SYS = [
-+      ["The client's ERP (Nexus)", "Two-way. Every order lands in Lapterra's ERP the moment it is placed, with the customer's name and the pickup day. Status changes come back on their own."],
++      ["The client's ERP", "Two-way. Every order lands in Lapterra's ERP the moment it is placed, with the customer's name and the pickup day. Status changes come back on their own."],
 +      ["Fan Courier", "The AWB, the label and the pickup request, made without anyone copying an address."],
 +      ["NETOPIA", "Card payments for courier orders. Orders picked up in a shop are paid there."],
 +      ["Production panel", "Each shop sees what to bake and for which day, and moves an order from received to ready."],
@@ -3177,19 +3205,31 @@ index 00000000..46c0bfc5
 +      <dl class="lt-sys">${SYS.map(([k, v], i) => `<div class="lt-sc" style="--i:${i}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
 +      ${story(6, "The production panel, with demo orders. A new order drops in, gets confirmed, goes into production, is ready.", "Story recorded on the production panel in its demo mode, with invented orders: order 2460 arrives in Received, then Confirm, Put into production and Mark as ready move it across the columns.", "lt-hood-ph")}
 +    </div>
-+    <div class="wrap"><p class="lt-what">What mattered most to Lapterra: orders go straight into the client's ERP (Nexus), with the customer's name, the delivery date and a status that stays in sync.</p></div>
++    <div class="wrap"><p class="lt-what">What mattered most to Lapterra: orders go straight into the client's ERP, with the customer's name, the delivery date and a status that stays in sync.</p></div>
 +  </section>`;
 +  }
 +
 +  // ---------- 06 The shops (r503d, Daniel, 8 Dec: "lead with the shops and the Iași photos"): the lit sign over the Iași door,
 +  // large, with the Iași shop on lapterra.ro in a small phone in front of it; beside it the three shops and the courier as
 +  // our cards; under them three more photos from opening day (Vadim Corcescu). Addresses as on lapterra.ro (lib/data.ts). ----------
++  // r503g (Daniel, 8 Dec): each card carries lapterra.ro's own drawing for it, the same single line as on the site:
++  // components/CityIcon.tsx (Cetatea de Scaun for Suceava, the Palace of Culture for Iași, the Romanian Athenaeum for
++  // București) and the van from the shop picker (components/XmasShop.tsx, "Prin curier"), all on viewBox 48 × 44
++  const ICO = {
++    suceava: '<path d="M6 40V27l4-3 4 3v13M34 40V27l4-3 4 3v13"/><path d="M14 40V31h20v9"/><path d="M14 31v-3h3v2h3v-2h3v2h3v-2h3v2h3v-2h2v3"/><path d="M21 40v-5a3 3 0 0 1 6 0v5"/><path d="M6 27v-3h2v2h4v-2h2v3M34 27v-3h2v2h4v-2h2v3"/><path d="M3 40h42"/>',
++    iasi: '<path d="M24 5v4M21 13l3-4 3 4"/><path d="M20 13h8v9h-8z"/><circle cx="24" cy="17.5" r="2.2"/><path d="M17 22h14v18H17z"/><path d="M7 40V28l10-4M41 40V28l-10-4"/><path d="M11 32v4M37 32v4M21 40v-6h6v6"/><path d="M3 40h42"/>',
++    bucuresti: '<path d="M24 6v3"/><path d="M11 22a13 13 0 0 1 26 0"/><path d="M9 22h30v3H9z"/><path d="M12 25v12M17 25v12M22 25v12M26 25v12M31 25v12M36 25v12"/><path d="M8 37h32v3H8z"/><path d="M20 12h8"/><path d="M3 40h42"/>',
++    curier: '<path d="M5 12h24v20H5zM29 18h8l6 7v7H29"/><circle cx="13" cy="33" r="3.2"/><circle cx="35" cy="33" r="3.2"/>'
++  };
++  const ico = (k) => `<svg class="lt-sico" viewBox="0 0 48 44" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[k]}</svg>`;
++  // r503h (Daniel, 8 Dec): the courier note sits under "The rest of Romania", so all four cards read the same way; the
++  // section intro no longer says the photos are from opening day
 +  function shops(b, num) {
 +    const SH = [
-+      ["Suceava", "Strada Mitocului 50", ""],
-+      ["Iași", "Bd. Ștefan cel Mare și Sfânt 8", "Opened in November 2026. These photos are from that day.", "is-g"],
-+      ["București", "Piața Amzei 10–22", ""],
-+      ["Courier", "The rest of Romania", "By Fan Courier, paid by card when you order.", "is-n"]
++      ["Suceava", "Strada Mitocului 50", "", "", "suceava"],
++      ["Iași", "Bd. Ștefan cel Mare și Sfânt 8", "", "is-g", "iasi"],
++      ["București", "Piața Amzei 10–22", "", "", "bucuresti"],
++      ["Courier", "The rest of Romania", "By Fan Courier, paid by card when you order.", "is-n", "curier"]
 +    ];
 +    const P = [
 +      ["iasi-shelf", "The boxes on the shelf, under the stucco, on opening day in Iași", "a", "(max-width: 760px) 92vw, 600px"],
@@ -3202,7 +3242,7 @@ index 00000000..46c0bfc5
 +        <figure class="lt-ph lt-ph-lead">${pic("iasi-door", [800, 1600], "(max-width: 760px) 92vw, 520px", "The lit Lapterra sign over the Iași door, people at the counter inside, on opening day")}</figure>
 +        <figure class="lt-fr lt-frp lt-shops-ph"><div class="ph">${scr("r-cof-iasi", [330, 660], "(max-width: 760px) 30vw, 160px", "The shops page of lapterra.ro on a phone: Lapterra Iași, its address, hours and phone")}</div></figure>
 +      </div>
-+      <ol class="lt-shopl">${SH.map(([n, a, x, c], i) => `<li class="lt-shop${c ? " " + c : ""}"><span class="mono">${pad(i + 1)}</span>${x ? `<span class="lt-sx">${esc(x)}</span>` : ""}<b>${esc(n)}</b><span class="lt-sa">${esc(a)}</span></li>`).join("")}</ol>
++      <ol class="lt-shopl">${SH.map(([n, a, x, c, k], i) => `<li class="lt-shop${c ? " " + c : ""}"><span class="lt-stop"><span class="mono">${pad(i + 1)}</span>${ico(k)}</span><b>${esc(n)}</b><span class="lt-sa">${esc(a)}</span>${x ? `<span class="lt-sx">${esc(x)}</span>` : ""}</li>`).join("")}</ol>
 +    </div>
 +    <div class="wrap lt-shops-g c2-reveal">${P.map(([n, alt, k, sz]) => `<figure class="lt-ph lt-ph-${k}">${pic(n, [800, 1600], sz, alt)}</figure>`).join("")}</div>
 +    <div class="wrap"><p class="lt-credit mono">Photos: Vadim Corcescu</p></div>
