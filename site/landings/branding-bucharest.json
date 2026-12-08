@@ -1,0 +1,110 @@
+{
+ "_about": "r507 (Daniel 8 Dec: \"vreau sa urcam pe branding bucuresti neaparat. hai sa facem tot ce e nevoie\"; a discreet footer link approved). Public page for the search \"branding bucuresti\" / \"branding agency bucharest\".",
+ "slug": "branding-bucharest",
+ "vertical": "Branding in Bucharest",
+ "lang": "both",
+ "color": "#FED012",
+ "title": {
+  "en": "Branding agency in Bucharest · Cromatic Studios",
+  "ro": "Agenție de branding în București · Cromatic Studios"
+ },
+ "desc": {
+  "en": "Independent branding studio in Bucharest, at Olari 9: strategy, visual identity, packaging, digital experiences and film. Two Minutes, Pain Plaisir, Elithia.",
+  "ro": "Studio independent de branding în București, pe Olari 9: strategie, identitate vizuală, ambalaje, experiențe digitale și film. Two Minutes, Pain Plaisir."
+ },
+ "eyebrow": {
+  "en": "Branding in Bucharest · Strada Olari 9, since 2014",
+  "ro": "Branding în București · Strada Olari 9, din 2014"
+ },
+ "headline": {
+  "a": { "en": "Branding, made in Bucharest.", "ro": "Branding făcut în București." },
+  "b": { "en": "One coffee away, on Olari 9.", "ro": "La o cafea distanță, pe Olari 9." }
+ },
+ "lead": {
+  "en": "An independent branding studio on Strada Olari 9, since 2014. Strategy, identity, packaging, digital experiences and film, for brands that want to be recognised from across the street.",
+  "ro": "Un studio independent de branding pe Strada Olari 9, din 2014. Strategie, identitate vizuală, ambalaje, experiențe digitale și film, pentru branduri care vor să fie recunoscute de pe trotuarul de vizavi."
+ },
+ "logos": ["Two Minutes", "Pain Plaisir", "Yoshi Izakaya", "Elithia", "Sip Coffee & Wine", "The Aesthetic Court"],
+ "benefitsTitle": [
+  { "en": "Made", "ro": "Făcut" },
+  { "en": "on Olari 9", "ro": "pe Olari 9" }
+ ],
+ "benefits": [
+  {
+   "t": { "en": "Strategy at the table", "ro": "Strategia, la masă" },
+   "p": { "en": "We start with the Core, one sentence about who you are for, worked out with your team over coffee in our studio in Sector 2.", "ro": "Pornim de la Core, o frază despre cine ești și pentru cine, lucrată cu echipa ta la o cafea, în studioul nostru din Sectorul 2." }
+  },
+  {
+   "t": { "en": "An identity that holds up everywhere", "ro": "O identitate care ține peste tot" },
+   "p": { "en": "A mark, type, colour and a tone of voice that work on a shop front, a box on a shelf, a van in traffic and a phone screen.", "ro": "Un semn, o tipografie, culori și un ton al vocii care merg pe o vitrină, pe o cutie de pe raft, pe o dubă în trafic și pe ecranul telefonului." }
+  },
+  {
+   "t": { "en": "One roof, from idea to shelf", "ro": "Sub același acoperiș, de la idee la raft" },
+   "p": { "en": "Strategy, identity, packaging, digital experiences, photo and film, made by one team, so the brand looks like itself wherever people meet it.", "ro": "Strategie, identitate, ambalaje, experiențe digitale, foto și film, făcute de aceeași echipă, ca brandul să arate la fel oriunde îl întâlnesc oamenii." }
+  }
+ ],
+ "casesEyebrow": { "en": "Branding in Bucharest · six cases", "ro": "Branding în București · șase studii de caz" },
+ "casesTitle": [
+  { "en": "Made", "ro": "Făcut" },
+  { "en": "in Bucharest", "ro": "în București" }
+ ],
+ "cases": ["two-minutes", "pain-plaisir", "sip-coffee-wine", "yoshi-izakaya", "elithia", "the-aesthetic-court"],
+ "services": ["brand-strategy", "brand-identity", "websites-apps", "video-production"],
+ "proofTitle": [
+  { "en": "Since", "ro": "Din" },
+  { "en": "2014", "ro": "2014" }
+ ],
+ "proof": [
+  { "n": "12", "t": { "en": "years of branding in Bucharest, since two people wrote a company name on a napkin", "ro": "ani de branding în București, de când doi oameni au scris un nume de firmă pe un șervețel" } },
+  { "n": "10", "case": "two-minutes", "t": { "en": "years with Two Minutes, our client and our neighbour on Aricescu", "ro": "ani alături de Two Minutes, clientul și vecinul nostru de pe Aricescu" } },
+  { "n": "30+", "t": { "en": "case studies on this site, from coffee shops and bakeries to clinics, banks and festivals", "ro": "studii de caz pe acest site, de la cafenele și brutării la clinici, bănci și festivaluri" } }
+ ],
+ "drive": { "stills": ["map-olari", "map-tm", "map-welcome", "drive-fork"] },
+ "public": { "path": "/branding-bucharest/", "ro": "/ro/branding-bucuresti/" },
+ "streetName": "Branding in Bucharest",
+ "introEyebrow": { "en": "Strada Olari 9, Bucharest", "ro": "Strada Olari 9, București" },
+ "introTitle": [
+  { "en": "Our", "ro": "Orașul" },
+  { "en": "city", "ro": "nostru" }
+ ],
+ "intro": [
+  {
+   "en": "Cromatic Studios started in Bucharest in 2014, with two people and a company name written on a napkin. Today the studio sits on Strada Olari 9, in Sector 2, and is led by two brothers: Daniel Stoicescu, the founder and creative director, and Cristian Stoicescu, the CEO. Most of our clients are a short walk or a short drive away. Two Minutes has been our client and our neighbour on Aricescu for ten years. Pain Plaisir bakes in Bucharest. Yoshi Izakaya serves in the centre. Sip Coffee & Wine became a household name among the city's new wave coffee shops. Elithia looks after women's health here, and The Aesthetic Court staged a medical congress at the Palace of the Parliament.",
+   "ro": "Cromatic Studios a pornit în București în 2014, cu doi oameni și un nume de firmă scris pe un șervețel. Azi studioul stă pe Strada Olari 9, în Sectorul 2, și e condus de doi frați: Daniel Stoicescu, fondatorul și directorul de creație, și Cristian Stoicescu, CEO-ul. Cei mai mulți clienți ai noștri sunt la câțiva pași sau la câteva minute de mers cu mașina. Two Minutes ne e client și vecin pe Aricescu de zece ani. Pain Plaisir coace în București. Yoshi Izakaya servește în centru. Sip Coffee & Wine a devenit un nume cunoscut printre cafenelele noului val din oraș. Elithia are grijă de sănătatea femeilor aici, iar The Aesthetic Court a pus în scenă un congres medical la Palatul Parlamentului."
+  },
+  {
+   "en": "Bucharest is a loud city. A brand here competes with a hundred shop fronts on the same street, a full feed and a traffic jam. So branding, for us, starts before the logo. We sit down with you, find what makes you worth picking and write it as one sentence, the Core. Then we design everything that carries it: the mark, the type, the colours, the packaging, the digital experience, the photos and the film. We use AI every day, and we still believe in the collective power of brilliant humans. The work leaves the studio only after one of us has looked at it and said yes. The city stretches further than Bucharest, too. We have built brands in Brașov, Constanța, Craiova, Oradea and Barcelona.",
+   "ro": "Bucureștiul e un oraș zgomotos. Un brand de aici concurează cu o sută de vitrine pe aceeași stradă, cu un feed plin și cu un ambuteiaj. De aceea, pentru noi, brandingul începe înainte de logo. Ne așezăm cu tine la masă, găsim ce te face să meriți ales și scriem asta într-o singură frază, Core-ul. Apoi desenăm tot ce o poartă: semnul, literele, culorile, ambalajele, experiența digitală, pozele și filmul. Folosim AI în fiecare zi și credem în continuare în puterea oamenilor talentați, împreună. Nimic nu pleacă din studio până nu se uită unul dintre noi și spune da. Și orașul nostru trece de granițele Bucureștiului: am construit branduri și la Brașov, Constanța, Craiova, Oradea și Barcelona."
+  }
+ ],
+ "hub": {
+  "href": "/work/",
+  "t": { "en": "All the work, street by street →", "ro": "Toate proiectele, stradă cu stradă →" }
+ },
+ "faq": [
+  {
+   "q": { "en": "Who does branding in Bucharest?", "ro": "Cine face branding în București?" },
+   "a": { "en": "Cromatic Studios is an independent branding studio at Strada Olari 9, Sector 2, founded in 2014. We work on strategy, visual identity, naming, rebranding, packaging, digital experiences, photo and film. Our Bucharest clients include Two Minutes, Pain Plaisir, Yoshi Izakaya, Sip Coffee & Wine and Elithia.", "ro": "Cromatic Studios e un studio independent de branding de pe Strada Olari 9, Sectorul 2, înființat în 2014. Lucrăm pe strategie, identitate vizuală, naming, rebranding, ambalaje, experiențe digitale, foto și film. Printre clienții noștri din București sunt Two Minutes, Pain Plaisir, Yoshi Izakaya, Sip Coffee & Wine și Elithia." }
+  },
+  {
+   "q": { "en": "Are you a branding agency or a studio?", "ro": "Sunteți agenție de branding sau studio?" },
+   "a": { "en": "A studio. We do what a branding agency does, from strategy to the last box, but we stay small on purpose. You talk to the people who make the work, around one table on Olari, and the two partners are in the room.", "ro": "Un studio. Facem tot ce face o agenție de branding, de la strategie până la ultima cutie, dar rămânem mici cu bună știință. Vorbești cu oamenii care fac lucrurile, la o singură masă pe Olari, iar cei doi parteneri sunt în cameră." }
+  },
+  {
+   "q": { "en": "What does a branding project include?", "ro": "Ce include un proiect de branding?" },
+   "a": { "en": "Usually the Core first, one sentence about who you are for and why they should pick you, with an archetype and customer profiles. Then the identity: a mark, colours, type, a tone of voice and a brand book. After that come the things people touch, packaging, signage, merch, a digital experience and content.", "ro": "De obicei întâi Core-ul, o frază despre pentru cine ești și de ce te-ar alege, cu un arhetip și profiluri de clienți. Apoi identitatea: un semn, culori, tipografie, un ton al vocii și un brand book. După aceea vin lucrurile pe care oamenii le ating: ambalaje, firme, merch, o experiență digitală și conținut." }
+  },
+  {
+   "q": { "en": "Do you do rebranding for established Bucharest companies?", "ro": "Faceți rebranding pentru firme deja cunoscute?" },
+   "a": { "en": "Yes. ESD, the largest electronics service network in Romania, got a new positioning, a new logo and a brandbook. Techventures Bank, the first entrepreneurial bank in Romania, got a refresh in its look and in the way it talks. Patiline, a B2B bakery, now looks like the partner it wants to be.", "ro": "Da. ESD, cea mai mare rețea de service pentru electronice din România, a primit o poziționare nouă, un logo nou și un brandbook. Techventures Bank, prima bancă antreprenorială din România, a primit un refresh în felul în care arată și în felul în care vorbește. Patiline, o brutărie B2B, arată acum ca partenerul care vrea să fie." }
+  },
+  {
+   "q": { "en": "Can we meet at the studio?", "ro": "Ne putem vedea la studio?" },
+   "a": { "en": "Yes, and we would like that. The studio is at Strada Olari 9, 024056 Bucharest, open Monday to Friday, 10:00 to 17:00. Fill in the boarding pass or just call, and the coffee is on.", "ro": "Da, și ne-ar face plăcere. Studioul e pe Strada Olari 9, 024056 București, deschis de luni până vineri, între 10:00 și 17:00. Completează cartea de îmbarcare sau sună-ne, iar cafeaua e din partea noastră." }
+  },
+  {
+   "q": { "en": "Do you work with brands outside Bucharest?", "ro": "Lucrați și cu branduri din afara Bucureștiului?" },
+   "a": { "en": "Often. OMA Coffee and Bepco in Brașov, Kómpus in Constanța, Infinity Capital in Craiova, Unchain Festival in Oradea and Toskani MED in Barcelona. Most of the work happens at the table in Bucharest, and the rest on a call.", "ro": "Des. OMA Coffee și Bepco la Brașov, Kómpus la Constanța, Infinity Capital la Craiova, Unchain Festival la Oradea și Toskani MED la Barcelona. Cea mai mare parte a lucrului se întâmplă la masa din București, restul la telefon." }
+  }
+ ]
+}
