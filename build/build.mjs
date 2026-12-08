@@ -553,6 +553,7 @@ const srcOf = (path) => {
   }
   if (path === "site" || path === "team") return { files: ["site/data.mjs", "site/render.mjs"], own: false };
   if (path === "privacy") return { files: ["site/render.mjs"], own: false };
+  if (path === "journal" || path.startsWith("journal/")) return { files: ["site/journal"], own: true }; // r514
   if (/^(industries|services)\//.test(path)) return { files: ["site/hubs.mjs"], own: false };
   return null;
 };
@@ -892,6 +893,13 @@ page("work", R.workPage(COVERS)); // r480: the /work/ hub (and /ro/proiecte/)
 page("team", R.teamPage());
 // r136: the privacy policy (EN here, RO through the dictionary)
 page("privacy", R.privacyPage());
+// r514 (Daniel 8 Dec: "Da, cele 15"): the old blog as a journal (site/journal/). English articles at /journal/<slug>/;
+// Romanian ones are built here at their English address and moved to /ro/jurnal/<slug>/ in the Romanian pass
+const JOURNAL = (() => { try { return JSON.parse(readFileSync(join(root, "site", "journal", "articles.json"), "utf8")).articles; } catch (e) { console.warn("[journal]", e.message); return []; } })();
+for (const a of JOURNAL) { if (a.lang === "ro") RO_SLUGS[`/journal/${a.slug}/`] = `/ro/jurnal/${a.slug}/`; page(`journal/${a.slug}`, R.journalArticle(a, readFileSync(join(root, "site", "journal", `${a.slug}.html`), "utf8"))); }
+if (JOURNAL.length) page("journal", R.journalIndex(JOURNAL));
+const journalEn = JOURNAL.filter((a) => a.lang === "en").map((a) => `/journal/${a.slug}/`), journalRo = [];
+console.log(`[journal] ${JOURNAL.length} articles (${journalEn.length} EN, ${JOURNAL.length - journalEn.length} RO) + /journal/ and /ro/jurnal/`);
 // r365 (beta): the mega menu goes into every English page with the site header, before the Romanian pass translates it
 try {
   const { makeMegaMenu } = await import("./megamenu.mjs");
@@ -899,7 +907,7 @@ try {
   for (const p of Object.keys(PAGES)) { const f = join(pub, p, "index.html"); try { const t = readFileSync(f, "utf8"), o = MM.inject(t); if (o !== t) writeFileSync(f, o); } catch {} }
   console.log(`[megamenu] ${MM.count()} pages, ${MM.total} places, ${(MM.bytes / 1024).toFixed(1)} KB of markup each`);
 } catch (e) { console.warn("[build] megamenu skipped:", e.message); }
-const hubPaths = [...R.industrySlugs.map((x) => `/industries/${x}/`), ...R.serviceSlugs.map((x) => `/services/${x}/`), "/team/", "/privacy/", "/work/"];
+const hubPaths = [...R.industrySlugs.map((x) => `/industries/${x}/`), ...R.serviceSlugs.map((x) => `/services/${x}/`), "/team/", "/privacy/", "/work/", ...(JOURNAL.length ? ["/journal/"] : [])];
 const workPaths = [...new Set([...R.slugs, ...R.canvasSlugs, ...caseSlugs, "steam"])].map((s) => `/work/${s}/`).sort();
 // r133: the Romanian website, from the English pages and site/i18n/ro.json
 const roPaths = [];
@@ -942,6 +950,20 @@ try {
     const t = /<title>([^<]*)<\/title>/.exec(ro)?.[1] || "", d = /<meta name="description" content="([^"]*)"/.exec(ro)?.[1] || "";
     PAGES[rp] = { path: rp, title: t, desc: d, fullDesc: d, images: PAGES[p].images, lastmod: PAGES[p].lastmod, text: pageText(ro) };
     roPaths.push(rp);
+  }
+  // r514: the journal's Romanian articles, from the page built at their English address (header, footer and the
+  // hub ending translated; the article itself marked data-i18n="skip"), then that English copy removed
+  for (const a of JOURNAL.filter((x) => x.lang === "ro")) {
+    const p = `/journal/${a.slug}/`, file = join(pub, p, "index.html");
+    if (!existsSync(file)) continue;
+    const en = readFileSync(file, "utf8");
+    I18N.add({ [`${a.title} · Cromatic Studios`]: `${a.title} · Cromatic Studios`, [a.title]: a.title, [a.desc]: a.desc });
+    const ro = I18N.translate(en, p, SITE_URL, new Set([...linkPaths, p]));
+    const rp = roPath(p);
+    mkdirSync(join(pub, rp), { recursive: true }); writeFileSync(join(pub, rp, "index.html"), ro);
+    rmSync(join(pub, p), { recursive: true, force: true });
+    PAGES[rp] = { ...PAGES[p], path: rp, text: pageText(ro) }; delete PAGES[p];
+    journalRo.push(rp);
   }
   // TASK-122: the ads landings (site/landings/*.json -> /lp/<slug>/ and /ro/lp/<slug>/), after the website so the case
   // cards have their covers; through the same dictionary (their own "ro" fields added), so the count of English blocks
@@ -1028,7 +1050,7 @@ try {
   const onbRo = onb && ONB_RO ? { ...ONB_RO, html: undefined, text: pageText(ONB_RO.html), lastmod: onb.lastmod } : null;
   // r382: /onboarding/ and /ro/onboarding/ are noindex now: out of the sitemap, llms.txt and llms-full.txt
   const streetPaths = PUBLIC_LP.filter((p) => PAGES[p]); // r492: the public street landings, after the hubs
-  const order = [PAGES["/site/"], home, ...hubPaths.map((p) => PAGES[p]), ...streetPaths.map((p) => PAGES[p]), ...workPaths.map((p) => PAGES[p]).filter(Boolean), ...roPaths.map((p) => PAGES[p]), ...streetPaths.map((p) => PAGES[roPath(p)]).filter(Boolean)];
+  const order = [PAGES["/site/"], home, ...hubPaths.map((p) => PAGES[p]), ...streetPaths.map((p) => PAGES[p]), ...journalEn.map((p) => PAGES[p]).filter(Boolean), ...journalRo.map((p) => PAGES[p]).filter(Boolean), ...workPaths.map((p) => PAGES[p]).filter(Boolean), ...roPaths.map((p) => PAGES[p]), ...streetPaths.map((p) => PAGES[roPath(p)]).filter(Boolean)];
   // r135d: each language pair also in the sitemap (Bing reads hreflang there more reliably than in the page head)
   const roSet = new Set(roPaths), pairs = new Map();
   for (const p of streetPaths) roSet.add(roPath(p));

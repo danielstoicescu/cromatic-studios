@@ -1007,6 +1007,59 @@ ${header(false)}
 ${footer}`;
   }
 
+  // r514 (Daniel 8 Dec: "Da, cele 15"): the old WordPress blog, back as a journal (site/journal/articles.json + one
+  // <slug>.html body each). Text only: the Wayback Machine kept almost none of the pictures. Each article lives in the
+  // language it was written in: /journal/<slug>/ (EN) or /ro/jurnal/<slug>/ (RO, made from this page by the
+  // dictionary, the article itself marked data-i18n="skip" so its Romanian stays as written). The index, /journal/
+  // and /ro/jurnal/, lists all of them, each in its own language.
+  const JR_MONTHS = { en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], ro: ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"] };
+  const jrDate = (d, l) => { const [y, m, dd] = d.split("-").map(Number); return `${dd} ${JR_MONTHS[l][m - 1]} ${y}`; };
+  const jrHref = (a) => (a.lang === "ro" ? `/ro/jurnal/${a.slug}/` : `/journal/${a.slug}/`);
+  const JR_CSS = `<style id="jr-css">.jr-body{max-width:40em}.jr-body h2{font-size:clamp(22px,2.4vw,30px);margin:42px 0 12px}.jr-body h3{font-size:clamp(19px,1.9vw,23px);font-weight:900;margin:30px 0 8px}.jr-body p,.jr-body li{font-size:clamp(17px,1.35vw,20px);line-height:1.5}.jr-body blockquote{margin:28px 0;padding:4px 0 4px 20px;border-left:6px solid #FED012}.jr-body blockquote p{font-weight:800;font-size:clamp(19px,1.7vw,23px);line-height:1.3}.jr-body a{text-decoration:underline;text-underline-offset:3px}.jr-back{margin-top:40px;font-weight:800}.jr-list{list-style:none;margin:0;padding:0;max-width:52em}.jr-list li{border-top:1.5px solid rgba(13,12,9,.14)}.jr-list a{display:block;padding:22px 0;color:inherit;text-decoration:none}.jr-list a:hover strong,.jr-list a:focus-visible strong{text-decoration:underline;text-underline-offset:4px}.jr-list .mono{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:6px}.jr-list strong{display:block;font-size:clamp(20px,2vw,26px);line-height:1.2;font-weight:900}.jr-list span:last-child{display:block;margin-top:6px;font-size:17px;line-height:1.4;opacity:.85}</style>`;
+  function journalArticle(a, body) {
+    const path = `/journal/${a.slug}/`, l = a.lang, title = `${a.title} · Cromatic Studios`;
+    const ld = hubLd(path, title, a.desc, [["Journal", "/journal/"], [a.title, path]], [{ "@type": "BlogPosting", "@id": `${SITE}${path}#article`, headline: a.title, description: a.desc, datePublished: a.date, inLanguage: l, author: { "@id": `${SITE}/#studio` }, publisher: { "@id": `${SITE}/#studio` }, mainEntityOfPage: `${SITE}${path}` }]);
+    const T = l === "ro" ? { j: "Jurnal", arch: `Din arhivă: publicat pe vechiul nostru blog în ${a.date.slice(0, 4)}. Pozele nu s-au păstrat, textul da.`, back: "← Toate articolele din jurnal" } : { j: "Journal", arch: `From the archive: first published on our old blog in ${a.date.slice(0, 4)}. The pictures did not survive, the words did.`, back: "← All journal articles" };
+    return `${head({ title, desc: a.desc, path, ld, extra: JR_CSS })}
+${header(false)}
+<main id="main" class="case hub legal-page jr" style="--bc:#FED012;--bt:#111">
+  <div data-i18n="skip" lang="${l}">
+  <section class="c-hero c2-hero hub-hero">
+    <div class="wrap">
+      <p class="eyebrow mono">${esc([T.j, a.series, jrDate(a.date, l)].filter(Boolean).join(" · "))}</p>
+      <h1 class="c2-title">${esc(a.title).split(" ").map((w, k) => `<span class="w" style="--k:${k}">${w}</span>`).join(" ")}</h1>
+      <p class="lead hub-lead">${esc(T.arch)}</p>
+    </div></section>
+  <section class="sec"><div class="wrap legal jr-body">
+    ${body.trim()}
+    <p class="jr-back"><a href="${l === "ro" ? "/ro/jurnal/" : "/journal/"}">${T.back}</a></p>
+  </div></section>
+  </div>
+  ${hubEnd}
+</main>
+${footer}`;
+  }
+  function journalIndex(list) {
+    const path = "/journal/", title = "Journal · Cromatic Studios";
+    const desc = "Notes from the studio, 2017 to 2020: Honest Friday, internships, a survival guide for a creative agency in the pandemic and our interviews in IQads.";
+    const ld = hubLd(path, title, desc, [["Journal", path]], [{ "@type": "ItemList", "@id": `${SITE}${path}#articles`, itemListElement: list.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + jrHref(a) })) }]);
+    return `${head({ title, desc, path, ld, extra: JR_CSS })}
+${header(false)}
+<main id="main" class="case hub legal-page jr" style="--bc:#FED012;--bt:#111">
+  <section class="c-hero c2-hero hub-hero">
+    <div class="wrap">
+      <p class="eyebrow mono">Journal · from the archive</p>
+      <h1 class="c2-title">${"Notes from the studio".split(" ").map((w, k) => `<span class="w" style="--k:${k}">${w}</span>`).join(" ")}</h1>
+      <p class="lead hub-lead">What we wrote on our old blog between 2017 and 2020. Each article stays in the language it was written in.</p>
+    </div></section>
+  <section class="sec"><div class="wrap">
+    <ol class="jr-list" data-i18n="skip">${list.map((a) => `<li lang="${a.lang}"><a href="${jrHref(a)}"><span class="mono">${a.date.split("-").reverse().join(".")}${a.series ? " · " + esc(a.series) : ""} · ${a.lang.toUpperCase()}</span><strong>${esc(a.title)}</strong><span>${esc(a.desc)}</span></a></li>`).join("")}</ol>
+  </div></section>
+  ${hubEnd}
+</main>
+${footer}`;
+  }
+
   // TASK-122: a landing page for an ads campaign (/lp/<slug>/), from site/landings/<slug>.json through build/landings.mjs.
   // One goal, The Core Lite: every section ends one step closer to it, the hero, the header and the sticky bar open it,
   // the finale sells it; the boarding pass is the quiet alternative. No menu, no way out but the case cards and the
@@ -1171,5 +1224,5 @@ ${PUB ? "" : `<div class="lp-sticky" aria-hidden="true"><span class="lp-orb" ari
 <script>${L.assets?.js || ""}</script>
 </body></html>`;
   }
-  return { footerBlock: footer.replace(/<\/body><\/html>\s*$/, ""), workStreets, home, casePage, canvasPage, industryPage, workPage, servicePage, teamPage, privacyPage, landingPage, industrySlugs: INDUSTRIES.map((x) => x.slug), serviceSlugs: [...SERVICE_PAGES, ...SERVICE_SUB].map((x) => x.slug), slugs: Object.keys(CASES), canvasSlugs: Object.keys(CANVASES).filter((k) => canvases[k]) };
+  return { footerBlock: footer.replace(/<\/body><\/html>\s*$/, ""), workStreets, home, casePage, canvasPage, industryPage, workPage, servicePage, teamPage, privacyPage, journalArticle, journalIndex, landingPage, industrySlugs: INDUSTRIES.map((x) => x.slug), serviceSlugs: [...SERVICE_PAGES, ...SERVICE_SUB].map((x) => x.slug), slugs: Object.keys(CASES), canvasSlugs: Object.keys(CANVASES).filter((k) => canvases[k]) };
 }

@@ -22,7 +22,7 @@ export const RO_SLUGS = {
   "/services/social-media-content/": "/ro/servicii/continut-social-media/",
   "/services/rebranding/": "/ro/servicii/rebranding/", // r494
   "/services/packaging-design/": "/ro/servicii/design-de-ambalaj/",
-  "/services/naming/": "/ro/servicii/naming/", // r503
+  "/services/naming/": "/ro/servicii/naming/", "/journal/": "/ro/jurnal/", // r514 // r503
   "/services/brand-audit/": "/ro/servicii/audit-de-brand/"
 };
 export const roPath = (p) => RO_SLUGS[p] || (p.startsWith("/work/") ? "/ro/proiecte/" + p.slice(6) : null);
@@ -42,6 +42,7 @@ function walk(node, out) {
     const tag = el.rawTagName?.toLowerCase();
     if (!tag) continue;
     // beta 3.48 r217 (Daniel, QA round 2): a film or a frame keeps its insides, but its own label is read out: translated
+    if (el.getAttribute?.("data-i18n") === "skip") continue; // r514: written in Romanian already (the journal's articles)
     if (SKIP.has(tag)) { if (tag === "video" || tag === "iframe") for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v && hasWords(v)) out.push({ el, attr: a, key: norm(v) }); } continue; }
     for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v && hasWords(v)) out.push({ el, attr: a, key: norm(v) }); }
     const kids = el.childNodes.filter((c) => c.nodeType === 1);
