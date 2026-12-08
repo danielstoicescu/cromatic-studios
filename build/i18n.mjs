@@ -21,7 +21,9 @@ export const RO_SLUGS = {
   "/services/video-production/": "/ro/servicii/productie-video/",
   "/services/social-media-content/": "/ro/servicii/continut-social-media/",
   "/services/rebranding/": "/ro/servicii/rebranding/", // r494
-  "/services/packaging-design/": "/ro/servicii/design-de-ambalaj/"
+  "/services/packaging-design/": "/ro/servicii/design-de-ambalaj/",
+  "/services/naming/": "/ro/servicii/naming/", // r503
+  "/services/brand-audit/": "/ro/servicii/audit-de-brand/"
 };
 export const roPath = (p) => RO_SLUGS[p] || (p.startsWith("/work/") ? "/ro/proiecte/" + p.slice(6) : null);
 

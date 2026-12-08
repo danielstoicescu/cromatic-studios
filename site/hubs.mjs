@@ -427,5 +427,90 @@ export const SERVICE_SUBPAGES = [
       ["Do you prepare the files for print?", "Yes. We deliver dielines, print-ready files and the rules for the range, and we shoot the finished pack for the shop and social media."]
     ],
     industries: ["coffee-food-drink", "healthcare"]
+  },
+
+  // r503 (Daniel 8 Dec, SEO plan m5 "Pagini pentru naming și audit de brand"; names confirmed by Daniel: Urban Bun,
+  // Sandwich+ and Primo for Patiline, Anemone and Buchet de anemone for Pain Plaisir, Two Minutes / Venevo)
+  {
+    slug: "naming",
+    parent: "brand-strategy",
+    name: "Naming",
+    chapter: "The Dream",
+    title: "Brand naming studio in Bucharest",
+    desc: "Names for brands, products and sub-brands, found in the strategy. Two Minutes, Urban Bun, Sandwich+ and Primo, the Anemone, by Cromatic Studios.",
+    eyebrow: "The Dream · Naming",
+    h1: "The first word people say about you.",
+    lead: "Naming at Cromatic Studios starts from the Core. We find names for brands, products and sub-brands in Bucharest, and say them out loud before anyone draws a logo.",
+    intro: [
+      "A name is the part of the brand people carry home. They say it to a friend, type it into a search bar, write it on a shopping list. So we do not start with a list of clever words. We start with the strategy, <strong>the Core</strong>, and look for a name that already sounds like the brand it has to carry.",
+      "<a href=\"/work/two-minutes/\">Two Minutes</a> is a promise in two words. Two minutes to fall for it, a lifetime as a regular. <a href=\"/work/pain-plaisir/\">Pain Plaisir</a> had a pastry that deserved its own name. The Anemone is croissant dough folded at four points, and its Christmas gift box became Buchet de anemone. The name and the mark came from the same idea, the four-point fold.",
+      "Most naming happens inside a family. <a href=\"/work/patiline/\">Patiline</a>, a B2B bakery, needed one brand for each channel: Urban Bun for street food, Sandwich+ for Italian breads, Primo for HoReCa rolls and loaves. Each name tells a buyer which shelf it belongs to. What should people call the thing you are building?"
+    ],
+    includes: [
+      { t: "Naming brief", p: "We write down what the name has to do before we look for one. Who says it, where they see it, what it must never sound like, and which markets it has to travel to." },
+      { t: "Brand names", p: "Names for a new company or a new brand. Two Minutes carries the whole promise of the coffee shop in its name." },
+      { t: "Product names", p: "A product that deserves to stand on its own gets a name of its own. Pain Plaisir's Anemone, and the Buchet de anemone gift box for Christmas." },
+      { t: "Sub-brands and ranges", p: "Names that sort a family. Urban Bun, Sandwich+ and Primo give each Patiline channel a name of its own under one master brand." },
+      { t: "Out loud, in two languages", p: "Every candidate gets read aloud in Romanian and in English, written by hand and put on a box, a van or a sign. Names that only work on paper drop out." },
+      { t: "Taglines and lines", p: "A name rarely works alone. Venevo's X factor fits in three words, now you can. Techventures Bank got “Part of your venture”." },
+      { t: "From name to mark", p: "Once the name is chosen, the identity grows from it. Venevo got a dynamic logo with fourteen letter alternatives. The Anemone became a quatrefoil, four folds in the pastry, four lobes in the mark." }
+    ],
+    process: [
+      { t: "The Core first", p: "We agree on what the brand stands for, its archetype and its voice. A name that fights the strategy will lose, however good it sounds." },
+      { t: "Long lists", p: "We write long lists in several directions, descriptive, evocative and invented, and keep the names that fit the Core." },
+      { t: "Say it out loud", p: "The shortlist is read aloud, tried in both languages and put on real mockups. We check the domains and the social handles as we go." },
+      { t: "Choose and protect", p: "You choose with us at the table. A trademark lawyer runs the full search before you commit, then we take the name into the identity." }
+    ],
+    cases: ["two-minutes", "patiline", "pain-plaisir", "venevo", "techventures-bank"],
+    faq: [
+      ["When should we think about naming?", "After the strategy and before the logo. A name chosen first and explained later tends to fight the brand. Pain Plaisir's Anemone got its name and its mark from the same idea, the four-point fold."],
+      ["Do you name products and sub-brands, or only companies?", "All three. Most of our naming happens inside a family. Patiline's channels got Urban Bun, Sandwich+ and Primo. Pain Plaisir's Christmas gift box got Buchet de anemone."],
+      ["Should the name be in Romanian or in English?", "It depends on who says it. Two Minutes and Urban Bun work in a Bucharest coffee shop and in an export catalogue. Buchet de anemone speaks to a Romanian customer buying a gift. We test both languages out loud before choosing."],
+      ["How do we know the name is free?", "A name has to be free before it is yours. We look at the domains and the social handles while we shortlist, and a trademark lawyer runs the full search before you commit. A name you cannot protect is a name you will have to change."],
+      ["What comes after the name?", "The identity. Venevo got a dynamic logo with fourteen letter alternatives. Two Minutes got boxes, editorial and film. The name sets the tone of everything that follows."]
+    ],
+    industries: ["coffee-food-drink", "finance-fintech"]
+  },
+
+  {
+    slug: "brand-audit",
+    parent: "brand-strategy",
+    name: "Brand audit",
+    chapter: "The Dream",
+    title: "Brand audit studio in Bucharest",
+    desc: "An honest look at the brand you have, before you change it. What people recognise and what gets in the way. ESD, ALTIUS, Steam and Investimental.",
+    eyebrow: "The Dream · Brand audit",
+    h1: "Look before you change anything.",
+    lead: "A brand audit at Cromatic Studios is an honest look at the brand you already have. We list what customers recognise, what the competition does and what holds you back, then say plainly what to keep.",
+    intro: [
+      "Most brands that call us already exist. They have a logo people know, a few years of habits, packaging on a shelf and a digital experience that grew one page at a time. Before we draw anything, we look at all of it together, the way a customer meets it. Some of it works better than you think. Some of it quietly costs you.",
+      "We listen first. For <a href=\"/work/steam/\">Steam</a> we ran surveys and interviews with guests, and they pointed to the feeling of belonging. The refresh kept the steaming cup they recognise. For <a href=\"/work/investimental/\">Investimental</a>, stakeholder workshops and a side-by-side audit of Revolut, Trading 212 and Interactive Brokers defined three personas before a single screen was designed.",
+      "An audit ends in a decision, not a slide deck. <a href=\"/work/esd/\">ESD</a> had spent years speaking through Samsung, Huawei, Philips and Sony and needed a voice of its own. <a href=\"/work/altius/\">ALTIUS</a> needed a repositioning before any refresh. <a href=\"/work/toskani-med/\">Toskani MED</a> needed the difference between Toskani and Toskani MED. What would your customers say about you when you are not in the room?"
+    ],
+    includes: [
+      { t: "Everything in one room", p: "We gather every place the brand lives, the logo files, the packaging, the vans, the digital experience, the social feed and the decks your sales team sends out, and lay them side by side." },
+      { t: "Customer research", p: "Surveys and interviews with the people who buy from you. Steam's guests named belonging as what they value most, and the brand was rebuilt around it." },
+      { t: "Competitor audit", p: "A side-by-side look at the brands you are compared with. Investimental's audit of Revolut, Trading 212 and Interactive Brokers showed where the newest broker in the market could win." },
+      { t: "Stakeholder workshops", p: "Your team, at one table. In the Toskani MED workshop, closeness, expertise and efficacy collected the most votes and set the direction for everything after." },
+      { t: "Positioning check", p: "Does the brand still say what the business does today? ALTIUS, a leader in veterinary pharma distribution, needed a clear repositioning to consolidate its market status." },
+      { t: "Keep, change, drop", p: "Every asset sorted into three piles, with the reason written next to it. Bepco kept its hexagon, refreshed and animated. Steam kept its steaming cup." },
+      { t: "A plain report", p: "What works, what holds you back and what to do first, in the order your business needs it. Short enough to read over one coffee." }
+    ],
+    process: [
+      { t: "Collect", p: "You send us everything that carries the brand, and we visit the places where customers meet it." },
+      { t: "Listen", p: "Interviews with your team and your customers, and a close look at the competition." },
+      { t: "Workshop at the table", p: "One working session where we test what we found against what you want the brand to become." },
+      { t: "Recommend", p: "A short report and a clear next step. Sometimes a facelift, sometimes a new Core, sometimes nothing at all." }
+    ],
+    cases: ["steam", "investimental", "esd", "altius", "toskani-med", "bepco", "patiline"],
+    faq: [
+      ["What is a brand audit?", "An honest review of the brand you already have, before you change it. We look at every place it lives, listen to your customers and your team, compare you with the competition, and tell you what to keep, what to change and what to drop."],
+      ["When do we need a brand audit?", "When the business has moved and the brand has not. When your sales team says the deck feels old, or customers mix you up with someone else. ESD had grown into the largest electronics service network in Romania while still speaking through the brands it repaired."],
+      ["Does an audit always end in a rebrand?", "No. Sometimes the answer is a facelift. Bepco kept its hexagon, refreshed and animated. Sometimes it is a new strategy first, as with ALTIUS. Sometimes the brand is fine and the problem sits somewhere else, and we will say so."],
+      ["What do you look at in a brand audit?", "The logo, colours and type, the packaging, the digital experience, social media, signage and vans, the decks and the words your team uses. Then what customers say. Steam's guests named belonging, and it became the centre of the brand."],
+      ["Do you audit digital experiences too?", "Yes. For Investimental we started with stakeholder workshops and a side-by-side audit of Revolut, Trading 212 and Interactive Brokers, which defined three personas before the first wireframe."]
+    ],
+    industries: ["coffee-food-drink", "finance-fintech", "healthcare"]
   }
 ];
+
