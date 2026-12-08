@@ -82,6 +82,42 @@ index 60df971f..23e8179a 100644
    "slow-coffee-festival": "Slow Coffee Festival: the brand universe of Romania's biggest coffee community, upgraded every edition since 2021. Posters, merch and digital by Cromatic Studios.",
    "clinica-sante": "Clinica Sante: TV ads and brand work for a Romanian network of medical laboratories. Recommended by doctors, signed off by patients. By Cromatic Studios.",
    // r136 (N33): written for the result page (whole sentences, under 155 characters), where the lead ran longer
+diff --git a/site/.img-cache/avif-skip.txt b/site/.img-cache/avif-skip.txt
+index 60af3559..a3225a34 100644
+--- a/site/.img-cache/avif-skip.txt
++++ b/site/.img-cache/avif-skip.txt
+@@ -22,6 +22,7 @@
+ 3b7641102b50
+ 3eea01333374
+ 422f48eed064
++45414c80387a
+ 493c588cd0a1
+ 4c7d7f60d1cd
+ 54ba3e9885ba
+@@ -35,6 +36,7 @@
+ 66eb92d19775
+ 6a27b2718625
+ 6ae9fae277b4
++6b598d3f3073
+ 6e8a7863e898
+ 70e94784ab1d
+ 718c51176e25
+@@ -44,6 +46,7 @@
+ 77ed999091ba
+ 7b1b13d47b76
+ 7bc335e99ee3
++7dc7f9e0b74c
+ 7e855bde90c0
+ 8503a7184b96
+ 88328c6eb289
+@@ -51,6 +54,7 @@
+ 8d33332a7961
+ 8dab5b296b59
+ 8dd4ad52d5ca
++9556683b63f0
+ 9be571d38ddb
+ 9de8f93552fe
+ 9fae2941d579
 diff --git a/site/cases/oma-coffee.html b/site/cases/oma-coffee.html
 new file mode 100644
 index 00000000..34aa1fff
@@ -2586,10 +2622,10 @@ index 00000000..0a7721c3
 +}
 diff --git a/site/lp-case.js b/site/lp-case.js
 new file mode 100644
-index 00000000..8ecd022a
+index 00000000..74f13280
 --- /dev/null
 +++ b/site/lp-case.js
-@@ -0,0 +1,219 @@
+@@ -0,0 +1,221 @@
 +// lapterra-case (Daniel, 8 Dec 2026): the Lapterra page's script (site/lp-case.mjs renders the markup, site/lp-case.css the
 +// look). Three parts, each on its own: the Christmas table (the walk along it, the dots that each tell one thing the
 +// platform does, the product in front), the night scene inside the account screen (lapterra.ro's canvas, loaded when near)
@@ -2755,8 +2791,10 @@ index 00000000..8ecd022a
 +    for (var i = 1; i < MAP.length; i++) if (x <= MAP[i][0]) { var a = MAP[i - 1], b = MAP[i]; return a[1] + (x - a[0]) / (b[0] - a[0]) * (b[1] - a[1]); }
 +    return 1;
 +  }
-+  function draw(now) { last = now; dirty = false; scene.draw({ sky: P, loaf: P, t: (now - t0) / 1000 }); }
-+  function measure() { if (!scene || !sc.clientWidth) return; scene.resize(sc.clientWidth, sc.clientHeight, sc.clientHeight * .1, true); dirty = true; }
++  function draw(now) { if (!sized) return; last = now; dirty = false; scene.draw({ sky: P, loaf: P, t: (now - t0) / 1000 }); }
++  // r503f: never build the scene in a box with no size (before the capture under it has laid out, its height is 0)
++  var sized = false;
++  function measure() { if (!scene || sc.clientWidth < 8 || sc.clientHeight < 8) return; scene.resize(sc.clientWidth, sc.clientHeight, sc.clientHeight * .1, true); sized = true; dirty = true; if (mq.matches) box.classList.add("is-live"); }
 +  var prev = 0, slow = 0, count = 0;
 +  function frame(now) {
 +    raf = 0; if (!seen || !scene || !mq.matches) return;
@@ -2773,7 +2811,7 @@ index 00000000..8ecd022a
 +    scene = window.LpNight.createNightScene(cv, window.LpNight.readTokens(sc));
 +    if (grain) grain.style.backgroundImage = "url(" + window.LpNight.grainTile() + ")";
 +    P = target(); measure(); draw(performance.now());
-+    box.classList.add("is-live"); wake();
++    if (sized) box.classList.add("is-live"); wake();
 +    if (window.ResizeObserver) new ResizeObserver(function () { measure(); wake(); }).observe(sc);
 +  }
 +  function ask() {
@@ -2781,7 +2819,7 @@ index 00000000..8ecd022a
 +    var s = document.createElement("script"); s.src = box.getAttribute("data-src"); s.async = true; s.onload = start; document.head.appendChild(s);
 +  }
 +  function setMode() {
-+    box.classList.toggle("is-live", !!scene && mq.matches);
++    box.classList.toggle("is-live", !!scene && sized && mq.matches);
 +    if (mq.matches) { if (near) ask(); wake(); } else { cancelAnimationFrame(raf); raf = 0; }
 +  }
 +  if ("IntersectionObserver" in window) {
@@ -3184,7 +3222,7 @@ index 00000000..46c0bfc5
 +}
 diff --git a/site/lp-night.js b/site/lp-night.js
 new file mode 100644
-index 00000000..3018a49f
+index 00000000..6ce11133
 --- /dev/null
 +++ b/site/lp-night.js
 @@ -0,0 +1,802 @@
@@ -3372,7 +3410,7 @@ index 00000000..3018a49f
 +  }
 +  function build(w, h, clearTop, low) {
 +    const u = Math.min(1.5, Math.max(0.8, Math.min(w, h) / 760));
-+    const wide = w / h;
++    const wide = Math.min(4, w / Math.max(1, h)); // r503f: a 0-high box made this Infinity and the fir loops never ended
 +    const drop = low ? 0.075 : 0;
 +    const cx = w / 2, saddleY = (SADDLE + drop) * h, tableY = Math.round((low ? 0.9 : wide < 0.8 ? TABLE + 0.035 : TABLE) * h);
 +    const R = rng(20261220);
@@ -5091,39 +5129,3 @@ index 00000000..b27bdfb8
 +
 +  return { hero, block: { product, craft, choc, lab, ten, film }, peek };
 +}
-diff --git a/site/.img-cache/avif-skip.txt b/site/.img-cache/avif-skip.txt
-index 60af3559..a3225a34 100644
---- a/site/.img-cache/avif-skip.txt
-+++ b/site/.img-cache/avif-skip.txt
-@@ -22,6 +22,7 @@
- 3b7641102b50
- 3eea01333374
- 422f48eed064
-+45414c80387a
- 493c588cd0a1
- 4c7d7f60d1cd
- 54ba3e9885ba
-@@ -35,6 +36,7 @@
- 66eb92d19775
- 6a27b2718625
- 6ae9fae277b4
-+6b598d3f3073
- 6e8a7863e898
- 70e94784ab1d
- 718c51176e25
-@@ -44,6 +46,7 @@
- 77ed999091ba
- 7b1b13d47b76
- 7bc335e99ee3
-+7dc7f9e0b74c
- 7e855bde90c0
- 8503a7184b96
- 88328c6eb289
-@@ -51,6 +54,7 @@
- 8d33332a7961
- 8dab5b296b59
- 8dd4ad52d5ca
-+9556683b63f0
- 9be571d38ddb
- 9de8f93552fe
- 9fae2941d579
