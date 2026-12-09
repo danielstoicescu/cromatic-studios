@@ -1120,6 +1120,17 @@ html[lang="ro"] .jr-top[data-pl="en"],html[lang="en"] .jr-top[data-pl="ro"]{disp
 @media (max-width:820px){.jr-top{grid-template-columns:1fr}.jr-top-p{order:-1;min-height:0;aspect-ratio:4/3}.jr-top-t{padding:24px 22px 26px}.jr-meta{grid-template-columns:1fr;gap:12px}.jr-when{flex-direction:row;gap:16px}.jr-grid.is-three{grid-template-columns:repeat(2,minmax(0,1fr))}.jr-grid.is-three li:nth-child(3){display:none}}
 @media (max-width:560px){.jr-bar-top{display:none}.jr-byline .jr-share-m{right:auto;left:0}}
 @media (prefers-reduced-motion:reduce){.jr-bar,.jr-top-go,.jr-top-p img{transition:none}}
+
+/* r520r (Daniel: "prea multe variante de lățime a paginii"): two widths only. The page (.wrap) holds the header, the photo galleries with their captions, the reading bar, more notes and the end; the 720px reading column holds everything else, the head included */
+.jr-a .jr-head .wrap{max-width:720px}
+.jr-a .jr-meta,.jr-a .jr-byline{max-width:none}
+.jr-body p,.jr-body ol,.jr-body ul,.jr-body h2,.jr-body h3,.jr-body blockquote,.jr-body .jr-call,.jr-body .jr-fig{max-width:none}
+.jr-photos{width:min(var(--wrap),100vw - 2 * var(--gx));margin-left:calc(50% - min(var(--wrap),100vw - 2 * var(--gx)) / 2)}
+.jr-photos-c{width:min(var(--wrap),100vw - 2 * var(--gx));margin:-18px 0 30px calc(50% - min(var(--wrap),100vw - 2 * var(--gx)) / 2)!important}
+.jr-bar-in{max-width:none;width:min(var(--wrap),100% - 2 * var(--gx));padding:11px 0}
+/* r520r (Daniel: "să tăiem marginea de jos ... egale cu cele din stânga"): in an even gallery the column marked .fit takes the height of the other one and its picture is cut to fit */
+.jr-photos.is-even{display:grid;columns:auto;align-items:stretch}.jr-photos.is-even>div{display:flex;flex-direction:column}.jr-photos.is-even .fit{flex:1;position:relative;min-height:0}.jr-photos.is-even .fit img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:20% 100%}
+@media (max-width:760px){.jr-photos.is-even{gap:10px}}
 </style>`;
   // r518 (Daniel 9 Dec: "le facem o ilustratie cromatic studios la fiecare"): each article's picture, its original cover
   // when the Wayback Machine kept one, otherwise its own drawing (site/journal/art/<slug>.svg, inlined)
@@ -1188,7 +1199,7 @@ ${header(false)}
     ${topics.length ? `<div class="jr-topics"><p class="mono">${L.posted}</p><ul>${topics.map((t, k) => `<li>${k === 0 && a.series ? `<a href="${home}?c=${JR_CAT(t)}">${esc(t)}</a>` : `<span>${esc(t)}</span>`}</li>`).join("")}</ul></div>` : ""}
     <div class="jr-end"><a class="jr-back" href="${home}">${T.back}</a>${jrShare(a, L)}</div>
   </div></section>
-  ${more.length ? `<section class="sec jr-more" aria-labelledby="jr-more-h"><div class="wrap"><h2 class="jr-main-h" id="jr-more-h">${L.more}</h2><ul class="jr-grid is-three">${more.map(jrCard).join("")}</ul></div></section>` : ""}
+  ${more.length ? `<section class="sec jr-more" aria-labelledby="jr-more-h"><div class="wrap"><h2 class="jr-main-h" id="jr-more-h">${L.more}</h2><ul class="jr-grid is-three">${more.map((a) => jrCard(a)).join("")}</ul></div></section>` : ""}
   </div>
   ${hubEnd}
 </main>
