@@ -221,7 +221,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     // pill (site.css). One element more than before per card: the note. TASK-153 (Coz, 3 Nov): no "Read the case" line,
     // the whole card is the link and the pill's arrow says so
     const inner = `${media ? `<span class="bc-media">${media}</span>` : `<span class="bc-poster">${esc(p.poster)}</span>`}
-      <span class="bc-cat mono">${esc(p.cat)}</span>${p.wip ? `<span class="bc-wip mono" aria-label="Work in progress">WIP</span>` : ""}
+      <span class="bc-cat mono">${esc(p.cat)}</span>${p.wip ? `<span class="bc-wip mono" aria-label="Work in progress">WIP</span>` : ""}${p.fresh ? `<span class="bc-wip bc-fresh mono">${esc(p.fresh)}</span>` : ""}
       <span class="bc-body"><span class="bc-name">${esc(p.name)}</span><span class="bc-note"><span class="bc-desc">${esc(p.desc)}</span></span></span>`;
     // TASK-139 (Daniel, 29 Oct): the arrow's circle takes the brand's own colour (p.c); a dark one gets a light arrow
     const dk = (() => { const h = String(p.c || "").replace("#", ""); if (h.length !== 6) return false; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return 0.2126 * r + 0.7152 * g + 0.0722 * b < 140; })();
@@ -231,7 +231,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   };
   const workByDomain = (covers) => DOMAINS.map((d) => {
     const list = PROJECTS.filter((p) => !p.small && (DOMAIN_OF[p.name] || "brand") === d.k)
-      .map((p) => ({ p, w: (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
+      .map((p) => ({ p, w: (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
       .sort((a, b) => b.w - a.w).map((x) => x.p);
     const small = d.k === "brand";
     return `<div class="dom" style="--dc:${d.c}">
@@ -254,8 +254,9 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   const industryOf = (k) => INDUSTRIES.find((x) => x.street === k);
   // r325: a street's projects in the website's order (cases first, then those with a picture), shared by the portfolio
   // below and by the internal process deck (workStreets, build/prezentare.mjs), so the deck always lists what the site does
+  // r517: a freshly delivered project (p.fresh) leads its street
   const streetList = (k, covers) => PROJECTS.filter((p) => p.street === k && !p.small)
-    .map((p) => ({ p, w: (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
+    .map((p) => ({ p, w: (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
     .sort((a, b) => b.w - a.w).map((x) => x.p);
   const zdSorted = () => ZDROVIT_BRANDS.slice().sort((a, b) => (a.page ? 0 : 1) - (b.page ? 0 : 1) || a.name.localeCompare(b.name));
   // the portfolio as data: every street, its projects (with the picture its card shows) and, on Medical Avenue, the Zdrovit park

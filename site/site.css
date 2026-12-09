@@ -1494,6 +1494,8 @@ html { touch-action: manipulation; }
 .bc-wip { position: absolute; top: 14px; right: 14px; z-index: 3; padding: 6px 11px 5px; border-radius: 999px; background: var(--y); color: var(--ink);
   border: 1.5px solid var(--ink); box-shadow: 0 3px 0 var(--ink); font: 600 var(--fs-1)/1 "JetBrains Mono", ui-monospace, monospace; letter-spacing: .12em; pointer-events: none; }
 .bcard.b-full .bc-media img { object-position: 50% 0; }
+/* r517 (Daniel, 9 Dec): a freshly delivered project carries the same yellow tag, with words */
+.bc-fresh { letter-spacing: .06em; white-space: nowrap; }
 
 
 /* r363 (Daniel): the footer's address, plainly, with its way there */

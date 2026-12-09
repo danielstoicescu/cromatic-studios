@@ -53,7 +53,9 @@ export const PROJECTS = [
   // lapterra-case (Daniel, 8 Dec 2026): lapterra.ro has been live since 2 Dec, so the WIP tile becomes a real case. Its
   // picture is the middle of the Christmas table from the site (Bogdan Botofei · Plan B Studio). The digital experience
   // is ours; the identity is not, so the card names the digital experience only
-  { name: "Lapterra", cat: "Patisserie · Digital experience", c: "#7c2128", t: "#f3c87c", poster: "From Bucovina, to your table", img: "m:lapterra-case/cover", page: "lapterra", street: "A", desc: "Preorders by city and pickup day for a patisserie from Bucovina: a Christmas table you shop from, a catalog, checkout and the system behind it." },
+  // r517 (Daniel, 9 Dec): the card shows the lit sign over the Iași door (Vadim Corcescu), comes first on its street
+  // in the listings (fresh) and carries a yellow "Freshly delivered project" tag; its place on the map stays where it is
+  { name: "Lapterra", cat: "Patisserie · Digital experience", c: "#7c2128", t: "#f3c87c", poster: "From Bucovina, to your table", img: "m:lapterra-case/card", page: "lapterra", street: "A", fresh: "Freshly delivered project", desc: "Preorders by city and pickup day for a patisserie from Bucovina: a Christmas table you shop from, a catalog, checkout and the system behind it." },
   { name: "Kómpus", cat: "Brand", c: "#B098C8", t: "#14120c", poster: "Founder vision, bottled", img: "m:cs/Kompus-Cromaticstudios-cover", badge: "bKompus", desc: "Differentiating a coffee shop in the market by enabling the founder's vision.", street: "A", page: "kompus" },
   { name: "ARCA Resort", cat: "Packaging · Caviar · Livery", c: "#7a1f2b", t: "#f6f2ea", poster: "ARCA", img: "m:arca/caviar-photo", page: "arca-resort", desc: "Caviar tins, a van and smoked-fish trays for a resort-destination with its own ponds and production.", street: "A" },
   { name: "Antila", cat: "Brand · Illustration · Packaging", c: "#F2C200", t: "#1a1405", poster: "Super delicios", img: "m:antila/hero", page: "antila", desc: "A charcuterie brand with a bold wordmark, a cast of disruptive characters and packaging you spot from the end of the aisle.", street: "A" },
