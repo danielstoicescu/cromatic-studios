@@ -83,7 +83,6 @@ def attic():
     b.append(f'<circle cx="280" cy="124" r="40" fill="{W}"/>')
     b.append(f'<g class="spin"><circle cx="280" cy="124" r="33" fill="{K}"/><circle cx="280" cy="124" r="25" stroke="{W}" stroke-width="1.2"/><circle cx="280" cy="124" r="18" stroke="{W}" stroke-width="1.2"/>'
              f'<circle cx="280" cy="124" r="10" fill="{Y}" stroke="{K}"/><path d="M280 116v4" stroke-width="2"/></g>')
-    b.append(measure(196, 364, 48, "270 m²"))
     # a tree, then the coffee shop across the street
     b.append(f'<path d="M470 272v-40"/><circle cx="470" cy="214" r="24" fill="{G}"/>')
     b.append(f'<rect x="522" y="196" width="150" height="76" fill="{W}"/><rect x="540" y="216" width="56" height="56" fill="{B}"/><rect x="612" y="220" width="42" height="34" fill="{W}"/>')
