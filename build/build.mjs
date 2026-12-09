@@ -911,6 +911,7 @@ page("privacy", R.privacyPage());
 // r514 (Daniel 8 Dec: "Da, cele 15"): the old blog as a journal (site/journal/). English articles at /journal/<slug>/;
 // Romanian ones are built here at their English address and moved to /ro/jurnal/<slug>/ in the Romanian pass
 const JOURNAL = (() => { try { return JSON.parse(readFileSync(join(root, "site", "journal", "articles.json"), "utf8")).articles; } catch (e) { console.warn("[journal]", e.message); return []; } })();
+for (const a of JOURNAL) { try { a.art = readFileSync(join(root, "site", "journal", "art", `${a.slug}.svg`), "utf8").trim(); } catch {} } // r518: each article's drawing
 for (const a of JOURNAL) { if (a.lang === "ro") RO_SLUGS[`/journal/${a.slug}/`] = `/ro/jurnal/${a.slug}/`; page(`journal/${a.slug}`, R.journalArticle(a, readFileSync(join(root, "site", "journal", `${a.slug}.html`), "utf8"))); }
 if (JOURNAL.length) page("journal", R.journalIndex(JOURNAL));
 const journalEn = JOURNAL.filter((a) => a.lang === "en").map((a) => `/journal/${a.slug}/`), journalRo = [];

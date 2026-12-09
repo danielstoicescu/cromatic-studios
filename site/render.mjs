@@ -1020,11 +1020,19 @@ ${footer}`;
   const JR_MONTHS = { en: ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], ro: ["ianuarie", "februarie", "martie", "aprilie", "mai", "iunie", "iulie", "august", "septembrie", "octombrie", "noiembrie", "decembrie"] };
   const jrDate = (d, l) => { const [y, m, dd] = d.split("-").map(Number); return `${dd} ${JR_MONTHS[l][m - 1]} ${y}`; };
   const jrHref = (a) => (a.lang === "ro" ? `/ro/jurnal/${a.slug}/` : `/journal/${a.slug}/`);
-  const JR_CSS = `<style id="jr-css">.jr-body{max-width:40em}.jr-body h2{font-size:clamp(22px,2.4vw,30px);margin:42px 0 12px}.jr-body h3{font-size:clamp(19px,1.9vw,23px);font-weight:900;margin:30px 0 8px}.jr-body p,.jr-body li{font-size:clamp(17px,1.35vw,20px);line-height:1.5}.jr-body blockquote{margin:28px 0;padding:4px 0 4px 20px;border-left:6px solid #FED012}.jr-body blockquote p{font-weight:800;font-size:clamp(19px,1.7vw,23px);line-height:1.3}.jr-body a{text-decoration:underline;text-underline-offset:3px}.jr-back{margin-top:40px;font-weight:800}.jr-list{list-style:none;margin:0;padding:0;max-width:52em}.jr-list li{border-top:1.5px solid rgba(13,12,9,.14)}.jr-list a{display:block;padding:22px 0;color:inherit;text-decoration:none}.jr-list a:hover strong,.jr-list a:focus-visible strong{text-decoration:underline;text-underline-offset:4px}.jr-list .mono{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:6px}.jr-list strong{display:block;font-size:clamp(20px,2vw,26px);line-height:1.2;font-weight:900}.jr-list span:last-child{display:block;margin-top:6px;font-size:17px;line-height:1.4;opacity:.85}</style>`;
+  const JR_CSS = `<style id="jr-css">.jr-body{max-width:40em}.jr-body h2{font-size:clamp(22px,2.4vw,30px);margin:42px 0 12px}.jr-body h3{font-size:clamp(19px,1.9vw,23px);font-weight:900;margin:30px 0 8px}.jr-body p,.jr-body li{font-size:clamp(17px,1.35vw,20px);line-height:1.5}.jr-body blockquote{margin:28px 0;padding:4px 0 4px 20px;border-left:6px solid #FED012}.jr-body blockquote p{font-weight:800;font-size:clamp(19px,1.7vw,23px);line-height:1.3}.jr-body a{text-decoration:underline;text-underline-offset:3px}.jr-back{margin-top:40px;font-weight:800}.jr-list{list-style:none;margin:0;padding:0;max-width:52em}.jr-list li{border-top:1.5px solid rgba(13,12,9,.14)}.jr-list a{display:block;padding:22px 0;color:inherit;text-decoration:none}.jr-list a:hover strong,.jr-list a:focus-visible strong{text-decoration:underline;text-underline-offset:4px}.jr-list .mono{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.7;margin-bottom:6px}.jr-list strong{display:block;font-size:clamp(20px,2vw,26px);line-height:1.2;font-weight:900}.jr-list span:last-child{display:block;margin-top:6px;font-size:17px;line-height:1.4;opacity:.85}.jr-fig{margin:0 0 36px;max-width:40em;border:2.5px solid #0d0c09;border-radius:22px;overflow:hidden;background:#fff}.jr-fig svg,.jr-fig img{display:block;width:100%;height:auto}.jr-arch-h{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:8px 24px;margin:0 0 22px}.jr-arch-h h2{margin:0;font-size:var(--fs-6);line-height:1.05;letter-spacing:-.02em}.jr-arch-h p{margin:0;max-width:34em;font-size:17px;line-height:1.4;color:var(--muted)}.jr-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}.jr-grid.is-main{grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}.jr-card{height:100%;display:flex;flex-direction:column;background:#fff;border:2.5px solid #0d0c09;border-radius:22px;overflow:hidden;color:inherit;text-decoration:none;transition:transform .4s var(--bounce)}.jr-card:hover,.jr-card:focus-visible{transform:translateY(-5px)}.jr-card:focus-visible{outline:3px solid #0d0c09;outline-offset:4px}.jr-art{display:block;aspect-ratio:9/5;border-bottom:2.5px solid #0d0c09;background:#F2F2F2;overflow:hidden}.jr-art svg,.jr-art img{display:block;width:100%;height:100%;object-fit:cover}.jr-card-t{display:flex;flex-direction:column;gap:8px;padding:16px 18px 20px}.jr-card-t .mono{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}.jr-card-t strong{font-size:clamp(18px,1.45vw,20px);line-height:1.2;font-weight:800;letter-spacing:-.01em;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.jr-card:hover strong{text-decoration:underline;text-decoration-thickness:3px;text-decoration-color:#FED012;text-underline-offset:4px}@media (max-width:980px){.jr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:620px){.jr-grid,.jr-grid.is-main{grid-template-columns:1fr}.jr-art{aspect-ratio:2/1}}@media (prefers-reduced-motion:reduce){.jr-card{transition:none}.jr-card:hover{transform:none}}</style>`;
+  // r518 (Daniel 9 Dec: "le facem o ilustratie cromatic studios la fiecare"): each article's picture, its original cover
+  // when the Wayback Machine kept one, otherwise its own drawing (site/journal/art/<slug>.svg, inlined)
+  const jrPic = (a, eager = false) => {
+    const c = a.cover && A(a.cover);
+    if (c) return `<img src="${c.src}" width="${a.coverWH[0]}" height="${a.coverWH[1]}" alt="${esc(a.coverAlt || "")}"${eager ? "" : ' loading="lazy"'} decoding="async">`;
+    return a.art || "";
+  };
   function journalArticle(a, body) {
     const path = `/journal/${a.slug}/`, l = a.lang, title = `${a.title} · Cromatic Studios`;
     const ld = hubLd(path, title, a.desc, [["Journal", "/journal/"], [a.title, path]], [{ "@type": "BlogPosting", "@id": `${SITE}${path}#article`, headline: a.title, description: a.desc, datePublished: a.date, inLanguage: l, author: { "@id": `${SITE}/#studio` }, publisher: { "@id": `${SITE}/#studio` }, mainEntityOfPage: `${SITE}${path}` }]);
-    const T = l === "ro" ? { j: "Jurnal", arch: `Din arhivă: publicat pe vechiul nostru blog în ${a.date.slice(0, 4)}. Pozele nu s-au păstrat, textul da.`, back: "← Toate articolele din jurnal" } : { j: "Journal", arch: `From the archive: first published on our old blog in ${a.date.slice(0, 4)}. The pictures did not survive, the words did.`, back: "← All journal articles" };
+    const y = a.date.slice(0, 4); // r518: the cover is the original where the Wayback Machine kept it, otherwise a new drawing
+    const T = l === "ro" ? { j: "Jurnal", arch: `Din arhivă: publicat pe vechiul nostru blog în ${y}. ${a.cover ? "Coperta e cea originală." : "Pozele nu s-au păstrat, textul da. Desenul e nou."}`, back: "← Toate articolele din jurnal" } : { j: "Journal", arch: `From the archive: first published on our old blog in ${y}. ${a.cover ? "The cover is the original." : "The pictures did not survive, the words did. The drawing is new."}`, back: "← All journal articles" };
     return `${head({ title, desc: a.desc, path, ld, extra: JR_CSS })}
 ${header(false)}
 <main id="main" class="case hub legal-page jr" style="--bc:#FED012;--bt:#111">
@@ -1036,6 +1044,7 @@ ${header(false)}
       <p class="lead hub-lead">${esc(T.arch)}</p>
     </div></section>
   <section class="sec"><div class="wrap legal jr-body">
+    ${jrPic(a, true) ? `<figure class="jr-fig">${jrPic(a, true)}</figure>` : ""}
     ${body.trim()}
     <p class="jr-back"><a href="${l === "ro" ? "/ro/jurnal/" : "/journal/"}">${T.back}</a></p>
   </div></section>
@@ -1048,22 +1057,28 @@ ${footer}`;
     const path = "/journal/", title = "Journal · Cromatic Studios";
     const desc = "Notes from the studio, 2017 to 2020: Honest Friday, internships, a survival guide for a creative agency in the pandemic and our interviews in IQads.";
     const ld = hubLd(path, title, desc, [["Journal", path]], [{ "@type": "ItemList", "@id": `${SITE}${path}#articles`, itemListElement: list.map((a, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + jrHref(a) })) }]);
+    // r518: new articles (none yet) as large cards, two to a row; the old blog below as the archive, smaller cards, three to a row
+    const card = (a) => `<li lang="${a.lang}"><a class="jr-card" href="${jrHref(a)}"><span class="jr-art">${jrPic(a)}</span><span class="jr-card-t"><span class="mono">${a.date.slice(0, 4)}${a.series ? " · " + esc(a.series) : ""} · ${a.lang.toUpperCase()}</span><strong>${esc(a.title)}</strong></span></a></li>`;
+    const main = list.filter((a) => !a.archive), arch = list.filter((a) => a.archive);
     return `${head({ title, desc, path, ld, extra: JR_CSS })}
 ${header(false)}
 <main id="main" class="case hub legal-page jr" style="--bc:#FED012;--bt:#111">
   <section class="c-hero c2-hero hub-hero">
     <div class="wrap">
-      <p class="eyebrow mono">Journal · from the archive</p>
+      <p class="eyebrow mono">Journal</p>
       <h1 class="c2-title">${"Notes from the studio".split(" ").map((w, k) => `<span class="w" style="--k:${k}">${w}</span>`).join(" ")}</h1>
-      <p class="lead hub-lead">What we wrote on our old blog between 2017 and 2020. Each article stays in the language it was written in.</p>
+      <p class="lead hub-lead">About the studio, the work and the people around it. New notes are on their way. Until then, the archive: what we wrote between 2017 and 2020.</p>
     </div></section>
-  <section class="sec"><div class="wrap">
-    <ol class="jr-list" data-i18n="skip">${list.map((a) => `<li lang="${a.lang}"><a href="${jrHref(a)}"><span class="mono">${a.date.split("-").reverse().join(".")}${a.series ? " · " + esc(a.series) : ""} · ${a.lang.toUpperCase()}</span><strong>${esc(a.title)}</strong><span>${esc(a.desc)}</span></a></li>`).join("")}</ol>
+  ${main.length ? `<section class="sec"><div class="wrap"><ul class="jr-grid is-main" data-i18n="skip">${main.map(card).join("")}</ul></div></section>` : ""}
+  <section class="sec jr-arch" aria-labelledby="jr-arch-h"><div class="wrap">
+    <div class="jr-arch-h"><h2 id="jr-arch-h">The archive, 2017 to 2020</h2><p>From our old blog. Most pictures were lost with the old site, so those notes got new drawings.</p></div>
+    <ul class="jr-grid" data-i18n="skip">${arch.map(card).join("")}</ul>
   </div></section>
   ${hubEnd}
 </main>
 ${footer}`;
   }
+
 
   // TASK-122: a landing page for an ads campaign (/lp/<slug>/), from site/landings/<slug>.json through build/landings.mjs.
   // One goal, The Core Lite: every section ends one step closer to it, the hero, the header and the sticky bar open it,

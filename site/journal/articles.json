@@ -1,5 +1,5 @@
 {
- "_about": "r514 (Daniel 8 Dec: \"Da, cele 15\"): the old WordPress blog, recovered from the Wayback Machine (text only; the pictures were not archived). One page per article in its own language: /journal/<slug>/ (EN) or /ro/jurnal/<slug>/ (RO). Bodies in site/journal/<slug>.html. 'old' is the WordPress address, redirected 301 by server.js.",
+ "_about": "r514 (Daniel 8 Dec: \"Da, cele 15\"): the old WordPress blog, recovered from the Wayback Machine (text only; the pictures were not archived). One page per article in its own language: /journal/<slug>/ (EN) or /ro/jurnal/<slug>/ (RO). Bodies in site/journal/<slug>.html. 'old' is the WordPress address, redirected 301 by server.js. r518: every article here is 'archive' (small cards, 3 per row, each with a drawing in site/journal/art/<slug>.svg, or its original cover found later in the Wayback Machine: 'cover', site/media/journal/).",
  "articles": [
   {
    "slug": "cum-tragi-linie-2020",
@@ -12,7 +12,14 @@
    "words": 2273,
    "alsoOld": [
     "/us-in-2021/"
-   ]
+   ],
+   "archive": true,
+   "cover": "m:journal/linie-2020",
+   "coverWH": [
+    1024,
+    781
+   ],
+   "coverAlt": "Linii desenate cu pixul pe hârtie galbenă, una după alta, liniștite, apoi rupte de o prăbușire și de valuri: coperta originală, din decembrie 2020."
   },
   {
    "slug": "ghid-agentie-creativa-pandemie",
@@ -26,7 +33,14 @@
    "alsoOld": [
     "/ghid-de-supravietuire-al-unei-agentii-creative-pe-perioada-de-pandemie-si-de-economie-incerta/",
     "/2020/07/27/ghid-de-supravietuire-al-unei-agentii-creative-pe-perioada-de-pandemie-si-de-economie-incerta/"
-   ]
+   ],
+   "archive": true,
+   "cover": "m:journal/ghid-cover",
+   "coverWH": [
+    1536,
+    864
+   ],
+   "coverAlt": "Un skater sare peste un butoi pe care scrie COVID19, pe fond galben: coperta originală a ghidului, din 2020."
   },
   {
    "slug": "honest-friday-not-inspired",
@@ -37,7 +51,8 @@
    "desc": "Everyone talks about moments when their inspiration level is at a peak. What to do to reach your full creative potential? How to be more creative?",
    "old": "/honest-friday-lets-talk-about-the-moments-when-youre-not-inspired/",
    "words": 1088,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "case-study-bunnyshell",
@@ -48,7 +63,8 @@
    "desc": "What happens when you take the bunny out of its shell? Oh, bunnies don’t have shells? With this project, everything is possible.",
    "old": "/case-study-bunnyshell/",
    "words": 2144,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "cristian-stoicescu-antreprenoriat-creativ",
@@ -59,7 +75,8 @@
    "desc": "Ce veți citi mai jos este o parte din interviul scris de Andrei Hațegan pentru IQads, avându-l ca special guest pe Cristian Stoicescu, Business…",
    "old": "/cristian-stoicescu-despre-antreprenoriat-creativ-facut-cu-pasiune/",
    "words": 895,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "honest-friday-artist-vs-client",
@@ -70,7 +87,8 @@
    "desc": "Believe it or not, a client’s worst nightmare is dealing with stuck up creatives that think they’re the bee’s knees.",
    "old": "/honest-friday-artist-mentality-versus-client-oriented-mentality/",
    "words": 1215,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "french-toast-or-friganele",
@@ -81,7 +99,8 @@
    "desc": "Imagine you live in Chaumont. You’re a 20something aspiring Graphic Designer and you’re in your last year of Masters.",
    "old": "/french-toast-or-friganele-a-french-intern-in-bucharest/",
    "words": 1284,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "honest-friday-bad-ads",
@@ -92,7 +111,8 @@
    "desc": "Let’s face it! Everywhere we look, whatever we watch, anything we click there’s bound to be an ad or 2 in there.",
    "old": "/honest-friday-why-consumers-dont-hate-ads-but-bad-ads/",
    "words": 886,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "newbie-to-queen-bee",
@@ -103,7 +123,8 @@
    "desc": "Lately, our office has turned into an international hub of sorts. Meaning that we’ve welcomed a couple of interns from other corners of the world into our…",
    "old": "/from-newbie-to-queen-bee-my-internship-in-a-romanian-agency/",
    "words": 1059,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "honest-friday-junior-creative",
@@ -114,7 +135,8 @@
    "desc": "Today we’ll be talking about frustration. I mean, the struggles of being a junior creative in an ever-growing creative industry.",
    "old": "/junior-in-a-creative-industry-what-should-i-do/",
    "words": 1236,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "slack-it-like-its-not",
@@ -125,7 +147,8 @@
    "desc": "Because we use Slack and we love it, we’ve been following the so-called controversy following their logo change and we feel pretty strongly that we wanna…",
    "old": "/slack-it-like-its-not/",
    "words": 630,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "healthy-work-environment",
@@ -136,7 +159,8 @@
    "desc": "There’s nothing that pushes the creative genius off a clif more than coming to work and finding a hostile environment.",
    "old": "/the-importance-of-being-part-of-a-healthy-work-environment/",
    "words": 293,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   },
   {
    "slug": "iqads-buticul-de-creatie",
@@ -147,7 +171,8 @@
    "desc": "Interviul din IQads, 2017: cum a ajuns Daniel Stoicescu de la ingineria IT și real estate la un studio creativ și cum s-a născut Cromatic Studios.",
    "old": "/iqads-cand-iese-buticul-de-creatie-din-fundatie-de/",
    "words": 1651,
-   "alsoOld": []
+   "alsoOld": [],
+   "archive": true
   }
  ]
 }

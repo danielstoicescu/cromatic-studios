@@ -6,6 +6,7 @@ export const NAV = [
   ["#work", "Work"],
   ["#services", "Services"],
   ["/team/", "Team"],
+  ["/journal/", "Journal"], // r518 (Daniel 9 Dec: "jurnal, vizibil in meniul principal")
   ["#contact", "Contact"]
 ];
 
