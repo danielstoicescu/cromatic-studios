@@ -1574,7 +1574,7 @@ index 00000000..42e01a3b
 +})();`
 +};
 diff --git a/site/data.mjs b/site/data.mjs
-index 8973b097..914c06c8 100644
+index 35b80697..3c346865 100644
 --- a/site/data.mjs
 +++ b/site/data.mjs
 @@ -40,7 +40,8 @@ export const SERVICES = [
@@ -1587,7 +1587,7 @@ index 8973b097..914c06c8 100644
    { name: "OMA Coffee", cat: "Brand · Coffee · Brașov", c: "#437743", t: "#fcfad4", poster: "We're brewing something", img: "m:places/oma", page: "oma-coffee", desc: "A specialty coffee shop at the foot of the mountains. Passionate baristas who love the craft of coffee as much as the peaks around them, and a brand as warm as the cup.", street: "A" },
    { name: "Sip Coffee & Wine", cat: "Branding · Communication", c: "#C9A227", t: "#14120c", poster: "Design in a cup", img: "m:cs/Sip_portfolio-Cromaticstudios", desc: "Complementing one of the best designed coffee shops in town with a branding that fits.", street: "A", page: "sip-coffee-wine" },
    { name: "Pain Plaisir", cat: "Video · Photo · Product design", c: "#ffffff", t: "#111111", poster: "Le bon pain", street: "A", page: "pain-plaisir", desc: "A French-style bakery with a real oven at its heart. We made their video production, the photo shootings and the product design." },
-@@ -239,26 +240,38 @@ export const CASES = {
+@@ -241,26 +242,38 @@ export const CASES = {
    "two-minutes": {
      name: "Two Minutes",
      c: "#111111", t: "#fff",
@@ -1640,10 +1640,10 @@ index 8973b097..914c06c8 100644
    },
    "the-aesthetic-court": {
 diff --git a/site/i18n/ro.json b/site/i18n/ro.json
-index 5f63de0e..f408cce3 100644
+index 78a3b42d..ce5d64a1 100644
 --- a/site/i18n/ro.json
 +++ b/site/i18n/ro.json
-@@ -5625,5 +5625,228 @@
+@@ -5626,5 +5626,228 @@
   "lands in the ERP": "intră în ERP",
   "what to bake": "ce e de copt",
   "picked up in the shop": "ridicată din cofetărie",
@@ -1896,7 +1896,7 @@ index 30b93a85..4f15d84b 100644
   "From blur to empowering clarity.": "Venevo's first concept, named in English",
   "We are the ever growing future.": "Venevo's second concept, named in English",
 diff --git a/site/render.mjs b/site/render.mjs
-index d804b44d..34db3cc3 100644
+index f17dad88..f5443b56 100644
 --- a/site/render.mjs
 +++ b/site/render.mjs
 @@ -6,6 +6,7 @@ import { STUDIO, FAQ, studioNode } from "../build/seo.mjs";
@@ -1916,7 +1916,7 @@ index d804b44d..34db3cc3 100644
    const img = (name, alt = "", cls = "", eager = false) => {
      const a = A(name);
      if (!a) return "";
-@@ -673,8 +674,12 @@ ${footer}`;
+@@ -674,8 +675,12 @@ ${footer}`;
      + art(b.art, b.artCls, b.artLabel)
      + (b.pillars ? `<div class="wrap c2-pillars">${b.pillars.map((x, k) => `<article class="c2-pc c2-reveal" style="--pc:${x.c};--i:${k}"><span class="mono">${esc(x.k)}</span><h3>${esc(x.h)}</h3><p>${x.p}</p></article>`).join("")}</div>` : "")
      + (b.palette ? `<div class="wrap c2-pal c2-reveal">${b.palette.map((x, k) => `<div class="c2-sw" style="--sc:${x.c};--i:${k}"><button class="sw" data-hex="${x.c}" title="Copy ${x.c}"></button><h3>${esc(x.n)}</h3><p>${esc(x.p)}</p><span class="mono">${x.c}</span></div>`).join("")}</div>${b.note ? `<div class="wrap c2-note c2-reveal"><p>${b.note}</p></div>` : ""}` : "");
@@ -1929,7 +1929,7 @@ index d804b44d..34db3cc3 100644
      if (b.lp) return lp.block[b.lp]?.(b, hn, d) || "";
      const num = String(hn ?? i + 1).padStart(2, "0");
      const head = b.h || b.p ? `<div class="wrap c2-head c2-reveal">${b.yr ? img(b.yr, b.h, "cb-yr") : ""}${b.h && !b.yr ? `<span class="c2-num mono">${num}</span><h2>${esc(b.h)}</h2>` : ""}${b.p ? paras(b.p) : ""}</div>` : "";
-@@ -688,7 +693,7 @@ ${footer}`;
+@@ -689,7 +694,7 @@ ${footer}`;
      // "tall": a rail of big portrait frames; a landscape photo is cropped to portrait, around b.pos[k] (an object-position)
      const tall = b.layout === "tall";
      const figAttr = (m, k) => { if (!tall) return ""; const a = A(m); return a && a.w > a.h ? ` class="c2-fig crop"${b.pos?.[k] ? ` style="--op:${b.pos[k]}"` : ""}` : ""; };
@@ -1938,7 +1938,7 @@ index d804b44d..34db3cc3 100644
      const n = items.length;
      const layout = b.layout || (n === 1 ? "full" : n === 2 ? "duo" : "rail");
      let media = "";
-@@ -714,11 +719,13 @@ ${footer}`;
+@@ -715,11 +720,13 @@ ${footer}`;
          { "@type": "ListItem", position: 3, name: d.name, item: `${SITE}/work/${slug}/` }
        ] }
      ] };
