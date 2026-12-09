@@ -59,6 +59,8 @@ export async function optimizeImages(pub, root, log = console.log) {
     const t = readFileSync(f, "utf8");
     for (const m of t.matchAll(/<img\b[^>]*?\bsrc="(\/assets\/[^"]+\.(?:jpe?g|png)|\/assets\/m\/[^"]+\.webp)"[^>]*>/gi)) if (!/\bdata-full\b/.test(m[0])) { srcs.add(m[1]); if (isCase(f)) caseSrcs.add(m[1]); }
     for (const m of t.matchAll(CARD_IMG)) { cardSrcs.add(m[1]); cardImgs.add(m[1]); }
+    // r520m: a journal article's pictures (galleries 185-580 px wide, the column 720) get the 720 and 1200 steps too
+    if (t.includes('id="jr-css"')) for (const m of t.matchAll(/<img\b[^>]*?\bsrc="(\/assets\/[^"]+\.(?:jpe?g|png))"[^>]*>/gi)) cardSrcs.add(m[1]);
     for (const m of t.matchAll(PHONE_SRC)) { srcs.add(m[2]); cardSrcs.add(m[2]); }
     for (const m of t.matchAll(/<video\b[^>]*?\bposter="(\/assets\/[^"]+\.(?:jpe?g|png))"/gi)) { srcs.add(m[1]); posters.add(m[1]); }
     // r139d: a case page's hero pictures (shown after the title, see heroAfterTitle) get the tiny preview too
