@@ -7,15 +7,33 @@
    "date": "2026-12-09",
    "series": "Studio",
    "title": "Tot acolo sunteți?",
-   "desc": "Șapte adrese în doisprezece ani de branding în București, spuse ca un număr de stand-up. Și răspunsul pentru clienții care ne sună după trei ani.",
-   "lead": "Un număr despre șapte adrese în doisprezece ani. Și despre clienții care sună după trei ani să ne întrebe unde mai suntem.",
+   "desc": "Clienții care ne sună după câțiva ani se întreabă unde mai suntem. Pe bună dreptate: șapte adrese în doisprezece ani de branding în București.",
+   "lead": "Clienții care ne sună după câțiva ani se întreabă, pe bună dreptate, unde mai suntem. Le răspundem aici, cu toate cele șapte adrese.",
    "archive": false,
    "cover": "m:vibe/from-the-stairs",
    "coverWH": [
     2000,
     1500
    ],
-   "coverAlt": "Studioul de pe Olari 9, văzut de sus, de pe scări: oameni pe canapea și pe un fotoliu-sac, parchet în spic și lemn sculptat."
+   "coverAlt": "Studioul de pe Olari 9, văzut de sus, de pe scări: oameni pe canapea și pe un fotoliu-sac, parchet în spic și lemn sculptat.",
+   "pair": "still-there"
+  },
+  {
+   "slug": "still-there",
+   "lang": "en",
+   "date": "2026-12-09",
+   "series": "Studio",
+   "title": "Still there?",
+   "desc": "Clients who call after a few years always ask where we are now. Fair question: seven addresses in twelve years of branding in Bucharest.",
+   "lead": "Clients who call after a few years always ask where we are now. Fair question. Here is the answer, all seven addresses of it.",
+   "archive": false,
+   "pair": "tot-acolo-sunteti",
+   "cover": "m:vibe/from-the-stairs",
+   "coverWH": [
+    2000,
+    1500
+   ],
+   "coverAlt": "The studio on Olari 9, seen from the stairs: people on a sofa and a bean bag, herringbone parquet and carved wood."
   },
   {
    "slug": "cum-tragi-linie-2020",
