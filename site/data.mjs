@@ -159,7 +159,8 @@ export const CREW_PHOTOS = [
 
 export const OFFICES = [
   { addr: "Strada Muniției 5", year: "2014", c: "#FED012", note: "One table, two people and a company name written on a napkin." },
-  { addr: "Strada Trifești 5", year: "", c: "#B098C8", note: "The second desk. Still small, already stubborn." },
+  { addr: "Strada Trifești 5", year: "2015", c: "#B098C8", note: "The second desk. Still small, already stubborn." },
+  { addr: "Șoseaua Nordului", year: "2015–2016", c: "#28C840", note: "We didn't move, we grew. A second address up north." },
   { addr: "Strada George Călinescu 54", year: "2016", c: "#F65342", note: "The villa with the red mansard, across the street from Two Minutes." },
   { addr: "Strada Mircea Eliade 18", year: "2019", c: "#119BFE", note: "More room, more people, the first proper studio floor." },
   { addr: "Strada Olari 9", year: "Today", c: "#FED012", note: "Where it all happens now. The door is open, the coffee is on." }

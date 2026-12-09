@@ -34885,10 +34885,12 @@ void main(){
   var VEH_GLYPH = { groovy: "\u{1F690}", f1: "\u{1F3CE}\uFE0F", monopoly: "\u{1F697}", plane: "\u2708\uFE0F", scooter: "\u{1F6F4}", foodvan: "\u{1F69A}", cop: "\u{1F693}", dacia1300: "\u{1F695}", sub: "\u{1F420}" };
   var OFFICES = [
     { addr: "Strada Muniției 5", year: "2014", c: "#FED012", note: "One table, two people and a company name written on a napkin." },
-    { addr: "Strada Trifești 5", year: "", c: "#119BFE", note: "The second desk. Still small, already stubborn." },
+    { addr: "Strada Trifești 5", year: "2015", c: "#119BFE", note: "The second desk. Still small, already stubborn." },
+    // r524 (Daniel, 9 Dec): Trifești 2015, Șoseaua Nordului 2015–2016 (same years as the journal piece), Dacia 99 2023–2024
+    { addr: "Șoseaua Nordului", year: "2015–2016", c: "#F65342", note: "We didn't move, we grew. A second address up north." },
     { addr: "Strada George Călinescu 54", year: "2016", c: "#28C840", note: "The villa with the red mansard, across the street from Two Minutes." },
     { addr: "Strada Mircea Eliade 18", year: "2019", c: "#F65342", note: "More room, more people, the first proper studio floor." },
-    { addr: "Bulevardul Dacia 99", year: "2024", c: "#B098C8", note: "The loudest address we ever had." },
+    { addr: "Bulevardul Dacia 99", year: "2023–2024", c: "#B098C8", note: "The loudest address we ever had." },
     { addr: "Strada Olari 9", year: "today", c: "#0a0a0a", note: "Where it all happens now. The door is open, the coffee is on." }
   ];
 
@@ -35047,7 +35049,7 @@ void main(){
     const addr = section("dacia", "sec-addr sec-alt");
     addr.innerHTML = `
       <span class="eyebrow">BULEVARDUL DACIA 99 · AND BEFORE</span>
-      <h2 class="site-h2 pill-title drop"><span class="pill" style="background:#B098C8;--rot:-2.5deg">Six addresses,</span><span class="pill" style="background:#28C840;--rot:1.5deg">one studio</span></h2>
+      <h2 class="site-h2 pill-title drop"><span class="pill" style="background:#B098C8;--rot:-2.5deg">Seven addresses,</span><span class="pill" style="background:#28C840;--rot:1.5deg">one studio</span></h2>
       <p class="site-lead">The loudest office we ever had.
       Every door we opened is still on the map.</p>`;
     const tl = el("div", "site-tl");
@@ -35100,7 +35102,7 @@ void main(){
     const NAMES = {
       start: "Str. Muniției · Start", manifesto: "The Table", dream: "The Dream",
       voice: "The Voice", world: "The World", crowd: "The Crowd", fork: "The Work",
-      coffee: "Coffee Stop", merge: "Friends", dacia: "Six Addresses", team: "The Crew",
+      coffee: "Coffee Stop", merge: "Friends", dacia: "Seven Addresses", team: "The Crew",
       services: "Services", end: "Str. Olari 9", contact: "Boarding Pass"
     };
     const syncProg = () => {
@@ -42415,14 +42417,14 @@ void main(){
         { id: "dream", stop: "dream", chapter: true, find: true, h: 70, name: "The Dream", line: "CH.01", c: "#B098C8" },
         { id: "voice", stop: "voice", chapter: true, find: true, h: 70, name: "The Voice", line: "CH.02", c: "#F65342" },
         { id: "world", stop: "world", chapter: true, find: true, h: 70, name: "The World", line: "CH.03", c: "#119BFE" },
-        { id: "hq", chapter: true, br: "A", x: 1010, z: 4262, px: 1010, pz: 4120, h: 280, name: "C\u0103linescu 54", line: "THE ATTIC \xB7 2017", c: "#c0392b", pts: 5, past: true, tagOnly: true, // r235 (Daniel: "Călinescu shouldn't appear as a card, neither in Nearby nor on its own; only if you tap its tag"): no arrival card, no building tap
+        { id: "hq", chapter: true, br: "A", x: 1010, z: 4262, px: 1010, pz: 4120, h: 280, name: "C\u0103linescu 54", line: "THE ATTIC \xB7 2016", c: "#c0392b", pts: 5, past: true, tagOnly: true, // r235 (Daniel: "Călinescu shouldn't appear as a card, neither in Nearby nor on its own; only if you tap its tag"): no arrival card, no building tap
           desc: "Congrats, you found a blast from the past (2017): the Cromatic Studios attic. The villa with the red mansard, right across the street from Two Minutes; the string of lights still runs from our balcony to their corner." },
         { id: "eliade", chapter: true, x: 1600, z: 6100, px: 1640, pz: 6158, h: 150, name: "Eliade 18", line: "OUR STUDIO \xB7 2019", c: "#F65342", pts: 5, past: true, work: "Eliade 18",
           desc: "Congrats, you found a blast from the past (2019): Eliade Tower, the long grey office slab where Cromatic Studios had a floor. More room, more people, the first proper studio." },
         { id: "rdw", chapter: true, x: 1560, z: 6100, px: 1548, pz: 6158, h: 120, name: "RDW 2023 \xB7 AI pop-up", line: "ROMANIAN DESIGN WEEK \xB7 2023", c: "#7B4FD6", pts: 5, past: true, work: "RDW 2023",
           desc: "During Romanian Design Week 2023 our Eliade 18 floor became a pop-up space, and we talked about using AI in design, early, in 2023." },
-        { id: "dacia", chapter: true, x: 1005, z: 6110, px: 1005, pz: 6185, h: 230, name: "Dacia 99", line: "OUR STUDIO \xB7 2024", c: "#B098C8", pts: 5, past: true,
-          desc: "Congrats, you found a blast from the past (2024): Bulevardul Dacia 99, the Cromatic Studios home right before Olari 9, and the loudest address we ever had." },
+        { id: "dacia", chapter: true, x: 1005, z: 6110, px: 1005, pz: 6185, h: 230, name: "Dacia 99", line: "OUR STUDIO \xB7 2023", c: "#B098C8", pts: 5, past: true,
+          desc: "Congrats, you found a blast from the past (2023\u20132024): Bulevardul Dacia 99, the Cromatic Studios home right before Olari 9, and the loudest address we ever had." },
         { id: "lab", br: "A", x: 820, z: 4260, px: 602, pz: 4142, h: 70, name: "Two Min Lab", line: "FLAVOUR LAB \xB7 IDENTITY", c: "#C6402E", t: "#ffffff", act: "labTag", desc: "The Two Minutes flavour laboratory, micro-roastery and kitchen, with a mark and signs of its own. Its story is on the Two Minutes page too." },
         { id: "tm", br: "A", x: 900, z: 4262, px: 640, pz: 4260, h: 80, name: "Two Minutes", line: "BRAND \xB7 BOXES \xB7 FILM", c: "#111111", t: "#ffffff", act: "tmMedia", tm: true, desc: "A specialty coffee shop brand made to be loved fast and remembered long. Three double espressos are on us." },
         // r201 (Daniel): the mini-game, a place of its own by the Two Min Lab (its arcade cabinet): the card in the game's
