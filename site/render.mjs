@@ -1073,7 +1073,7 @@ ${header(false)}
     </div></section>
   ${main.length ? `<section class="sec jr-new" aria-labelledby="jr-new-h"><div class="wrap"><h2 class="jr-main-h" id="jr-new-h">New in the journal</h2><ul class="jr-grid is-main" data-i18n="skip">${main.map(card).join("")}</ul></div></section>` : ""}
   <section class="sec jr-arch" aria-labelledby="jr-arch-h"><div class="wrap">
-    <div class="jr-arch-h"><h2 id="jr-arch-h">The archive, 2017 to 2020</h2><p>From our old blog. Most pictures were lost with the old site, so those notes got new drawings.</p></div>
+    <div class="jr-arch-h"><h2 id="jr-arch-h">The archive</h2><p>From our old blog. Most pictures were lost with the old site, so those notes got new drawings.</p></div>
     <ul class="jr-grid" data-i18n="skip">${arch.map(card).join("")}</ul>
   </div></section>
   ${hubEnd}
