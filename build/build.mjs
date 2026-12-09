@@ -912,7 +912,10 @@ page("privacy", R.privacyPage());
 // Romanian ones are built here at their English address and moved to /ro/jurnal/<slug>/ in the Romanian pass
 const JOURNAL = (() => { try { return JSON.parse(readFileSync(join(root, "site", "journal", "articles.json"), "utf8")).articles; } catch (e) { console.warn("[journal]", e.message); return []; } })();
 for (const a of JOURNAL) { try { a.art = readFileSync(join(root, "site", "journal", "art", `${a.slug}.svg`), "utf8").trim(); } catch {} } // r518: each article's drawing
-for (const a of JOURNAL) { if (a.lang === "ro") RO_SLUGS[`/journal/${a.slug}/`] = `/ro/jurnal/${a.slug}/`; page(`journal/${a.slug}`, R.journalArticle(a, readFileSync(join(root, "site", "journal", `${a.slug}.html`), "utf8"))); }
+// r520f: <!--scene:NAME--> in an article's body is the animated drawing site/journal/scenes/NAME.svg (made by
+// build/journal-scenes.py), shared by both languages of a story
+const jrScenes = (html) => html.replace(/<!--scene:([a-z0-9-]+)-->/g, (m, n) => { try { return `<figure class="jr-scene c2-reveal">${readFileSync(join(root, "site", "journal", "scenes", `${n}.svg`), "utf8").trim()}</figure>`; } catch { console.warn("[journal] no scene", n); return ""; } });
+for (const a of JOURNAL) { if (a.lang === "ro") RO_SLUGS[`/journal/${a.slug}/`] = `/ro/jurnal/${a.slug}/`; page(`journal/${a.slug}`, R.journalArticle(a, jrScenes(readFileSync(join(root, "site", "journal", `${a.slug}.html`), "utf8")))); }
 if (JOURNAL.length) page("journal", R.journalIndex(JOURNAL));
 const journalEn = JOURNAL.filter((a) => a.lang === "en").map((a) => `/journal/${a.slug}/`), journalRo = [];
 console.log(`[journal] ${JOURNAL.length} articles (${journalEn.length} EN, ${JOURNAL.length - journalEn.length} RO) + /journal/ and /ro/jurnal/`);
