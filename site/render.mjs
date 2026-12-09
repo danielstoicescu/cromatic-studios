@@ -6,6 +6,7 @@ import { STUDIO, FAQ, studioNode } from "../build/seo.mjs";
 import { SAME_AS, clip } from "../build/seo-pages.mjs";
 import { existsSync } from "node:fs";
 import { HK_GL_PRE, glLayout } from "./hero-gl-layout.mjs";
+import { makeLp } from "./lp-case.mjs";
 const HUBS = await import("./hubs.mjs").catch(() => ({}));
 const INDUSTRIES = HUBS.INDUSTRIES || [], SERVICE_PAGES = HUBS.SERVICE_PAGES || [], SERVICE_SUB = HUBS.SERVICE_SUBPAGES || []; // r494: secondary service pages
 
@@ -32,7 +33,7 @@ const STAR = "";
 // The Romanian is in site/i18n/ro.json under the same English key ("One coffee away", and the services line using it)
 const CTA_DOOR = "One coffee away";
 
-export function makeRender({ SITE, A, cssHref, jsHref, hkHref = "", fonts, kz, heroCity = null, canvases = {}, coffee = null }) {
+export function makeRender({ SITE, A, cssHref, jsHref, hkHref = "", lpc = null, fonts, kz, heroCity = null, canvases = {}, coffee = null }) {
   const img = (name, alt = "", cls = "", eager = false) => {
     const a = A(name);
     if (!a) return "";
@@ -157,7 +158,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   ];
   const DOMAIN_OF = {
     "Investimental": "ux", "Assetto": "ux", "The Aesthetic Court": "ux", "Craft Coffee": "ux", "ESD": "ux", "Techventures Bank": "ux", "Elithia": "ux",
-    "Venevo": "ux", "Witanalytica": "ux", "Printoteca": "ux", "Artisan Coffee Gear": "ux", "Altius": "ux",
+    "Venevo": "ux", "Witanalytica": "ux", "Printoteca": "ux", "Artisan Coffee Gear": "ux", "Altius": "ux", "Lapterra": "ux",
     "Yoshi Izakaya": "growth", "Help 4 Brain": "growth", "Echo School": "growth", "Sticker Republic": "growth", "Litorsal": "growth", "Lacalut": "growth", "Maximag": "growth",
     "Pain Plaisir": "video", "Clinica Sante": "video", "Patiline": "video"
   };
@@ -672,7 +673,9 @@ ${footer}`;
     + art(b.art, b.artCls, b.artLabel)
     + (b.pillars ? `<div class="wrap c2-pillars">${b.pillars.map((x, k) => `<article class="c2-pc c2-reveal" style="--pc:${x.c};--i:${k}"><span class="mono">${esc(x.k)}</span><h3>${esc(x.h)}</h3><p>${x.p}</p></article>`).join("")}</div>` : "")
     + (b.palette ? `<div class="wrap c2-pal c2-reveal">${b.palette.map((x, k) => `<div class="c2-sw" style="--sc:${x.c};--i:${k}"><button class="sw" data-hex="${x.c}" title="Copy ${x.c}"></button><h3>${esc(x.n)}</h3><p>${esc(x.p)}</p><span class="mono">${x.c}</span></div>`).join("")}</div>${b.note ? `<div class="wrap c2-note c2-reveal"><p>${b.note}</p></div>` : ""}` : "");
-  function caseBlock(b, i, hn) {
+  const lp = makeLp({ A, vid, nightJs: lpc?.night || "" }); // lapterra-case: the Lapterra page's hero and chapters (r503b: + the night scene; r503c: our case-page system)
+  function caseBlock(b, i, hn, d) {
+    if (b.lp) return lp.block[b.lp]?.(b, hn, d) || "";
     const num = String(hn ?? i + 1).padStart(2, "0");
     const head = b.h || b.p ? `<div class="wrap c2-head c2-reveal">${b.yr ? img(b.yr, b.h, "cb-yr") : ""}${b.h && !b.yr ? `<span class="c2-num mono">${num}</span><h2>${esc(b.h)}</h2>` : ""}${b.p ? paras(b.p) : ""}</div>` : "";
     const extra = storyParts(b);
@@ -711,10 +714,11 @@ ${footer}`;
         { "@type": "ListItem", position: 3, name: d.name, item: `${SITE}/work/${slug}/` }
       ] }
     ] };
-    return `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld })}
+    const isLp = d.theme === "lp" && lpc; // lapterra-case: the Lapterra page, its own hero, stylesheet and script
+    return `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld, extra: isLp ? `\n<link rel="stylesheet" href="${lpc.css}">\n<script src="${lpc.js}" defer></script>` : "" })}
 ${header(false)}
 <main id="main" class="case${d.theme ? " theme-" + d.theme : ""}" style="--bc:${d.c};--bt:${d.t}">
-  <section class="c-hero c2-hero">
+  ${isLp ? lp.hero(d) : `<section class="c-hero c2-hero">
     <div class="wrap">
       <p class="eyebrow mono">${esc(d.eyebrow)}</p>
       <h1 class="c2-title">${esc(d.title).split(" ").map((w, k) => `<span class="w" style="--k:${k}">${w}</span>`).join(" ")}</h1>
@@ -726,9 +730,9 @@ ${header(false)}
     ${d.heroArt ? art(d.heroArt, "strip", d.heroArtLabel) : ""}
     ${d.hero ? (d.heroFrame ? `<div class="wrap-wide c-heroimg wide">${browser(d.hero, true)}</div>` : `<div class="wrap-wide c2-heromedia">${lbImg(d.hero, d.name, true)}</div>`) : ""}
     ${d.youtube ? `<div class="wrap-wide"><div class="yt" data-id="${d.youtube}"${d.youtubeAuto ? " data-auto" : ""}><button class="yt-play" aria-label="Play the Two Minutes film">${img("tmPoster", "Two Minutes film", "", true)}<span class="yt-btn">▶ Play the film</span></button></div></div>` : ""}
-  </section>
+  </section>`}
   <section class="wrap c2-lead c2-reveal"><p>${d.lead}</p></section>
-  ${(() => { let n = 0; return d.blocks.map((b, i) => caseBlock(b, i, b.h ? ++n : n)).join(""); })()}
+  ${(() => { let n = 0; return d.blocks.map((b, i) => caseBlock(b, i, b.h ? ++n : n, d)).join(""); })()}
   <section class="c-end">
     <div class="wrap">
       ${d.link ? `<p><a class="btn" href="${d.link.href}" target="_blank" rel="noopener">${esc(d.link.label)}</a></p>` : ""}

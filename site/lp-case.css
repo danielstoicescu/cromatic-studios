@@ -1,0 +1,348 @@
+/* lapterra-case (Daniel, 8 Dec 2026): the Lapterra case page only (site/lp-case.mjs, site/lp-case.js). Everything is under
+   .theme-lp, so no other page changes. r503c (Daniel, 8 Dec): the page is ours, a Cromatic case about Lapterra. Our paper,
+   our ink, our case hero, our frames (1px ink, rounded, the site's .bw browser and .ph phone), our cards (white, 1px ink,
+   the 5px ink drop of the site's .chap cards) and our two-pill titles (.ptitle .pill). Lapterra's burgundy (#41040d, #7c2128),
+   gold (#f3c87c) and cream (#fffdf1) live inside it as content: the table band, the night, the system map, the pills' fills.
+   Our type, never theirs. */
+.theme-lp { --n: #41040d; --bo: #7c2128; --dp: #42060f; --cr: #fffdf1; --go: #f3c87c; --gm: #edcc88; --gd: #bf9658;
+  --hdr: 72px; }
+@media (max-width: 860px) { .theme-lp { --hdr: 64px; } }
+.theme-lp .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- the hero: the site's case hero; lapterra.ro in our browser frame, the phone in front of it ---------- */
+.theme-lp .c2-title { color: var(--n); }
+.lt-hmedia { position: relative; margin-top: 6px; padding-bottom: clamp(36px, 5vw, 72px); }
+.lt-hmedia .lt-hbw { width: 86%; }
+.lt-hph { position: absolute; right: 0; bottom: 0; z-index: 2; width: clamp(150px, 17vw, 240px); }
+.lt-hph .ph { width: 100%; max-width: none; }
+@media (max-width: 700px) {
+  .lt-hmedia { padding-bottom: 54px; }
+  .lt-hmedia .lt-hbw { width: 100%; }
+  .lt-hph { width: 31vw; right: 10px; }
+}
+
+/* ---------- our frames, everywhere on the page ---------- */
+.lt-fr { margin: 0; min-width: 0; }
+.lt-fr .bw img, .lt-fr .ph img { display: block; width: 100%; height: auto; }
+.lt-fr figcaption, .lt-pf figcaption { margin-top: 14px; font-size: var(--fs-2); line-height: 1.45; color: var(--muted); max-width: 36em; }
+.lt-frp .ph { width: 100%; max-width: 220px; }
+
+/* a chapter head: the number, the two pills, the words beside them */
+.theme-lp .lt-head { grid-template-columns: 90px minmax(0, auto) minmax(0, 1fr); column-gap: 28px; align-items: center; }
+.theme-lp .lt-head p { padding-left: clamp(0px, 3vw, 44px); }
+.theme-lp .lt-head .ptitle { margin: 0; }
+.theme-lp .lt-head p { margin: 0; }
+.theme-lp .ptitle .pill { margin-top: -.06em; }
+@media (max-width: 860px) { .theme-lp .lt-head { grid-template-columns: 1fr; align-items: start; } .theme-lp .lt-head p { margin-top: 8px; padding-left: 0; } }
+
+/* a story: the recording in our frame (1px ink, rounded, as the site's case videos); the stories carry their own field */
+.lt-story { margin: 0; min-width: 0; }
+.lt-screen { position: relative; aspect-ratio: 720 / 946; border-radius: 22px; overflow: hidden; background: var(--n); border: 1px solid var(--ink); }
+.lt-screen video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lt-story figcaption { margin-top: 14px; font-size: var(--fs-2); line-height: 1.45; color: var(--muted); max-width: 30em; }
+.lt-story figcaption .mono { color: var(--ink); margin-right: 6px; }
+
+/* ---------- 01 The table ---------- */
+.lt-masa { position: relative; background: var(--bo); color: var(--cr); margin-top: clamp(56px, 7vw, 100px); --p: 0; }
+.lt-stage { position: relative; display: grid; grid-template-rows: auto auto auto; padding-top: clamp(40px, 5vw, 72px); }
+.lt-mhead { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px 28px; align-items: start; margin-bottom: clamp(16px, 2vw, 26px); }
+.lt-mhead .c2-num { color: var(--go); }
+.lt-mhead h2 { margin: 0; font-size: clamp(28px, 3.4vw, 48px); font-weight: 900; letter-spacing: -.02em; line-height: 1.02; max-width: 16em; color: var(--cr); }
+.lt-mhead p { margin: 10px 0 0; max-width: 44em; font-size: var(--fs-4); line-height: 1.4; color: color-mix(in srgb, var(--cr) 84%, var(--bo)); }
+.lt-view { position: relative; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; height: clamp(320px, 58svh, 640px); }
+.lt-view::-webkit-scrollbar { display: none; }
+.lt-view:focus-visible { outline: 2px solid var(--go); outline-offset: -2px; }
+.lt-track { position: relative; height: 100%; width: max-content; }
+.lt-strip { position: relative; display: flex; height: 100%; aspect-ratio: var(--ratio); background: var(--dp) center / 100% 100% no-repeat; user-select: none; -webkit-user-select: none; }
+.lt-masa.near .lt-strip { background-image: var(--mini); }
+.lt-tile { display: block; flex: none; width: 25%; height: 100%; }
+.lt-tile img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* the dots: gold, translucent, with a ring that breathes (lapterra.ro's spec); 48 px to tap */
+.lt-spot { position: absolute; z-index: 2; width: 0; height: 0; }
+.lt-spot.on, .lt-spot:hover, .lt-spot:focus-within { z-index: 6; }
+.lt-dot { position: absolute; left: -24px; top: -24px; display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lt-dot i { position: relative; display: block; width: 32px; height: 32px; border-radius: 50%; background: rgb(243 200 124 / .42); border: 2px solid var(--go); transition: transform .18s var(--eoq), background-color .18s; }
+.lt-dot i::before { content: ""; position: absolute; left: 50%; top: 50%; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--go); }
+.lt-dot i::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 2px solid var(--go); opacity: .7; animation: lt-ring 2.6s ease-out infinite; }
+@keyframes lt-ring { 0% { transform: scale(.7); opacity: .9; } 80%, 100% { transform: scale(1.3); opacity: 0; } }
+.lt-spot.on .lt-dot i { background: rgb(255 253 241 / .8); border-color: var(--cr); transform: scale(1.1); }
+.lt-spot.on .lt-dot i::before { background: var(--bo); }
+.lt-spot.on .lt-dot i::after { animation: none; opacity: 0; }
+@media (hover: hover) { .lt-dot:hover i { transform: scale(1.12); background: rgb(243 200 124 / .62); } }
+.lt-dot:focus-visible { outline: none; }
+.lt-dot:focus-visible i { box-shadow: 0 0 0 3px var(--cr), 0 0 0 6px var(--dp); }
+
+/* the card by the dot: only on laptops (.is-wide); always a small label with the name, on hover, focus or tap the line on
+   what the platform does around that product (r503b: no cart on our page, no prices) */
+.lt-card { display: none; }
+.is-wide .lt-card { position: absolute; top: 20px; left: 0; z-index: 5; display: grid; gap: 1px; width: max-content; max-width: 280px; padding: 6px 11px 7px; color: var(--ink); background: #fff; border: 1px solid var(--ink); border-radius: 12px; box-shadow: 0 3px 0 var(--ink); transform: translateX(-50%); }
+.is-wide .lt-spot.up .lt-card { top: auto; bottom: 20px; }
+.is-wide .lt-card.s-l { transform: translateX(-20px); }
+.is-wide .lt-card.s-r { transform: translateX(calc(-100% + 20px)); }
+.lt-cn { font-weight: 700; font-size: 13px; line-height: 1.2; letter-spacing: -.005em; }
+.is-wide .lt-card .lt-cn { white-space: nowrap; }
+.lt-cf { font-size: var(--fs-2); line-height: 1.4; color: #3a3833; }
+.is-wide .lt-card .lt-cf { display: none; }
+.is-wide .lt-spot:hover .lt-card, .is-wide .lt-spot:focus-within .lt-card, .is-wide .lt-spot.on .lt-card { width: 270px; gap: 6px; padding: 14px 16px 14px; }
+.is-wide .lt-spot:hover .lt-cn, .is-wide .lt-spot:focus-within .lt-cn, .is-wide .lt-spot.on .lt-cn { white-space: normal; font-size: 18px; line-height: 1.15; }
+.is-wide .lt-spot:hover .lt-cf, .is-wide .lt-spot:focus-within .lt-cf, .is-wide .lt-spot.on .lt-cf { display: block; }
+.theme-lp .lt-hop:focus-visible { outline: 2px solid currentColor; outline-offset: -5px; }
+
+/* under the strip (r503d): the photo credit, small, right under the photograph; on phones the product in front under it.
+   No map of the table and no arrows on laptops: the scroll is the way along it. */
+.lt-foot { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-block: 12px 22px; }
+.lt-mcredit { margin: 0; font-size: var(--fs-1); line-height: 1.4; color: color-mix(in srgb, var(--cr) 70%, var(--bo)); }
+.lt-pcard { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px 14px; align-items: center; padding: 14px 14px 12px; color: var(--ink); background: #fff; border: 1px solid var(--ink); border-radius: 22px; box-shadow: 0 5px 0 var(--ink); }
+.lt-th { width: 64px; height: 64px; object-fit: cover; border-radius: 12px; border: 1px solid var(--ink); background: var(--dp); }
+.lt-pt { display: grid; gap: 3px; min-width: 0; }
+.lt-pcard .lt-cn { font-size: 17px; line-height: 1.15; }
+.lt-pcard .lt-cf { font-size: 14px; line-height: 1.35; min-height: 2.7em; }
+.lt-pacts { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+.lt-pcount { font-size: var(--fs-1); letter-spacing: .08em; color: var(--muted); }
+.theme-lp .lt-hop { flex: none; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--ink); border-radius: 50%; color: var(--ink); background: #fff; cursor: pointer; transition: opacity .15s, background-color .15s, transform .15s var(--eoq); }
+.theme-lp .lt-hop:disabled { opacity: .35; cursor: default; }
+@media (hover: hover) { .theme-lp .lt-hop:not(:disabled):hover { background: var(--go); transform: scale(1.06); } }
+.lt-mhead .lt-hint { margin: 12px 0 0; font-size: var(--fs-1); line-height: 1.6; color: color-mix(in srgb, var(--cr) 74%, var(--bo)); }
+.lt-hint span { display: none; }
+.lt-masa:not(.is-pin) .h-n, .is-pin.is-wide .h-d, .is-pin:not(.is-wide) .h-m { display: inline; }
+
+/* laptops with reduced motion (no walk): two arrows at the right end of the credit line */
+.lt-arrows { display: none; gap: 8px; }
+.lt-masa.is-wide:not(.is-pin) .lt-foot { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.lt-masa.is-wide:not(.is-pin) .lt-arrows { display: flex; }
+/* laptops: the card under the strip goes (the dots carry their own) */
+@media (min-width: 900px) {
+  .is-wide .lt-pcard { display: none; }
+  .lt-mhead .lt-hint { position: absolute; right: 0; top: 0; max-width: 26em; margin: 0; padding-top: 14px; text-align: right; }
+  .lt-mhead { position: relative; }
+  .lt-mhead > div { max-width: calc(100% - 25rem); }
+}
+
+/* the walk: the stage stays put while the page scroll moves the strip (lp-case.js adds .is-pin and measures --sh) */
+.lt-masa.is-pin { --sw: max(100vw, calc(var(--sh, 480px) * var(--ratio))); --travel: calc(var(--sw) - 100vw); }
+.is-pin .lt-walk { height: calc(100svh + var(--travel)); }
+.is-pin .lt-stage { position: sticky; top: 0; height: 100svh; grid-template-rows: auto minmax(0, 1fr) auto; padding-top: calc(var(--hdr) + clamp(10px, 1.6svh, 22px)); overflow: hidden; }
+.is-pin .lt-view { height: auto; overflow: hidden; touch-action: pan-y; }
+.is-pin .lt-track { position: absolute; inset: 0 auto 0 0; transform: translate3d(calc(var(--p, 0) * -1 * var(--travel)), 0, 0); will-change: transform; }
+.is-pin:not(.is-wide) .lt-mhead p:not(.lt-hint) { display: none; }
+.is-pin:not(.is-wide) .lt-hint { margin-top: 6px; }
+.is-pin .lt-mhead { margin-bottom: 10px; }
+.is-pin:not(.is-wide) .lt-mhead h2 { font-size: 24px; }
+/* laptops: the strip takes the whole height; the head sits on the wall of the photograph, where no product stands */
+.is-pin.is-wide .lt-stage { grid-template-rows: minmax(0, 1fr) auto; padding-top: 0; }
+.is-pin.is-wide .lt-foot { padding-block: 10px 14px; }
+.is-pin.is-wide .lt-mhead { position: absolute; z-index: 3; left: 0; right: 0; top: calc(var(--hdr) + clamp(12px, 2svh, 28px)); margin: 0 auto; pointer-events: none; }
+.is-pin.is-wide .lt-mhead h2 { font-size: clamp(26px, 2.6vw, 40px); }
+.is-pin.is-wide .lt-mhead p:not(.lt-hint) { max-width: 36em; font-size: var(--fs-3); }
+.is-pin.is-wide .lt-mhead .lt-hint { padding-top: 10px; }
+.is-pin.is-wide .lt-mhead p:not(.lt-hint) { transition: opacity .2s; }
+.is-pin.is-wide.walking .lt-mhead p:not(.lt-hint) { opacity: 0; }
+@supports (animation-timeline: view()) {
+  .is-pin.is-tl .lt-walk { view-timeline: --lt-masa block; }
+  .is-pin.is-tl .lt-track { animation: lt-pan linear both; animation-timeline: --lt-masa; animation-range: contain 0% contain 100%; }
+}
+@keyframes lt-pan { from { transform: translate3d(0, 0, 0); } to { transform: translate3d(calc(-1 * var(--travel)), 0, 0); } }
+@media (max-width: 899px) {
+  .lt-mhead { grid-template-columns: 1fr; }
+  .lt-mhead .c2-num { padding: 0; }
+  .is-pin .lt-foot { padding-block: 8px calc(12px + env(safe-area-inset-bottom, 0px)); gap: 8px; }
+  .lt-dot { left: -22px; top: -22px; width: 44px; height: 44px; }
+  .lt-dot i { width: 26px; height: 26px; }
+  .lt-dot i::before { width: 8px; height: 8px; margin: -4px 0 0 -4px; }
+  .lt-dot i::after { inset: -7px; }
+}
+@media (max-height: 700px) and (max-width: 899px) {
+  .is-pin .lt-hint { display: none; }
+  .lt-th { width: 48px; height: 48px; }
+  .lt-pcard { grid-template-columns: 48px minmax(0, 1fr); padding: 10px 10px 8px; gap: 8px 10px; }
+  .lt-pcard .lt-cn { font-size: 16px; }
+}
+
+/* ---------- A shop, a day: a screen and the story of the same step, side by side ---------- */
+.lt-pairs { display: grid; gap: clamp(56px, 7vw, 110px); }
+.lt-pair { display: grid; grid-template-columns: minmax(0, 1fr) min(300px, 26vw); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.lt-pair.is-r { grid-template-columns: min(300px, 26vw) minmax(0, 1fr); }
+.lt-pair.is-r .lt-story { grid-row: 1; grid-column: 1; }
+@media (max-width: 760px) {
+  .lt-pair, .lt-pair.is-r { grid-template-columns: 1fr; gap: 26px; }
+  .lt-pair .lt-story, .lt-pair.is-r .lt-story { grid-column: 1; grid-row: auto; width: min(72vw, 300px); justify-self: center; }
+}
+
+/* ---------- One shop window ---------- */
+.lt-cat-g { display: grid; grid-template-columns: minmax(0, 1fr) min(300px, 26vw); gap: clamp(28px, 4vw, 64px); align-items: center; }
+.lt-cat-g2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(24px, 3vw, 48px); align-items: start; margin-top: clamp(48px, 6vw, 90px); }
+@media (max-width: 760px) {
+  .lt-cat-g { grid-template-columns: 1fr; gap: 26px; }
+  .lt-cat-b { width: min(72vw, 300px); justify-self: center; }
+  .lt-cat-g2 { grid-template-columns: 1fr; gap: 40px; }
+}
+
+/* ---------- Made for the phone: our phone frames in the site's rail ---------- */
+.lt-prail .c2-track { gap: clamp(22px, 2.6vw, 40px); padding-block: 4px 30px; }
+.lt-pf { flex: 0 0 auto; margin: 0; width: 220px; scroll-snap-align: start; }
+.lt-pf .ph { width: 220px; }
+.lt-pf .ph img { display: block; width: 100%; height: auto; }
+.lt-pf figcaption { margin-top: 14px; color: var(--ink); }
+@media (max-width: 700px) { .lt-pf, .lt-pf .ph { width: 200px; } }
+
+/* ---------- the account screen with the night live in it (r503d, Daniel, 8 Dec) ----------
+   The capture of lapterra.ro/cont underneath; over its drawn panel the client's canvas scene, clipped to the panel's shape
+   (rounded top left and bottom right, cut top right and bottom left: measured on the 2880 × 1800 capture), under the card
+   cut out of the same capture. The scene reads its colours from these tokens (lapterra.ro's app/globals.css), scoped to it.
+   Until the scene is drawn, with reduced motion and without script, the capture alone is the still frame. */
+.lt-live { position: relative; }
+.lt-live > picture { display: block; }
+.theme-lp .lt-lsc { --paper: #FFFDF1; --auriu-soft: #F9EFD2; --field: #F6F0DC; --auriu: #EDCC88; --auriu-viu: #F3C87C; --auriu-inchis: #BF9658; --gold-2: #CE9B51; --bordo: #7C2128; --bordo-deep: #5E181E; --night-rgb: 40 8 12; --ink: #000000;
+  position: absolute; overflow: hidden; border-radius: .51% / .74%; clip-path: polygon(0 0, 95.93% 0, 100% 5.82%, 100% 100%, 2.46% 100%, 0 96.41%); opacity: 0; transition: opacity .2s ease-out; pointer-events: none; }
+.lt-lsc canvas, .lt-lgrain { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.lt-lgrain { background-size: 120px 120px; opacity: .5; }
+.lt-lcard { position: absolute; z-index: 1; display: none; pointer-events: none; }
+.lt-live.is-live .lt-lsc { opacity: 1; }
+.lt-live.is-live .lt-lcard { display: block; }
+@media (prefers-reduced-motion: reduce) { .lt-lsc, .lt-lcard { display: none !important; } }
+
+/* ---------- 04 Baked the night before ---------- */
+.theme-lp .lt-rail .c2-track .lt-step video { height: min(62vh, 560px); width: auto; aspect-ratio: 600 / 744; max-width: 74vw; object-fit: cover; cursor: default; background: var(--bo); }
+.lt-step figcaption { margin-top: 12px; max-width: 18em; font-size: var(--fs-2); line-height: 1.4; color: var(--muted); }
+.lt-step figcaption .mono { color: var(--ink); margin-right: 4px; }
+.lt-step figcaption b { color: var(--ink); }
+@media (max-width: 700px) { .theme-lp .lt-rail .c2-track .lt-step video { height: auto; width: 68vw; } }
+
+/* ---------- 05 Under the hood ---------- */
+/* the system map (r503b): the hub from the Instagram carousel (slide 9), rebuilt as HTML + SVG on the night field.
+   Nodes are HTML (crisp, translated), lines and dots SVG; laptops a radial map (viewBox 1000 × 680), phones a trunk with
+   branches (360 × 920). The lines draw in with the scroll; the dots are orders on the move. */
+.lt-hub { margin: 0 0 clamp(40px, 5vw, 72px); padding: clamp(28px, 4vw, 56px) clamp(14px, 3vw, 48px) clamp(20px, 3vw, 36px); background: var(--n); color: var(--cr); border: 1px solid var(--ink); border-radius: 28px; view-timeline: --lt-hub block; }
+.lt-hub-in { position: relative; aspect-ratio: 1000 / 640; max-width: 980px; margin: 0 auto; }
+.lt-hsvg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lt-hsvg-m { display: none; }
+.lt-hl { fill: none; stroke: #EDCC88; stroke-width: 2.5; stroke-linejoin: round; }
+/* r503g: the order's loop in gold; the parts that hang off it on thin dashed cream lines, without dots. Pickup orders ride
+   in gold, courier orders in cream, so the two ways back to the customer read apart */
+.lt-hl { stroke-width: 3; stroke-linecap: round; }
+.lt-hs { fill: none; stroke: rgb(255 253 241 / .45); stroke-width: 1.5; stroke-dasharray: 3 6; stroke-linecap: round; }
+.lt-hp { fill: #EDCC88; }
+.lt-hp-c { fill: var(--cr); }
+.lt-hchev { fill: none; stroke: #EDCC88; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.theme-lp .lt-hn-side { z-index: 1; padding: 7px 12px 8px; background: var(--n); color: var(--cr); font-weight: 600; font-size: clamp(12px, 1.25vw, 15px); border: 1px solid rgb(255 253 241 / .5); }
+.lt-hstep { position: absolute; left: var(--x); top: var(--y); z-index: 1; translate: var(--dtx, -50%) -50%; white-space: nowrap; font-size: 11px; line-height: 1.2; letter-spacing: .08em; color: color-mix(in srgb, var(--cr) 74%, var(--n)); pointer-events: none; }
+.lt-hn { position: absolute; left: var(--x); top: var(--y); z-index: 2; translate: -50% -50%; padding: 10px 16px 11px; background: var(--cr); color: var(--n); font-weight: 700; font-size: clamp(13px, 1.5vw, 18px); line-height: 1.15; letter-spacing: -.005em; white-space: nowrap; border: 1px solid var(--ink); border-radius: 12px; }
+/* r503d: the customer is the hero node: bigger, white, a gold drop, a soft pulse around it (on a pseudo-element, so the
+   scroll-driven entrance keeps its own animation) and a small red heart that beats */
+.theme-lp .lt-hn-hero { z-index: 3; padding: 14px 24px 15px; font-size: clamp(16px, 2.2vw, 28px); font-weight: 800; letter-spacing: -.015em; background: #fff; color: var(--ink); box-shadow: 0 5px 0 var(--go); }
+.lt-hn-hero::before { content: ""; position: absolute; inset: -2px; border: 2px solid var(--go); border-radius: 14px; opacity: 0; pointer-events: none; animation: lt-hero 2.6s cubic-bezier(.2, .6, .35, 1) infinite; }
+@keyframes lt-hero { 0% { inset: -2px; border-radius: 14px; opacity: .9; } 75%, 100% { inset: -18px; border-radius: 28px; opacity: 0; } }
+.lt-heart { position: absolute; right: -16px; top: -17px; width: 32px; height: 32px; transform-origin: 50% 62%; animation: lt-beat 1.5s ease-in-out infinite; }
+.lt-heart svg { display: block; width: 100%; height: 100%; fill: #F65342; filter: drop-shadow(0 2px 0 var(--ink)); }
+@keyframes lt-beat { 0%, 44%, 100% { transform: scale(1); } 14% { transform: scale(1.16); } 28% { transform: scale(1.05); } }
+.lt-hn-s { background: var(--go); color: var(--ink); font-weight: 600; font-size: clamp(12px, 1.3vw, 16px); padding: 8px 14px 9px; }
+.lt-hcore { position: absolute; left: var(--x); top: var(--y); z-index: 2; width: 16%; aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; background: var(--cr); color: var(--n); display: grid; place-content: center; justify-items: center; gap: 8px; }
+.lt-hcore svg { width: clamp(40px, 5.4vw, 68px); height: auto; fill: #7C2128; }
+.lt-hcore b { font-size: clamp(14px, 1.8vw, 22px); font-weight: 700; letter-spacing: -.01em; }
+.lt-hring { position: absolute; inset: -7%; border-radius: 50%; border: 2px solid var(--go); opacity: 0; animation: lt-hring 2.4s linear infinite; pointer-events: none; }
+@keyframes lt-hring { from { transform: scale(.92); opacity: .8; } to { transform: scale(1.22); opacity: 0; } }
+.lt-hcap { margin: 18px auto 0; max-width: 40em; text-align: center; font-size: var(--fs-2); line-height: 1.45; color: color-mix(in srgb, var(--cr) 74%, var(--bo)); }
+@keyframes lt-hdraw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes lt-hpop { from { opacity: 0; scale: .82; } to { opacity: 1; scale: 1; } }
+@keyframes lt-hfade { from { opacity: 0; } to { opacity: 1; } }
+@supports (animation-timeline: view()) {
+  .lt-hub.is-tl .lt-hl { stroke-dasharray: 1; animation: lt-hdraw linear both; animation-timeline: --lt-hub; animation-range: cover calc(6% + var(--i) * 1.6%) cover calc(24% + var(--i) * 1.6%); }
+  .lt-hub.is-tl .lt-hcore { animation: lt-hpop linear both; animation-timeline: --lt-hub; animation-range: cover 4% cover 16%; }
+  .lt-hub.is-tl .lt-hn { animation: lt-hpop linear both; animation-timeline: --lt-hub; animation-range: cover calc(14% + var(--i) * 1.6%) cover calc(26% + var(--i) * 1.6%); }
+  .lt-hub.is-tl .lt-hs, .lt-hub.is-tl .lt-hstep, .lt-hub.is-tl .lt-hchev { animation: lt-hfade linear both; animation-timeline: --lt-hub; animation-range: cover calc(16% + var(--i) * 1.6%) cover calc(28% + var(--i) * 1.6%); }
+  .lt-hub.is-tl .lt-hps { animation: lt-hfade linear both; animation-timeline: --lt-hub; animation-range: cover 30% cover 38%; }
+}
+.lt-hub.is-io .lt-hl { stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset .2s ease-out calc(var(--i) * 50ms); }
+.lt-hub.is-io .lt-hn, .lt-hub.is-io .lt-hps, .lt-hub.is-io .lt-hs, .lt-hub.is-io .lt-hstep, .lt-hub.is-io .lt-hchev { opacity: 0; transition: opacity .2s ease-out calc(120ms + var(--i, 8) * 50ms); }
+.lt-hub.is-io.on .lt-hl { stroke-dashoffset: 0; }
+.lt-hub.is-io.on .lt-hn, .lt-hub.is-io.on .lt-hps, .lt-hub.is-io.on .lt-hs, .lt-hub.is-io.on .lt-hstep, .lt-hub.is-io.on .lt-hchev { opacity: 1; }
+@media (max-width: 700px) {
+  .lt-hub-in { aspect-ratio: 360 / 960; max-width: 420px; }
+  .lt-hstep { left: var(--mx); top: var(--my); translate: var(--mtx, -50%) -50%; font-size: 10px; }
+  .theme-lp .lt-hn-side { font-size: 12px; padding: 6px 10px 7px; }
+  .lt-hsvg-d { display: none; }
+  .lt-hsvg-m { display: block; }
+  .lt-hn { left: var(--mx); top: var(--my); width: max-content; max-width: 46%; white-space: normal; text-align: center; font-size: 14px; padding: 9px 10px 10px; }
+  .lt-hn-s { font-size: 13px; padding: 7px 10px 8px; }
+  .theme-lp .lt-hn-hero { font-size: 18px; padding: 11px 16px 12px; }
+  .lt-heart { width: 26px; height: 26px; right: -13px; top: -14px; }
+  .lt-hcore { left: var(--mx); top: var(--my); width: 37%; gap: 5px; }
+  .lt-hcore svg { width: 38px; }
+  .lt-hcore b { font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-hub .lt-hl, .lt-hub .lt-hn, .lt-hub .lt-hcore, .lt-hub .lt-hs, .lt-hub .lt-hstep, .lt-hub .lt-hchev { animation: none !important; transition: none !important; stroke-dashoffset: 0 !important; opacity: 1 !important; scale: 1 !important; }
+  .lt-hub .lt-hps, .lt-hring { display: none; }
+  .lt-hn-hero::before, .lt-heart { animation: none !important; }
+}
+.lt-hood-g { display: grid; grid-template-columns: minmax(0, 1fr) min(320px, 28vw); gap: clamp(28px, 6vw, 100px); align-items: start; }
+.lt-sys { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(18px, 2vw, 26px); }
+.lt-sc { padding: 22px 22px 20px; background: #fff; border: var(--line); border-radius: var(--rad); box-shadow: 0 5px 0 var(--ink); }
+.lt-sc:first-child { grid-column: 1 / -1; background: color-mix(in srgb, var(--go) 34%, #fff); }
+.lt-sys dt { font-size: var(--fs-5); font-weight: 800; letter-spacing: -.01em; color: var(--ink); margin-bottom: 8px; }
+.lt-sys dd { margin: 0; font-size: var(--fs-3); line-height: 1.45; color: #2e2c27; max-width: 32em; }
+.lt-hood-ph .lt-screen { background: var(--n); }
+.lt-what { margin: clamp(40px, 5vw, 72px) 0 0; max-width: 24em; font-size: clamp(22px, 2.4vw, 34px); line-height: 1.25; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
+@media (max-width: 860px) { .lt-hood-g { grid-template-columns: 1fr; } .lt-hood-ph { width: min(72vw, 300px); justify-self: center; } }
+@media (max-width: 560px) { .lt-sys { grid-template-columns: 1fr; } }
+
+/* ---------- 06 The shops (r503d): the Iași door large with the Iași shop on a phone in front, the shops and the courier
+   as our cards beside it, three more photos from opening day under them ---------- */
+.lt-shops-top { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: clamp(32px, 4.4vw, 72px); align-items: stretch; margin-bottom: clamp(56px, 7vw, 100px); }
+.lt-shops-lead { position: relative; min-width: 0; }
+.lt-ph { margin: 0; }
+.lt-ph img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 22px; border: 1px solid var(--ink); background: var(--bo); }
+.lt-ph picture { display: block; height: 100%; }
+.lt-ph-lead { aspect-ratio: 4 / 5; }
+.lt-ph-lead img { object-position: 50% 30%; }
+.lt-shops-ph { position: absolute; z-index: 2; right: clamp(-44px, -2.6vw, -20px); bottom: clamp(-40px, -2.6vw, -20px); width: clamp(124px, 11.5vw, 168px); }
+.lt-shops-ph .ph { width: 100%; max-width: none; }
+.lt-shopl { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: clamp(16px, 2vw, 26px); }
+.lt-shop { display: flex; flex-direction: column; gap: 10px; min-width: 0; padding: clamp(20px, 2.2vw, 30px); background: #fff; border: var(--line); border-radius: var(--rad); box-shadow: 0 5px 0 var(--ink); }
+.lt-stop { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.lt-shop .mono { font-size: var(--fs-1); color: var(--muted); }
+/* lapterra.ro's drawing for each shop (and the courier's van), one thin line, ink; gold on the burgundy card */
+.lt-sico { flex: none; display: block; width: clamp(64px, 6.4vw, 96px); height: auto; color: var(--ink); margin: -4px -4px 0 0; }
+.lt-shop.is-n .lt-sico { color: var(--go); }
+.lt-shop b { margin-top: auto; font-size: clamp(32px, 3.7vw, 58px); font-weight: 900; letter-spacing: -.03em; line-height: .98; color: var(--ink); }
+.lt-sa { font-size: var(--fs-3); line-height: 1.4; color: #2e2c27; }
+.lt-sx { margin-top: 2px; font-size: var(--fs-2); line-height: 1.45; color: #3a3833; max-width: 22em; }
+.lt-shop.is-g { background: color-mix(in srgb, var(--go) 34%, #fff); }
+.lt-shop.is-n { background: var(--n); }
+.lt-shop.is-n .mono { color: var(--go); }
+.lt-shop.is-n b { color: var(--cr); }
+.lt-shop.is-n .lt-sa { color: var(--cr); }
+.lt-shop.is-n .lt-sx { color: color-mix(in srgb, var(--cr) 80%, var(--n)); }
+.lt-shops-g { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: clamp(14px, 1.8vw, 24px); }
+.lt-ph-a { aspect-ratio: 3 / 2; }
+.lt-ph-b, .lt-ph-c { position: relative; }
+.lt-ph-b picture, .lt-ph-c picture { position: absolute; inset: 0; }
+.lt-shops .lt-credit { margin: 14px 0 0; color: var(--muted); }
+.lt-steps .lt-credit { margin: 18px 0 0; color: var(--muted); }
+@media (max-width: 760px) {
+  .lt-shops-top { grid-template-columns: 1fr; gap: 60px; }
+  .lt-shops-ph { right: 14px; bottom: -32px; width: 30vw; }
+  .lt-shopl { grid-auto-rows: auto; }
+  .lt-shop b { font-size: 34px; margin-top: 14px; }
+  .lt-sico { width: 64px; }
+  .lt-shops-g { grid-template-columns: 1fr 1fr; }
+  .lt-ph-a { grid-column: 1 / -1; }
+  .lt-ph-b, .lt-ph-c { aspect-ratio: 3 / 4; }
+}
+@media (max-width: 560px) { .lt-shopl { grid-template-columns: 1fr; } .lt-shop b { margin-top: 10px; } }
+
+/* ---------- the credits ---------- */
+.theme-lp .lt-credits { padding-bottom: clamp(64px, 8vw, 110px); }
+.lt-credits-in { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 8px 28px; padding-top: 28px; border-top: var(--line); }
+.lt-credits h2 { margin: 0; padding-top: 4px; font-size: var(--fs-1); color: var(--muted); }
+.lt-credits dl { margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 22px 28px; }
+.lt-credits dt { color: var(--muted); margin-bottom: 6px; }
+.lt-credits dd { margin: 0; font-size: var(--fs-4); font-weight: 700; color: var(--ink); }
+@media (max-width: 860px) { .lt-credits-in { grid-template-columns: 1fr; } .lt-credits dl { grid-template-columns: 1fr 1fr; } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .lt-dot i::after { animation: none; }
+  .lt-dot i, .theme-lp .lt-hop { transition: none; }
+}

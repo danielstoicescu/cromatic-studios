@@ -15,6 +15,7 @@ export const VIDEO_SOUND = `<style>:where(figure,div):has(> video[muted]:not([co
 
 export const WORK_TITLES = {
   "two-minutes": "Two Minutes: coffee brand, packaging & film",
+  "lapterra": "Lapterra: a patisserie's preorder digital experience",
   "oma-coffee": "OMA Coffee Brașov: specialty coffee branding",
   "venevo": "Venevo: fintech brand identity & digital experience",
   "witanalytica": "Witanalytica: business intelligence brand identity",
@@ -75,6 +76,7 @@ export const WORK_TITLES = {
 
 // meta descriptions where the page's own lead is too thin for a search result
 export const WORK_DESCS = {
+  "lapterra": "Lapterra: preorders by city and pickup day for a patisserie from Bucovina, and a Christmas table you shop from. By Cromatic Studios.",
   "slow-coffee-festival": "Slow Coffee Festival: the brand universe of Romania's biggest coffee community, upgraded every edition since 2021. Posters, merch and digital by Cromatic Studios.",
   "clinica-sante": "Clinica Sante: TV ads and brand work for a Romanian network of medical laboratories. Recommended by doctors, signed off by patients. By Cromatic Studios.",
   // r136 (N33): written for the result page (whole sentences, under 155 characters), where the lead ran longer

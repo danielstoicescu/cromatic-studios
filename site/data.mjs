@@ -50,7 +50,10 @@ export const PROJECTS = [
   { name: "Berero", cat: "Brand · Labels · Campaigns", c: "#f4f4f0", t: "#111111", poster: "BERERO", badge: "bBerero", page: "casa-berero", desc: "COMM and UNITY, two cans that spell one word, and the campaigns for Berero's six-packs.", street: "A" }, // r138e: "Berero", not "Casa Berero" (Daniel)
   { name: "Steam Coffee Shop", cat: "Branding · Growth · Product", c: "#2f9e4f", t: "#fff", poster: "Pioneers stay fresh", img: "steamCoverImg", vid: "m:covers/steam", vidPoster: "m:cs/Steam-Cromaticstudios-1", badge: "bSteam", page: "steam", desc: "A pioneer brand refreshed for its community. New energy for the people who were there from the start, and a clear invitation for the ones just arriving.", street: "A" },
   { name: "Craft Coffee", cat: "Branding · Digital experience", c: "#119BFE", t: "#0d0c09", poster: "The coffee equipment", img: "craftBox", page: "craft-coffee", desc: "The official distributor of La Marzocco, Mazzer, PuQPress and Fellow in Romania. A brand and a shop built to equip the passion for coffee.", street: "A" },
-  { name: "Lapterra", cat: "Patisserie · Work in progress", c: "#6e1633", t: "#d9b45a", poster: "In the making", street: "A", wip: true, desc: "A cosy patisserie, in the making. Work in progress: more soon." },
+  // lapterra-case (Daniel, 8 Dec 2026): lapterra.ro has been live since 2 Dec, so the WIP tile becomes a real case. Its
+  // picture is the middle of the Christmas table from the site (Bogdan Botofei · Plan B Studio). The digital experience
+  // is ours; the identity is not, so the card names the digital experience only
+  { name: "Lapterra", cat: "Patisserie · Digital experience", c: "#7c2128", t: "#f3c87c", poster: "From Bucovina, to your table", img: "m:lapterra-case/cover", page: "lapterra", street: "A", desc: "Preorders by city and pickup day for a patisserie from Bucovina: a Christmas table you shop from, a catalog, checkout and the system behind it." },
   { name: "Kómpus", cat: "Brand", c: "#B098C8", t: "#14120c", poster: "Founder vision, bottled", img: "m:cs/Kompus-Cromaticstudios-cover", badge: "bKompus", desc: "Differentiating a coffee shop in the market by enabling the founder's vision.", street: "A", page: "kompus" },
   { name: "ARCA Resort", cat: "Packaging · Caviar · Livery", c: "#7a1f2b", t: "#f6f2ea", poster: "ARCA", img: "m:arca/caviar-photo", page: "arca-resort", desc: "Caviar tins, a van and smoked-fish trays for a resort-destination with its own ponds and production.", street: "A" },
   { name: "Antila", cat: "Brand · Illustration · Packaging", c: "#F2C200", t: "#1a1405", poster: "Super delicios", img: "m:antila/hero", page: "antila", desc: "A charcuterie brand with a bold wordmark, a cast of disruptive characters and packaging you spot from the end of the aisle.", street: "A" },
@@ -205,6 +208,32 @@ export const CASES = {
       { say: "Bringing the brand to life gently animates atmosphere and memory with <b>warm, welcoming colour, tone and movement</b>.", vid: "scfVideo",
         list: ["Posters and banners that feel alive and intentional.", "Merch that people want to wear beyond the festival.", "Digital platforms that echo the slow, human energy.", "Stage and venue design that immerses visitors in craft and ritual."] },
       { say: "The system is <b>sustainable</b>: designed to grow with the festival and remain relevant for years, with only minor adjustments as the festival evolves." }
+    ]
+  },
+  // lapterra-case (Daniel, 8 Dec 2026): the Lapterra case, interactive. Its own hero (the first story playing in a phone), its
+  // own chapters (lp: "table" | "order" | "catalog" | "steps" | "phones" | "hood" | "shops" | "credits", rendered by site/lp-case.mjs:
+  // the Christmas table you walk along, the stories recorded on lapterra.ro, the system behind the orders), its own small
+  // stylesheet and script (site/lp-case.css, site/lp-case.js), on this page only. Daniel, 8 Dec: the identity is not
+  // ours and is not mentioned; the page presents the digital experience only
+  "lapterra": {
+    name: "Lapterra",
+    c: "#41040d", t: "#fffdf1",
+    theme: "lp",
+    eyebrow: "Lapterra · Digital experience · By Cromatic Studios",
+    title: "Christmas from Bucovina, one tap from your table.",
+    lead: "Lapterra is a patisserie from Bucovina that bakes after mum's notebook. Three shops, in Suceava, Iași and București, and a courier for the rest of Romania. We built the digital experience where people preorder by city and pickup day: the Christmas home page, the catalog, the checkout and the system behind every order. Over 200 customers ordered in the first 6 days.",
+    swatches: ["#41040d", "#7c2128", "#f3c87c", "#fffdf1"],
+    meta: ["Digital experience · Preorders · Checkout", "Live since 2 December 2026"],
+    link: { href: "https://lapterra.ro/", label: "Visit lapterra.ro" },
+    blocks: [
+      { lp: "table", h: "The Christmas table", pt: ["The Christmas", "table"], p: "The home page ends on the Christmas table, photographed in one long take. Scroll and you walk along it. Thirteen gold dots sit on thirteen products. Tap one and it shows what the platform does with it." },
+      { lp: "order", h: "A shop, a day", pt: ["A shop,", "a day"], p: "Every shop bakes on its own schedule, so the order starts with where you pick it up. Then the day. The cozonac goes into the oven the night before. Courier orders are paid by card, the rest in the shop." },
+      { lp: "catalog", h: "One shop window", pt: ["One shop", "window"], p: "Cozonaci, cakes, boxes and gift sets, each with its photo, its weight and the price of the shop you picked. Change the shop and the prices follow." },
+      { lp: "steps", h: "Baked the night before", pt: ["Baked the", "night before"], p: "The cozonac page shows how it is made, in seven short clips filmed by Lapterra in their own lab." },
+      { lp: "phones", h: "Made for the phone", pt: ["Made for", "the phone"], p: "lapterra.ro on a phone, screen by screen: the shop, the calendar, the cart, the checkout, and the small pages too, down to the 404." },
+      { lp: "hood", h: "From the order to the oven", pt: ["From the order", "to the oven"], p: "An order does not stop at the screen. It lands straight in the client's ERP, with the customer's name, the pickup day and a status that stays in sync. No one types it in twice." },
+      { lp: "shops", h: "Three shops and a courier", pt: ["Three shops", "and a courier"], p: "Suceava, Iași and București, and a courier for the rest of Romania." },
+      { lp: "credits" }
     ]
   },
   "two-minutes": {
