@@ -28367,7 +28367,8 @@ void main() {
   // Coffee Street additions
   var COFFEE_ADDS = [
     { br: "A", name: "Pain Plaisir", x: 900, z: 4815, px: 968, pz: 4815, line: "VIDEO \xB7 PHOTO \xB7 PRODUCT DESIGN", c: "#ffffff", t: "#111111", desc: "A French-style bakery with a real oven at its heart. We made their video production, the photo shootings and the product design." },
-    { br: "A", name: "Lapterra", x: 760, z: 5650, px: 706, pz: 5650, line: "PATISSERIE \xB7 WORK IN PROGRESS", c: "#6e1633", t: "#d9b45a", wip: true, desc: "A cosy patisserie, in the making. Work in progress: more soon." },
+    // r523 (Daniel, 9 Dec: "da, actualizeaza lapterra pe harta"): no longer WIP; the pin opens /work/lapterra/ like the other cases
+    { br: "A", name: "Lapterra", x: 760, z: 5650, px: 706, pz: 5650, line: "PATISSERIE \xB7 DIGITAL EXPERIENCE", c: "#6e1633", t: "#d9b45a", page: "lapterra", desc: "Preorders by city and pickup day for a patisserie from Bucovina: a Christmas table you shop from, a catalog, checkout and the system behind it." },
     { br: "A", name: "Patiline", x: 880, z: 5900, px: 930, pz: 5900, line: "DIGITAL EXPERIENCES \xB7 PHOTO \xB7 REBRANDING", c: "#d71920", t: "#ffffff", desc: "Industrial bread and croissants, made by machines you can watch. We built their two digital experiences, shot their own-production bakery range, and rebranded Patiline Bakery." },
     { br: "A", name: "K\xF3mpus", x: 880, z: 4560, px: 934, pz: 4560, line: "COFFEE SHOP \xB7 BRAND", c: "#B098C8", t: "#1a1420", desc: "Differentiating a coffee shop in the market by enabling the founder\u2019s vision: a brand built around Kómpus\u2019 own patterns and voice." },
     { br: "A", name: "ARCA Resort", logo: "logoArca", x: 560, z: 5930, line: "RESORT · TENNIS · POND", c: "#7a1f2b", t: "#ffffff", page: "arca-resort" },
@@ -36535,7 +36536,7 @@ void main(){
     });
 
     // r122: the brands with their own case page open it full screen, from any card
-    const WORK_PAGES = { "Printoteca": "printoteca", "Sticker Republic": "sticker-republic", "Toskani MED": "toskani-med", "The Aesthetic Court": "the-aesthetic-court", "Slow Coffee Festival": "slow-coffee-festival", "Artisan Coffee Gear": "artisan-coffee-gear", "Craft Coffee": "craft-coffee", "Elithia": "elithia", "Yoshi Izakaya": "yoshi-izakaya", "ARCA Resort": "arca-resort",
+    const WORK_PAGES = { "Lapterra": "lapterra", "Printoteca": "printoteca", "Sticker Republic": "sticker-republic", "Toskani MED": "toskani-med", "The Aesthetic Court": "the-aesthetic-court", "Slow Coffee Festival": "slow-coffee-festival", "Artisan Coffee Gear": "artisan-coffee-gear", "Craft Coffee": "craft-coffee", "Elithia": "elithia", "Yoshi Izakaya": "yoshi-izakaya", "ARCA Resort": "arca-resort",
       "Routine Paris": "routine-paris", "Altius": "altius", "Help 4 Brain": "help-4-brain", "Investimental": "investimental", "Sip": "sip-coffee-wine", "Sip Coffee & Wine": "sip-coffee-wine",
       "Bepco": "bepco", "K\xF3mpus": "kompus", "Assetto": "assetto", "Clinica Sante": "clinica-sante",
       "ESD": "esd", "Techventures Bank": "techventures-bank", "Longshield": "longshield", "Infinity Capital": "infinity-capital", "Venevo": "venevo", "Witanalytica": "witanalytica", "Unchain Festival": "unchain-festival", "Patiline": "patiline", "Pain Plaisir": "pain-plaisir", "Berero": "casa-berero", "Casa Berero": "casa-berero", "Eliade 18": "eliade-18", "RDW 2023": "rdw-2023", "RDW 2023 \xB7 AI pop-up": "rdw-2023",
