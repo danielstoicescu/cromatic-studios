@@ -22,15 +22,12 @@ def measure(x1, x2, y, label):
 def steam(x, y, n=2):
     return "".join(f'<path class="steam" style="--t:{k*0.7:.1f}s" d="M{x+k*12} {y}c-5-7 5-11 0-18"/>' for k in range(n))
 
-# ---- 1. the basement: one room under the street, the pixelated logo on the wall, feet walking by above
+# ---- 1. the basement: one room under the street, the pixelated logo on the wall
 def basement():
     b = []
     b.append(f'<path d="M0 96H720" stroke-width="3"/><path d="M0 88H720" stroke-width="1.5"/>')
     b.append(f'<path d="M96 88V22h26"/><path d="M112 22h22l-4 10h-14z" fill="{Y}"/>')
-    # feet on the pavement, walking past the window line
-    leg = lambda cls: (f'<g class="{cls}"><rect x="-7" y="0" width="14" height="58" rx="5" fill="{K}"/>'
-                       f'<path d="M-8 52h16c10 0 16 4 16 10v2H-8z" fill="{C}"/></g>')
-    b.append(f'<g class="walk"><g transform="translate(0 30)">{leg("lg lg1")}<g transform="translate(26 0)">{leg("lg lg2")}</g></g></g>')
+    b.append(f'<path d="M624 88V22h-26"/><path d="M608 22h-22l4 10h14z" fill="{Y}"/>')
     # the room
     b.append(f'<rect x="150" y="112" width="420" height="168" rx="12" fill="{W}"/>')
     b.append(f'<rect x="452" y="122" width="96" height="30" rx="5" fill="{B}"/><path d="M500 122v30"/>')
@@ -44,50 +41,38 @@ def basement():
             if ch == "X":
                 b.append(f'<rect class="px" style="--d:{n}" x="{ox+c*cell}" y="{oy+r*cell}" width="{cell}" height="{cell}" fill="{Y}" stroke-width="1.5"/>')
                 n += 1
-    # two desks, one chair too few
+    # two desks
     b.append(f'<path d="M372 226H556M384 226v52M544 226v52"/>')
     b.append(f'<rect x="392" y="182" width="58" height="38" rx="4" fill="{B}"/><path d="M421 220v6"/>')
     b.append(f'<rect x="476" y="182" width="58" height="38" rx="4" fill="{G}"/><path d="M505 220v6"/>')
     b.append(f'<path d="M412 278v-24h22M494 278v-24h22"/>')
-    # the third person, at the door, with nowhere to sit
-    b.append(f'<g class="third"><circle cx="604" cy="214" r="12" fill="{W}"/><path d="M604 226v32M604 258l-9 20M604 258l9 20M604 236l-12 12M604 236l12 12"/>'
-             f'<path d="M624 196c0-8 10-8 10 0 0 5-5 6-5 10M629 212v1" stroke-width="2.5"/></g>')
     b.append(measure(150, 570, 292, "15 m²"))
     return "".join(b)
 
-# ---- 2. the first tour: from the west of the city to the north, two pins at once
+# ---- 2. the first tour: a city of blocks, the route along the streets from the west to the north, two pins at once
 def tour():
     b = []
-    b.append(f'<path d="M110 168c-6-70 60-128 160-138 90-9 170 2 250 38 70 32 98 92 74 142-26 54-110 78-228 78S130 262 112 210z" fill="{W}"/>')
-    for d in ("M150 120c90 40 220 40 420 10", "M200 250c40-80 120-170 160-214", "M360 276c-10-90 20-170 90-226", "M130 200c160-10 300 10 460 40"):
-        b.append(f'<path d="{d}" stroke-width="1.5"/>')
-    # compass
-    b.append(f'<circle cx="652" cy="56" r="26" fill="{W}"/><path d="M652 70V40M643 50l9-10 9 10"/>' + mono(652, 100, "N", 16))
-    route = "M168 214C220 150 300 128 372 92L462 70"
-    b.append(f'<path class="route" style="--len:360" d="{route}" stroke-width="4" stroke-dasharray="360"/>')
-    pin = lambda x, y, fill, t, cls="drop": (f'<g class="{cls}" style="--t:{t}s"><path d="M{x} {y}c-14-18-22-28-22-40a22 22 0 0 1 44 0c0 12-8 22-22 40z" fill="{fill}"/>'
-                                         f'<circle cx="{x}" cy="{y-40}" r="7" fill="{W}"/></g>')
-    b.append(pin(168, 214, C, 0))
-    b.append(pin(372, 92, Y, 1.5))
-    b.append(pin(462, 70, B, 2.0))
-    b.append(mono(168, 244, "W", 15))
-    return "".join(b)
-
-# ---- 3. the studio album: the villa with the red attic, a record spinning in it, Two Minutes across the street
-def attic():
-    b = []
-    b.append(f'<path d="M0 272H720" stroke-width="3"/>')
-    b.append(f'<rect x="150" y="172" width="260" height="100" fill="{W}"/>')
-    b.append(f'<rect x="176" y="196" width="44" height="40" fill="{B}"/><rect x="340" y="196" width="44" height="40" fill="{B}"/><rect x="258" y="206" width="44" height="66" fill="{W}"/>')
-    b.append(f'<path d="M128 174L196 72H364L432 174Z" fill="{C}"/>')
-    b.append(f'<circle cx="280" cy="124" r="40" fill="{W}"/>')
-    b.append(f'<g class="spin"><circle cx="280" cy="124" r="33" fill="{K}"/><circle cx="280" cy="124" r="25" stroke="{W}" stroke-width="1.2"/><circle cx="280" cy="124" r="18" stroke="{W}" stroke-width="1.2"/>'
-             f'<circle cx="280" cy="124" r="10" fill="{Y}" stroke="{K}"/><path d="M280 116v4" stroke-width="2"/></g>')
-    # a tree, then the coffee shop across the street
-    b.append(f'<path d="M470 272v-40"/><circle cx="470" cy="214" r="24" fill="{G}"/>')
-    b.append(f'<rect x="522" y="196" width="150" height="76" fill="{W}"/><rect x="540" y="216" width="56" height="56" fill="{B}"/><rect x="612" y="220" width="42" height="34" fill="{W}"/>')
-    b.append(f'<path d="M514 196h166l-10-20H524z" fill="{K}"/>')
-    b.append(f'<path d="M580 150h34v18a12 12 0 0 1-12 12h-10a12 12 0 0 1-12-12z" fill="{W}"/><path d="M614 156c9 0 9 12 0 12"/>' + steam(588, 142, 2))
+    bw, bh, x0, y0, gx, gy = 76, 46, 48, 26, 96, 66
+    fill = {(0, 2): C, (4, 1): Y, (5, 0): B, (2, 3): G}
+    for j in range(4):
+        for i in range(7):
+            if (i, j) == (6, 0): continue
+            f = fill.get((i, j), W)
+            b.append(f'<rect x="{x0+i*gx}" y="{y0+j*gy}" width="{bw}" height="{bh}" rx="9" fill="{f}" stroke-width="{2.5 if f != W else 1.5}"/>')
+    # the park gets trees
+    for tx in (262, 292):
+        b.append(f'<circle cx="{tx}" cy="247" r="9" fill="{W}" stroke-width="1.5"/>')
+    # compass in the corner block's place
+    b.append(f'<circle cx="662" cy="49" r="22" fill="{W}"/><path d="M662 62V36M654 45l8-9 8 9"/>')
+    # the route along the streets, rounded at every turn
+    r = 12
+    route = (f"M134 214H{326-r}q{r} 0 {r} -{r}V{148+r}q0 -{r} {r} -{r}H{518-r}q{r} 0 {r} -{r}V82")
+    b.append(f'<path class="route" style="--len:520" d="{route}" stroke-width="5" stroke-dasharray="520"/>')
+    pin = lambda x, y, fill, t: (f'<g class="drop" style="--t:{t}s"><path d="M{x} {y}c-12-16-19-25-19-35a19 19 0 0 1 38 0c0 10-7 19-19 35z" fill="{fill}"/>'
+                                 f'<circle cx="{x}" cy="{y-35}" r="6" fill="{W}"/></g>')
+    b.append(pin(134, 214, C, 0))
+    b.append(pin(422, 148, Y, 1.05))
+    b.append(pin(518, 82, B, 1.5))
     return "".join(b)
 
 # ---- 4. the album recorded at home: a laptop, six faces on a call, the speaker frame jumping from face to face
@@ -170,6 +155,6 @@ def van():
         b.append(f'<g class="wheel"><circle cx="{cx}" cy="250" r="24" fill="{K}"/><circle cx="{cx}" cy="250" r="9" fill="{W}"/><path d="M{cx} 241v-8" stroke="{W}" stroke-width="3"/></g>')
     return "".join(b)
 
-for name, fn in (("basement", basement), ("tour", tour), ("attic", attic), ("home", home), ("gig", gig), ("residency", residency), ("van", van)):
+for name, fn in (("basement", basement), ("tour", tour), ("home", home), ("gig", gig), ("residency", residency), ("van", van)):
     svg(name, fn())
 print("ok")
