@@ -1082,6 +1082,20 @@ try {
   // the sitemap (EN and RO) instead of being linked from a street it does not belong to
   const UNLISTED = new Set(["/work/eliade-18/", roPath("/work/eliade-18/")].filter(Boolean));
   writeFileSync(join(pub, "sitemap.xml"), sitemapXml(SITE_URL, order.filter((e) => !UNLISTED.has(e.path)).map((e) => ({ ...e, alt: pairs.get(e.path) }))));
+  // r520o: the journal's RSS feeds, one per language (newest first), so feed readers and aggregators hear of a new note
+  {
+    const x = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const rfc = (d) => new Date(`${d}T09:00:00+02:00`).toUTCString();
+    for (const [lang, self, home, title, desc] of [["en", "/journal/feed.xml", "/journal/", "Cromatic Studios Journal", "Notes from Cromatic Studios, a branding studio in Bucharest."], ["ro", "/ro/jurnal/feed.xml", "/ro/jurnal/", "Jurnalul Cromatic Studios", "Note de la Cromatic Studios, studio de branding în București."]]) {
+      const list = JOURNAL.filter((a) => a.lang === lang).sort((a, b) => (a.date < b.date ? 1 : -1));
+      const items = list.map((a) => { const u = `${SITE_URL}${lang === "ro" ? `/ro/jurnal/${a.slug}/` : `/journal/${a.slug}/`}`, c = a.cover && mediaMap.get(a.cover)?.src;
+        return `<item><title>${x(a.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${rfc(a.date)}</pubDate>${a.author === "daniel" ? "<dc:creator>Daniel Stoicescu</dc:creator>" : ""}<description>${x(a.lead || a.desc)}</description>${c ? `<media:content url="${SITE_URL}${c}" medium="image"/>` : ""}</item>`; }).join("\n");
+      const out = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${x(title)}</title><link>${SITE_URL}${home}</link><description>${x(desc)}</description><language>${lang}</language><atom:link href="${SITE_URL}${self}" rel="self" type="application/rss+xml"/>${list[0] ? `<lastBuildDate>${rfc(list[0].updated || list[0].date)}</lastBuildDate>` : ""}\n${items}\n</channel></rss>\n`;
+      mkdirSync(join(pub, home), { recursive: true }); writeFileSync(join(pub, self), out);
+    }
+  }
+  // r520o: IndexNow (Bing, Yandex, Seznam, Naver): the key's file at the site root; build/indexnow.mjs announces new or changed pages
+  { const k = existsSync(join(root, "site", "indexnow.key")) ? readFileSync(join(root, "site", "indexnow.key"), "utf8").trim() : ""; if (/^[a-f0-9]{32}$/.test(k)) writeFileSync(join(pub, `${k}.txt`), k); }
   writeFileSync(join(pub, "llms.txt"), llmsTxt(SITE_URL, { ...DATA, PROJECTS: PROJ_ALL, SAME_AS }, PAGES));
   writeFileSync(join(pub, "llms-full.txt"), llmsFull(SITE_URL, order));
   LASTMOD.save();
@@ -1097,7 +1111,9 @@ if (CLIPPED.length) console.warn(`[seo] description cut mid-sentence on ${CLIPPE
   const PICK = { "/team/": mediaMap.get(DATA.CREW_PHOTOS?.[0]?.src)?.src };
   for (const d of HUBS_DATA.INDUSTRIES || []) PICK[`/industries/${d.slug}/`] = FIRST(d.cases);
   for (const d of [...(HUBS_DATA.SERVICE_PAGES || []), ...(HUBS_DATA.SERVICE_SUBPAGES || [])]) PICK[`/services/${d.slug}/`] = FIRST(d.cases);
-  const pick = (p) => { const en = enOf.get(p) || p, w = /^\/work\/([\w-]+)\/$/.exec(en); return w ? COVERS[w[1]] : PICK[en]; };
+  // r520o: a journal article's card is cut from its own cover (an article without one keeps the studio's og.jpg)
+  for (const a of JOURNAL) { const c = a.cover && mediaMap.get(a.cover)?.src; if (c) PICK[a.lang === "ro" ? `/ro/jurnal/${a.slug}/` : `/journal/${a.slug}/`] = c; }
+  const pick = (p) => { if (PICK[p]) return PICK[p]; const en = enOf.get(p) || p, w = /^\/work\/([\w-]+)\/$/.exec(en); return w ? COVERS[w[1]] : PICK[en]; };
   const skip = (p) => ["/", "/site/", "/ro/", "/privacy/", "/ro/confidentialitate/"].includes(p) || p.startsWith("/onboarding/") || p.startsWith("/ro/onboarding/"); // r139c: its own card
   await socialCards(pub, root, SITE_URL, pick, skip);
 }
