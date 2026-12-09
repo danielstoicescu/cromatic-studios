@@ -2,7 +2,7 @@
  "_about": "r514 (Daniel 8 Dec: \"Da, cele 15\"): the old WordPress blog, recovered from the Wayback Machine (text only; the pictures were not archived). One page per article in its own language: /journal/<slug>/ (EN) or /ro/jurnal/<slug>/ (RO). Bodies in site/journal/<slug>.html. 'old' is the WordPress address, redirected 301 by server.js. r518: every article here is 'archive' (small cards, 3 per row, each with a drawing in site/journal/art/<slug>.svg, or its original cover found later in the Wayback Machine: 'cover', site/media/journal/).",
  "articles": [
   {
-   "slug": "tot-acolo-sunteti", "author": "daniel",
+   "slug": "tot-acolo-sunteti", "author": "daniel", "tags": ["București", "Echipa", "Branduri indie"],
    "lang": "ro",
    "date": "2026-12-09",
    "series": "Studio",
@@ -19,7 +19,7 @@
    "pair": "are-you-still-there"
   },
   {
-   "slug": "are-you-still-there", "author": "daniel",
+   "slug": "are-you-still-there", "author": "daniel", "tags": ["Bucharest", "Team", "Indie brands"],
    "lang": "en",
    "date": "2026-12-09",
    "series": "Studio",

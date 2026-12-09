@@ -915,7 +915,9 @@ for (const a of JOURNAL) { try { a.art = readFileSync(join(root, "site", "journa
 // r520f: <!--scene:NAME--> in an article's body is the animated drawing site/journal/scenes/NAME.svg (made by
 // build/journal-scenes.py), shared by both languages of a story
 const jrScenes = (html) => html.replace(/<!--scene:([a-z0-9-]+)-->/g, (m, n) => { try { return `<figure class="jr-scene c2-reveal">${readFileSync(join(root, "site", "journal", "scenes", `${n}.svg`), "utf8").trim()}</figure>`; } catch { console.warn("[journal] no scene", n); return ""; } });
-for (const a of JOURNAL) { if (a.lang === "ro") RO_SLUGS[`/journal/${a.slug}/`] = `/ro/jurnal/${a.slug}/`; page(`journal/${a.slug}`, R.journalArticle(a, jrScenes(readFileSync(join(root, "site", "journal", `${a.slug}.html`), "utf8")))); }
+// r520p: each note's reading time (about 220 words a minute), for its header, its card and its BlogPosting
+for (const a of JOURNAL) { try { const w = readFileSync(join(root, "site", "journal", `${a.slug}.html`), "utf8").replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>/g, " ").split(/\s+/).filter(Boolean).length; a.mins = Math.max(1, Math.round(w / 220)); } catch {} }
+for (const a of JOURNAL) { if (a.lang === "ro") RO_SLUGS[`/journal/${a.slug}/`] = `/ro/jurnal/${a.slug}/`; page(`journal/${a.slug}`, R.journalArticle(a, jrScenes(readFileSync(join(root, "site", "journal", `${a.slug}.html`), "utf8")), JOURNAL)); }
 if (JOURNAL.length) page("journal", R.journalIndex(JOURNAL));
 const journalEn = JOURNAL.filter((a) => a.lang === "en").map((a) => `/journal/${a.slug}/`), journalRo = [];
 console.log(`[journal] ${JOURNAL.length} articles (${journalEn.length} EN, ${JOURNAL.length - journalEn.length} RO) + /journal/ and /ro/jurnal/`);
@@ -1111,8 +1113,9 @@ if (CLIPPED.length) console.warn(`[seo] description cut mid-sentence on ${CLIPPE
   const PICK = { "/team/": mediaMap.get(DATA.CREW_PHOTOS?.[0]?.src)?.src };
   for (const d of HUBS_DATA.INDUSTRIES || []) PICK[`/industries/${d.slug}/`] = FIRST(d.cases);
   for (const d of [...(HUBS_DATA.SERVICE_PAGES || []), ...(HUBS_DATA.SERVICE_SUBPAGES || [])]) PICK[`/services/${d.slug}/`] = FIRST(d.cases);
-  // r520o: a journal article's card is cut from its own cover (an article without one keeps the studio's og.jpg)
-  for (const a of JOURNAL) { const c = a.cover && mediaMap.get(a.cover)?.src; if (c) PICK[a.lang === "ro" ? `/ro/jurnal/${a.slug}/` : `/journal/${a.slug}/`] = c; }
+  // r520o: a journal article's card is cut from its own cover; r520p: an archive note without one uses its drawing
+  // (site/media/journal/art-<slug>.png, rendered once from site/journal/art/<slug>.svg at 1200x630)
+  for (const a of JOURNAL) { const c = (a.cover && mediaMap.get(a.cover)?.src) || mediaMap.get(`m:journal/art-${a.slug}`)?.src; if (c) PICK[a.lang === "ro" ? `/ro/jurnal/${a.slug}/` : `/journal/${a.slug}/`] = c; }
   const pick = (p) => { if (PICK[p]) return PICK[p]; const en = enOf.get(p) || p, w = /^\/work\/([\w-]+)\/$/.exec(en); return w ? COVERS[w[1]] : PICK[en]; };
   const skip = (p) => ["/", "/site/", "/ro/", "/privacy/", "/ro/confidentialitate/"].includes(p) || p.startsWith("/onboarding/") || p.startsWith("/ro/onboarding/"); // r139c: its own card
   await socialCards(pub, root, SITE_URL, pick, skip);
