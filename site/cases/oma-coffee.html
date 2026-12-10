@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>OMA Coffee — Cromatic Studios</title>
+<meta name="description" content="OMA Coffee: a brand identity for a specialty coffee shop in Brașov. A wordmark with no sharp edges, Block W1G and Necto Mono, four colours, the forest folk, the shop, merch and Instagram. By Cromatic Studios.">
+<link rel="canonical" href="%%SITE_URL%%/work/oma-coffee/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OMA Coffee — Cromatic Studios">
+<meta property="og:description" content="OMA Coffee: a brand identity for a specialty coffee shop in Brașov. A wordmark with no sharp edges, Block W1G and Necto Mono, four colours, the forest folk, the shop, merch and Instagram. By Cromatic Studios.">
+<meta property="og:url" content="%%SITE_URL%%/work/oma-coffee/">
+<meta property="og:image" content="m:oma2/card">
+<link rel="icon" href="/favicon.ico" sizes="32x32">
+<script>(function(){try{if(/[?&]embed\b/.test(location.search)||window.self!==window.top)document.documentElement.classList.add("embed")}catch(e){document.documentElement.classList.add("embed")}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#121212;
+  --paper:#fbfaf5;
+  --white:#FFFFFF;
+  --yellow:#FFD147;
+  --cream:#FFEDB5;
+  --blue:#519EF5;
+  --blue-soft:#DCEBFD;
+  --green:#2ECB42;
+  --green-soft:#D8F5DC;
+  --purple:#B49BE0;
+  --purple-soft:#EAE2F8;
+  --red:#F0544C;
+  --red-soft:#FCDEDC;
+  --orange:#F58D42;
+  --orange-soft:#FCE3CF;
+  --muted:#5a5a5a;
+
+  --radius-l:36px;
+  --radius-m:18px;
+  --line:1px solid var(--ink);
+  --gutter:clamp(10px,1.2vw,16px);
+  --pad:clamp(22px,4vw,64px);
+  --media-pad:var(--gutter);
+  --font:"Darker Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+
+  /* type scale (~1.333), 375px -> 1440px */
+  --fs-display:clamp(3rem,1.591rem + 6.01vw,7rem);
+  --fs-hero:clamp(2.86rem,1.761rem + 4.687vw,5.98rem);
+  --fs-h2:clamp(2.5rem,1.708rem + 3.38vw,4.75rem);
+  --fs-h3:clamp(1.875rem,1.479rem + 1.69vw,3rem);
+  --fs-lead:clamp(1.375rem,1.199rem + .751vw,1.875rem);
+  --fs-body:clamp(1.125rem,1.059rem + .282vw,1.3125rem);
+  --fs-ui:clamp(1.0625rem,1.041rem + .094vw,1.125rem);
+  --fs-small:clamp(.9375rem,.916rem + .094vw,1rem);
+  /* line heights: standard values reduced by 15% */
+  --lh-display:.89;
+  --lh-hero:.9;
+  --lh-h2:.92;
+  --lh-h3:.95;
+  --lh-lead:1.1;
+  --lh-body:1.3;
+  --lh-ui:1.1;
+  --lh-small:1.15;
+  --rail-h:clamp(300px,34vw,520px);
+  --caption-gap:8px;
+  --max-h:min(78svh,760px);
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:var(--fs-body);font-weight:600;line-height:var(--lh-body);-webkit-font-smoothing:antialiased}
+img,video,iframe{display:block;max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,figure,ul,blockquote{margin:0}
+h1,h2,h3{font-weight:900;letter-spacing:-.01em}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
+.page{padding:var(--gutter);display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter)}
+.card{min-width:0;border:var(--line);border-radius:var(--radius-l);overflow:hidden}
+.inner{padding:var(--pad)}
+.prose{max-width:34em}
+.prose p+p{margin-top:.8em}
+.prose strong{font-weight:900}
+
+/* pills */
+.pills{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0}
+.pill{display:inline-block;padding:6px 20px 8px;border:var(--line);border-radius:999px;font-weight:700;font-size:var(--fs-ui);line-height:var(--lh-ui);text-decoration:none;transition:background .2s}
+.pill--brand{background:var(--green)}
+.pill--marketing{background:var(--red)}
+.pill--product{background:var(--purple)}
+.pill--accent{background:var(--yellow)}
+.pill--video{background:var(--orange)}
+a.pill:hover{background:var(--white)}
+
+/* media: every frame keeps the file's own ratio (--r) */
+.frame{position:relative;width:100%;aspect-ratio:var(--r,1.5);max-height:var(--max-h);border-radius:var(--radius-m);overflow:hidden;background:#d9d9d9}
+.frame img,.frame video{width:100%;height:100%;object-fit:cover}
+figcaption{margin-top:var(--caption-gap);font-size:var(--fs-small);font-weight:600;color:var(--muted);line-height:var(--lh-small)}
+.stack{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter)}
+.stack>figcaption{margin-top:calc(var(--caption-gap) - var(--gutter))}
+.chapter-media>figcaption{margin-top:calc(var(--caption-gap) - clamp(28px,3vw,48px))}
+/* justified rows: widths follow each ratio, so heights match with zero cropping */
+.row{display:flex;flex-wrap:wrap;gap:var(--gutter)}
+.row>figure{flex:var(--r) 1 0;min-width:0}
+
+/* carousels: fixed height, width from ratio */
+.rail-head{display:flex;justify-content:space-between;align-items:end;gap:16px;margin-bottom:12px}
+.rail-head h4{margin:0;display:flex;flex-wrap:wrap;gap:0;padding-top:5%}
+.rail-head h4 .pill{background:var(--white);font-size:var(--fs-ui);line-height:var(--lh-ui);font-weight:800;position:relative;transform:rotate(var(--rot,-9deg))}
+.rail-head h4 .pill:nth-child(even){margin-left:-14px;z-index:1;transform:rotate(var(--rot,7deg))}
+@media (min-width:1025px){
+  .chapter-media>:first-child .rail-head h4,.chapter-media>.rail-head:first-child h4{padding-top:2%}
+}
+.rail-btns{display:flex;gap:6px}
+.rail-btns button{width:46px;height:46px;border-radius:50%;border:var(--line);background:var(--white);font:inherit;font-size:calc(var(--fs-ui) * 1.63);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0 0 2px}
+.rail-btns button:hover{background:var(--yellow)}
+.rail-btns button:disabled{opacity:.3;cursor:default;background:var(--white)}
+.track{display:flex;gap:var(--gutter);overflow-x:auto;scroll-behavior:auto;scroll-snap-type:x proximity;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+.track::-webkit-scrollbar{display:none}
+.track>*{flex:0 0 auto;scroll-snap-align:start}
+.track>figure{width:calc(var(--rail-h) * var(--r))}
+.track>figure .frame{width:100%;height:var(--rail-h);max-height:none}
+.track img{-webkit-user-drag:none;user-select:none}
+.track.is-dragging{scroll-snap-type:none;cursor:grabbing;user-select:none}
+.track.is-dragging *{pointer-events:none}
+@media (hover:hover) and (pointer:fine){.track{cursor:grab}}
+
+/* hero */
+.hero{background:var(--white)}
+.hero-top{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(300px,1fr);gap:clamp(24px,4vw,72px);align-items:start}
+.hero h1{font-size:var(--fs-hero);line-height:var(--lh-hero)}
+.hero-info{display:grid;gap:clamp(18px,2vw,28px);padding-top:15px}
+.hero-title{display:grid;gap:clamp(10px,1vw,16px)}
+.client-row{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px}
+.client-row .pill{font-weight:800;opacity:0;animation:pill-drop .95s cubic-bezier(.45,0,.9,.5) both}
+.client-row li:nth-child(1) .pill{animation-delay:1.1s}
+.client-row li:nth-child(2) .pill{animation-delay:1.28s}
+.client-row li:nth-child(3) .pill{animation-delay:1.46s}
+@keyframes pill-drop{
+  0%{opacity:0;transform:translateY(-190px)}
+  10%{opacity:1}
+  52%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  70%{transform:translateY(-22px);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  85%{transform:translateY(0);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  93%{transform:translateY(-7px)}
+  100%{opacity:1;transform:translateY(0)}
+}
+.client-name{font-size:var(--fs-lead);font-weight:900;line-height:var(--lh-lead)}
+.info{list-style:none;padding:0;display:grid;gap:14px}
+.info li:first-child{font-weight:800}
+.hero-media{margin-top:clamp(28px,4vw,56px);animation:hero-in .85s ease-in .2s both}
+@keyframes hero-in{0%{opacity:0;transform:scale(.5)}28%{opacity:1;transform:scale(.5)}100%{opacity:1;transform:scale(1)}}
+.hero-media .frame{border:var(--line);border-radius:24px}
+
+/* section heads */
+.sec-head>.prose{padding-top:15px}
+.sec-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:start}
+.sec-head h2{font-size:var(--fs-h2);line-height:var(--lh-h2)}
+
+/* problem */
+.problem{background:var(--white)}
+.problem-media{margin-top:clamp(32px,5vw,72px)}
+.quote{margin-top:clamp(32px,5vw,72px);padding:6.53% 19%;display:block}
+.quote blockquote p{font-size:var(--fs-h3);font-weight:800;line-height:var(--lh-h3);color:var(--blue)}
+.quote cite,.result-quote cite{display:block;margin-top:16px;font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800;color:var(--ink);font-style:normal;opacity:0;transition:opacity .7s ease .1s}
+.line{display:block;overflow:hidden;padding-bottom:.22em;margin-bottom:-.22em}
+.line>span{display:block;transform:translateY(110%);opacity:0}
+.is-in .line>span{transform:none;opacity:1;transition:transform var(--line-dur,.85s) cubic-bezier(.2,.75,.2,1),opacity var(--line-dur,.85s) ease;transition-delay:calc(var(--i) * var(--line-step,.09s))}
+.is-in cite{opacity:1;transition-delay:calc(var(--lines,1) * var(--line-step,.09s) + .35s)}
+
+.handoff{margin-top:clamp(40px,6vw,96px);display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:var(--gutter)}
+.solution-intro{background:var(--blue);border:var(--line);border-radius:var(--radius-m);padding:clamp(24px,3.5vw,56px);display:grid;gap:clamp(18px,2vw,28px);align-content:start}
+.solution-intro h2{font-size:var(--fs-h2);line-height:var(--lh-h2)}
+.solution-intro p{max-width:none}
+.to-result{display:flex;flex-direction:column;justify-content:flex-end;gap:6px;padding:clamp(24px,3vw,40px);background:var(--ink);color:var(--white);border-radius:var(--radius-m);text-decoration:none;transition:transform .2s}
+.to-result b{font-size:calc(var(--fs-lead) * 1.1);font-weight:900;line-height:var(--lh-lead);color:var(--yellow)}
+.go-icon{font-size:1.63em;line-height:1;display:block;transform:translateY(-.02em)}
+.to-result-go{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;margin-top:24px;padding:11px 24px 12px;border-radius:999px;border:1px solid var(--yellow);background:var(--yellow);color:var(--ink);font-weight:800;font-size:var(--fs-ui);line-height:var(--lh-ui)}
+.to-result:hover .to-result-go{background:var(--white);border-color:var(--white)}
+.to-result .to-result-go:hover,.to-result:hover .to-result-go:hover{background:var(--green);border-color:var(--green)}
+.to-result:hover{transform:translateY(-3px)}
+
+/* chapters */
+.chapter{background:var(--white);display:grid;grid-template-columns:minmax(200px,3.2fr) minmax(0,8.8fr)}
+.chapter-side{padding:clamp(22px,2.6vw,44px);border-right:var(--line)}
+.chapter-side>div{display:grid;gap:clamp(18px,2vw,28px)}
+.pill-title{display:flex;flex-direction:column;align-items:flex-start}
+.pill-title{padding-block:6px}
+.pill-title .pill{font-size:var(--fs-lead);line-height:var(--lh-lead);font-weight:900;padding:10px 22px 13px;position:relative;transform:rotate(-2.5deg);transform-origin:left center}
+.pill-title .pill:last-child{margin-left:16px;margin-top:-6px;z-index:1;transform:rotate(1.5deg)}
+/* the two title pills drop into place when the chapter first appears */
+.pill-title.drop-ready .pill{opacity:0}
+.pill-title.is-dropped .pill:first-child{animation:drop-a .95s cubic-bezier(.45,0,.9,.5) both}
+.pill-title.is-dropped .pill:last-child{animation:drop-b .95s cubic-bezier(.45,0,.9,.5) .18s both}
+@keyframes drop-a{
+  0%{opacity:0;transform:translateY(-190px) rotate(0deg)}
+  10%{opacity:1}
+  52%{transform:translateY(0) rotate(-2.5deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  70%{transform:translateY(-22px) rotate(-1deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  85%{transform:translateY(0) rotate(-2.5deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  93%{transform:translateY(-7px) rotate(-2deg)}
+  100%{opacity:1;transform:translateY(0) rotate(-2.5deg)}
+}
+@keyframes drop-b{
+  0%{opacity:0;transform:translateY(-190px) rotate(0deg)}
+  10%{opacity:1}
+  52%{transform:translateY(0) rotate(1.5deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  70%{transform:translateY(-20px) rotate(3deg);animation-timing-function:cubic-bezier(.5,0,.9,.5)}
+  85%{transform:translateY(0) rotate(1.5deg);animation-timing-function:cubic-bezier(.2,.6,.4,1)}
+  93%{transform:translateY(-6px) rotate(2deg)}
+  100%{opacity:1;transform:translateY(0) rotate(1.5deg)}
+}
+.chapter-text{font-size:var(--fs-body);font-weight:700;line-height:var(--lh-body)}
+.chapter--brand .chapter-side{background:var(--green-soft)}
+.chapter--marketing .chapter-side{background:var(--red-soft)}
+.chapter--product .chapter-side{background:var(--purple-soft)}
+.chapter--video .chapter-side{background:var(--orange-soft)}
+@media (min-width:1100px){.chapter .chapter-side{background:var(--white)}} /* r480 (Nov audit): on a wide screen no empty pastel slab beside the work; the pastel stays on phones, where the side is a band over the chapter */
+/* r480-C (Nov audit, Daniel: fast, nothing waits on an animation): entrances end within ~0.6 s, hovers within 0.2 s, and no words wait unseen for a reveal: quote lines and their source are visible from the start */
+.client-row .pill{animation-duration:.4s!important}.client-row li:nth-child(1) .pill{animation-delay:.1s!important}.client-row li:nth-child(2) .pill{animation-delay:.16s!important}.client-row li:nth-child(3) .pill{animation-delay:.22s!important}
+.hero-media{animation-duration:.45s!important;animation-delay:0s!important}.hero-media .frame,.film-frame{animation-duration:.5s!important;animation-delay:0s!important}.hero-media .frame img,.hero-media .frame video,.hero-media .frame picture{animation-duration:.6s!important;animation-delay:0s!important} /* r480b: !important, the original rules come later in the built page */
+@media (prefers-reduced-motion:no-preference){:where(a,button,summary,label,input,select){transition-duration:.18s!important}}
+.line>span,.is-in .line>span{transform:none;opacity:1;transition:none}.quote cite,.result-quote cite{opacity:1;transition:none}
+.pill-title.is-dropped .pill:first-child{animation-duration:.45s!important}.pill-title.is-dropped .pill:last-child{animation-duration:.45s!important;animation-delay:.08s!important}
+.device{transition-duration:.2s!important}.proj .frame{transition-duration:.2s!important}.sb-l{transition-duration:.4s!important;transition-delay:0s!important}
+@media (max-width:760px){.client-row a.pill,.client-row .pill{position:relative}.client-row .pill::after{content:"";position:absolute;left:0;right:0;top:50%;height:50px;transform:translateY(-50%)}} /* r480b (Daniel via Tudor): the discipline chips keep their 35 px look, 44 px to tap */
+@media (max-width:760px){html .client-row .pills,html .client-row{row-gap:14px}} /* r480c: 14 px between the chips, so their 44 px tap areas never share the gap */
+html .deliverables{gap:2px 0}html .deliverables li{padding:0;border:0;border-radius:0;background:none}html .deliverables li:not(:last-child)::after{content:none}html .deliverables li+li::before{content:"·";margin:0 .45em 0 0;font-weight:400}html .deliverables li+li{margin-left:.45em} /* r480d: the dot travels with the item after it, never hangs at a line end */ /* r480b (UI 3): the deliverables are a line of text, not pills */
+.page{padding-inline:max(var(--gutter),16px)}@media (min-width:1100px){.page{max-width:calc(1280px + 2 * max(var(--gutter),16px));margin-inline:auto}} /* r480b (UI 9): the cases share the site container: 1280 px of cards, the header's edges */
+.deliverables{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.deliverables li{padding:5px 16px 7px;border:var(--line);border-radius:999px;background:var(--white);font-size:var(--fs-ui);line-height:var(--lh-ui);font-weight:700}
+.chapter-media{padding:var(--media-pad);display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(28px,3vw,48px);--stack-gap:clamp(28px,3vw,48px);align-content:start;min-width:0}
+.bleed{margin-inline:calc(-1 * var(--media-pad))}
+.bleed .rail-head{padding-inline:var(--media-pad)}
+.bleed .track{padding-inline:var(--media-pad);scroll-padding-inline:var(--media-pad)}
+
+/* website mockups */
+.site-row{align-items:flex-start}
+.device{border:var(--line);border-radius:var(--radius-m);overflow:hidden;background:var(--white);box-shadow:0 0 0 rgba(18,18,18,0);transition:border-color .45s ease,transform .35s ease,box-shadow .35s ease}
+.device:hover{border-color:var(--yellow);transform:translateY(-10px);box-shadow:0 24px 48px rgba(18,18,18,.25)}
+/* the levitation is reserved for the live site: a screenshot or recording stays still */
+.device:not(:has(iframe)):hover{border-color:var(--ink);transform:none;box-shadow:none}
+.device-bar{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-bottom:var(--line);background:var(--paper);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:700}
+.device-bar i{width:10px;height:10px;border-radius:50%;border:var(--line);display:block}
+.device-bar span{margin-left:10px}
+.screen{position:relative;overflow:hidden;width:100%;aspect-ratio:var(--sr);max-height:calc(var(--max-h) - 34px)}
+.screen iframe{position:absolute;top:0;left:0;border:0;max-width:none;transform-origin:0 0}
+.device--phone .device-bar{justify-content:center}
+.device--phone .device-bar span{margin-left:6px}
+.site-link{justify-self:start}
+
+/* result */
+.result{background:var(--ink);color:var(--white);border-color:var(--ink)}
+.result-text{font-size:var(--fs-h3);font-weight:800;line-height:var(--lh-h3)}
+.stats{margin-top:clamp(36px,5vw,80px);display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gutter);list-style:none;padding:0}
+.stats li{border-top:1px solid #555;padding-top:14px}
+.stats b{display:block;font-size:var(--fs-h2);font-weight:900;line-height:var(--lh-h2);color:var(--yellow)}
+.stats span{display:block;margin-top:10px;max-width:16em}
+.result-quote{margin-top:clamp(36px,5vw,80px);align-items:stretch}
+.result-quote blockquote{flex:1.1 1 0;min-width:0;background:var(--yellow);color:var(--ink);border-radius:var(--radius-m);padding:clamp(24px,3vw,44px);display:flex;flex-direction:column;justify-content:space-between;gap:24px}
+.result-quote blockquote p{font-size:var(--fs-h3);font-weight:800;line-height:var(--lh-h3)}
+.result-quote blockquote.is-in cite{opacity:1;transition-delay:calc(var(--lines,1) * var(--line-step,.09s) + .35s)}
+.result-showcase{margin-top:0} /* r138i: the section opens on the photos (no statement, no figures) */
+.btn{display:inline-flex;align-items:center;gap:10px;padding:10px 26px 13px;border-radius:999px;border:var(--line);background:var(--yellow);color:var(--ink);font-weight:800;font-size:var(--fs-ui);line-height:var(--lh-ui);text-decoration:none}
+.btn:hover{background:var(--white)}
+
+/* related */
+.related{background:var(--white)}
+.related .inner{--media-pad:var(--pad)}
+.related .rail-head h2{font-size:var(--fs-h2);line-height:var(--lh-h2)}
+.related .rail-head{justify-content:flex-start;gap:24px;margin-bottom:clamp(24px,3vw,48px)}
+.related .rail-head h2{text-align:left}
+.related .track .proj{width:clamp(280px,30vw,460px)}
+.related .track .frame{height:auto;width:100%}
+.proj{position:relative;display:grid;gap:14px;align-content:start}
+.proj .frame{border:var(--line)}
+.proj h3{font-size:var(--fs-lead);line-height:var(--lh-lead)}
+.proj p{max-width:20em}
+.proj a.cover{position:absolute;inset:0;border-radius:var(--radius-m)}
+.proj .pills{position:relative;z-index:1}
+.proj .pill{padding:4px 16px 6px}
+
+@media (min-width:1025px){
+  .related .bleed{margin-inline:0}
+  .related .track{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;padding-inline:0;cursor:auto}
+  .related .track .proj{width:auto}
+  .related .rail-btns{display:none}
+}
+.proj .frame{transition:border-color .45s ease}
+.proj:hover .frame{border-color:var(--yellow)}
+
+/* cta */
+.cta{background:var(--yellow);text-align:left}
+.cta .inner{min-height:clamp(252px,37vh,456px);display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:clamp(48px,8vw,120px)}
+.cta h2{font-size:var(--fs-display);line-height:var(--lh-display);max-width:10em}
+.cta .btn{background:var(--ink);color:var(--white);font-size:var(--fs-lead);line-height:var(--lh-lead);padding:18px 44px 22px}
+.cta .btn:hover{background:var(--blue);color:var(--ink)}
+
+@media (min-width:1025px){
+  .related .bleed .rail-head{padding-inline:0}
+}
+
+/* tablet */
+@media (min-width:641px) and (max-width:1024px){
+  .stats span{max-width:none}
+}
+@media (max-width:1024px){
+  .hero-top,.sec-head,.handoff{grid-template-columns:1fr}
+  .to-result{min-height:220px}
+  .chapter{grid-template-columns:1fr}
+  .chapter-side{border-right:0;border-bottom:var(--line)}
+  .stats{grid-template-columns:1fr}
+}
+/* mobile */
+@media (max-width:640px){
+  :root{--radius-l:26px;--radius-m:14px;--media-pad:10px;--rail-h:420px}
+  .full-sm{flex-basis:100% !important}
+  .hide-sm{display:none !important}
+  .rail-btns{display:none}
+  .result-quote{flex-direction:column}
+  .result-quote blockquote{flex:none}
+  .related .track .proj{width:82vw}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .to-result,.pill,.device,.proj .frame{transition:none}
+  .hero-media,.device:hover{animation:none}
+  .client-row .pill{animation:none;opacity:1}
+  .device,.device:hover{transition:none;transform:none}
+  .line>span,.quote cite,.result-quote cite{transform:none;opacity:1;transition:none}
+  .to-result:hover{transform:none}
+}
+/* r136: the banner to the Craft Coffee case (same team), in place of the old webshop frames */
+.xbanner{display:grid;gap:14px;justify-items:start;padding:clamp(22px,3vw,40px);border:var(--line);border-radius:var(--radius-l);background:var(--blue);color:var(--ink);text-decoration:none;transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.xbanner:hover{transform:translateY(-3px) rotate(-.3deg);box-shadow:0 14px 30px rgba(18,18,18,.14)}
+.xb-t{font-size:var(--fs-h3);line-height:var(--lh-h3);font-weight:900;letter-spacing:-.01em;max-width:16em}
+.xb-p{max-width:30em}
+.xb-go{display:inline-flex;align-items:center;gap:10px;margin-top:6px;padding:10px 26px 13px;border-radius:999px;background:var(--ink);color:var(--white);font-weight:800;font-size:var(--fs-ui);line-height:var(--lh-ui)}
+@media (prefers-reduced-motion:reduce){.xbanner{transition:none}.xbanner:hover{transform:none}}
+/* r137c: the green T-shirt answers the founder's quote early on (it used to sit by the closing quote) */
+.quote--photo{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(24px,4vw,72px);align-items:center;padding:clamp(8px,2vw,32px) 0 0 clamp(0px,5vw,80px)}
+.quote--photo figure{min-width:0}
+/* r138c: the tee photo on its own (the founder quote was not real) */
+.tee-solo{max-width:min(820px,100%);margin:clamp(28px,4vw,72px) auto 0}
+.tee-solo figure{margin:0}
+@media (max-width:640px){.quote--photo{grid-template-columns:minmax(0,1fr);padding:0}}
+/* r137c: "Ne știm de la Steam" closes the story between the last two photos.
+   r138d (Daniel: "written way too big"): a display size, no longer fitted to the width, in a classic high-contrast
+   serif with an italic, like Steam's T-shirts ("Shared sips, endless energy."): DM Serif Display (SIL OFL 1.1),
+   served from our own fonts by the build as 'Steam Serif' (build/build.mjs); Didot/Georgia until it loads */
+.steam-outro{container-type:inline-size;padding:clamp(40px,6vw,104px) 0 clamp(44px,7vw,120px)}
+.steam-big{max-width:none;font-family:'Steam Serif','DM Serif Display',Didot,'Bodoni 72',Georgia,serif;font-size:clamp(46px,7.4cqi,104px);font-weight:400;line-height:1.02;letter-spacing:-.012em;color:var(--yellow);font-synthesis:none}
+.steam-big em{font-style:italic;letter-spacing:0;padding-right:.04em}
+.steam-big .sb-l{display:block;white-space:nowrap}
+.sb-en{display:block;margin-top:1.1em;font-family:CromaticSans,"CromaticSans Fallback",system-ui,sans-serif;font-size:clamp(16px,1.5vw,20px);line-height:1.4;font-weight:500;letter-spacing:0;color:var(--cream,#fbfaf5);white-space:normal;max-width:24em}html[lang="ro"] .sb-en{display:none}
+.steam-big .sb-l+.sb-l{margin-top:.07em}
+@media (max-width:640px){.steam-big{font-size:clamp(38px,13.5cqi,64px)}}
+.steam-big.sb-ready .sb-l{opacity:0;transform:translateY(.3em)}
+.steam-big.sb-ready.sb-in .sb-l{opacity:1;transform:none;transition:opacity .7s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
+.steam-big.sb-ready.sb-in .sb-l+.sb-l{transition-delay:.14s}
+/* r138h: Steam's first year, right after the hero: the stencilled logo on the wall first, then, as the page scrolls,
+   the founders on the floor below it (a zoom out and a pan, transform only, drawn by the script at the end). Without
+   the script or with reduced motion it is one still frame, cropped to show both */
+.sw-frame{position:relative;margin:0;height:min(calc(100svh - 2 * var(--gutter)),112vw);border:var(--line);border-radius:var(--radius-l);overflow:hidden;background:#cddfd5}
+.sw-frame img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 62%}
+.sw-cap{position:absolute;left:clamp(12px,2vw,28px);bottom:clamp(12px,2vw,28px);z-index:1;margin:0;padding:6px 16px 8px;border:var(--line);border-radius:999px;background:var(--white);color:var(--ink);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800}
+.steam-wall.sw-live{height:calc(100svh + max(90svh,560px))}
+.sw-live .sw-frame{position:sticky;top:max(var(--gutter),calc(50svh - 56vw))}
+.sw-live .sw-frame img{inset:auto;left:0;top:0;object-fit:fill;transform-origin:0 0;will-change:transform}
+.sw-live .sw-cap{opacity:var(--sw-cap,0);transform:translateY(calc((1 - var(--sw-cap,0)) * 10px))}
+/* r138i (Daniel: "on mobile it is still small, it sits in the middle of the page"): on phones the wall fills the
+   screen, edge to edge and the full height, with no bands while it holds; the script pans across the three founders */
+@media (max-width:640px){
+  .sw-frame{margin-inline:calc(-1 * var(--gutter));height:100svh;height:100dvh;border:0;border-radius:0}
+  .steam-wall.sw-live{height:calc(100svh + max(100svh,640px))}
+  .sw-live .sw-frame{top:0}
+  .sw-cap{bottom:max(14px,calc(env(safe-area-inset-bottom) + 10px))}
+}
+/* r138h: the camera with the "Ne știm de la Steam" sticker, next to the line it carries */
+.sb-pair{display:grid;grid-template-columns:minmax(0,max-content) minmax(0,clamp(220px,30%,400px));justify-content:center;gap:clamp(36px,8vw,140px);align-items:center}
+.sb-photo{margin:0;transform:rotate(1.5deg)}
+.sb-photo .frame{max-height:none}
+@media (max-width:640px){.sb-pair{grid-template-columns:minmax(0,1fr);justify-content:normal}.sb-photo{width:min(78%,340px);justify-self:end;margin-top:8px}}
+/* r138h: the Craft Coffee banner carries a picture of the shop's equipment */
+.xb-has-img{grid-template-columns:minmax(0,1fr) minmax(0,clamp(180px,34%,320px));align-items:center;gap:clamp(18px,3vw,40px)}
+.xb-txt{display:grid;gap:14px;justify-items:start}
+.xb-img{display:block;width:100%;justify-self:stretch;aspect-ratio:4/5;border:var(--line);border-radius:var(--radius-m);overflow:hidden;background:#d9d9d9}
+.xb-img img{width:100%;height:100%;object-fit:cover}
+@media (max-width:640px){.xb-has-img{grid-template-columns:minmax(0,1fr)}.xb-img{order:-1;aspect-ratio:1}.xb-img img{object-position:50% 85%}}
+/* r474: the founders as a small black-and-white print, stamped at the side; the characters' card; big T-shirts */
+.chars-card{background:var(--white)}
+.chars-card .inner{padding-block:clamp(18px,2.4vw,36px)}
+.sec-title{display:grid;gap:clamp(18px,2.4vw,32px);align-content:start;justify-items:start}
+.sw-stamp{margin:0;width:clamp(132px,15vw,196px);rotate:-5deg;position:relative}
+.sw-paper{display:block;padding:9px;background:#efe9dc;border:5px dotted var(--white);box-shadow:0 1px 1px rgba(18,18,18,.18),0 6px 14px -6px rgba(18,18,18,.35)}
+.sw-paper img{display:block;width:100%;height:auto;aspect-ratio:1400/1076;object-fit:cover;filter:grayscale(1) contrast(1.18) brightness(1.04) sepia(.08)}
+.sw-stamp::after{content:"";position:absolute;right:-18px;top:-16px;width:74px;height:74px;border:2.5px solid rgba(40,60,120,.42);border-radius:50%;box-shadow:inset 0 0 0 6px transparent,inset 0 0 0 7.5px rgba(40,60,120,.32);rotate:14deg;pointer-events:none;mix-blend-mode:multiply}
+.sw-stamp figcaption{margin-top:10px;font-size:var(--fs-small);line-height:var(--lh-small);color:var(--muted);rotate:5deg}
+.tees-rail{--rail-h:clamp(300px,46vw,600px)}
+@media (max-width:640px){.tees-rail{--rail-h:min(70vw,300px)}}
+
+/* ---- case pages built on the Steam system: brand accent, embed mode, extras ---- */
+:root{--accent:#437743;--accent-fg:#fcfad4;--accent-ink:#5b3535;--frame-bg:#d9d9d9}
+.solution-intro{background:var(--accent);color:var(--accent-fg)}
+.quote blockquote p{color:var(--accent-ink)}
+.quote blockquote .q-en{font-size:clamp(17px,1.5vw,21px);line-height:1.4;font-weight:500;margin:.9em 0 0;opacity:.85}html[lang="ro"] .quote blockquote .q-en{display:none}
+.frame{background:var(--frame-bg)}
+.frame--contain img{object-fit:contain}
+.frame[data-czl] .czl{position:absolute;inset:0;width:100%!important;height:100%!important;opacity:0;transition:opacity .6s ease;pointer-events:none;contain:strict}
+.frame[data-czl] .czl.on{opacity:1}
+.frame[data-czl] .czl canvas{display:block;width:100%;height:100%}
+.frame::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1);pointer-events:none}
+.to-result b.is-text{font-size:var(--fs-lead)}
+.cs-back{position:fixed;left:14px;top:14px;z-index:9999;padding:10px 16px;border-radius:999px;background:#FED012;color:#0d0c09;border:2.5px solid #0d0c09;font:800 14px/1 system-ui,sans-serif;text-decoration:none}
+html.embed .cs-back{display:none}
+html:not(.embed) .page{padding-top:64px}
+.rail-cap{margin-top:var(--caption-gap);padding-inline:var(--media-pad)}
+.hero-media figure:only-child .frame{max-height:min(78svh,820px)}
+.hero-media figure:only-child .frame[data-czl]{max-height:none} /* TASK-121: a Lottie hero (Litorsal's metro train) keeps its own ratio, so the canvas fits the frame exactly */
+.hero-row{display:flex;gap:var(--gutter)}
+.hero-row>figure{flex:var(--r) 1 0;min-width:0}
+/* a full-page capture, scrolled slowly inside the device frame */
+.screen--scroll img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 0;animation:shot-scroll var(--dur,30s) ease-in-out 1s infinite alternate}
+.device:hover .screen--scroll img{animation-play-state:paused}
+@keyframes shot-scroll{0%,6%{object-position:50% 0}94%,100%{object-position:50% 100%}}
+.screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.result .btn{margin-top:clamp(28px,3vw,44px)}
+.problem .inner>.quote:first-child{margin-top:0;padding-top:2%} /* r473d: an opening with no words starts on its quote */
+.result .result-media{margin-top:clamp(36px,5vw,72px)}
+.result figcaption{color:#b9b9b9}
+/* a film that opens the page */
+.film{background:#0d0c09;border-color:#0d0c09}
+.film-frame{position:relative;width:min(100%,calc((100svh - 2 * var(--gutter) - 4px) * 16 / 9));aspect-ratio:16/9;margin-inline:auto}
+.film-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+figure.only-sm{display:none}
+@media (max-width:640px){
+  figure.only-sm{display:block}
+  .row--wrap-sm>figure{flex-basis:calc(50% - var(--gutter) / 2)}
+  .row--wrap-sm>figure.full-sm{flex-basis:100%}
+  .hero-row{flex-wrap:wrap}
+  .hero-row>figure{flex-basis:100%}
+}
+/* colour fields and statements */
+.field{border-radius:var(--radius-m);background:var(--field);padding:clamp(22px,5vw,80px) clamp(16px,5vw,80px)}
+.field figcaption{color:var(--field-fg,rgba(255,255,255,.85));margin-top:clamp(16px,2vw,28px)}
+.field-inner{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(14px,2.4vw,36px)}
+.field-card{width:min(100%,860px);aspect-ratio:var(--r);border-radius:14px;overflow:hidden;box-shadow:0 30px 60px -24px rgba(0,0,0,.45),0 0 0 1px rgba(0,0,0,.06)}
+.field-inner--multi .field-card{width:auto;flex:var(--r) 1 0;min-width:0;max-width:640px}
+.field-card img,.field-card video{width:100%;height:100%;object-fit:cover}
+.statement{border-radius:var(--radius-m);background:var(--field);color:var(--field-fg);padding:clamp(28px,6vw,96px) clamp(22px,5vw,80px);display:grid;gap:18px}
+.statement p{font-size:var(--fs-h2);line-height:var(--lh-h2);font-weight:900;letter-spacing:-.01em;max-width:14em}
+.statement span{font-size:var(--fs-lead);line-height:var(--lh-lead);font-weight:700;max-width:28em;opacity:.85}
+@media (max-width:640px){.field-inner--multi{flex-direction:column;align-items:center}.field-inner--multi .field-card{flex:none;width:100%}}
+/* editorial spreads: people and products in one grid (r137) */
+.mix{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--gutter);aspect-ratio:12/var(--arr,var(--rows))}
+.mix-cell{grid-column:var(--c);grid-row:var(--rw);position:relative;min-width:0;min-height:0;margin:0}
+.mix-cell .frame{height:100%;aspect-ratio:auto}
+.mix-cell .frame>img{object-position:var(--op,50% 50%);transition:transform .6s cubic-bezier(.2,.75,.2,1)}
+.mix-prod .frame>img{object-fit:contain;padding:clamp(14px,9%,56px);transform:rotate(var(--tilt,0deg));mix-blend-mode:multiply}
+.mix-prod:hover .frame>img{transform:rotate(0deg) scale(1.04)}
+.mix-card .frame{display:grid;place-items:center}
+.mix-edge{align-self:end}
+.mix-edge .frame{height:auto;aspect-ratio:var(--ar);border-radius:var(--er);background:var(--frame-bg,#fff)}
+.mix-edge .frame::after{display:none}
+.mix-edge .frame>img,.mix-edge:hover .frame>img{object-fit:fill;transform:none}
+.mix-card .frame>img{width:auto;height:auto;max-width:76%;max-height:72%;padding:0;object-fit:fill;mix-blend-mode:normal;border-radius:0;box-shadow:none}
+.mix-cell:not(.mix-prod):hover .frame>img{transform:scale(1.03)}
+.mix-tag{position:absolute;left:12px;top:12px;padding:3px 12px 5px;border:var(--line);border-radius:999px;background:var(--white);font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800;transform:rotate(-4deg);pointer-events:none}
+.mix-text{border-radius:var(--radius-m);background:var(--field);color:var(--field-fg);padding:clamp(18px,2.2vw,34px);display:flex;align-items:flex-end}
+.mix-text p{font-size:clamp(1.0625rem,.55rem + .95vw,1.5rem);line-height:1.18;font-weight:900;max-width:22em}
+@media (max-width:640px){
+  .mix{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:none;aspect-ratio:auto}
+  .mix-cell{grid-column:span var(--sm);grid-row:auto}
+  .mix-cell .frame{height:auto;aspect-ratio:var(--smr)}
+  .mix-text{min-height:0}
+  .mix-text p{font-size:var(--fs-body);line-height:var(--lh-body)}
+  .mix-tag{left:8px;top:8px;padding:2px 10px 4px}
+}
+@media (prefers-reduced-motion:reduce){.mix-cell .frame>img{transition:none}}
+/* the first image: a mask that opens from the bottom, the picture settling from a slow zoom, then a light parallax */
+.hero-media{animation:none}
+.hero-media .frame,.film-frame{clip-path:inset(0 0 0 0 round 24px);animation:hero-wipe 1.1s cubic-bezier(.16,1,.3,1) .12s both}
+.hero-row>figure:nth-child(2) .frame{animation-delay:.24s}
+.hero-media .frame>img,.hero-media .frame>video{scale:1.04;translate:0 var(--py,0px);will-change:scale,translate,filter;animation:hero-settle 1.6s cubic-bezier(.16,1,.3,1) .12s both}
+@keyframes hero-wipe{from{clip-path:inset(100% 0 0 0 round 24px)}to{clip-path:inset(0 0 0 0 round 24px)}}
+@keyframes hero-settle{from{scale:1.12;filter:blur(10px) brightness(1.25)}to{scale:1.04;filter:none}}
+.hero-media .frame[data-czl]>img{scale:1;translate:none;animation:none;will-change:auto} /* (and its still sits still: the canvas fades in over it without a jump) */
+@media (prefers-reduced-motion:reduce){
+  .screen--scroll img{animation:none}
+  .hero-media .frame,.film-frame,.hero-media .frame>img,.hero-media .frame>video{animation:none;clip-path:none;scale:1;translate:none}
+}
+/* ---- this page's own blocks ---- */
+/* r512 (Daniel 9 Dec: "am primit de la Anne un update major. preia tot ce este acolo. Păstrăm de la ea tot contentul, noi
+   doar îl punem puțin mai bine în universul Cromatic Studios, carduri, typography"): Anne's OMA page (the designer of the
+   identity) set in our case-page cards. Her words and pictures, her moving pieces (the wordmark with the forest folk, the
+   meadow, the steel mug, keychain and tote in 3D, the tee and sticker swaps, the takeaway cup, the Instagram phone); our
+   type for reading, her brand fonts only where they show themselves (the specimens, the mug). Her "In store" title and
+   line are gone (Daniel: "deloc titlul și subtitlul ... sau înlocuim cu how the shop looks right now"). */
+@font-face{font-family:"Oma Block";src:url(m:oma2/font-block.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Oma Necto";src:url(m:oma2/font-necto.woff2) format("woff2");font-display:swap}
+.page{--o-forest:#437743;--o-roast:#5b3535;--o-summit:#afd8e8;--o-parch:#fcfad4}
+.oma-logo{display:block;aspect-ratio:2607/849;background:currentColor;-webkit-mask:url(m:oma2/logo) center/contain no-repeat;mask:url(m:oma2/logo) center/contain no-repeat}
+.oma-card{background:var(--o-parch);border-radius:var(--radius-m);box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+
+/* the hero: the wordmark with the forest folk on it */
+.oma-hero{background:var(--o-parch);color:var(--o-roast);border-radius:24px;padding:13% 8% 9%;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-stage{position:relative;container-type:inline-size}
+/* r515: her first fold takes our whole hero card: parchment, the wordmark and the forest folk, no title of ours (the mark is the h1, as in hers) */
+.hero--full{background:var(--o-parch);display:grid;align-items:center}
+@media (min-width:901px){.hero--full{min-height:min(calc(100svh - 150px),64vw)}}
+.oma-hero--full{background:none;box-shadow:none;border-radius:0;padding:clamp(72px,9vw,150px) 7% clamp(48px,6vw,110px)}
+h1.oma-mark{margin:0;font-size:inherit;line-height:0}
+
+/* r515: her opening text and facts (her header's two columns; r516: set in our type, title and body as on our other case pages), the #înjurultău ring sticker sitting over the seam to the next card */
+.problem--raw{position:relative;z-index:4;overflow:visible}
+.oma-intro{display:block;min-height:0;position:relative}
+.oma-cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start;padding-bottom:clamp(24px,4vw,56px)}
+.oma-lede{font-weight:400!important;letter-spacing:-.005em;font-size:clamp(28px,2.4vw,36px)!important;line-height:1.25!important;color:var(--ink);margin:0 0 clamp(20px,2vw,28px);max-width:22ch;text-wrap:balance}
+.oma-brief{font-size:1.125rem;line-height:1.45;max-width:34em;margin:0 0 .8em;text-wrap:pretty}
+.oma-brief strong{font-weight:900}
+.oma-facts{display:grid;gap:18px;margin:0;padding-top:clamp(6px,1vw,14px)}
+.oma-facts dt{font-size:var(--fs-small);font-weight:800;line-height:1.3}
+.oma-facts dd{margin:2px 0 0;font-size:1.125rem;line-height:1.45;font-weight:400}
+.oma-ringstk{position:absolute;right:clamp(24px,7vw,120px);bottom:0;width:clamp(150px,17vw,260px);height:auto;translate:0 22%;z-index:5;filter:drop-shadow(0 6px 14px rgba(40,25,20,.18));scale:.3;opacity:0;transition:scale .8s cubic-bezier(.3,1.5,.5,1),opacity .3s ease} /* r517: bigger, higher (less of it over the next card), in summit blue */
+.oma-ringstk.in{scale:1;opacity:1;animation:oma-spin 36s linear infinite}
+@keyframes oma-spin{to{rotate:360deg}}
+@media (max-width:760px){.oma-cols{grid-template-columns:minmax(0,1fr)}.oma-ringstk{right:20px;width:120px}}
+@media (prefers-reduced-motion:reduce){.oma-ringstk{scale:1;opacity:1;transition:none}.oma-ringstk.in{animation:none}}
+
+/* r515: her wordmark section: words left, the four tiles right, in our card (our pills where her kicker was; r516: our type) */
+.chapter--raw{display:block}
+.oma-concept{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:end;padding:clamp(22px,2.6vw,44px)}
+.oma-concept-text>.pill-title{margin-bottom:clamp(22px,2.6vw,36px)}
+.oma-h2{font-weight:400;letter-spacing:-.005em;line-height:1.25;font-size:clamp(28px,2.4vw,36px);color:var(--ink);margin:0 0 clamp(14px,1.4vw,20px);text-wrap:balance}
+.oma-quote{font-weight:800;font-size:1.125rem;line-height:1.45;color:var(--o-forest);margin:0 0 1.2em;max-width:34em}
+.oma-concept-text>p:last-child{margin-bottom:0} /* r517: the tiles sit at the card's foot, their bottom on the text's last line */
+.oma-concept-text p{font-size:1.125rem;line-height:1.45;margin:0 0 .8em;max-width:34em;text-wrap:pretty}
+.oma-concept-text strong{font-weight:900}
+@media (max-width:900px){.oma-concept{grid-template-columns:minmax(0,1fr)}}
+.oma-mark{position:relative;aspect-ratio:2607/849;z-index:1}
+.oma-mark .oma-logo{position:absolute;inset:0;width:100%}
+.oma-stage .ch{position:absolute;pointer-events:none;z-index:2;transform-origin:50% 100%;scale:1.2}
+.oma-stage .ch img,.oma-stage img.ch{display:block;width:100%;height:auto}
+.oma-stage .ch.ski{width:10.19cqw;left:10.9cqw;top:-9.36cqw;z-index:5;transform:translate(1cqw,2.2cqw) rotate(6deg)}
+.oma-stage .ch.fish{width:16.16cqw;left:75.2cqw;top:-8.4cqw;transform-origin:23.4% 30.6%}
+.oma-stage .ch.bath{width:7.44cqw;left:94.5cqw;top:20.2cqw;z-index:3}
+.oma-stage .ch.flower{width:10.37cqw;left:-3cqw;top:21.56cqw;z-index:3}
+.oma-stage .ch.bike{width:10.15cqw;left:0;top:20.5cqw;z-index:4;transform:translateX(44cqw) scaleX(-1)}
+.oma-stage .star{position:absolute;width:16%;left:var(--sx);top:52%;opacity:0;pointer-events:none}
+.oma-stage .star svg{width:100%;height:auto;display:block}
+.oma-stage .star.s1{--sx:16%;--tx:-170%;--d:0s}.oma-stage .star.s2{--sx:70%;--tx:170%;--d:-1.4s}.oma-stage .star.s3{--sx:24%;--tx:-120%;--d:-2.8s}
+@media (prefers-reduced-motion:no-preference){
+  .oma-stage .ch.ski{animation:oma-ski 2.8s ease-in-out infinite alternate}
+  .oma-stage .ch.bike{animation:oma-ride 3.2s ease-in-out infinite alternate}
+  .oma-stage .ch.bath{animation:oma-bath 2.6s ease-in-out infinite alternate}
+  .oma-stage .ch.flower{animation:oma-sway 3.6s ease-in-out infinite alternate}
+  .oma-stage .star{animation:oma-rise 4.2s ease-out var(--d) infinite}
+}
+@keyframes oma-ski{0%{transform:translate(1cqw,2.2cqw) rotate(4deg)}100%{transform:translate(1cqw,1.7cqw) rotate(8deg)}}
+@keyframes oma-ride{0%{transform:translate(44cqw,.15cqw) rotate(-1.5deg) scaleX(-1)}100%{transform:translate(44.6cqw,-.45cqw) rotate(1.5deg) scaleX(-1)}}
+@keyframes oma-bath{0%{transform:translateY(.25cqw)}100%{transform:translateY(-.35cqw)}}
+@keyframes oma-sway{0%{transform:rotate(-5deg)}100%{transform:rotate(3deg)}}
+@keyframes oma-rise{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}15%{opacity:1}55%{opacity:1}85%,100%{opacity:0;transform:translate(var(--tx),-220%) scale(.9) rotate(140deg)}}
+
+/* the wordmark on the four colours */
+.oma-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.oma-tile{margin:0;aspect-ratio:4/3;display:grid;place-items:center;border-radius:var(--radius-m);padding:16%;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-tile .oma-logo{width:100%}
+
+/* the two typefaces */
+.oma-spec{padding:clamp(22px,3vw,44px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px clamp(22px,3vw,48px);align-items:center;color:var(--o-roast)}
+.oma-spec .lab{grid-column:1;font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800;color:var(--o-forest)}
+.oma-spec .name{grid-column:1;font-size:clamp(2.6rem,1.4rem + 4vw,5.4rem);line-height:1;overflow-wrap:anywhere}
+.oma-spec .name.d{font-family:"Oma Block",system-ui,sans-serif}
+.oma-spec .name.m{font-family:"Oma Necto",ui-monospace,monospace;letter-spacing:.03em}
+.oma-spec .glyphs{grid-column:1;font-size:clamp(1.1rem,.9rem + .6vw,1.5rem);color:var(--o-forest);overflow-wrap:anywhere}
+.oma-spec .glyphs.d{font-family:"Oma Block",system-ui,sans-serif}.oma-spec .glyphs.m{font-family:"Oma Necto",ui-monospace,monospace}
+.oma-spec p{grid-column:2;grid-row:1/span 3;margin:0;color:var(--ink,#121212)}
+@media (max-width:760px){.oma-spec{grid-template-columns:minmax(0,1fr)}.oma-spec p{grid-column:1;grid-row:auto;margin-top:10px}}
+
+/* the palette */
+.oma-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gutter)}
+.oma-chip .sw{aspect-ratio:3/4.2;border-radius:var(--radius-m);padding:clamp(14px,1.6vw,24px);display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-chip .role{font-size:var(--fs-small);font-weight:800;opacity:.85}
+.oma-chip h3{font-size:clamp(1.3rem,.9rem + 1.2vw,2.1rem);line-height:1;font-weight:900;margin-top:auto;margin-bottom:10px}
+.oma-chip dl{margin:0;display:grid;gap:2px;font-family:"Oma Necto",ui-monospace,monospace;font-size:12.5px}
+.oma-chip dl div{display:flex;gap:8px}.oma-chip dt{opacity:.65;width:32px}.oma-chip dd{margin:0}
+.oma-chip p{font-size:var(--fs-small);line-height:var(--lh-small);margin:10px 2px 0}
+.oma-chip.parch .sw,.oma-ratio .parch{background:var(--o-parch);color:var(--o-roast)}
+.oma-chip.roast .sw,.oma-ratio .roast{background:var(--o-roast);color:var(--o-parch)}
+.oma-chip.forest .sw,.oma-ratio .forest{background:var(--o-forest);color:var(--o-parch)}
+.oma-chip.summit .sw,.oma-ratio .summit{background:var(--o-summit);color:var(--o-roast)}
+.oma-ratio{display:flex;height:44px;border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+@media (max-width:900px){.oma-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.oma-chip .sw{aspect-ratio:4/3.4}}
+
+/* the forest folk on the hills */
+.oma-meadow{position:relative;aspect-ratio:1344/756;overflow:hidden;border-radius:var(--radius-m);box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-meadow .hills{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.oma-meadow .marks{position:absolute;inset:0;width:100%;height:100%}
+.oma-meadow .folk{position:absolute;height:auto;display:block;transform-origin:50% 100%}
+.oma-meadow .folk:hover{z-index:5}
+.oma-meadow .shade{position:absolute;height:auto;aspect-ratio:5/1;translate:-50% -50%;border-radius:50%;background:rgba(20,26,8,.4);filter:blur(clamp(4px,.6vw,9px));pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .oma-meadow .folk{animation:oma-fsway 5.5s ease-in-out var(--d,0s) infinite alternate}
+  .oma-meadow .folk:hover{animation:oma-fsway 5.5s ease-in-out var(--d,0s) infinite alternate,oma-hop .9s ease-in-out infinite}
+}
+@keyframes oma-hop{0%,100%{translate:0 0}30%{translate:0 -3.5%}50%{translate:0 0}65%{translate:0 -1.2%}80%{translate:0 0}}
+@keyframes oma-fsway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.oma-meadow.pre .shade{scale:0;opacity:0;transition:scale .75s cubic-bezier(.34,1.56,.64,1) var(--gd,0ms),opacity .5s ease var(--gd,0ms)}
+.oma-meadow.pre.grown .shade{scale:1;opacity:1}
+.oma-meadow.pre .folk{scale:0;transition:scale .75s cubic-bezier(.34,1.56,.64,1) var(--gd,0ms)}
+.oma-meadow.pre .marks{opacity:0;transition:opacity .8s ease .3s}
+.oma-meadow.pre.grown .folk{scale:1}.oma-meadow.pre.grown .marks{opacity:1}
+
+/* the shop as it is now: five photos side by side, two by two on a phone */
+.oma-shop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gutter)}
+.oma-shop figure{margin:0}
+.oma-shop .frame{aspect-ratio:3/5}
+.oma-shop .frame img{width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){.oma-shop{grid-template-columns:repeat(2,minmax(0,1fr))}.oma-shop figure:last-child{grid-column:1/-1}.oma-shop figure:last-child .frame{aspect-ratio:4/3}}
+
+/* Oma's universe: the objects, each on a card */
+.oma-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.oma-shelf>figure{margin:0;background:var(--o-parch);border-radius:var(--radius-m);box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1);padding:clamp(18px,2.4vw,36px);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;aspect-ratio:1/1;min-width:0}
+.oma-shelf>figure.span2{grid-column:1/-1;aspect-ratio:2.2/1}
+/* (the build wraps a picture in <picture class="av"> for its AVIF/WebP sets, shown as display:contents: the rules reach through it) */
+.oma-shelf>figure>img,.oma-shelf>figure>picture>img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+.oma-shelf>figure>picture{display:block;min-height:0}
+.oma-shelf figcaption{font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800;color:var(--o-roast);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.oma-shelf figcaption .look{font-weight:600;opacity:.6}
+.oma-shelf canvas{width:100%;height:100%;min-height:0;display:block}
+.oma-shelf .tap{cursor:pointer;user-select:none}
+.oma-shelf .tap:focus-visible{outline:3px solid var(--o-forest);outline-offset:3px}
+.oma-tees{position:relative;min-height:0}
+.oma-tees>img,.oma-tees>picture>img,.oma-tees>.pair{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s ease,transform .45s ease;transform:scale(.97)}
+.oma-tees>.pair{transform:scale(.94) rotate(-4deg)}
+.oma-tees>img.on,.oma-tees>picture>img.on,.oma-tees>.pair.on{opacity:1;transform:none}
+.oma-shelf .tap:hover .oma-tees>img.on,.oma-shelf .tap:hover .oma-tees>picture>img.on{transform:rotate(-1.5deg)}
+.oma-dots{display:inline-flex;gap:6px}
+.oma-dots i{width:9px;height:9px;border-radius:50%;opacity:.35;transition:opacity .3s;box-shadow:inset 0 0 0 1px rgba(18,18,18,.15)}
+.oma-dots i.on{opacity:1}
+.stx{position:absolute;aspect-ratio:1/1}
+.stx.b{width:66%;left:6%;top:4%}.stx.r{width:40%;right:6%;bottom:6%}
+.stx.w{width:50%;left:3%;bottom:7%;aspect-ratio:auto;transform:rotate(-7deg)}
+.stx img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(60,40,30,.18))}
+.stx.w img{height:auto}
+@media (prefers-reduced-motion:no-preference){.stx.r img{animation:oma-spin 70s linear infinite reverse}}
+@keyframes oma-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+/* the takeaway cup: a forest folk reaches round it */
+.cupanim{position:relative;height:100%;aspect-ratio:781/824;justify-self:center;min-height:0}
+.cupanim img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.cupanim .clip{position:absolute;inset:0;clip-path:polygon(0 0,22.5% 0,33% 100%,0 100%)}
+.cupanim .armw,.cupanim .m{position:absolute;inset:0;transform-origin:30% 80%}
+.cupanim .arm{transform-origin:25.5% 72%}
+.cupanim .fl{transform-origin:12.7% 50.8%}
+@media (prefers-reduced-motion:no-preference){
+  .cupanim .m,.cupanim .armw{animation:oma-cupbody 9s infinite}
+  .cupanim .fl{animation:oma-flsway 2.6s ease-in-out infinite alternate}
+  .cupanim .arm{animation:oma-cupreach 9s infinite}
+}
+@keyframes oma-flsway{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+@keyframes oma-cupreach{0%,21%{transform:rotate(26deg) scaleX(.6);opacity:0}22%{transform:rotate(26deg) scaleX(.6);opacity:.4;animation-timing-function:cubic-bezier(.22,1,.36,1)}23%{opacity:1}27.5%,84%{transform:rotate(0) scaleX(1);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}88%{transform:rotate(26deg) scaleX(.6);opacity:1}89%,100%{transform:rotate(26deg) scaleX(.6);opacity:0}}
+@keyframes oma-cupbody{0%,10%{transform:translateX(36%) rotate(0);animation-timing-function:cubic-bezier(.25,.8,.35,1)}17%{transform:translateX(10%) rotate(2.5deg);animation-timing-function:cubic-bezier(.3,.9,.4,1)}22%,89%{transform:translateX(0) rotate(0);animation-timing-function:cubic-bezier(.55,0,.8,.5)}98%,100%{transform:translateX(36%) rotate(1deg)}}
+/* the Instagram phone, and the bigger feed it opens */
+.oma-phonefig{cursor:zoom-in}
+.oma-phonefig .ostage{display:grid;place-items:center;min-height:0;height:100%}
+.oma-phone{height:100%;max-width:100%;aspect-ratio:9/18.5;background:#151313;border-radius:30px;padding:9px;box-shadow:8px 10px 0 rgba(0,0,0,.12);container-type:inline-size;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.oma-phonefig:hover .oma-phone{transform:translateY(-3px)}
+.oma-phone .oscr{background:#fff;border-radius:22px;height:100%;overflow:hidden;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);color:#111}
+.oma-phone .obar{display:flex;align-items:center;gap:2.6cqw;padding:5.2cqw 3.5cqw 1.8cqw;font:600 3.9cqw/1 system-ui,sans-serif}
+.oma-phone .oav{width:9.6cqw;height:9.6cqw;flex:none;border-radius:50%;background:var(--o-parch);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #d9dbe0;display:grid;place-items:center;color:var(--o-roast)}
+.oma-phone .oav .oma-logo{width:70%}
+.oma-phone .owho{display:grid;gap:.9cqw;min-width:0}.oma-phone .owho b{font-size:3.7cqw;font-weight:600;color:#111}.oma-phone .owho span{font-weight:400;font-size:3cqw}
+.oma-phone .obio{font:2.6cqw/1.3 system-ui,sans-serif;padding:0 3.5cqw 1.8cqw;margin:0}.oma-phone .obio .cat{display:block;color:#737373}
+.oma-phone .ostats{display:flex;justify-content:space-around;font:3cqw/1.25 system-ui,sans-serif;text-align:center;padding:.9cqw 2.6cqw 1.8cqw}
+.oma-phone .ostats b{display:block;font-size:3.5cqw;font-weight:600;color:#111}
+.oma-phone .ogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;align-content:start;min-height:0;overflow:hidden}
+.oma-phone .ogrid img{object-fit:cover;width:100%;aspect-ratio:4/5;display:block}
+.oma-feedpop{position:fixed;z-index:60;padding:8px;width:min(600px,92vw);max-height:calc(100vh - 84px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(40,25,20,.25);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;opacity:0;transform:scale(.96);transition:opacity .25s ease,transform .25s ease;pointer-events:none;align-content:start}
+.oma-feedpop.on{opacity:1;transform:none;pointer-events:auto}
+.oma-feedpop img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+@media (max-width:560px){.oma-shelf{grid-template-columns:minmax(0,1fr)}.oma-shelf>figure.span2{aspect-ratio:3/2}}
+
+/* r514/r515: the closing picture is Anne's cutout at its own proportion, no card. It rises over the card that holds the menu
+   until its corners meet that card's bottom corners, then stays locked there and the two move on together (its whole
+   height overlaps the card and most of the menu). Its closing line
+   set small on the grass, in her mono. */
+#result{background:none;border:0;border-radius:0;overflow:visible;position:relative;z-index:3;margin-top:calc(-849 / 2200 * 100% - var(--gutter));pointer-events:none}
+#result .inner{padding:0;min-height:0;display:block;position:relative;container-type:inline-size}
+#result .result-media{margin-top:0}
+#result .result-text{position:absolute;left:var(--pad);top:calc(849 / 2200 * 100cqw - clamp(12px,2.2vw,32px) - 1.3em);z-index:2;margin:0;color:var(--o-parch);font-family:"Oma Necto",ui-monospace,monospace;font-weight:400!important;font-size:clamp(11px,1.1vw,16px)!important;line-height:1.3!important;letter-spacing:.02em!important;white-space:nowrap;text-shadow:0 1px 3px rgba(20,30,10,.7),0 0 18px rgba(20,30,10,.5)}
+#product-design-2{padding-bottom:0} /* r516: the picture comes up over most of the menu (Daniel: "să vină până aproape de unde începe meniul") */
+@media (min-width:901px){#product-design-2{padding-bottom:clamp(0px,3.5%,48px)}}
+.oma-outro{border-radius:0 0 var(--radius-l) var(--radius-l);overflow:hidden}
+.oma-outro img{width:100%;height:auto;aspect-ratio:2200/849;display:block} /* (its own proportion: a lazy picture with sizes=auto is held at 300x150 by the browser unless it says its size) */
+#result.oma-px{will-change:transform}
+
+/* r514: the forest folk and the shop take the whole width: their pills (and text) become a band over the picture */
+#branding-design-4,#product-design{grid-template-columns:minmax(0,1fr)}
+#branding-design-4 .chapter-side,#product-design .chapter-side{border-right:0;border-bottom:var(--line)}
+@media (min-width:901px){#branding-design-4 .chapter-side>div{grid-template-columns:minmax(200px,3.2fr) minmax(0,8.8fr);align-items:start;column-gap:clamp(22px,2.6vw,44px)}#branding-design-4 .chapter-text{max-width:62ch}}
+
+/* her pointer: a forest folk with a magnifying glass, over the page on a mouse */
+#oma-cur{position:fixed;left:0;top:0;width:min(110px,8vw);pointer-events:none;z-index:100;opacity:0;transition:opacity .2s,width .2s;will-change:translate}
+html.oma-fine .page,html.oma-fine .page *{cursor:none!important}
+html.oma-fine #oma-cur.on{opacity:1}
+html.oma-fine #oma-cur.big{width:min(122px,8.8vw)}
+/* r514: over a link the forest folk leans in with its glass, a little hop and a wiggle (rotate/scale turn it about its glass; the script moves it with translate) */
+#oma-cur{transform-origin:66.6% 45.4%}
+html.oma-fine #oma-cur.big{animation:oma-cur-look 1.2s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes oma-cur-look{0%{rotate:0deg;scale:1}14%{rotate:-12deg;scale:1.08}30%{rotate:8deg;scale:1.04}46%{rotate:-4deg;scale:1.06}62%,100%{rotate:0deg;scale:1}}
+
+/* r516: her twelve posts in a row under the closing picture, in our card; the row slides sideways as the page scrolls */
+.oma-igrow{pointer-events:auto;margin-top:var(--gutter);background:var(--white);border:var(--line);border-radius:var(--radius-l);padding:clamp(22px,2.6vw,44px) 0 clamp(22px,2.6vw,44px);overflow:hidden}
+.oma-igrow>.pill-title{margin:0 clamp(22px,2.6vw,44px) clamp(20px,2.4vw,32px)}
+.oma-igtrack{display:flex;gap:clamp(10px,1.2vw,16px);overflow-x:auto;scrollbar-width:none;padding-inline:clamp(22px,2.6vw,44px);overscroll-behavior-x:contain}
+.oma-igtrack::-webkit-scrollbar{display:none}
+.oma-igtrack img,.oma-igtrack picture{flex:none}
+.oma-igtrack img{height:clamp(300px,36vw,500px);width:auto;aspect-ratio:631/800;border-radius:var(--radius-m);display:block;object-fit:cover}
+.oma-igtrack:focus-visible{outline:2px solid var(--ink);outline-offset:4px}
+
+</style>
+</head>
+<body>
+<a class="cs-back" href="/site/#work">← Cromatic Studios</a>
+<main class="page">
+  <header class="card hero hero--full">
+<div class="oma-hero oma-hero--full">
+  <div class="oma-stage">
+    <h1 class="oma-mark"><span class="oma-logo" role="img" aria-label="OMA Coffee"></span></h1>
+    <div class="ch bath"><img src="m:oma2/mascot-cup-bath" alt="" fetchpriority="high"><i class="star s1"><svg viewBox="0 0 40 40"><path d="M20 3c1.6 4.4 3 8.3 5.2 11.4 3.8-.4 7.7-1.6 11.6-1.4-2.7 3-5.9 5.2-8.5 8.1 1.3 3.9 3.5 7.6 4.6 11.6-3.8-1.6-7.1-3.9-10.8-5.6-3.6 2-6.9 4.6-10.7 6.3 1-4 3-7.9 3.9-11.9-2.9-2.7-6.4-4.7-9.4-7.4 4-.5 8.1.1 12.1-.4C17.6 11 18.5 7 20 3z" fill="#fcfad4" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></i><i class="star s2"><svg viewBox="0 0 40 40"><path d="M20 3c1.6 4.4 3 8.3 5.2 11.4 3.8-.4 7.7-1.6 11.6-1.4-2.7 3-5.9 5.2-8.5 8.1 1.3 3.9 3.5 7.6 4.6 11.6-3.8-1.6-7.1-3.9-10.8-5.6-3.6 2-6.9 4.6-10.7 6.3 1-4 3-7.9 3.9-11.9-2.9-2.7-6.4-4.7-9.4-7.4 4-.5 8.1.1 12.1-.4C17.6 11 18.5 7 20 3z" fill="#fcfad4" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></i><i class="star s3"><svg viewBox="0 0 40 40"><path d="M20 3c1.6 4.4 3 8.3 5.2 11.4 3.8-.4 7.7-1.6 11.6-1.4-2.7 3-5.9 5.2-8.5 8.1 1.3 3.9 3.5 7.6 4.6 11.6-3.8-1.6-7.1-3.9-10.8-5.6-3.6 2-6.9 4.6-10.7 6.3 1-4 3-7.9 3.9-11.9-2.9-2.7-6.4-4.7-9.4-7.4 4-.5 8.1.1 12.1-.4C17.6 11 18.5 7 20 3z" fill="#fcfad4" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></i></div>
+    <img class="ch ski" src="m:oma2/mascot-ski" alt="">
+    <img class="ch bike" src="m:oma2/mascot-cycling" alt="">
+    <img class="ch fish" src="m:oma2/mascot-fishing" alt="">
+    <img class="ch flower" src="m:oma2/mascot-flower" alt="">
+  </div>
+</div>
+  </header>
+  <section class="card problem problem--raw" id="problem">
+    <div class="inner oma-intro">
+      <div class="oma-cols">
+        <div>
+          <h2 class="oma-lede">A coffee shop that wanted to be part of the landscape, not a newcomer to it.</h2>
+          <p class="oma-brief">The founders had already run a coffee shop in Bucharest. Moving to Brașov, they wanted to join the community with respect, as neighbours rather than newcomers. They love the mountains around the city and the people in it, and asked for a brand that feels like part of the landscape: friendly, local and built around <strong>#înjurultău</strong>, the world around you.</p>
+          <p class="oma-brief">So the identity is drawn from the place itself. Forest green and summit blue come from the hills, roast and parchment from the craft, the wordmark rolls like a horizon, and a small cast of characters is built on curiosity and exploration, always wandering off to see what is around them.</p>
+        </div>
+        <dl class="oma-facts">
+          <div><dt>Client</dt><dd>Oma specialty coffee, Brașov</dd></div>
+          <div><dt>Services</dt><dd>Branding</dd></div>
+        </dl>
+      </div>
+      <img class="oma-ringstk" src="m:oma2/st-ring-1" width="600" height="600" alt="#înjurultău ring sticker in summit blue" loading="lazy">
+    </div>
+  </section>
+  <section class="card chapter chapter--brand chapter--raw" id="branding-design" aria-label="Branding and Design">
+    <div class="oma-concept">
+      <div class="oma-concept-text">
+        <span class="pill-title"><span class="pill pill--brand">The</span> <span class="pill pill--accent">wordmark</span></span>
+        <h2 class="oma-h2">A wordmark with no sharp edges</h2>
+        <p class="oma-quote">This logo doesn’t intimidate, it invites.</p>
+        <p>The warmth comes from the roundness. There are no sharp angles anywhere in this mark. Every edge is soft, every corner full. That’s the welcoming quality: this logo doesn’t intimidate, it invites. Which is exactly what the manifesto asks for: an invitation.</p>
+        <p><strong>Creator.</strong> The letters are merged, crafted, worked. The thick connections between letters, the deliberate counterforms, the way the a’s inner curve feels almost hand-carved, all of that communicates making, craft, intention.</p>
+        <p><strong>Explorer.</strong> The overall shape reads like a landscape: the o rises on the left like a hill, the m creates two peaks in the centre, and the a closes on the right like a slope. The wordmark has a horizon quality, a sense of terrain.</p>
+      </div>
+<div class="oma-tiles">
+  <figure class="oma-tile" style="background:#fcfad4;color:#5b3535"><span class="oma-logo" role="img" aria-label="oma logo, roast on parchment"></span></figure>
+  <figure class="oma-tile" style="background:#437743;color:#fcfad4"><span class="oma-logo" role="img" aria-label="oma logo, parchment on forest"></span></figure>
+  <figure class="oma-tile" style="background:#5b3535;color:#fcfad4"><span class="oma-logo" role="img" aria-label="oma logo, parchment on roast"></span></figure>
+  <figure class="oma-tile" style="background:#afd8e8;color:#5b3535"><span class="oma-logo" role="img" aria-label="oma logo, roast on summit blue"></span></figure>
+</div>
+    </div>
+  </section>
+  <section class="card chapter chapter--brand" id="branding-design-2" aria-label="Branding and Design">
+    <div class="chapter-side">
+      <div>
+        <span class="pill-title"><span class="pill pill--brand">Typo</span> <span class="pill pill--accent">graphy</span></span>
+
+      </div>
+    </div>
+    <div class="chapter-media">
+<div class="oma-card oma-spec">
+  <div class="lab">Headline font</div>
+  <div class="name d">Block W1G</div>
+  <div class="glyphs d">Aa Bb Cc 0123 &amp;?!</div>
+  <p>Block W1G is a bold, rounded slab with almost inflated letterforms. It carries the weight of the Creator archetype without feeling corporate or sharp. The rounded terminals read as handmade, approachable, confident.</p>
+</div>
+<div class="oma-card oma-spec">
+  <div class="lab">Body font</div>
+  <div class="name m">Necto Mono</div>
+  <div class="glyphs m">Aa Bb Cc 0123 &amp;?!</div>
+  <p>The monospaced structure gives it a quiet utility: it reads like a field journal, a specimen label, a technical log. That references the Explorer archetype directly: the person who documents, catalogues, records. Mono fonts also have an inherent honesty to them, which suits a specialty coffee brand that wants to communicate process and provenance. At body size it’s very readable without being ordinary.</p>
+</div>
+    </div>
+  </section>
+  <section class="card chapter chapter--brand" id="branding-design-3" aria-label="Branding and Design">
+    <div class="chapter-side">
+      <div>
+        <span class="pill-title"><span class="pill pill--brand">Colour</span> <span class="pill pill--accent">palette</span></span>
+        <p class="chapter-text">Rough proportions in use: parchment carries the page, roast does the talking, forest and summit bring the outdoors in.</p>
+
+      </div>
+    </div>
+    <div class="chapter-media">
+<div class="oma-chips">
+  <div class="oma-chip parch"><div class="sw"><span class="role">Base</span><h3>Parchment</h3><dl><div><dt>HEX</dt><dd>#FCFAD4</dd></div><div><dt>RGB</dt><dd>252 · 250 · 212</dd></div></dl></div><p>Background, paper, neutral. The map, the page, where exploration begins.</p></div>
+  <div class="oma-chip roast"><div class="sw"><span class="role">Primary</span><h3>Roast</h3><dl><div><dt>HEX</dt><dd>#5B3535</dd></div><div><dt>RGB</dt><dd>91 · 53 · 53</dd></div></dl></div><p>Primary dark, depth, craft. Creator: the roast, the making.</p></div>
+  <div class="oma-chip forest"><div class="sw"><span class="role">Accent</span><h3>Forest</h3><dl><div><dt>HEX</dt><dd>#437743</dd></div><div><dt>RGB</dt><dd>67 · 119 · 67</dd></div></dl></div><p>Accent, nature, grounding. Explorer: the treeline, the trail, the wild.</p></div>
+  <div class="oma-chip summit"><div class="sw"><span class="role">Accent</span><h3>Summit</h3><dl><div><dt>HEX</dt><dd>#AFD8E8</dd></div><div><dt>RGB</dt><dd>175 · 216 · 232</dd></div></dl></div><p>Accent, sky, openness. Explorer: mountain air, altitude, a long view.</p></div>
+</div>
+<div class="oma-ratio" role="img" aria-label="Colour proportions: parchment half, roast a quarter, forest and summit the rest"><i class="parch" style="flex:50"></i><i class="roast" style="flex:25"></i><i class="forest" style="flex:15"></i><i class="summit" style="flex:10"></i></div>
+    </div>
+  </section>
+  <section class="card chapter chapter--brand" id="branding-design-4" aria-label="Branding and Design">
+    <div class="chapter-side">
+      <div>
+        <span class="pill-title"><span class="pill pill--brand">The forest</span> <span class="pill pill--accent">folk</span></span>
+        <p class="chapter-text">A cast of small characters in pointed hats, drawn in a loose single line and filled in parchment and summit blue. They ski, fish, cycle and bathe in coffee, and turn up on cups, mugs, tees and menus and on the weekly “uncommon cup” badge.</p>
+
+      </div>
+    </div>
+    <div class="chapter-media">
+<div class="oma-meadow" role="group" aria-label="The forest folk out on grassy hills">
+    <img class="hills" src="m:oma2/hills-photo" alt="" loading="lazy">
+    <svg class="marks" viewBox="0 0 1344 756" preserveAspectRatio="none" aria-hidden="true"><path d="M747.0 270.0 C747.0 268.0 749.6 264.6 754.0 263.0 C758.4 261.4 767.0 261.5 773.4 260.3 C779.9 259.1 786.4 256.7 792.9 255.8 C799.3 254.9 805.8 255.0 812.3 255.0 C818.8 255.0 825.2 255.2 831.7 255.8 C838.2 256.3 844.7 257.1 851.1 258.2 C857.6 259.3 864.1 260.9 870.6 262.5 C877.0 264.1 885.6 265.6 890.0 267.7 C894.4 269.7 897.0 272.7 897.0 274.7 C897.0 276.7 894.4 278.8 890.0 279.7 C885.6 280.5 877.0 280.4 870.6 279.7 C864.1 279.0 857.6 275.7 851.1 275.7 C844.7 275.7 838.2 279.8 831.7 279.5 C825.2 279.2 818.8 274.2 812.3 273.8 C805.8 273.4 799.3 276.9 792.9 277.2 C786.4 277.4 779.9 275.7 773.4 275.4 C767.0 275.0 758.4 275.9 754.0 275.0 C749.6 274.1 747.0 272.0 747.0 270.0 Z" fill="#fcfad4" stroke="#231a1a" stroke-width="0.6" stroke-linejoin="round"/><ellipse cx="291.82611176470584" cy="646" rx="58.61241176470588" ry="12.699355882352942" fill="#fcfad4" stroke="#231a1a" stroke-width="0.6"/><defs><clipPath id="pondclip"><ellipse cx="291.83" cy="646" rx="57.41" ry="11.7"/></clipPath></defs><g clip-path="url(#pondclip)" fill="none" stroke="#231a1a" stroke-width="0.6" stroke-linecap="round"><path d="M257.83 641.8 q2.75 -1.0 5.5 0 t5.5 0 q2.75 -1.0 5.5 0 t5.5 0"><animateTransform attributeName="transform" type="translate" values="-3 0;3 0;-3 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="3.4s" repeatCount="indefinite"/></path><path d="M285.83 646.6 q3.0 -1.1 6.0 0 t6.0 0 q3.0 -1.1 6.0 0 t6.0 0 q3.0 -1.1 6.0 0 t6.0 0"><animateTransform attributeName="transform" type="translate" values="4 0;-4 0;4 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="4.2s" repeatCount="indefinite"/></path><path d="M265.83 651.2 q2.5 -0.9 5.0 0 t5.0 0 q2.5 -0.9 5.0 0 t5.0 0"><animateTransform attributeName="transform" type="translate" values="-2.5 0;3 0;-2.5 0" keyTimes="0;.5;1" calcMode="spline" keySplines=".45 0 .55 1;.45 0 .55 1" dur="3s" repeatCount="indefinite"/></path></g></svg>
+    <img class="folk" style="left:5.92%;top:34.04%;width:7.50%;--d:-0.0s" loading="lazy" src="m:oma2/folk-c7" alt="Mascot waving hello">
+    <img class="folk" style="left:56.60%;top:21.18%;width:8.07%;--d:-0.7s" loading="lazy" data-sw=".82" data-sx=".05" data-sy="-.08" data-sa="6" src="m:oma2/folk-n3" alt="Mascot skiing in a knitted hat and scarf">
+    <img class="folk" style="left:35.67%;top:20.92%;width:8.27%;--d:-1.4s" loading="lazy" src="m:oma2/folk-c6" alt="Mascot walking under a big hat">
+    <img class="folk" style="left:21.52%;top:40.86%;width:9.79%;--d:-2.1s;rotate:-10deg" loading="lazy" src="m:oma2/folk-o12" alt="Mascot riding a bicycle in a cap">
+    <img class="folk" style="left:85.07%;top:34.26%;width:6.21%;--d:-2.8s" loading="lazy" data-sw=".72" data-sx="0" data-sy="-.05" data-sa="3" src="m:oma2/folk-c2" alt="Blue mascot with a tiny hat, striding">
+    <img class="folk" style="left:42.55%;top:38.05%;width:11.62%;--d:-3.5s" loading="lazy" src="m:oma2/folk-o14" alt="Mascot carrying a coffee cup full of stars">
+    <img class="folk" style="left:7.61%;top:58.52%;width:16.23%;--d:-4.2s" loading="lazy" data-sw=".52" data-sx="-.11" data-sy="-.08" data-sa="3.2" src="m:oma2/folk-o3" alt="Mascot fishing, a sardine on the line">
+    <img class="folk" style="left:28.02%;top:67.44%;width:9.43%;--d:-4.9s" loading="lazy" data-sw=".72" data-sx="-.1" data-sy="-.09" data-sa="3" src="m:oma2/folk-c4" alt="Mascot shaped like a coffee cup, out for a walk">
+    <img class="folk" style="left:42.86%;top:69.37%;width:13.23%;--d:-5.6s" loading="lazy" src="m:oma2/folk-n5" alt="Mascot holding a giant flower">
+    <img class="folk" style="left:57.76%;top:65.12%;width:9.49%;--d:-6.3s" loading="lazy" src="m:oma2/folk-o15" alt="Mascot bathing in a coffee cup full of stars">
+    <img class="folk" style="left:68.20%;top:69.75%;width:13.91%;--d:-7.0s" loading="lazy" src="m:oma2/folk-o2" alt="Mascot carrying a giant cocktail glass">
+</div>
+    </div>
+  </section>
+  <section class="card chapter chapter--product" id="product-design" aria-label="Product Design">
+    <div class="chapter-side">
+      <div>
+        <span class="pill-title"><span class="pill pill--product">How the shop</span> <span class="pill pill--accent">looks right now</span></span>
+
+      </div>
+    </div>
+    <div class="chapter-media">
+<div class="oma-shop">
+  <figure><div class="frame"><img src="m:oma2/store-drawing" alt="Drawing the forest folk on the café window by hand" loading="lazy" decoding="async"></div></figure>
+  <figure><div class="frame"><img src="m:oma2/store-interior" alt="Café interior with the blue grid ceiling, wooden walls and cloud-shaped menu boards" loading="lazy" decoding="async"></div></figure>
+  <figure><div class="frame"><img src="m:oma2/store-latte" alt="Two lattes served on a stone tray in front of a striped oma tee" loading="lazy" decoding="async" style="object-position:85% 50%"></div></figure>
+  <figure><div class="frame"><img src="m:oma2/store-night" alt="The lit oma sign between the arched windows at night, guests sitting outside" loading="lazy" decoding="async"></div></figure>
+  <figure><div class="frame"><img src="m:oma2/store-story" alt="Instagram story of the storefront with the skier sticker in the snow" loading="lazy" decoding="async" style="object-position:50% 78%"></div></figure>
+</div>
+    </div>
+  </section>
+  <section class="card chapter chapter--product" id="product-design-2" aria-label="Product Design">
+    <div class="chapter-side">
+      <div>
+        <span class="pill-title"><span class="pill pill--product">Oma’s</span> <span class="pill pill--accent">universe</span></span>
+        <p class="chapter-text">Răzvan wore a striped tee every day in his first Oma shop in Bucharest, so we made it the uniform: a habit of the owner that becomes part of the shop. The steel mug is for the mountains around Brașov: coffee to take on a hike, in a mug you bring back and fill again, with a little care for the places they love.</p>
+
+      </div>
+    </div>
+    <div class="chapter-media">
+<div class="oma-shelf">
+  <figure><canvas class="mug3d" role="img" aria-label="Steel mug turning slowly: oma specialty coffee logo on one side, a mascot on the other"></canvas><figcaption>Steel mug</figcaption></figure>
+  <figure class="tap" tabindex="0" role="button" aria-label="Striped tee, tap to change colour"><div class="oma-tees"><img class="on" src="m:oma2/tee-brown" alt="Roast striped tee with oma logo" loading="lazy"><img src="m:oma2/tee-blue" alt="Summit striped tee with oma logo" loading="lazy"></div><figcaption>Striped tee <span class="oma-dots"><i class="on" style="background:#5b3535"></i><i style="background:#afd8e8"></i></span></figcaption></figure>
+  <figure><canvas class="kc3d" role="img" aria-label="Wooden keychain swinging and turning: engraved oma logo on one side, a mascot on the other"></canvas><figcaption>Wooden keychain</figcaption></figure>
+  <figure><div class="cupanim" role="img" aria-label="Takeaway cup with oma logo and a mascot peeking out from behind it"><img class="c" src="m:oma2/cup-only" alt="" loading="lazy"><div class="clip"><div class="m"><img src="m:oma2/cup-body" alt="" loading="lazy"><img class="fl" src="m:oma2/cup-flower" alt="" loading="lazy"></div></div><div class="armw"><img class="arm" src="m:oma2/cup-hand" alt="" loading="lazy"></div></div><figcaption>Takeaway cup</figcaption></figure>
+  <figure><img src="m:oma2/cap" alt="Parchment cap with oma specialty coffee logo" loading="lazy" style="transform:scale(.8)"><figcaption>Cap</figcaption></figure>
+  <figure class="tap" tabindex="0" role="button" aria-label="Stickers, tap to see the next pair"><div class="oma-tees">
+    <div class="pair on"><div class="stx b"><img src="m:oma2/st-badge-3" alt="The uncommon cup badge in roast" loading="lazy"></div><div class="stx r"><img src="m:oma2/st-ring-3" alt="#înjurultău ring sticker in forest" loading="lazy"></div><div class="stx w"><img src="m:oma2/st-word-summit" alt="oma wordmark sticker" loading="lazy"></div></div>
+    <div class="pair"><div class="stx b"><img src="m:oma2/st-badge-1" alt="The uncommon cup badge in summit blue" loading="lazy"></div><div class="stx r"><img src="m:oma2/st-ring-4" alt="#înjurultău ring sticker in roast" loading="lazy"></div><div class="stx w"><img src="m:oma2/st-word-forest" alt="oma wordmark sticker" loading="lazy"></div></div>
+    <div class="pair"><div class="stx b"><img src="m:oma2/st-badge-2" alt="The uncommon cup badge in parchment and blue" loading="lazy"></div><div class="stx r"><img src="m:oma2/st-ring-1" alt="#înjurultău ring sticker in summit blue" loading="lazy"></div><div class="stx w"><img src="m:oma2/st-word-roast" alt="oma wordmark sticker" loading="lazy"></div></div>
+    <div class="pair"><div class="stx b"><img src="m:oma2/st-badge-4" alt="The uncommon cup badge with text only, in summit blue" loading="lazy"></div><div class="stx r"><img src="m:oma2/st-ring-2" alt="#înjurultău ring sticker in parchment" loading="lazy"></div><div class="stx w"><img src="m:oma2/st-word-forest" alt="oma wordmark sticker" loading="lazy"></div></div>
+  </div><figcaption>Stickers <span class="oma-dots"><i class="on" style="background:#5b3535"></i><i style="background:#afd8e8"></i><i style="background:#e9e4a6"></i><i style="background:#8fc3d8"></i></span></figcaption></figure>
+  <figure><canvas class="tote3d" role="img" aria-label="Canvas tote turning slowly: mascot printed on the front, oma logo on the back"></canvas><figcaption>Canvas tote</figcaption></figure>
+  <figure class="oma-phonefig" tabindex="0" role="button" aria-label="Instagram grid, click to see the feed bigger"><div class="ostage">
+    <div class="oma-phone"><div class="oscr">
+      <div class="obar"><span class="oav"><span class="oma-logo"></span></span><span class="owho"><b>oma.coffee.bv</b><span>Oma Coffee Shop</span></span></div>
+      <div class="ostats"><span><b>15</b>posts</span><span><b>2,158</b>followers</span><span><b>5</b>following</span></div>
+      <p class="obio"><span class="cat">Coffee shop</span>coffee, cocktails &amp; sardines<br>mon-thu 9-19 · fri-sat 9-21 · sun 9-19<br>📍Mureșenilor 3, Brașov</p>
+      <div class="ogrid" id="oma-ig"></div>
+    </div></div>
+  </div><figcaption>Instagram grid <span class="look">click to look closer</span></figcaption></figure>
+  <figure class="span2"><img src="m:oma2/menu-boards" alt="Three menu boards on a cloud-shaped walnut panel: Special coffee selection, Drinks, and Fresh bakery and bites" loading="lazy"><figcaption>Menu</figcaption></figure>
+</div>
+    </div>
+  </section>
+  <section class="card result" id="result">
+    <div class="inner">
+      <p class="result-text">Oma specialty coffee, Brașov.</p>
+      <div class="stack result-media">
+<div class="oma-outro"><img src="m:oma2/picnic" width="2200" height="849" alt="Two people resting in tall grass with an Oma cap and steel mug" loading="lazy"></div>
+<div class="oma-igrow">
+      <span class="pill-title"><span class="pill pill--product">Instagram</span> <span class="pill pill--accent">posts</span></span>
+      <div class="oma-igtrack" tabindex="0" role="group" aria-label="Instagram posts">
+        <img src="m:oma2/poster-02" width="631" height="800" alt="Exhibition in large green Block W1G on pale yellow, an arts workshop on 8 July at Strada Mureșenilor 3" loading="lazy">
+        <img src="m:oma2/poster-05" width="631" height="800" alt="Coffee tasting in Block W1G above a tin of A.M.O.C coffee among white flowers" loading="lazy">
+        <img src="m:oma2/poster-06" width="631" height="800" alt="OMA Social Club in cream Block W1G on a pale blue photo of the shop, save the date" loading="lazy">
+        <img src="m:oma2/poster-08" width="631" height="800" alt="The shop inside: a long counter under an arch, people at the tables" loading="lazy">
+        <img src="m:oma2/poster-09" width="631" height="800" alt="A bag of La Cabra on a mossy branch, its roast profile above, a sticker reading The uncommon cup of the week" loading="lazy">
+        <img src="m:oma2/poster-12" width="631" height="800" alt="A pour-over in the sun, Coffee tasting in Block W1G on a Roast band, 23 July" loading="lazy">
+        <img src="m:oma2/poster-01" width="631" height="800" alt="A bag of La Cabra coffee in dry grass, with its roast profile in Necto Mono and THE UNCOMMON CUP in a ring" loading="lazy">
+        <img src="m:oma2/poster-03" width="631" height="800" alt="A pour-over on a table in a forest, a small explorer lying next to it" loading="lazy">
+        <img src="m:oma2/poster-11" width="631" height="800" alt="A street in Brașov with the Council House tower, framed by a border of #înjurultău" loading="lazy">
+        <img src="m:oma2/poster-04" width="631" height="800" alt="People at a table under the lit menu boards, an explorer and the oma wordmark in the foreground" loading="lazy">
+        <img src="m:oma2/poster-07" width="631" height="800" alt="Listen Look Feel in cream on Forest, a mountain view in an oval, a short text on slowing down" loading="lazy">
+        <img src="m:oma2/poster-10" width="631" height="800" alt="Program special: the opening hours in Necto Mono on Parchment, next to a photo of hikers in the grass" loading="lazy">
+      </div>
+    </div>
+      </div>
+    </div>
+  </section>
+  <section class="card related" aria-labelledby="related-title">
+    <div class="inner">
+      <div class="rail bleed" data-rail>
+        <div class="rail-head">
+          <h2 id="related-title">Related projects</h2>
+          <div class="rail-btns"><button type="button" data-prev aria-label="Previous projects">←</button><button type="button" data-next aria-label="Next projects">→</button></div>
+        </div>
+        <div class="track" tabindex="0" aria-label="Related projects, scroll horizontally">
+          <article class="proj">
+            <figure style="--r:1.778" data-fixed-ratio><div class="frame"><img src="m:artisan-coffee-gear/gear" alt="" width="2000" height="1118" loading="lazy" decoding="async"></div></figure>
+            <h3>Artisan Coffee Gear</h3>
+            <p>Branding for a coffee gear shop: a whole brand universe, from the letterform pattern to the digital experience.</p>
+            <ul class="pills"><li><span class="pill pill--brand">Branding &amp; Design</span></li><li><span class="pill pill--marketing">Growth &amp; Content</span></li><li><span class="pill pill--product">Product Design</span></li></ul>
+            <a class="cover" href="/work/artisan-coffee-gear/" aria-label="Artisan Coffee Gear case study"></a>
+          </article>
+          <article class="proj">
+            <figure style="--r:1.778" data-fixed-ratio><div class="frame"><img src="m:craft-coffee/event-31" alt="" width="1600" height="1066" loading="lazy" decoding="async"></div></figure>
+            <h3>Craft Coffee</h3>
+            <p>A brand and an e-commerce digital experience for the official La Marzocco distributor in Romania.</p>
+            <ul class="pills"><li><span class="pill pill--brand">Branding &amp; Design</span></li><li><span class="pill pill--product">Product Design</span></li><li><span class="pill pill--video">Photo &amp; Video</span></li></ul>
+            <a class="cover" href="/work/craft-coffee/" aria-label="Craft Coffee case study"></a>
+          </article>
+          <article class="proj">
+            <figure style="--r:1.778" data-fixed-ratio><div class="frame"><img src="m:pain-plaisir/photo-25" alt="" width="844" height="1500" loading="lazy" decoding="async"></div></figure>
+            <h3>Pain Plaisir</h3>
+            <p>A pastry with four folds, turned into a product brand, a shoot and a holiday campaign.</p>
+            <ul class="pills"><li><span class="pill pill--brand">Branding &amp; Design</span></li><li><span class="pill pill--video">Photo &amp; Video</span></li></ul>
+            <a class="cover" href="/work/pain-plaisir/" aria-label="Pain Plaisir case study"></a>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card cta">
+    <div class="inner">
+      <h2>What is your winning soundtrack?</h2>
+      <a class="btn" href="/site/#contact">We can bring the mixtape</a>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// carousels: prev/next buttons
+document.querySelectorAll('[data-rail]').forEach(rail=>{
+  const track=rail.querySelector('.track');
+  const prev=rail.querySelector('[data-prev]');
+  const next=rail.querySelector('[data-next]');
+  if(!track||!prev||!next) return;
+  const step=()=>{const item=track.firstElementChild;const gap=parseFloat(getComputedStyle(track).columnGap)||0;return item?item.getBoundingClientRect().width+gap:track.clientWidth};
+  const update=()=>{
+    const max=track.scrollWidth-track.clientWidth-2;
+    prev.disabled=track.scrollLeft<=2;
+    next.disabled=track.scrollLeft>=max;
+    rail.querySelector('.rail-btns').style.visibility=max<=0?'hidden':'visible';
+  };
+  let down=false,startX=0,startLeft=0,moved=false,target=0,raf=0;
+  const follow=()=>{raf=0;track.scrollLeft=target;};
+  track.addEventListener('pointerdown',e=>{
+    if(e.pointerType!=='mouse'||e.button!==0||track.scrollWidth<=track.clientWidth+2)return;
+    down=true;moved=false;startX=e.clientX;startLeft=track.scrollLeft;target=startLeft;
+    track.classList.add('is-dragging');
+    track.setPointerCapture(e.pointerId);
+  });
+  track.addEventListener('pointermove',e=>{
+    if(!down)return;
+    e.preventDefault();
+    const dx=e.clientX-startX;
+    if(Math.abs(dx)>3)moved=true;
+    target=startLeft-dx;
+    if(!raf)raf=requestAnimationFrame(follow);
+  });
+  const endDrag=e=>{
+    if(!down)return;
+    down=false;
+    if(raf){cancelAnimationFrame(raf);raf=0;track.scrollLeft=target;}
+    try{track.releasePointerCapture(e.pointerId)}catch(err){}
+    const x=track.scrollLeft;
+    track.classList.remove('is-dragging');
+    track.scrollLeft=x;
+  };
+  track.addEventListener('pointerup',endDrag);
+  track.addEventListener('pointercancel',endDrag);
+  track.addEventListener('dragstart',e=>e.preventDefault());
+  track.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
+  prev.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:'smooth'}));
+  next.addEventListener('click',()=>track.scrollBy({left:step(),behavior:'smooth'}));
+  // r137c: as on the other case pages, a vertical wheel or trackpad gesture over a rail scrolls it sideways until it
+  // reaches an end (then the page scrolls on); the arrow keys step it when it has focus
+  track._wheel=1;
+  track.addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+    const max=track.scrollWidth-track.clientWidth;
+    if(max<=1)return;
+    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?track.clientWidth:1);
+    if((d>0&&track.scrollLeft>=max-1)||(d<0&&track.scrollLeft<=1))return;
+    e.preventDefault();
+    track.style.scrollSnapType='none';clearTimeout(track._ws);track._ws=setTimeout(()=>{track.style.scrollSnapType=''},220);
+    track.scrollLeft=Math.max(0,Math.min(max,track.scrollLeft+d));
+  },{passive:false});
+  track.addEventListener('keydown',e=>{
+    if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
+    e.preventDefault();
+    track.scrollBy({left:(e.key==='ArrowRight'?1:-1)*step(),behavior:'smooth'});
+  });
+  track.addEventListener('scroll',update,{passive:true});
+  addEventListener('resize',update);
+  addEventListener('load',update);
+  update();
+});
+
+// videos: use the file's real ratio (no cropping), play only when visible, respect reduced motion
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const vids=document.querySelectorAll('video:not([data-manual])');
+vids.forEach(v=>{
+  const fit=()=>{if(v.videoWidth&&v.videoHeight){const fig=v.closest('figure');if(fig&&!fig.hasAttribute('data-fixed-ratio'))fig.style.setProperty('--r',(v.videoWidth/v.videoHeight).toFixed(4));}};
+  if(v.readyState>=1)fit();else v.addEventListener('loadedmetadata',fit,{once:true});
+});
+if(reduce){
+  vids.forEach(v=>{v.removeAttribute('autoplay');v.pause();v.controls=true;});
+}else if('IntersectionObserver' in window){
+  const io=new IntersectionObserver(entries=>entries.forEach(e=>{
+    if(e.isIntersecting){e.target.play().catch(()=>{});}else{e.target.pause();}
+  }),{threshold:.15});
+  vids.forEach(v=>io.observe(v));
+}
+
+// website mockups: scale the live site to the device width
+const screens=document.querySelectorAll('[data-screen]');
+const scale=s=>{
+  const f=s.querySelector('iframe');
+  const k=s.clientWidth/Number(s.dataset.screen);
+  if(!k) return;
+  f.style.width=s.dataset.screen+'px';
+  f.style.height=Math.ceil(s.clientHeight/k)+'px';
+  f.style.transform=`scale(${k})`;
+};
+if('ResizeObserver' in window){const ro=new ResizeObserver(es=>es.forEach(e=>scale(e.target)));screens.forEach(s=>ro.observe(s));}
+else{screens.forEach(scale);addEventListener('resize',()=>screens.forEach(scale));}
+
+// pillar titles: the two pills drop in once, when the chapter first shows
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const titles=[...document.querySelectorAll('.chapter-side .pill-title')];
+  titles.forEach(t=>t.classList.add('drop-ready'));
+  const dropIo=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add('is-dropped');dropIo.unobserve(e.target);}
+  }),{threshold:0,rootMargin:"0px 0px -12% 0px"});
+  titles.forEach(t=>dropIo.observe(t)); // r480-C: the titles drop as soon as they are on screen, never wait unseen
+}
+
+// quote: reveal one line at a time
+document.querySelectorAll('[data-lines]').forEach(el=>{
+  const text=el.textContent.trim();
+  const build=()=>{
+    el.innerHTML=text.split(/\s+/).map(w=>`<span class="w">${w}</span>`).join(' ');
+    const words=[...el.querySelectorAll('.w')];
+    const lines=[];let top=null;
+    words.forEach(w=>{const t=Math.round(w.offsetTop);if(top===null||t!==top){lines.push([]);top=t;}lines[lines.length-1].push(w.textContent);});
+    el.innerHTML=lines.map((l,i)=>`<span class="line" style="--i:${i}"><span>${l.join(' ')}</span></span>`).join(' '); /* r480b: a space between the lines, so a screen reader does not join their words */
+    const holder=el.closest('blockquote')||el;
+    holder.style.setProperty('--lines',lines.length);
+  };
+  build();
+  // r137c: the lines are measured again once the web font is in (measured on the fallback they broke one word early)
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(build);
+  let t;addEventListener('resize',()=>{clearTimeout(t);t=setTimeout(()=>{(el.closest('blockquote')||el).classList.remove('is-in');build();io2.observe(el);},200);});
+});
+const io2=new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){(e.target.closest('blockquote')||e.target).classList.add('is-in');io2.unobserve(e.target);}
+}),{threshold:.4});
+document.querySelectorAll('[data-lines]').forEach(el=>io2.observe(el));
+
+// r137c: "Ne știm de la Steam": the lines rise in once (r138d: at a set size, no longer fitted to the width)
+(function(){
+  const big=document.querySelector('.steam-big');
+  if(!big)return;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window){
+    big.classList.add('sb-ready');
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){big.classList.add('sb-in');io.disconnect();}}),{threshold:.35});
+    io.observe(big);
+  }
+})();
+
+// r138h: Steam's first year: the frame holds still while the page scrolls past it, the photo starts close on the logo
+// stencilled on the wall and zooms out and down to the founders on the floor (transform only, one frame per scroll)
+(function(){
+  const box=document.querySelector('.steam-wall'),fr=box&&box.querySelector('.sw-frame'),img=fr&&fr.querySelector('img');
+  if(!img||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const NW=1400,NH=1076,LX=735,LY=235; // the photo's size and the logo's centre in it
+  box.classList.add('sw-live');
+  let W=0,H=0,b=1,s0=1,top=0,raf=0,tall=false;
+  const clamp=(v,a,z)=>Math.min(z,Math.max(a,v));
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const size=()=>{W=fr.clientWidth;H=fr.clientHeight;b=Math.max(W/NW,H/NH);tall=W/H<.8;s0=Math.max(1.25,H/(b*(tall?560:500)));top=parseFloat(getComputedStyle(fr).top)||0;img.style.width=NW*b+'px';img.style.height=NH*b+'px';};
+  const draw=()=>{
+    raf=0;
+    const r=box.getBoundingClientRect();
+    if(r.bottom<-50||r.top>innerHeight+50)return;
+    const p=clamp((top-r.top)/Math.max(1,r.height-H),0,1),e=ease(clamp((p-.06)/.8,0,1));
+    const vEnd=NH-H/(2*b);let s,u,v;
+    if(tall){
+      // r139i (Daniel: "too dramatic, left to right"): a phone stays centred on the founder in the middle, down from the logo, the two beside him half in frame
+      s=Math.pow(s0,1-e);u=LX+(722-LX)*e;v=LY+(vEnd-LY)*e;
+    }else{s=Math.pow(s0,1-e);u=LX+(NW/2-LX)*e;v=LY+(vEnd-LY)*e;}
+    const tx=clamp(W/2-u*b*s,W-NW*b*s,0),ty=clamp(H/2-v*b*s,H-NH*b*s,0);
+    img.style.transform='translate3d('+tx.toFixed(1)+'px,'+ty.toFixed(1)+'px,0) scale('+s.toFixed(4)+')';
+    fr.style.setProperty('--sw-cap',clamp((e-.72)/.25,0,1).toFixed(3));
+  };
+  const req=()=>{if(!raf)raf=requestAnimationFrame(draw);};
+  size();draw();
+  addEventListener('scroll',req,{passive:true});
+  addEventListener('resize',()=>{size();draw();});
+  if('ResizeObserver' in window)new ResizeObserver(()=>{size();draw();}).observe(fr);
+})();
+
+// mobile: sections that end with text get double bottom padding
+const small=matchMedia('(max-width: 640px)');
+const tablet=matchMedia('(min-width: 641px) and (max-width: 1024px)');
+const TEXT=new Set(['P','FIGCAPTION','LI','CITE','BLOCKQUOTE','H1','H2','H3','H4','SPAN']);
+const isHidden=el=>getComputedStyle(el).display==='none';
+const lastVisible=el=>{let c=el.lastElementChild;while(c&&isHidden(c))c=c.previousElementSibling;return c;};
+const endsWithText=box=>{
+  let el=lastVisible(box);
+  while(el&&lastVisible(el)&&!el.matches('.btn,.pill,.frame,.to-result,.solution-intro'))el=lastVisible(el);
+  return !!el&&TEXT.has(el.tagName)&&!el.closest('.btn,.pill,.frame,.to-result,.solution-intro');
+};
+const pads=[...document.querySelectorAll('.card')].map(c=>c.lastElementChild).filter(Boolean);
+const applyPad=()=>pads.forEach(b=>{
+  b.style.paddingBottom='';
+  if(!endsWithText(b))return;
+  const pb=parseFloat(getComputedStyle(b).paddingBottom);
+  if(small.matches)b.style.paddingBottom=(pb*2)+'px';
+  else if(tablet.matches)b.style.paddingBottom=(pb+45)+'px';
+});
+small.addEventListener('change',applyPad);
+tablet.addEventListener('change',applyPad);
+addEventListener('load',applyPad);
+applyPad();
+
+// hero parallax: the first image drifts a little slower than the page
+(function(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const media=[...document.querySelectorAll('.hero-media .frame>img,.hero-media .frame>picture>img,.hero-media .frame>video')];
+  if(!media.length)return;
+  let raf=0;
+  const run=()=>{raf=0;media.forEach(m=>{const f=m.closest('.frame').getBoundingClientRect();if(f.bottom<0||f.top>innerHeight)return;const k=(f.top+f.height/2-innerHeight/2)/innerHeight;m.style.setProperty('--py',(Math.max(-1,Math.min(1,k))*-f.height*.035).toFixed(1)+'px')})};
+  addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(run)},{passive:true});
+  addEventListener('resize',run);run();
+})();
+// rails: a vertical wheel or trackpad gesture over a rail scrolls it sideways until it reaches an end
+// (r137c: Steam's own script now does this for its [data-rail] tracks and marks them _wheel; not twice)
+document.querySelectorAll('.track').forEach(t=>{
+  if(t._wheel)return;
+  t.addEventListener('wheel',e=>{
+    if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
+    const max=t.scrollWidth-t.clientWidth;
+    if(max<=1)return;
+    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?t.clientWidth:1);
+    if((d>0&&t.scrollLeft>=max-1)||(d<0&&t.scrollLeft<=1))return;
+    e.preventDefault();
+    t.style.scrollSnapType='none';clearTimeout(t._ws);t._ws=setTimeout(()=>{t.style.scrollSnapType=''},220);
+    t.scrollLeft=Math.max(0,Math.min(max,t.scrollLeft+d));
+  },{passive:false});
+});
+// embedded in the drive: keep links between case studies inside the frame
+if(document.documentElement.classList.contains('embed'))document.querySelectorAll('a[href^="/work/"]').forEach(a=>{a.href=a.getAttribute('href')+'?embed=1'});
+// ---- this page's own blocks ----
+// r512: Anne's OMA page, its moving pieces (see oma-anne.css). Her scripts, kept as she wrote them; only the pictures
+// they load (from the oma2 media folder), the selectors (scoped to the OMA cards) and the shelf (a grid of cards now, no edge scrolling) changed.
+// r512: the 3D pieces fetch their pictures only when their card comes near (a screen and a half away), not with the page
+const omaNear=(el,fn)=>{if(!el)return;if(!('IntersectionObserver' in window))return fn();const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();fn()}},{rootMargin:'150% 0px'});io.observe(el)};
+// her pointer: a forest folk with a magnifying glass, on a mouse, over the page's cards only
+(()=>{
+  const cur=document.createElement('img');cur.id='oma-cur';cur.alt='';cur.setAttribute('aria-hidden','true');cur.src='m:oma2/cursor-look';document.body.appendChild(cur);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  let x=-200,y=-200,raf=0;
+  const place=()=>{raf=0;const w=cur.offsetWidth,hh=cur.offsetHeight;cur.style.translate=`${x-w*0.666}px ${y-hh*0.454}px`; /* r514: the translate property, so the hover wiggle (rotate/scale) turns it about the glass, not the page corner */};
+  addEventListener('pointermove',e=>{if(e.pointerType!=='mouse')return;const inPage=!!(e.target.closest&&e.target.closest('.page'));
+    document.documentElement.classList.toggle('oma-fine',inPage);cur.classList.toggle('on',inPage);if(!inPage)return;
+    x=e.clientX;y=e.clientY;cur.classList.toggle('big',!!e.target.closest('a,button,[role=button],.tap,.oma-phonefig'));if(!raf)raf=requestAnimationFrame(place);});
+  document.addEventListener('pointerleave',()=>cur.classList.remove('on'));
+  addEventListener('blur',()=>cur.classList.remove('on'));
+})();
+// the Instagram phone: her twelve posts in the order of the feed; the phone scrolls them slowly, a click opens them bigger
+(()=>{
+  const P=['m:oma2/poster-01','m:oma2/poster-02','m:oma2/poster-03','m:oma2/poster-04','m:oma2/poster-05','m:oma2/poster-06','m:oma2/poster-07','m:oma2/poster-08','m:oma2/poster-09','m:oma2/poster-10','m:oma2/poster-11','m:oma2/poster-12'];
+  const g=document.getElementById('oma-ig');if(!g)return;
+  const html=[2,5,6,8,9,12,1,3,11,4,7,10].map(n=>`<img loading="lazy" decoding="async" src="${P[n-1]}" alt="">`).join('');
+  g.innerHTML=html;
+  const ph=g.closest('.oma-phone'),fig=ph.closest('figure');
+  const pop=document.createElement('div');pop.className='oma-feedpop';pop.setAttribute('aria-hidden','true');pop.innerHTML=html;document.body.appendChild(pop);
+  const show=()=>{const r=ph.getBoundingClientRect(),pw=pop.offsetWidth,ph2=pop.offsetHeight;
+    let x=r.right+24;if(x+pw>innerWidth-12)x=r.left-24-pw;if(x<12)x=Math.max(12,(innerWidth-pw)/2);
+    const y=Math.min(Math.max(66,r.top+r.height/2-ph2/2),innerHeight-ph2-12);pop.style.left=x+'px';pop.style.top=y+'px';pop.classList.add('on')};
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){let t0=performance.now(),vis=false;new IntersectionObserver(e=>{vis=e[0].isIntersecting}).observe(g);
+    const tick=t=>{if(vis){const max=g.scrollHeight-g.clientHeight;if(max>0){const k=((t-t0)/1000)%14/14,q=k<.08?0:k<.5?(k-.08)/.42:k<.58?1:1-(k-.58)/.42;g.scrollTop=max*(.5-.5*Math.cos(Math.PI*q))}}requestAnimationFrame(tick)};requestAnimationFrame(tick)}
+  const toggle=()=>{if(pop.classList.contains('on'))pop.classList.remove('on');else{pop.scrollTop=0;show()}};
+  fig.addEventListener('click',e=>{e.stopPropagation();toggle()});
+  fig.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();toggle()}});
+  document.addEventListener('click',e=>{if(!pop.contains(e.target))pop.classList.remove('on')});
+  addEventListener('keydown',e=>{if(e.key==='Escape')pop.classList.remove('on')});
+  addEventListener('scroll',()=>{if(!pop.matches(':hover'))pop.classList.remove('on')},{passive:true});
+})();
+
+// the steel mug
+(()=>{
+const cv=document.querySelector('.oma-shelf canvas.mug3d');if(!cv)return;
+const ctx=cv.getContext('2d');
+const ROAST='#5b3335',STEEL=[201,206,196];
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const T=13*Math.PI/180,sinT=Math.sin(T),cosT=Math.cos(T);
+const HANDLE=Math.PI/2; // handle sits 90deg from the logo
+let mask=null,W=0,Hc=0,dpr=1,r=0,H=0,cx=0,top=0,tex=null,body=null,bctx=null,logo=null,ch=null,phi=0,last=0,visible=true;
+const load=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=src});
+async function assets(){
+  logo=await load('m:oma2/logo');
+  ch=await load('m:oma2/cast-mug'); // r512: her recoloured character, rendered once to a picture (roast lines, steel fills)
+}
+function buildTexture(){
+  const C=2*Math.PI*r, s=dpr*2;
+  tex=document.createElement('canvas');tex.width=Math.round(C*s);tex.height=Math.round(H*s);
+  const t=tex.getContext('2d');t.scale(s,s);
+  t.fillStyle=`rgb(${STEEL})`;t.fillRect(0,0,C,H);
+  // faint brushed-steel streaks
+  for(let i=0;i<70;i++){t.fillStyle=`rgba(255,255,255,${Math.random()*.05})`;t.fillRect(Math.random()*C,0,Math.random()*3+.5,H)}
+  // artwork drawn on its own layer, then cut into the steel as an engraving
+  const art=document.createElement('canvas');art.width=tex.width;art.height=tex.height;
+  const g=art.getContext('2d');g.scale(s,s);
+  const lw=r*0.78,lh=lw*849/2607,lx=-lw/2,ly=H*0.6;
+  const text=(x)=>{g.drawImage(logo,x+lx,ly,lw,lh);
+    g.fillStyle='#000';g.font=`${r*0.135}px "Oma Haas","Neue Haas Grotesk Text Pro","Helvetica Neue",Helvetica,Arial,sans-serif`;
+    g.textAlign='center';g.textBaseline='top';g.fillText('specialty coffee',x,ly+lh+r*0.07)};
+  text(0);text(C); // wraps across the seam
+  const chH=H*0.56,chW=chH*ch.width/ch.height;
+  g.drawImage(ch,C/2-chW/2,H*0.2,chW,chH);
+  // keep only the dark marks (the character's fills are steel coloured), as a black mask
+  const id=g.getImageData(0,0,art.width,art.height),d=id.data,sl=.3*STEEL[0]+.59*STEEL[1]+.11*STEEL[2];
+  for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];
+    const k=Math.min(1,Math.max(0,(sl-l)/(sl-70)));d[i+3]=Math.round(d[i+3]*k);d[i]=d[i+1]=d[i+2]=0}
+  g.putImageData(id,0,0);
+  const tinted=(rgb)=>{const c=document.createElement('canvas');c.width=art.width;c.height=art.height;
+    const x=c.getContext('2d');x.drawImage(art,0,0);x.globalCompositeOperation='source-in';x.fillStyle=rgb;x.fillRect(0,0,c.width,c.height);return c};
+  t.setTransform(1,0,0,1,0,0);
+  t.globalAlpha=.85;t.drawImage(tinted('rgb(250,252,246)'),0,0.8*s); // lit lower lip of the groove
+  t.globalAlpha=.9;t.drawImage(tinted('rgb(92,97,92)'),0,-0.5*s);     // shadowed upper wall
+  t.globalAlpha=1;t.drawImage(tinted('rgb(138,143,136)'),0,0);         // matte etched floor
+  t.globalAlpha=1;
+}
+function size(){
+  const b=cv.getBoundingClientRect();if(!b.width)return;
+  dpr=Math.min(devicePixelRatio||1,2);W=b.width;Hc=b.height;
+  cv.width=Math.round(W*dpr);cv.height=Math.round(Hc*dpr);
+  r=Math.min(W/3.9,Hc/3.2);H=r*2.3;cx=W/2;top=(Hc-(H*cosT+2*r*sinT))/2+r*sinT;
+  body=document.createElement('canvas');body.width=cv.width;body.height=cv.height;bctx=body.getContext('2d');
+  // silhouette of a mug with rounded bottom corners: union of horizontal rings
+  mask=document.createElement('canvas');mask.width=cv.width;mask.height=cv.height;
+  const m=mask.getContext('2d');m.scale(dpr,dpr);m.fillStyle='#000';
+  const rb=r*0.3;
+  for(let y=0;y<=H;y+=0.4/dpr){
+    const d=y-(H-rb),rho=d>0?r-rb+Math.sqrt(Math.max(0,rb*rb-d*d)):r;
+    m.beginPath();m.ellipse(cx,top+y*cosT,rho,rho*sinT,0,0,7);m.fill();
+  }
+  buildTexture();draw();
+}
+function handlePath(){
+  // centre line of the handle in its own plane: [rho, y, nr, ny] with the outward in-plane normal
+  const out=r*0.72,y0=H*0.11,y1=H*0.68,rad=r*0.32,P=[];
+  const seg=(x0,yA,x1,yB,nr,ny,n)=>{for(let i=0;i<=n;i++)P.push([x0+(x1-x0)*i/n,yA+(yB-yA)*i/n,nr,ny])};
+  const arc=(ox,oy,a0,a1,n)=>{for(let i=0;i<=n;i++){const k=a0+(a1-a0)*i/n;P.push([ox+rad*Math.cos(k),oy+rad*Math.sin(k),Math.cos(k),Math.sin(k)])}};
+  seg(r*0.9,y0,r+out-rad,y0,0,-1,4);arc(r+out-rad,y0+rad,-Math.PI/2,0,18);
+  seg(r+out,y0+rad,r+out,y1-rad,1,0,4);arc(r+out-rad,y1-rad,0,Math.PI/2,18);seg(r+out-rad,y1,r*0.9,y1,0,1,4);
+  return P;
+}
+const LIGHT=(()=>{const v=[-0.45,-0.55,0.7],l=Math.hypot(...v);return v.map(c=>c/l)})();
+const VIEW=[0,-Math.sin(13*Math.PI/180),Math.cos(13*Math.PI/180)];
+// same studio bands as the body, read by the reflection direction
+const ENV=[[0,[60,64,60],.55],[.08,[80,84,80],.25],[.24,[255,255,255],.42],[.33,[255,255,255],.1],[.55,[90,95,90],.12],[.78,[70,74,70],.25],[.9,[255,255,250],.22],[1,[50,54,50],.6]];
+function env(t){
+  t=Math.min(1,Math.max(0,t));let i=0;while(i<ENV.length-2&&t>ENV[i+1][0])i++;
+  const [p0,c0,a0]=ENV[i],[p1,c1,a1]=ENV[i+1],k=(t-p0)/(p1-p0);
+  const al=a0+(a1-a0)*k;return STEEL.map((s,j)=>s*(1-al)+(c0[j]+(c1[j]-c0[j])*k)*al);
+}
+// rounded-rectangle cross-section of the strap: [n offset, b offset, n normal, b normal]
+const XS=(()=>{const out=[],hw=1,ht=.46,cr=.4,steps=8;
+  const corners=[[ht-cr,hw-cr,0],[-(ht-cr),hw-cr,Math.PI/2],[-(ht-cr),-(hw-cr),Math.PI],[ht-cr,-(hw-cr),1.5*Math.PI]];
+  corners.forEach(([cn,cb,a0])=>{for(let i=0;i<=steps;i++){const k=a0+i/steps*Math.PI/2;out.push([cn+cr*Math.cos(k),cb+cr*Math.sin(k),Math.cos(k),Math.sin(k)])}});
+  return out})();
+function drawHandle(a){
+  const P=handlePath(),S=r*0.12; // S = half width of the strap
+  const er=[Math.sin(a),0,Math.cos(a)],eb=[Math.cos(a),0,-Math.sin(a)];
+  const scr=v=>[cx+v[0],top+v[1]*cosT+v[2]*sinT];
+  const depth=v=>v[2]*cosT-v[1]*sinT;
+  const dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
+  // build rings of vertices and normals along the path
+  const rings=P.map(([rho,y,nr,ny])=>XS.map(([on,ob,nn,nb])=>{
+    const R=rho+nr*on*S,Y=y+ny*on*S,B=ob*S;
+    const v=[R*er[0]+B*eb[0],Y,R*er[2]+B*eb[2]];
+    const n=[nn*nr*er[0]+nb*eb[0],nn*ny,nn*nr*er[2]+nb*eb[2]];
+    return {v,n}}));
+  const quads=[];
+  for(let i=0;i<rings.length-1;i++){const A=rings[i],B=rings[i+1];
+    if(Math.hypot(P[i][0]-P[i+1][0],P[i][1]-P[i+1][1])<1e-6)continue;
+    for(let j=0;j<XS.length;j++){const j2=(j+1)%XS.length;
+      const q=[A[j],B[j],B[j2],A[j2]];
+      const n=[0,1,2].map(k=>q.reduce((s,p)=>s+p.n[k],0));const nl=Math.hypot(...n);n.forEach((c,k)=>n[k]=c/nl);
+      if(dot(n,VIEW)<=-0.05)continue;
+      quads.push({q,n,d:q.reduce((s,p)=>s+depth(p.v),0)/4});
+    }}
+  quads.sort((x,y)=>x.d-y.d);
+  ctx.lineJoin='round';
+  for(const f of quads){
+    const n=f.n,vn=dot(n,VIEW);
+    const R=[2*vn*n[0]-VIEW[0],2*vn*n[1]-VIEW[1],2*vn*n[2]-VIEW[2]]; // reflection
+    let c=env(0.5+R[0]*0.62);
+    const sky=Math.max(0,-R[1]);c=c.map(x=>x+(255-x)*sky*0.35); // tops catch the light from above
+    const h=[LIGHT[0]+VIEW[0],LIGHT[1]+VIEW[1],LIGHT[2]+VIEW[2]],hl=Math.hypot(...h);
+    const spec=Math.pow(Math.max(0,dot(n,h.map(x=>x/hl))),40);
+    c=c.map(x=>Math.round(Math.min(255,x+(255-x)*spec*0.9)));
+    const col=`rgb(${c})`;
+    ctx.beginPath();f.q.map(p=>scr(p.v)).forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();
+    ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=.5;ctx.fill();ctx.stroke();
+  }
+}
+function draw(){
+  if(!tex)return;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hc);
+  const bot=top+H*cosT;
+  // ground shadow
+  const g=ctx.createRadialGradient(cx,bot+r*sinT,0,cx,bot+r*sinT,r*1.5);
+  g.addColorStop(0,'rgba(40,30,20,.22)');g.addColorStop(1,'rgba(40,30,20,0)');
+  ctx.save();ctx.translate(cx,bot+r*sinT);ctx.scale(1,0.22);ctx.translate(-cx,-(bot+r*sinT));
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,bot+r*sinT,r*1.5,0,7);ctx.fill();ctx.restore();
+  const ha=HANDLE+phi, front=Math.cos(ha)>0;
+  if(!front)drawHandle(ha);
+  // inside of the mug, seen over the rim
+  ctx.save();ctx.beginPath();ctx.ellipse(cx,top,r,r*sinT,0,0,7);ctx.clip();
+  const ig=ctx.createLinearGradient(cx-r,0,cx+r,0);ig.addColorStop(0,'rgb(150,155,148)');ig.addColorStop(.6,'rgb(110,115,110)');ig.addColorStop(1,'rgb(175,180,172)');
+  ctx.fillStyle=ig;ctx.fillRect(cx-r,top-r,2*r,2*r);ctx.restore();
+  // body: one texture column per device pixel
+  const b=bctx;b.setTransform(1,0,0,1,0,0);b.clearRect(0,0,body.width,body.height);b.globalCompositeOperation='source-over';
+  const C=2*Math.PI*r,TW=tex.width,TH=tex.height,x0=Math.floor((cx-r)*dpr),x1=Math.ceil((cx+r)*dpr),hh=H*cosT*dpr;
+  for(let px=x0;px<x1;px++){
+    const x=(px+.5)/dpr-cx; if(Math.abs(x)>=r)continue;
+    const a=Math.asin(x/r),z=Math.sqrt(r*r-x*x);
+    let u=((a-phi)/(2*Math.PI))%1;if(u<0)u+=1;
+    const sx=Math.min(TW-1,Math.floor(u*TW)), y=(top+z*sinT)*dpr;
+    b.drawImage(tex,sx,0,1,TH,px,y,1,hh);
+  }
+  // fixed studio lighting over the turning body
+  b.globalCompositeOperation='source-atop';
+  const L=b.createLinearGradient(x0,0,x1,0);
+  [[0,'rgba(60,64,60,.55)'],[.08,'rgba(80,84,80,.25)'],[.24,'rgba(255,255,255,.42)'],[.33,'rgba(255,255,255,.1)'],[.55,'rgba(90,95,90,.12)'],[.78,'rgba(70,74,70,.25)'],[.9,'rgba(255,255,250,.22)'],[1,'rgba(50,54,50,.6)']].forEach(([o,c])=>L.addColorStop(o,c));
+  b.fillStyle=L;b.fillRect(0,0,body.width,body.height);
+  const V=b.createLinearGradient(0,top*dpr,0,(top+H*cosT+r*sinT)*dpr);
+  V.addColorStop(0,'rgba(255,255,255,.12)');V.addColorStop(.72,'rgba(255,255,255,0)');V.addColorStop(.86,'rgba(60,64,60,.06)');V.addColorStop(.93,'rgba(255,255,255,.14)');V.addColorStop(1,'rgba(40,44,40,.45)');
+  b.fillStyle=V;b.fillRect(0,0,body.width,body.height);
+  b.globalCompositeOperation='destination-in';b.drawImage(mask,0,0);
+  ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(body,0,0);ctx.setTransform(dpr,0,0,dpr,0,0);
+  // rim
+  ctx.beginPath();ctx.ellipse(cx,top,r-.6,r*sinT-.3,0,0,7);ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;ctx.stroke();
+  ctx.beginPath();ctx.ellipse(cx,top,r,r*sinT,0,0,Math.PI);ctx.strokeStyle='rgba(120,126,118,.7)';ctx.lineWidth=.8;ctx.stroke();
+  if(front)drawHandle(ha);
+}
+function loop(t){
+  if(visible&&!reduce){if(last)phi-=(t-last)/1000*(2*Math.PI/12);draw()}
+  last=visible?t:0;requestAnimationFrame(loop);
+}
+omaNear(cv,()=>assets().then(()=>{size();new ResizeObserver(size).observe(cv);
+  new IntersectionObserver(e=>{visible=e[0].isIntersecting;last=0}).observe(cv);
+  if(!reduce)requestAnimationFrame(loop)}));
+})();
+// the wooden keychain
+(()=>{
+const cv=document.querySelector('.oma-shelf canvas.kc3d');if(!cv)return;
+const ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let fc=document.createElement('canvas'),W=0,Hc=0,dpr=1,U=0,R=0,front=null,back=null,logo=null,chSvg=null,t0=0,visible=true;
+const load=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=src});
+// seeded noise so the grain is the same on every visit
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function wood(D){
+  const c=document.createElement('canvas');c.width=c.height=D;const g=c.getContext('2d');
+  const bg=g.createRadialGradient(D*.42,D*.38,D*.05,D/2,D/2,D*.55);
+  bg.addColorStop(0,'rgb(196,130,76)');bg.addColorStop(1,'rgb(168,104,56)');g.fillStyle=bg;g.fillRect(0,0,D,D);
+  seed=7;
+  for(let y=-D*.1;y<D*1.1;y+=D*(.006+rnd()*.012)){
+    g.beginPath();const ph=rnd()*6,amp=D*(.006+rnd()*.012);
+    for(let x=0;x<=D;x+=D/60){const yy=y+amp*Math.sin(x/D*5+ph)+D*.02*Math.sin(x/D*1.7+y/D*3);x?g.lineTo(x,yy):g.moveTo(x,yy)}
+    g.strokeStyle=`rgba(${rnd()<.5?'110,60,28':'215,160,105'},${.12+rnd()*.25})`;g.lineWidth=D*(.002+rnd()*.005);g.stroke();
+  }
+  return c;
+}
+function engrave(face,mask,s){
+  const D=face.width,g=face.getContext('2d');
+  const tint=(col)=>{const c=document.createElement('canvas');c.width=c.height=D;const x=c.getContext('2d');x.drawImage(mask,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,D,D);return c};
+  g.globalAlpha=.55;g.drawImage(tint('rgb(236,190,140)'),0,.9*s);
+  g.globalAlpha=1;g.drawImage(tint('rgb(74,38,16)'),0,-.7*s);
+  g.drawImage(tint('rgb(132,70,30)'),0,0);
+}
+function maskFrom(drawFn,D){
+  const c=document.createElement('canvas');c.width=c.height=D;const g=c.getContext('2d');drawFn(g);
+  const id=g.getImageData(0,0,D,D),d=id.data;
+  for(let i=0;i<d.length;i+=4){const l=.3*d[i]+.59*d[i+1]+.11*d[i+2];d[i+3]=Math.round(d[i+3]*Math.min(1,Math.max(0,(235-l)/180)));d[i]=d[i+1]=d[i+2]=0}
+  g.putImageData(id,0,0);return c;
+}
+function faces(){
+  const s=dpr*2,D=Math.round(2*R*s);
+  const finish=(c)=>{const g=c.getContext('2d');
+    // round off and darken the edge like a sanded bevel
+    const e=g.createRadialGradient(D/2,D/2,D*.4,D/2,D/2,D/2);e.addColorStop(0,'rgba(90,45,20,0)');e.addColorStop(.85,'rgba(90,45,20,0)');e.addColorStop(1,'rgba(90,45,20,.45)');
+    g.fillStyle=e;g.fillRect(0,0,D,D);
+    g.globalCompositeOperation='destination-in';g.fillStyle='#000';g.beginPath();g.arc(D/2,D/2,D/2,0,7);g.fill();g.globalCompositeOperation='source-over';
+    // hole for the chain
+    g.globalCompositeOperation='destination-out';g.beginPath();g.arc(D/2,D*.09,D*.035,0,7);g.fill();g.globalCompositeOperation='source-over';
+    g.beginPath();g.arc(D/2,D*.09,D*.035,0,7);g.strokeStyle='rgba(70,35,15,.8)';g.lineWidth=D*.008;g.stroke();
+    return c};
+  front=wood(D);back=wood(D);
+  const lw=D*.74,lh=lw*849/2607;
+  engrave(front,maskFrom(g=>g.drawImage(logo,(D-lw)/2,(D-lh)/2+D*.04,lw,lh),D),s);
+  const chH=D*.62,chW=chH*chSvg.width/chSvg.height;
+  engrave(back,maskFrom(g=>{g.fillStyle='#fff';g.fillRect(0,0,D,D);g.drawImage(chSvg,(D-chW)/2,D*.24,chW,chH)},D),s);
+  finish(front);finish(back);
+}
+function size(){
+  const b=cv.getBoundingClientRect();if(!b.width)return;
+  dpr=Math.min(devicePixelRatio||1,2);W=b.width;Hc=b.height;cv.width=fc.width=Math.round(W*dpr);cv.height=fc.height=Math.round(Hc*dpr);
+  U=Math.min(W*1.05,Hc);R=U*.24;faces();draw(performance.now());
+}
+const STEEL='rgb(196,200,194)',STEELD='rgb(120,124,118)',STEELL='rgba(255,255,255,.9)';
+function steelStroke(path,w){
+  path();ctx.strokeStyle=STEELD;ctx.lineWidth=w;ctx.stroke();
+  path();ctx.strokeStyle=STEEL;ctx.lineWidth=w*.65;ctx.stroke();
+  ctx.save();ctx.translate(-w*.15,-w*.15);path();ctx.strokeStyle=STEELL;ctx.lineWidth=w*.22;ctx.stroke();ctx.restore();
+}
+function draw(t){
+  if(!front)return;
+  const sec=(t-t0)/1000, phi=reduce?0:(sec*2*Math.PI/9)-.3*Math.sin(2*(sec*2*Math.PI/9)), sway=reduce?0:Math.sin(sec*1.1)*2.5*Math.PI/180;
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hc);
+  const top=(Hc-U)/2+U*.03,cx=W/2;
+  // split ring (fixed at the top)
+  const rr=U*.075,ringY=top+rr;
+  steelStroke(()=>{ctx.beginPath();ctx.ellipse(cx,ringY,rr,rr,0,0,7)},U*.014);
+  // everything below swings from the bottom of the ring
+  ctx.save();ctx.translate(cx,ringY+rr);ctx.rotate(sway);
+  // clasp
+  const cw=U*.036,chh=U*.05;
+  ctx.fillStyle=STEELD;ctx.beginPath();ctx.roundRect(-cw/2,-U*.006,cw,chh,U*.008);ctx.fill();
+  const cg=ctx.createLinearGradient(-cw/2,0,cw/2,0);cg.addColorStop(0,'rgb(150,154,148)');cg.addColorStop(.35,'rgb(240,242,238)');cg.addColorStop(1,'rgb(140,144,138)');
+  ctx.fillStyle=cg;ctx.beginPath();ctx.roundRect(-cw/2+U*.003,-U*.003,cw-U*.006,chh-U*.006,U*.006);ctx.fill();
+  // chain: links turn with the disc
+  const linkH=U*.034,n=7,y0=chh-U*.004,chainBot=y0+(n-1)*linkH*.78+linkH;
+  for(let i=0;i<n;i++){
+    const tw=phi+(i%2?Math.PI/2:0)+i*.06,rx=U*.004+U*.011*Math.abs(Math.cos(tw)),y=y0+i*linkH*.78+linkH/2;
+    steelStroke(()=>{ctx.beginPath();ctx.ellipse(0,y,rx,linkH/2,0,0,7)},U*.0075);
+  }
+  // disc, turning about the vertical axis in perspective
+  const c=Math.cos(phi),sn=Math.sin(phi),h=U*.013,cy=chainBot-linkH*.3+R*1.105,Dp=R*7;
+  const proj=(u,v,w)=>{const X=u*c+w*sn,Z=-u*sn+w*c,k=Dp/(Dp-Z);return [X*k,cy+v*k,k]};
+  // split ring threaded through the hole, looping over the top edge (in the plane of the disc's axis)
+  const vc=-.95*R,rrg=.155*R,near=c>=0?1:-1;
+  const ringPart=(far)=>{const M=96,sgn=far?-near:near,runs=[[]];
+    for(let i=0;i<=M;i++){const a=i/M*Math.PI*sgn,v=vc+rrg*Math.cos(a),w=rrg*Math.sin(a);
+      // on the near side, the stretch inside the wood (within the disc's thickness, below its top edge) is hidden
+      const hid=!far&&Math.abs(w)<h*1.02&&v>-R*.995;
+      if(hid){if(runs[runs.length-1].length)runs.push([]);continue}
+      runs[runs.length-1].push(proj(0,v,w))}
+    ctx.lineCap='round';
+    for(const pts of runs)if(pts.length>1)steelStroke(()=>{ctx.beginPath();pts.forEach((q,k)=>k?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]))},U*.008);
+    ctx.lineCap='butt'};
+  ringPart(true);
+  // wooden edge: quads around the rim that face the viewer, lit from the upper left
+  const N=96;
+  for(let i=0;i<N;i++){
+    const a0=i/N*2*Math.PI,a1=(i+1)/N*2*Math.PI,am=(a0+a1)/2,nz=-Math.cos(am)*sn;
+    if(nz<=0.001)continue;
+    const nx=Math.cos(am)*c,ny=Math.sin(am),lit=Math.max(.45,Math.min(1.15,.78-.35*nx-.3*ny+.25*nz));
+    const q=[proj(R*Math.cos(a0),R*Math.sin(a0),h),proj(R*Math.cos(a1),R*Math.sin(a1),h),proj(R*Math.cos(a1),R*Math.sin(a1),-h),proj(R*Math.cos(a0),R*Math.sin(a0),-h)];
+    ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);for(let j=1;j<4;j++)ctx.lineTo(q[j][0],q[j][1]);ctx.closePath();
+    const col=`rgb(${Math.round(158*lit)},${Math.round(94*lit)},${Math.round(48*lit)})`;
+    ctx.fillStyle=col;ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=.6;ctx.stroke();
+  }
+  // the face toward the viewer, drawn in thin vertical slices so it foreshortens in perspective
+  const vis=c>=0,face=vis?front:back,w=vis?h:-h,fw=face.width;
+  const fx=fc.getContext('2d');fx.setTransform(1,0,0,1,0,0);fx.clearRect(0,0,fc.width,fc.height);fx.setTransform(ctx.getTransform());
+  const cols=Math.max(6,Math.ceil(2*R*Math.abs(c)*dpr));
+  for(let k=0;k<cols;k++){
+    const u0=-R+2*R*k/cols,u1=u0+2*R/cols,p0=proj(u0,0,w),p1=proj(u1,0,w),km=(p0[2]+p1[2])/2;
+    const src=vis?(u0+R)/(2*R):(R-u1)/(2*R),dx=Math.min(p0[0],p1[0]),dw=Math.abs(p1[0]-p0[0])+.6/dpr;
+    fx.drawImage(face,src*fw,0,fw/cols,fw,dx,cy-R*km,dw,2*R*km);
+  }
+  // light falls off as the face turns away
+  fx.globalCompositeOperation='source-atop';fx.setTransform(1,0,0,1,0,0);
+  fx.fillStyle=`rgba(60,30,10,${(1-Math.abs(c))*.4})`;fx.fillRect(0,0,fc.width,fc.height);
+  fx.globalCompositeOperation='source-over';
+  ctx.save();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(fc,0,0);ctx.restore();
+  ringPart(false);
+  ctx.restore();
+}
+function loop(t){if(visible)draw(t);requestAnimationFrame(loop)}
+omaNear(cv,()=>Promise.all([load('m:oma2/logo'),load('m:oma2/cast-kc')]).then(async([l,c])=>{
+  logo=l;chSvg=c; // r512: her character with white fills, rendered once to a picture
+  t0=performance.now();size();new ResizeObserver(size).observe(cv);
+  new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(cv);
+  if(!reduce)requestAnimationFrame(loop);
+}));
+})();
+// the tee and the stickers: a tap shows the next one
+document.querySelectorAll('.oma-shelf .tap').forEach(f=>{const imgs=[...f.querySelector('.oma-tees').children].map(c=>c.matches('picture')?c.querySelector('img'):c),dots=[...f.querySelectorAll('.oma-dots i')],nm=f.querySelector('.tname');let n=0; // r512: (a picture the build wrapped in <picture>: its img)
+const go=()=>{imgs[n].classList.remove('on');dots[n].classList.remove('on');n=(n+1)%imgs.length;imgs[n].classList.add('on');dots[n].classList.add('on');nm&&(nm.textContent=imgs[n].dataset.name)};
+f.addEventListener('click',go);f.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})});
+// the canvas tote
+(()=>{
+const cv=document.querySelector('.oma-shelf canvas.tote3d');if(!cv)return;
+const ctx=cv.getContext('2d');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const load=src=>new Promise(res=>{const i=new Image();i.onload=()=>res(i);i.src=src});
+let W=0,Hc=0,dpr=1,U=0,front=null,back=null,art=null,logo=null,t0=0,visible=true;
+const CLOTH=[239,233,184],FOREST='rgb(91,51,53)';
+let seed=5;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+function cloth(TW,TH){
+  const c=document.createElement('canvas');c.width=TW;c.height=TH;const g=c.getContext('2d');
+  g.fillStyle=`rgb(${CLOTH})`;g.fillRect(0,0,TW,TH);
+  seed=5;
+  // fine canvas weave: one-pixel warp and weft threads, tiny slubs
+  for(let y=0;y<TH;y++){g.fillStyle=`rgba(${y%2?'255,252,228':'175,165,115'},${.025+rnd()*.035})`;g.fillRect(0,y,TW,1)}
+  for(let x=0;x<TW;x++){g.fillStyle=`rgba(${x%2?'255,252,228':'175,165,115'},${.02+rnd()*.03})`;g.fillRect(x,0,1,TH)}
+  for(let k=0;k<TW*TH/1400;k++){g.fillStyle=`rgba(150,138,90,${.05+rnd()*.07})`;g.fillRect(rnd()*TW,rnd()*TH,1+rnd()*3,1)}
+  // hem at the top and a soft seam shadow at the bottom
+  g.fillStyle='rgba(120,108,60,.08)';g.fillRect(0,0,TW,TH*.07);
+  g.setLineDash([TW*.01,TW*.007]);g.strokeStyle='rgba(110,98,55,.5)';g.lineWidth=Math.max(1,TW*.0025);
+  g.beginPath();g.moveTo(0,TH*.055);g.lineTo(TW,TH*.055);g.stroke();g.setLineDash([]);
+  const sg=g.createLinearGradient(0,TH*.9,0,TH);sg.addColorStop(0,'rgba(90,80,40,0)');sg.addColorStop(1,'rgba(90,80,40,.14)');g.fillStyle=sg;g.fillRect(0,TH*.9,TW,TH*.1);
+  return c;
+}
+let webbing=null,sc=null;
+function makeWebbing(){
+  // same canvas as the body: a tile cut from the body cloth (no hem or bottom shading)
+  const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d');
+  const src=cloth(128,512);g.drawImage(src,0,200,64,64,0,0,64,64);
+  return c;
+}
+function printLogo(g,x,y,w){
+  const h=w*849/2607,t=document.createElement('canvas');t.width=Math.ceil(w);t.height=Math.ceil(h);const x2=t.getContext('2d');
+  x2.drawImage(logo,0,0,w,h);x2.globalCompositeOperation='source-in';x2.fillStyle=FOREST;x2.fillRect(0,0,w,h);
+  // screen print: a touch of cloth showing through the ink
+  g.save();g.globalAlpha=.93;g.drawImage(t,x,y);g.restore();
+}
+function faces(){
+  const s=dpr*2,TW=Math.round(.62*U*s),TH=Math.round(.68*U*s);
+  front=cloth(TW,TH);back=cloth(TW,TH);
+  const g=front.getContext('2d');let aw=TW*.5,ah=aw*art.height/art.width;if(ah>TH*.7){ah=TH*.7;aw=ah*art.width/art.height}
+  g.save();g.globalAlpha=.96;g.drawImage(art,(TW-aw)/2,TH*.56-ah/2,aw,ah);g.restore();
+  const lw=TW*.38;printLogo(back.getContext('2d'),(TW-lw)/2,TH*.5-lw*849/2607/2,lw);
+}
+function size(){
+  const b=cv.getBoundingClientRect();if(!b.width)return;
+  dpr=Math.min(devicePixelRatio||1,2);W=b.width;Hc=b.height;cv.width=Math.round(W*dpr);cv.height=Math.round(Hc*dpr);
+  U=Math.min(W*1.05,Hc)*.84;faces();draw(performance.now());
+}
+function draw(t){
+  if(!front)return;
+  const sec=window.__toteT!=null?window.__toteT:(t-t0)/1000,th=sec*2*Math.PI/12,phi=reduce?-.45:th-.32*Math.sin(2*th);
+  const c=Math.cos(phi),sn=Math.sin(phi);
+  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,W,Hc);
+  const w=.62*U,h=.68*U,d0=.012*U,B=.05*U,Dp=U*3.2,cx=W/2,cy=Hc/2+U*.08+(reduce?0:Math.sin(sec*1.3)*U*.004);
+  const zb=u=>B*Math.pow(Math.max(0,Math.cos(Math.PI*u/w)),.55);
+  // soft fabric: gentle vertical folds, a sagging top edge between and beside the straps, a rounded belly at the bottom
+  const br=reduce?0:Math.sin(sec*1.6),zf=u=>{const e=Math.max(0,Math.cos(Math.PI*u/w));return zb(u)+U*e*(.0016*Math.sin(u/w*Math.PI*5+.8+br*.15)+.0006*Math.sin(u/w*Math.PI*11+2.1))},dz=u=>(zf(u+.5)-zf(u-.5));
+  const sx=.18*w,sag=1+.12*br;
+  const top=u=>{const a=Math.abs(u);return -h/2+(a<sx?h*.03*sag*Math.pow(Math.cos(Math.PI*a/(2*sx)),2):h*.02*sag*Math.pow((a-sx)/(w/2-sx),1.6))};
+  const bot=u=>{const r=Math.abs(2*u/w);return h/2};
+  const P=(u,v,z)=>{const X=u*c+z*sn,Z=-u*sn+z*c,k=Dp/(Dp-Z);return [cx+X*k,cy+v*k,k,Z]};
+  // floor shadow
+  const sh=ctx.createRadialGradient(cx,cy+h/2+U*.006,0,cx,cy+h/2+U*.006,w*.62);
+  sh.addColorStop(0,'rgba(90,70,40,.24)');sh.addColorStop(.55,'rgba(90,70,40,.09)');sh.addColorStop(1,'rgba(90,70,40,0)');
+  ctx.save();ctx.translate(cx,cy+h/2+U*.006);ctx.scale(1,.14);ctx.translate(-cx,-(cy+h/2+U*.006));ctx.fillStyle=sh;ctx.fillRect(cx-w,cy+h/2-U*.2,2*w,U*.5);ctx.restore();
+  ctx.save();if(!reduce){const py=cy-h/2-.36*h;ctx.translate(cx,py);ctx.rotate(Math.sin(sec*.9)*.014);ctx.translate(-cx,-py)}
+  // straps: flat webbing loops sewn to each face
+  const strap=(side)=>{const sw=.05*U,pts=[],N=120,ux=.18*w,lh=.44*h;
+    for(let i=0;i<=N;i++){const a=Math.PI*i/N,u=-ux*Math.cos(a),v=-h/2-lh*Math.sin(a)+.08*h,tu=ux*Math.sin(a),tv=-lh*Math.cos(a),tl=Math.hypot(tu,tv)||1;
+      const nu=-tv/tl,nv=tu/tl,env=Math.pow(Math.sin(a),.7),wv=0;
+      pts.push([u,v,nu,nv,0,a])}
+    const zi=side*(zb(.18*w)+.003*U),tk=.0065*U,z=zi+side*tk;
+    const edge=(zz,f)=>pts.map(([u,v,nu,nv,wz])=>P(u+nu*sw*f,v+nv*sw*f,zz+side*wz));
+    const facing=side*c;const lit=facing>0?1:.78;
+    if(!webbing){webbing=ctx.createPattern(makeWebbing(),'repeat');webbing.setTransform(new DOMMatrix().scale(1/(2*dpr)))}
+    const poly=(E1,E2)=>{ctx.beginPath();E1.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]));for(let i=E2.length-1;i>=0;i--)ctx.lineTo(E2[i][0],E2[i][1]);ctx.closePath()};
+    const shade=a=>{ctx.fillStyle=webbing;ctx.fill();if(a>0){ctx.fillStyle=`rgba(60,50,20,${a})`;ctx.fill()}};
+    // thick webbing: inner layer, the two rolled edges, then the outer layer on top
+    const Ai=edge(zi,.5),Bi=edge(zi,-.5),A=edge(z,.5),Bp=edge(z,-.5);
+    poly(Ai,Bi);shade(.28);
+    // rounded rims: each long edge is a soft tube as thick as the webbing
+    const zm=(zi+z)/2,tw=tk*pts[0].length*0+tk*Dp/(Dp)*1;
+    for(const f of [.5,-.5]){const E=edge(zm,f);const path=()=>{ctx.beginPath();E.forEach((q,i)=>i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]))};
+      ctx.lineCap='round';ctx.lineJoin='round';
+      path();ctx.strokeStyle='rgba(150,140,95,.7)';ctx.lineWidth=tw+.6;ctx.stroke();
+      path();ctx.strokeStyle=`rgb(${Math.round(CLOTH[0]*lit*.96)},${Math.round(CLOTH[1]*lit*.96)},${Math.round(CLOTH[2]*lit*.96)})`;ctx.lineWidth=tw;ctx.stroke();
+      path();ctx.strokeStyle=`rgba(250,246,215,${.45*lit})`;ctx.lineWidth=tw*.3;ctx.stroke();ctx.lineCap='butt'}
+    poly(A,Bp);shade(1-lit);
+    // soft fold shading along the webbing: painted on a white layer, multiplied in, so segments never band
+    if(!sc)sc=document.createElement('canvas');if(sc.width!==cv.width||sc.height!==cv.height){sc.width=cv.width;sc.height=cv.height}
+    const g2=sc.getContext('2d');g2.setTransform(1,0,0,1,0,0);g2.fillStyle='#fff';g2.fillRect(0,0,sc.width,sc.height);g2.setTransform(ctx.getTransform());
+    const bands=[[-.5,-.3,.07],[-.3,.3,0],[.3,.5,.09]],Fs=bands.map(([f0,f1])=>[edge(z,f0),edge(z,f1)]);
+    for(let i=0;i<N;i++){const a=pts[i][5],fold=.11*Math.pow(Math.max(0,Math.sin(a*5+side*.8+1.1)),3)+.07*Math.pow(Math.max(0,Math.sin(a*9+2.3)),4)+.05*Math.pow(Math.sin(a),6);
+      bands.forEach(([,,e],j)=>{const d=.45*(fold+e),[E0,E1]=Fs[j];g2.beginPath();g2.moveTo(E0[i][0],E0[i][1]);g2.lineTo(E0[i+1][0],E0[i+1][1]);g2.lineTo(E1[i+1][0],E1[i+1][1]);g2.lineTo(E1[i][0],E1[i][1]);g2.closePath();
+        g2.fillStyle=`rgb(${Math.round(255-d*190)},${Math.round(255-d*200)},${Math.round(255-d*235)})`;g2.fill();g2.strokeStyle=g2.fillStyle;g2.lineWidth=.6;g2.stroke()})}
+    ctx.save();poly(A,Bp);ctx.clip();ctx.setTransform(1,0,0,1,0,0);ctx.globalCompositeOperation='multiply';ctx.filter=`blur(${1.6*dpr}px)`;ctx.drawImage(sc,0,0);ctx.filter='none';ctx.restore();
+    ctx.strokeStyle='rgba(120,108,60,.4)';ctx.lineWidth=.7;ctx.stroke();
+    // ribs and edge stitching along the webbing
+    const line=(f,dash,a,lw)=>{ctx.beginPath();pts.forEach(([u,v,nu,nv,wz],i)=>{const q=P(u+nu*sw*f,v+nv*sw*f,z+side*wz);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.setLineDash(dash);ctx.strokeStyle=`rgba(110,98,55,${a})`;ctx.lineWidth=lw;ctx.stroke();ctx.setLineDash([])};
+        line(.38,[1.6,1.4],.5,.6);line(-.38,[1.6,1.4],.5,.6);
+    // stitched box where the strap meets the bag
+    for(const end of [0,N]){const [u,v]=pts[end];const q=[P(u-sw/2,v-.0*h,z),P(u+sw/2,v,z),P(u+sw/2,v+.07*h,z),P(u-sw/2,v+.07*h,z)];
+      ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=webbing;ctx.fill();if(lit<1){ctx.fillStyle=`rgba(60,50,20,${1-lit})`;ctx.fill()}
+      ctx.setLineDash([2,2]);ctx.strokeStyle='rgba(110,98,55,.6)';ctx.lineWidth=.7;ctx.stroke();ctx.beginPath();ctx.moveTo(q[0][0],q[0][1]);ctx.lineTo(q[2][0],q[2][1]);ctx.moveTo(q[1][0],q[1][1]);ctx.lineTo(q[3][0],q[3][1]);ctx.stroke();ctx.setLineDash([])}
+  };
+  const nearSide=c>=0?1:-1;
+  strap(-nearSide);
+  // body: thin vertical slices of both faces, far ones first
+  const cols=Math.max(40,Math.round(w*dpr/2)),quads=[],vis={1:[],'-1':[]};
+  for(const side of [1,-1]){const tex=side>0?front:back,TW=tex.width,TH=tex.height;
+    for(let i=0;i<cols;i++){const u0=-w/2+w*i/cols,u1=u0+w/cols,um=(u0+u1)/2;
+      const z0=side*zf(u0),z1=side*zf(u1);const nx=-dz(um),nz=side;const nl=Math.hypot(nx,nz);
+      const rnz=(-nx*sn+nz*c)/nl,rnx=(nx*c+nz*sn)/nl;if(rnz<=0)continue;
+      const p0=P(u0,0,z0),p1=P(u1,0,z1);
+      const src=side>0?(u0+w/2)/w:(w/2-u1)/w;
+      const lit=.5+.5*Math.max(0,-.45*rnx+.85*rnz);
+      p0.u=u0;p1.u=u1;vis[side].push({p0,p1,lit});
+      quads.push({Z:(p0[3]+p1[3])/2,draw:()=>{
+        const x=Math.min(p0[0],p1[0]),ww=Math.abs(p1[0]-p0[0])+.7/dpr,km=(p0[2]+p1[2])/2;
+        const tv=top(um),bv=bot(um),a=-h/2+.16*h,b=-h/2+.86*h,sw2=TW/cols,sx2=src*TW;
+        ctx.drawImage(tex,sx2,0,sw2,TH*.16,x,cy+tv*km,ww,(a-tv)*km+.5);
+        ctx.drawImage(tex,sx2,TH*.16,sw2,TH*.7,x,cy+a*km,ww,(b-a)*km+.5);
+        const kz=Dp/(Dp+um*sn);ctx.drawImage(tex,sx2,TH*.86,sw2,TH*.14,x,cy+b*km,ww,bv*kz-b*km);
+      }})}}
+  // side seams where front and back meet
+  for(const u of [-w/2,w/2]){const a=P(u,top(u),0),b=P(u,bot(u),0);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.strokeStyle='rgba(120,108,60,.45)';ctx.lineWidth=2.4;ctx.stroke()}
+  quads.sort((a,b)=>a.Z-b.Z).forEach(q=>q.draw());
+  // shading as one smooth gradient per face, clipped to the visible part, so slices never band
+  for(const side of [1,-1]){const L=vis[side];if(L.length<2)continue;
+    const pts=[];L.forEach(q=>{pts.push(q.p0,q.p1)});pts.sort((a,b)=>a[0]-b[0]);
+    const xa=pts[0][0],xb=pts[pts.length-1][0];if(xb-xa<1)continue;
+    ctx.save();ctx.beginPath();pts.forEach((q,i)=>i?ctx.lineTo(q[0],cy+top(q.u)*q[2]):ctx.moveTo(q[0],cy+top(q.u)*q[2]));
+    for(let i=pts.length-1;i>=0;i--)ctx.lineTo(pts[i][0],cy+bot(pts[i].u)*Dp/(Dp+pts[i].u*sn));ctx.closePath();ctx.clip();
+    const gd=ctx.createLinearGradient(xa,0,xb,0),step=Math.max(1,Math.floor(L.length/90));
+    const S=L.map(q=>({x:(q.p0[0]+q.p1[0])/2,lit:q.lit})).sort((a,b)=>a.x-b.x);
+    for(let i=0;i<S.length;i+=step){const q=S[i],o=Math.min(1,Math.max(0,(q.x-xa)/(xb-xa))),dark=Math.max(0,.82-q.lit)*.6,hi=q.lit>.9?(q.lit-.9)*.6:0;
+      gd.addColorStop(o,hi?`rgba(255,253,235,${hi})`:`rgba(60,50,20,${dark})`)}
+    ctx.fillStyle=gd;ctx.fillRect(xa-2,cy-h,xb-xa+4,2*h);ctx.restore()}
+  strap(nearSide);
+  ctx.restore();
+}
+function loop(t){if(visible)draw(t);requestAnimationFrame(loop)}
+omaNear(cv,()=>Promise.all([load('m:oma2/mascot-flower'),load('m:oma2/logo')]).then(([a,l])=>{
+  art=a;logo=l;t0=performance.now();size();new ResizeObserver(size).observe(cv);
+  new IntersectionObserver(e=>{visible=e[0].isIntersecting}).observe(cv);
+  if(!reduce)requestAnimationFrame(loop);
+}));
+})();
+// r513-r517: the closing picture comes up over the card that holds the menu, a little faster than the page, and locks on its
+// bottom corners (Daniel: "poza de la final să intre cu paralax peste ultimul fold"; "cu marginea decupată peste foldul de
+// deasupra"; r517: "întâi să apuci să îl vezi pe el, apoi să fie acoperit": it waits below that card until the card's foot
+// reaches the bottom of the screen, so the menu is seen whole first, and is locked by the time the foot is a little under halfway up)
+(()=>{
+const card=document.getElementById('result');if(!card||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const prev=card.previousElementSibling;if(!prev)return;
+card.classList.add('oma-px');
+let ov=0,ticking=false;
+const measure=()=>{ov=parseFloat(getComputedStyle(card).marginTop)*-1||0;upd()};
+const upd=()=>{ticking=false;const vh=innerHeight,cb=prev.getBoundingClientRect().bottom;
+  const p=Math.min(1,Math.max(0,(vh-cb)/(vh*.55))),k=1-Math.pow(1-p,1.6);
+  const t=((1-k)*ov).toFixed(1); // at the start it sits wholly below the card's foot (by its height and the gap), at the end locked
+  card.style.transform=`translate3d(0,${t}px,0)`}; // (the whole closing section moves: the posts row stays under the picture, not under its grass)
+addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(upd)}},{passive:true});
+addEventListener('resize',measure);measure();
+})();
+// the forest folk on the hills
+(()=>{
+// soft ground shadows under each of the forest folk, placed at their feet once the drawing has loaded
+const m=document.querySelector('.oma-meadow');if(!m)return;
+const R=1344/756;
+m.querySelectorAll('.folk').forEach(f=>{
+  const sh=document.createElement('span');sh.className='shade';sh.setAttribute('aria-hidden','true');m.querySelector('.marks').after(sh); // r512: after the drawn marks, under every figure (a figure may sit inside a <picture>)
+  const place=()=>{const w=parseFloat(f.style.width),l=parseFloat(f.style.left),t=parseFloat(f.style.top);
+    const ar=(f.naturalHeight/f.naturalWidth)||1;const h=w*ar*R;
+    const k=+(f.dataset.sw||.8),ox=+(f.dataset.sx||-.06),oy=+(f.dataset.sy||0);
+    sh.style.left=(l+w/2+ox*w)+'%';sh.style.top=(t+h*(.975+oy))+'%';sh.style.width=(w*k)+'%';if(f.dataset.sa)sh.style.aspectRatio=f.dataset.sa;
+    sh.style.setProperty('--gd',f.style.getPropertyValue('--gd'));};
+  f.complete&&f.naturalWidth?place():f.addEventListener('load',place,{once:true});
+  new MutationObserver(place).observe(f,{attributes:true,attributeFilter:['style']});
+});
+})();
+(()=>{
+// the forest folk grow out of the hills one by one when the photo comes into view, back ones first.
+// IntersectionObserver works even when the page sits inside a viewer that does the scrolling.
+const m=document.querySelector('.oma-meadow');if(!m||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const folk=[...m.querySelectorAll('.folk')].sort((a,b)=>parseFloat(a.style.top)-parseFloat(b.style.top));
+folk.forEach((f,i)=>f.style.setProperty('--gd',(i*110)+'ms'));m.classList.add('pre');
+new IntersectionObserver(es=>es.forEach(e=>{if(e.intersectionRatio>=.3)m.classList.add('grown');else if(!e.isIntersecting)m.classList.remove('grown')}),{threshold:[0,.3]}).observe(m);
+})();
+
+// r515: the #înjurultău ring sticker turns up over the seam when it comes into view, then turns slowly
+(()=>{const st=document.querySelector('.oma-ringstk');if(!st)return;if(!('IntersectionObserver' in window)){st.classList.add('in');return}
+const io=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting)){io.disconnect();st.classList.add('in')}},{threshold:.4});io.observe(st)})();
+
+// r516: the posts row slides sideways as the page scrolls past it (from when it comes in at the bottom to when it leaves at the top); a swipe still works
+(()=>{const t=document.querySelector('.oma-igtrack');if(!t||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+let tick=false;const go=()=>{tick=false;const r=t.getBoundingClientRect(),vh=innerHeight,max=t.scrollWidth-t.clientWidth;if(max<=0)return;
+  const p=Math.min(1,Math.max(0,(vh-r.top)/(vh+r.height)));t.scrollLeft=p*max};
+addEventListener('scroll',()=>{if(!tick){tick=true;requestAnimationFrame(go)}},{passive:true});addEventListener('resize',go);go()})();
+
+</script>
+</body>
+</html>

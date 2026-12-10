@@ -81,5 +81,17 @@
  "Strada Mitocului 50": "r503d Lapterra case: a shop's address, the same in RO",
  "Bd. Ștefan cel Mare și Sfânt 8": "r503d Lapterra case: a shop's address, the same in RO",
  "Piața Amzei 10–22": "r503d Lapterra case: a shop's address, the same in RO",
- "Honest Friday": "r520p: the name of the old blog series, kept in English (journal topic filter)"
+ "Honest Friday": "r520p: the name of the old blog series, kept in English (journal topic filter)",
+ "Block W1G": "r512: OMA, the typeface's own name",
+ "Necto Mono": "r512: OMA, the typeface's own name",
+ "Aa Bb Cc 0123 &amp;?!": "r512: OMA, a type specimen line",
+ "HEX": "r512: OMA palette, a colour code label",
+ "RGB": "r512: OMA palette, a colour code label",
+ "#FCFAD4": "r512: OMA palette, a hex code",
+ "#AFD8E8": "r512: OMA palette, a hex code",
+ "Accent": "r512: OMA palette, the same word in Romanian",
+ "oma.coffee.bv": "r512: OMA, the Instagram handle",
+ "Oma Coffee Shop": "r512: OMA, the Instagram profile name",
+ "Oma specialty coffee, Brașov.": "r512: OMA, the shop's own name (Anne's closing line)",
+ "Oma specialty coffee, Brașov": "r515: OMA, the client's own name (Anne's facts)"
 }

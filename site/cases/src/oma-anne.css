@@ -1,0 +1,228 @@
+/* r512 (Daniel 9 Dec: "am primit de la Anne un update major. preia tot ce este acolo. Păstrăm de la ea tot contentul, noi
+   doar îl punem puțin mai bine în universul Cromatic Studios, carduri, typography"): Anne's OMA page (the designer of the
+   identity) set in our case-page cards. Her words and pictures, her moving pieces (the wordmark with the forest folk, the
+   meadow, the steel mug, keychain and tote in 3D, the tee and sticker swaps, the takeaway cup, the Instagram phone); our
+   type for reading, her brand fonts only where they show themselves (the specimens, the mug). Her "In store" title and
+   line are gone (Daniel: "deloc titlul și subtitlul ... sau înlocuim cu how the shop looks right now"). */
+@font-face{font-family:"Oma Block";src:url(m:oma2/font-block.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Oma Necto";src:url(m:oma2/font-necto.woff2) format("woff2");font-display:swap}
+.page{--o-forest:#437743;--o-roast:#5b3535;--o-summit:#afd8e8;--o-parch:#fcfad4}
+.oma-logo{display:block;aspect-ratio:2607/849;background:currentColor;-webkit-mask:url(m:oma2/logo) center/contain no-repeat;mask:url(m:oma2/logo) center/contain no-repeat}
+.oma-card{background:var(--o-parch);border-radius:var(--radius-m);box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+
+/* the hero: the wordmark with the forest folk on it */
+.oma-hero{background:var(--o-parch);color:var(--o-roast);border-radius:24px;padding:13% 8% 9%;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-stage{position:relative;container-type:inline-size}
+/* r515: her first fold takes our whole hero card: parchment, the wordmark and the forest folk, no title of ours (the mark is the h1, as in hers) */
+.hero--full{background:var(--o-parch);display:grid;align-items:center}
+@media (min-width:901px){.hero--full{min-height:min(calc(100svh - 150px),64vw)}}
+.oma-hero--full{background:none;box-shadow:none;border-radius:0;padding:clamp(72px,9vw,150px) 7% clamp(48px,6vw,110px)}
+h1.oma-mark{margin:0;font-size:inherit;line-height:0}
+
+/* r515: her opening text and facts (her header's two columns; r516: set in our type, title and body as on our other case pages), the #înjurultău ring sticker sitting over the seam to the next card */
+.problem--raw{position:relative;z-index:4;overflow:visible}
+.oma-intro{display:block;min-height:0;position:relative}
+.oma-cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:start;padding-bottom:clamp(24px,4vw,56px)}
+.oma-lede{font-weight:400!important;letter-spacing:-.005em;font-size:clamp(28px,2.4vw,36px)!important;line-height:1.25!important;color:var(--ink);margin:0 0 clamp(20px,2vw,28px);max-width:22ch;text-wrap:balance}
+.oma-brief{font-size:1.125rem;line-height:1.45;max-width:34em;margin:0 0 .8em;text-wrap:pretty}
+.oma-brief strong{font-weight:900}
+.oma-facts{display:grid;gap:18px;margin:0;padding-top:clamp(6px,1vw,14px)}
+.oma-facts dt{font-size:var(--fs-small);font-weight:800;line-height:1.3}
+.oma-facts dd{margin:2px 0 0;font-size:1.125rem;line-height:1.45;font-weight:400}
+.oma-ringstk{position:absolute;right:clamp(24px,7vw,120px);bottom:0;width:clamp(150px,17vw,260px);height:auto;translate:0 22%;z-index:5;filter:drop-shadow(0 6px 14px rgba(40,25,20,.18));scale:.3;opacity:0;transition:scale .8s cubic-bezier(.3,1.5,.5,1),opacity .3s ease} /* r517: bigger, higher (less of it over the next card), in summit blue */
+.oma-ringstk.in{scale:1;opacity:1;animation:oma-spin 36s linear infinite}
+@keyframes oma-spin{to{rotate:360deg}}
+@media (max-width:760px){.oma-cols{grid-template-columns:minmax(0,1fr)}.oma-ringstk{right:20px;width:120px}}
+@media (prefers-reduced-motion:reduce){.oma-ringstk{scale:1;opacity:1;transition:none}.oma-ringstk.in{animation:none}}
+
+/* r515: her wordmark section: words left, the four tiles right, in our card (our pills where her kicker was; r516: our type) */
+.chapter--raw{display:block}
+.oma-concept{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:end;padding:clamp(22px,2.6vw,44px)}
+.oma-concept-text>.pill-title{margin-bottom:clamp(22px,2.6vw,36px)}
+.oma-h2{font-weight:400;letter-spacing:-.005em;line-height:1.25;font-size:clamp(28px,2.4vw,36px);color:var(--ink);margin:0 0 clamp(14px,1.4vw,20px);text-wrap:balance}
+.oma-quote{font-weight:800;font-size:1.125rem;line-height:1.45;color:var(--o-forest);margin:0 0 1.2em;max-width:34em}
+.oma-concept-text>p:last-child{margin-bottom:0} /* r517: the tiles sit at the card's foot, their bottom on the text's last line */
+.oma-concept-text p{font-size:1.125rem;line-height:1.45;margin:0 0 .8em;max-width:34em;text-wrap:pretty}
+.oma-concept-text strong{font-weight:900}
+@media (max-width:900px){.oma-concept{grid-template-columns:minmax(0,1fr)}}
+.oma-mark{position:relative;aspect-ratio:2607/849;z-index:1}
+.oma-mark .oma-logo{position:absolute;inset:0;width:100%}
+.oma-stage .ch{position:absolute;pointer-events:none;z-index:2;transform-origin:50% 100%;scale:1.2}
+.oma-stage .ch img,.oma-stage img.ch{display:block;width:100%;height:auto}
+.oma-stage .ch.ski{width:10.19cqw;left:10.9cqw;top:-9.36cqw;z-index:5;transform:translate(1cqw,2.2cqw) rotate(6deg)}
+.oma-stage .ch.fish{width:16.16cqw;left:75.2cqw;top:-8.4cqw;transform-origin:23.4% 30.6%}
+.oma-stage .ch.bath{width:7.44cqw;left:94.5cqw;top:20.2cqw;z-index:3}
+.oma-stage .ch.flower{width:10.37cqw;left:-3cqw;top:21.56cqw;z-index:3}
+.oma-stage .ch.bike{width:10.15cqw;left:0;top:20.5cqw;z-index:4;transform:translateX(44cqw) scaleX(-1)}
+.oma-stage .star{position:absolute;width:16%;left:var(--sx);top:52%;opacity:0;pointer-events:none}
+.oma-stage .star svg{width:100%;height:auto;display:block}
+.oma-stage .star.s1{--sx:16%;--tx:-170%;--d:0s}.oma-stage .star.s2{--sx:70%;--tx:170%;--d:-1.4s}.oma-stage .star.s3{--sx:24%;--tx:-120%;--d:-2.8s}
+@media (prefers-reduced-motion:no-preference){
+  .oma-stage .ch.ski{animation:oma-ski 2.8s ease-in-out infinite alternate}
+  .oma-stage .ch.bike{animation:oma-ride 3.2s ease-in-out infinite alternate}
+  .oma-stage .ch.bath{animation:oma-bath 2.6s ease-in-out infinite alternate}
+  .oma-stage .ch.flower{animation:oma-sway 3.6s ease-in-out infinite alternate}
+  .oma-stage .star{animation:oma-rise 4.2s ease-out var(--d) infinite}
+}
+@keyframes oma-ski{0%{transform:translate(1cqw,2.2cqw) rotate(4deg)}100%{transform:translate(1cqw,1.7cqw) rotate(8deg)}}
+@keyframes oma-ride{0%{transform:translate(44cqw,.15cqw) rotate(-1.5deg) scaleX(-1)}100%{transform:translate(44.6cqw,-.45cqw) rotate(1.5deg) scaleX(-1)}}
+@keyframes oma-bath{0%{transform:translateY(.25cqw)}100%{transform:translateY(-.35cqw)}}
+@keyframes oma-sway{0%{transform:rotate(-5deg)}100%{transform:rotate(3deg)}}
+@keyframes oma-rise{0%{opacity:0;transform:translate(0,0) scale(.4) rotate(0)}15%{opacity:1}55%{opacity:1}85%,100%{opacity:0;transform:translate(var(--tx),-220%) scale(.9) rotate(140deg)}}
+
+/* the wordmark on the four colours */
+.oma-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.oma-tile{margin:0;aspect-ratio:4/3;display:grid;place-items:center;border-radius:var(--radius-m);padding:16%;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-tile .oma-logo{width:100%}
+
+/* the two typefaces */
+.oma-spec{padding:clamp(22px,3vw,44px);display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:8px clamp(22px,3vw,48px);align-items:center;color:var(--o-roast)}
+.oma-spec .lab{grid-column:1;font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800;color:var(--o-forest)}
+.oma-spec .name{grid-column:1;font-size:clamp(2.6rem,1.4rem + 4vw,5.4rem);line-height:1;overflow-wrap:anywhere}
+.oma-spec .name.d{font-family:"Oma Block",system-ui,sans-serif}
+.oma-spec .name.m{font-family:"Oma Necto",ui-monospace,monospace;letter-spacing:.03em}
+.oma-spec .glyphs{grid-column:1;font-size:clamp(1.1rem,.9rem + .6vw,1.5rem);color:var(--o-forest);overflow-wrap:anywhere}
+.oma-spec .glyphs.d{font-family:"Oma Block",system-ui,sans-serif}.oma-spec .glyphs.m{font-family:"Oma Necto",ui-monospace,monospace}
+.oma-spec p{grid-column:2;grid-row:1/span 3;margin:0;color:var(--ink,#121212)}
+@media (max-width:760px){.oma-spec{grid-template-columns:minmax(0,1fr)}.oma-spec p{grid-column:1;grid-row:auto;margin-top:10px}}
+
+/* the palette */
+.oma-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gutter)}
+.oma-chip .sw{aspect-ratio:3/4.2;border-radius:var(--radius-m);padding:clamp(14px,1.6vw,24px);display:flex;flex-direction:column;justify-content:space-between;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-chip .role{font-size:var(--fs-small);font-weight:800;opacity:.85}
+.oma-chip h3{font-size:clamp(1.3rem,.9rem + 1.2vw,2.1rem);line-height:1;font-weight:900;margin-top:auto;margin-bottom:10px}
+.oma-chip dl{margin:0;display:grid;gap:2px;font-family:"Oma Necto",ui-monospace,monospace;font-size:12.5px}
+.oma-chip dl div{display:flex;gap:8px}.oma-chip dt{opacity:.65;width:32px}.oma-chip dd{margin:0}
+.oma-chip p{font-size:var(--fs-small);line-height:var(--lh-small);margin:10px 2px 0}
+.oma-chip.parch .sw,.oma-ratio .parch{background:var(--o-parch);color:var(--o-roast)}
+.oma-chip.roast .sw,.oma-ratio .roast{background:var(--o-roast);color:var(--o-parch)}
+.oma-chip.forest .sw,.oma-ratio .forest{background:var(--o-forest);color:var(--o-parch)}
+.oma-chip.summit .sw,.oma-ratio .summit{background:var(--o-summit);color:var(--o-roast)}
+.oma-ratio{display:flex;height:44px;border-radius:999px;overflow:hidden;box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+@media (max-width:900px){.oma-chips{grid-template-columns:repeat(2,minmax(0,1fr))}.oma-chip .sw{aspect-ratio:4/3.4}}
+
+/* the forest folk on the hills */
+.oma-meadow{position:relative;aspect-ratio:1344/756;overflow:hidden;border-radius:var(--radius-m);box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1)}
+.oma-meadow .hills{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.oma-meadow .marks{position:absolute;inset:0;width:100%;height:100%}
+.oma-meadow .folk{position:absolute;height:auto;display:block;transform-origin:50% 100%}
+.oma-meadow .folk:hover{z-index:5}
+.oma-meadow .shade{position:absolute;height:auto;aspect-ratio:5/1;translate:-50% -50%;border-radius:50%;background:rgba(20,26,8,.4);filter:blur(clamp(4px,.6vw,9px));pointer-events:none}
+@media (prefers-reduced-motion:no-preference){
+  .oma-meadow .folk{animation:oma-fsway 5.5s ease-in-out var(--d,0s) infinite alternate}
+  .oma-meadow .folk:hover{animation:oma-fsway 5.5s ease-in-out var(--d,0s) infinite alternate,oma-hop .9s ease-in-out infinite}
+}
+@keyframes oma-hop{0%,100%{translate:0 0}30%{translate:0 -3.5%}50%{translate:0 0}65%{translate:0 -1.2%}80%{translate:0 0}}
+@keyframes oma-fsway{from{transform:rotate(-1.6deg)}to{transform:rotate(1.6deg)}}
+.oma-meadow.pre .shade{scale:0;opacity:0;transition:scale .75s cubic-bezier(.34,1.56,.64,1) var(--gd,0ms),opacity .5s ease var(--gd,0ms)}
+.oma-meadow.pre.grown .shade{scale:1;opacity:1}
+.oma-meadow.pre .folk{scale:0;transition:scale .75s cubic-bezier(.34,1.56,.64,1) var(--gd,0ms)}
+.oma-meadow.pre .marks{opacity:0;transition:opacity .8s ease .3s}
+.oma-meadow.pre.grown .folk{scale:1}.oma-meadow.pre.grown .marks{opacity:1}
+
+/* the shop as it is now: five photos side by side, two by two on a phone */
+.oma-shop{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gutter)}
+.oma-shop figure{margin:0}
+.oma-shop .frame{aspect-ratio:3/5}
+.oma-shop .frame img{width:100%;height:100%;object-fit:cover}
+@media (max-width:900px){.oma-shop{grid-template-columns:repeat(2,minmax(0,1fr))}.oma-shop figure:last-child{grid-column:1/-1}.oma-shop figure:last-child .frame{aspect-ratio:4/3}}
+
+/* Oma's universe: the objects, each on a card */
+.oma-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter)}
+.oma-shelf>figure{margin:0;background:var(--o-parch);border-radius:var(--radius-m);box-shadow:inset 0 0 0 1.5px rgba(18,18,18,.1);padding:clamp(18px,2.4vw,36px);display:grid;grid-template-rows:minmax(0,1fr) auto;gap:12px;aspect-ratio:1/1;min-width:0}
+.oma-shelf>figure.span2{grid-column:1/-1;aspect-ratio:2.2/1}
+/* (the build wraps a picture in <picture class="av"> for its AVIF/WebP sets, shown as display:contents: the rules reach through it) */
+.oma-shelf>figure>img,.oma-shelf>figure>picture>img{width:100%;height:100%;min-height:0;object-fit:contain;display:block}
+.oma-shelf>figure>picture{display:block;min-height:0}
+.oma-shelf figcaption{font-size:var(--fs-small);line-height:var(--lh-small);font-weight:800;color:var(--o-roast);display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px}
+.oma-shelf figcaption .look{font-weight:600;opacity:.6}
+.oma-shelf canvas{width:100%;height:100%;min-height:0;display:block}
+.oma-shelf .tap{cursor:pointer;user-select:none}
+.oma-shelf .tap:focus-visible{outline:3px solid var(--o-forest);outline-offset:3px}
+.oma-tees{position:relative;min-height:0}
+.oma-tees>img,.oma-tees>picture>img,.oma-tees>.pair{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .45s ease,transform .45s ease;transform:scale(.97)}
+.oma-tees>.pair{transform:scale(.94) rotate(-4deg)}
+.oma-tees>img.on,.oma-tees>picture>img.on,.oma-tees>.pair.on{opacity:1;transform:none}
+.oma-shelf .tap:hover .oma-tees>img.on,.oma-shelf .tap:hover .oma-tees>picture>img.on{transform:rotate(-1.5deg)}
+.oma-dots{display:inline-flex;gap:6px}
+.oma-dots i{width:9px;height:9px;border-radius:50%;opacity:.35;transition:opacity .3s;box-shadow:inset 0 0 0 1px rgba(18,18,18,.15)}
+.oma-dots i.on{opacity:1}
+.stx{position:absolute;aspect-ratio:1/1}
+.stx.b{width:66%;left:6%;top:4%}.stx.r{width:40%;right:6%;bottom:6%}
+.stx.w{width:50%;left:3%;bottom:7%;aspect-ratio:auto;transform:rotate(-7deg)}
+.stx img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 3px rgba(60,40,30,.18))}
+.stx.w img{height:auto}
+@media (prefers-reduced-motion:no-preference){.stx.r img{animation:oma-spin 70s linear infinite reverse}}
+@keyframes oma-spin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+/* the takeaway cup: a forest folk reaches round it */
+.cupanim{position:relative;height:100%;aspect-ratio:781/824;justify-self:center;min-height:0}
+.cupanim img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill}
+.cupanim .clip{position:absolute;inset:0;clip-path:polygon(0 0,22.5% 0,33% 100%,0 100%)}
+.cupanim .armw,.cupanim .m{position:absolute;inset:0;transform-origin:30% 80%}
+.cupanim .arm{transform-origin:25.5% 72%}
+.cupanim .fl{transform-origin:12.7% 50.8%}
+@media (prefers-reduced-motion:no-preference){
+  .cupanim .m,.cupanim .armw{animation:oma-cupbody 9s infinite}
+  .cupanim .fl{animation:oma-flsway 2.6s ease-in-out infinite alternate}
+  .cupanim .arm{animation:oma-cupreach 9s infinite}
+}
+@keyframes oma-flsway{from{transform:rotate(-7deg)}to{transform:rotate(6deg)}}
+@keyframes oma-cupreach{0%,21%{transform:rotate(26deg) scaleX(.6);opacity:0}22%{transform:rotate(26deg) scaleX(.6);opacity:.4;animation-timing-function:cubic-bezier(.22,1,.36,1)}23%{opacity:1}27.5%,84%{transform:rotate(0) scaleX(1);opacity:1;animation-timing-function:cubic-bezier(.45,0,.55,1)}88%{transform:rotate(26deg) scaleX(.6);opacity:1}89%,100%{transform:rotate(26deg) scaleX(.6);opacity:0}}
+@keyframes oma-cupbody{0%,10%{transform:translateX(36%) rotate(0);animation-timing-function:cubic-bezier(.25,.8,.35,1)}17%{transform:translateX(10%) rotate(2.5deg);animation-timing-function:cubic-bezier(.3,.9,.4,1)}22%,89%{transform:translateX(0) rotate(0);animation-timing-function:cubic-bezier(.55,0,.8,.5)}98%,100%{transform:translateX(36%) rotate(1deg)}}
+/* the Instagram phone, and the bigger feed it opens */
+.oma-phonefig{cursor:zoom-in}
+.oma-phonefig .ostage{display:grid;place-items:center;min-height:0;height:100%}
+.oma-phone{height:100%;max-width:100%;aspect-ratio:9/18.5;background:#151313;border-radius:30px;padding:9px;box-shadow:8px 10px 0 rgba(0,0,0,.12);container-type:inline-size;transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.oma-phonefig:hover .oma-phone{transform:translateY(-3px)}
+.oma-phone .oscr{background:#fff;border-radius:22px;height:100%;overflow:hidden;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);color:#111}
+.oma-phone .obar{display:flex;align-items:center;gap:2.6cqw;padding:5.2cqw 3.5cqw 1.8cqw;font:600 3.9cqw/1 system-ui,sans-serif}
+.oma-phone .oav{width:9.6cqw;height:9.6cqw;flex:none;border-radius:50%;background:var(--o-parch);box-shadow:0 0 0 1.5px #fff,0 0 0 2.5px #d9dbe0;display:grid;place-items:center;color:var(--o-roast)}
+.oma-phone .oav .oma-logo{width:70%}
+.oma-phone .owho{display:grid;gap:.9cqw;min-width:0}.oma-phone .owho b{font-size:3.7cqw;font-weight:600;color:#111}.oma-phone .owho span{font-weight:400;font-size:3cqw}
+.oma-phone .obio{font:2.6cqw/1.3 system-ui,sans-serif;padding:0 3.5cqw 1.8cqw;margin:0}.oma-phone .obio .cat{display:block;color:#737373}
+.oma-phone .ostats{display:flex;justify-content:space-around;font:3cqw/1.25 system-ui,sans-serif;text-align:center;padding:.9cqw 2.6cqw 1.8cqw}
+.oma-phone .ostats b{display:block;font-size:3.5cqw;font-weight:600;color:#111}
+.oma-phone .ogrid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5px;align-content:start;min-height:0;overflow:hidden}
+.oma-phone .ogrid img{object-fit:cover;width:100%;aspect-ratio:4/5;display:block}
+.oma-feedpop{position:fixed;z-index:60;padding:8px;width:min(600px,92vw);max-height:calc(100vh - 84px);overflow-y:auto;overscroll-behavior:contain;background:#fff;border-radius:18px;box-shadow:0 18px 50px rgba(40,25,20,.25);display:grid;grid-template-columns:repeat(3,1fr);gap:4px;opacity:0;transform:scale(.96);transition:opacity .25s ease,transform .25s ease;pointer-events:none;align-content:start}
+.oma-feedpop.on{opacity:1;transform:none;pointer-events:auto}
+.oma-feedpop img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block}
+@media (max-width:560px){.oma-shelf{grid-template-columns:minmax(0,1fr)}.oma-shelf>figure.span2{aspect-ratio:3/2}}
+
+/* r514/r515: the closing picture is Anne's cutout at its own proportion, no card. It rises over the card that holds the menu
+   until its corners meet that card's bottom corners, then stays locked there and the two move on together (its whole
+   height overlaps the card and most of the menu). Its closing line
+   set small on the grass, in her mono. */
+#result{background:none;border:0;border-radius:0;overflow:visible;position:relative;z-index:3;margin-top:calc(-849 / 2200 * 100% - var(--gutter));pointer-events:none}
+#result .inner{padding:0;min-height:0;display:block;position:relative;container-type:inline-size}
+#result .result-media{margin-top:0}
+#result .result-text{position:absolute;left:var(--pad);top:calc(849 / 2200 * 100cqw - clamp(12px,2.2vw,32px) - 1.3em);z-index:2;margin:0;color:var(--o-parch);font-family:"Oma Necto",ui-monospace,monospace;font-weight:400!important;font-size:clamp(11px,1.1vw,16px)!important;line-height:1.3!important;letter-spacing:.02em!important;white-space:nowrap;text-shadow:0 1px 3px rgba(20,30,10,.7),0 0 18px rgba(20,30,10,.5)}
+#product-design-2{padding-bottom:0} /* r516: the picture comes up over most of the menu (Daniel: "să vină până aproape de unde începe meniul") */
+@media (min-width:901px){#product-design-2{padding-bottom:clamp(0px,3.5%,48px)}}
+.oma-outro{border-radius:0 0 var(--radius-l) var(--radius-l);overflow:hidden}
+.oma-outro img{width:100%;height:auto;aspect-ratio:2200/849;display:block} /* (its own proportion: a lazy picture with sizes=auto is held at 300x150 by the browser unless it says its size) */
+#result.oma-px{will-change:transform}
+
+/* r514: the forest folk and the shop take the whole width: their pills (and text) become a band over the picture */
+#branding-design-4,#product-design{grid-template-columns:minmax(0,1fr)}
+#branding-design-4 .chapter-side,#product-design .chapter-side{border-right:0;border-bottom:var(--line)}
+@media (min-width:901px){#branding-design-4 .chapter-side>div{grid-template-columns:minmax(200px,3.2fr) minmax(0,8.8fr);align-items:start;column-gap:clamp(22px,2.6vw,44px)}#branding-design-4 .chapter-text{max-width:62ch}}
+
+/* her pointer: a forest folk with a magnifying glass, over the page on a mouse */
+#oma-cur{position:fixed;left:0;top:0;width:min(110px,8vw);pointer-events:none;z-index:100;opacity:0;transition:opacity .2s,width .2s;will-change:translate}
+html.oma-fine .page,html.oma-fine .page *{cursor:none!important}
+html.oma-fine #oma-cur.on{opacity:1}
+html.oma-fine #oma-cur.big{width:min(122px,8.8vw)}
+/* r514: over a link the forest folk leans in with its glass, a little hop and a wiggle (rotate/scale turn it about its glass; the script moves it with translate) */
+#oma-cur{transform-origin:66.6% 45.4%}
+html.oma-fine #oma-cur.big{animation:oma-cur-look 1.2s cubic-bezier(.3,.7,.4,1) infinite}
+@keyframes oma-cur-look{0%{rotate:0deg;scale:1}14%{rotate:-12deg;scale:1.08}30%{rotate:8deg;scale:1.04}46%{rotate:-4deg;scale:1.06}62%,100%{rotate:0deg;scale:1}}
+
+/* r516: her twelve posts in a row under the closing picture, in our card; the row slides sideways as the page scrolls */
+.oma-igrow{pointer-events:auto;margin-top:var(--gutter);background:var(--white);border:var(--line);border-radius:var(--radius-l);padding:clamp(22px,2.6vw,44px) 0 clamp(22px,2.6vw,44px);overflow:hidden}
+.oma-igrow>.pill-title{margin:0 clamp(22px,2.6vw,44px) clamp(20px,2.4vw,32px)}
+.oma-igtrack{display:flex;gap:clamp(10px,1.2vw,16px);overflow-x:auto;scrollbar-width:none;padding-inline:clamp(22px,2.6vw,44px);overscroll-behavior-x:contain}
+.oma-igtrack::-webkit-scrollbar{display:none}
+.oma-igtrack img,.oma-igtrack picture{flex:none}
+.oma-igtrack img{height:clamp(300px,36vw,500px);width:auto;aspect-ratio:631/800;border-radius:var(--radius-m);display:block;object-fit:cover}
+.oma-igtrack:focus-visible{outline:2px solid var(--ink);outline-offset:4px}

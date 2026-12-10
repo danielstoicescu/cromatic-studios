@@ -21,13 +21,14 @@ import { LITORSAL, LACALUT } from "./specs260-zdrovit.mjs"; // TASK-026: two bra
 import { MAXIMAG } from "./specs264-maximag.mjs"; // TASK-064: Maximag, out of the Lacalut page onto its own
 import { ZDROVIT_WEB, EXTEND } from "./specs270-zdrovit-web.mjs"; // TASK-076: the Zdrovit brands' product sites, Aspasia first
 import { ZDROVIT_WEB_B } from "./specs271-zdrovit-web-b.mjs"; // TASK-076, second half (Mira): Prevomit, Slaboficat, Supramax, Vizik, Vizimel, OchiSan
+import { OMA } from "./specs506-oma.mjs"; // r506: OMA Coffee, a case page in place of the horizontal brand canvas
 import { existsSync } from "node:fs";
 // r129: rebuilt pages replace the older spec with the same slug
 const OVERRIDES = [UNCHAIN];
 try { const p = new URL("./specs129-craft.mjs", import.meta.url); if (existsSync(p)) OVERRIDES.push((await import(p)).CRAFT); } catch (e) { console.warn("craft spec", e.message); }
 // r135: Infinity Capital, rebuilt from the deck's Direction 2 (slides 30-46), with its own animated blocks
 try { const p = new URL("./specs135-infinity.mjs", import.meta.url); if (existsSync(p)) OVERRIDES.push((await import(p)).INFINITY); } catch (e) { console.warn("infinity spec", e.message); }
-const PAGES = [...PAGES0, ...PAGES128, ...STUDIO_PAGES, TOSKANI, VENEVO, PRINTOTECA, STICKER, ECHO, DARYA, TRACY, LITORSAL, LACALUT, MAXIMAG, ...ZDROVIT_WEB, ...ZDROVIT_WEB_B].map((p) => OVERRIDES.find((o) => o && o.slug === p.slug) || p)
+const PAGES = [...PAGES0, ...PAGES128, ...STUDIO_PAGES, TOSKANI, VENEVO, PRINTOTECA, STICKER, ECHO, DARYA, TRACY, LITORSAL, LACALUT, MAXIMAG, ...ZDROVIT_WEB, ...ZDROVIT_WEB_B, OMA].map((p) => OVERRIDES.find((o) => o && o.slug === p.slug) || p)
   .map((p) => (EXTEND[p.slug] ? EXTEND[p.slug](p) : p)); // TASK-076: a chapter added to an existing page (Help 4 Brain's landing page)
 
 const here = dirname(fileURLToPath(import.meta.url));
@@ -331,7 +332,8 @@ figure.only-sm{display:none}
     ? `<div class="hero-row">${P.hero.map((it) => fig(it, { eager: true })).join("")}</div>`
     : fig({ fixed: P.hero.fixed !== false, ...P.hero, r: P.hero.r || (P.hero.fixed === false ? undefined : 1.778) }, { eager: true })) : "";
   const DXh = (P.decor || {}).hero; // r474d: a decorative piece in the hero (Yoshi's gyoza)
-  h.push(`  <header class="card hero">${DXh ? `\n    ${DXh}` : ""}
+  if (P.heroFull) h.push(`  <header class="card hero hero--full">\n${P.heroFull}\n  </header>\n`); // r515: a page that brings its own first fold (OMA: Anne's wordmark stage, the whole card)
+  else h.push(`  <header class="card hero">${DXh ? `\n    ${DXh}` : ""}
     <div class="inner">
       <div class="hero-top">
         <div class="hero-title">
@@ -358,7 +360,8 @@ ${P.info.map((l) => `            <li>${l}</li>`).join("\n")}
   // problem + solution
   const pr = P.problem;
   const DX = P.decor || {}; // r474: a page's decorative pieces at fixed spots (Yoshi's menu characters)
-  h.push(`  <section class="card problem" id="problem">${DX["problem-top"] ? `\n    ${DX["problem-top"]}` : ""}
+  if (pr.raw) h.push(`  <section class="card problem problem--raw" id="problem">\n${pr.raw}\n  </section>\n`); // r515: its own words and layout (OMA: Anne's opening text)
+  else h.push(`  <section class="card problem" id="problem">${DX["problem-top"] ? `\n    ${DX["problem-top"]}` : ""}
     <div class="inner">
 ${pr.h || (pr.p && pr.p.length) ? `      <div class="sec-head">${pr.h ? `
         <h2>${pr.h}</h2>` : ""}${pr.p && pr.p.length ? `
@@ -395,6 +398,8 @@ ${P.solution.statText ? `          <span>${P.solution.statText}</span>\n` : ""} 
     seen[c.pillar] = (seen[c.pillar] || 0) + 1;
     const cid = seen[c.pillar] > 1 ? `${pl.id}-${seen[c.pillar]}` : pl.id;
     const words = c.pills || pl.pills;
+    const pillTitle = `<span class="pill-title"><span class="pill pill--${pl.cls}">${words[0]}</span> <span class="pill pill--accent">${words[1]}</span></span>`;
+    if (c.raw) { h.push(`  <section class="card chapter chapter--${pl.cls} chapter--raw" id="${cid}" aria-label="${pl.aria}">\n${c.raw.replace("%PILLS%", pillTitle)}\n  </section>\n`); continue; } // r515: a chapter in its own layout, our pills kept (OMA's wordmark, as Anne set it)
     h.push(`  <section class="card chapter chapter--${pl.cls}" id="${cid}" aria-label="${pl.aria}">
     <div class="chapter-side">
       <div>

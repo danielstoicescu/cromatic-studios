@@ -190,11 +190,12 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     let r = 0;
     for (let i = 0; i < list.length;) {
       if (list[i].wip) { out.push("full"); i++; continue; }
+      if (list[i].span === 12) { out.push("full"); i++; continue; } // r528: a card that asks for a whole row (OMA) takes it like a work in progress does (b-full: 12/5 on a desktop, 16/10 across a phone), the rows' rhythm unchanged
       let row = ROWS[r % ROWS.length];
       r++;
       // the cards before the next full-width work (or the end) decide whether this row fits
       let left = 0;
-      for (let j = i; j < list.length && !list[j].wip; j++) left++;
+      for (let j = i; j < list.length && !list[j].wip && list[j].span !== 12; j++) left++;
       if (left === 1) row = [12];
       else if (left < row.length) row = [6, 6];
       for (const c of row) { out.push("d" + c); i++; }
@@ -231,7 +232,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   };
   const workByDomain = (covers) => DOMAINS.map((d) => {
     const list = PROJECTS.filter((p) => !p.small && (DOMAIN_OF[p.name] || "brand") === d.k)
-      .map((p) => ({ p, w: (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
+      .map((p) => ({ p, w: (p.rank ? 10000 - p.rank * 100 : 0) + (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
       .sort((a, b) => b.w - a.w).map((x) => x.p);
     const small = d.k === "brand";
     return `<div class="dom" style="--dc:${d.c}">
@@ -256,7 +257,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   // below and by the internal process deck (workStreets, build/prezentare.mjs), so the deck always lists what the site does
   // r517: a freshly delivered project (p.fresh) leads its street
   const streetList = (k, covers) => PROJECTS.filter((p) => p.street === k && !p.small)
-    .map((p) => ({ p, w: (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
+    .map((p) => ({ p, w: (p.rank ? 10000 - p.rank * 100 : 0) + (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
     .sort((a, b) => b.w - a.w).map((x) => x.p);
   const zdSorted = () => ZDROVIT_BRANDS.slice().sort((a, b) => (a.page ? 0 : 1) - (b.page ? 0 : 1) || a.name.localeCompare(b.name));
   // the portfolio as data: every street, its projects (with the picture its card shows) and, on Medical Avenue, the Zdrovit park
