@@ -15,6 +15,15 @@
 
   /* ink layers, cropped from the 1840 x 500 sticker canvas: [file, x, y, w, h], lines: [top, bottom, left, right, chars] */
   const INK = {
+    // Daniel 14 Dec ("prima blueprint, apoi silent punch si mosto pe cutii, apoi de la capat in ordinea asta"): The
+    // Blueprint's own title; its description and origin are the same lines as Silent Punch's, so it reuses those layers
+    blueprint: {
+      title: ['blueprint-title', 696, 58, 415, 95],
+      text: [
+        { f: ['silent-desc', 430, 181, 980, 99], lines: [[187, 223, 436, 1403, 45], [236, 272, 627, 1132, 22]] },
+        { f: ['silent-origin', 469, 396, 844, 45], lines: [[403, 434, 475, 1306, 40]] },
+      ],
+    },
     silent: {
       title: ['silent-title', 713, 59, 336, 92],
       text: [
@@ -32,17 +41,17 @@
   };
   /* sticker quads in tower-blank pixels, tl tr br bl, bottom (navy) to top (lime) */
   const Q = [
-    ['silent', [[607.75, 1588.48], [1022.3, 1526.3], [1020.78, 1635.59], [606.6, 1705.35]]],
+    ['blueprint', [[607.75, 1588.48], [1022.3, 1526.3], [1020.78, 1635.59], [606.6, 1705.35]]],
     ['silent', [[675.45, 1372.02], [1085.38, 1325.81], [1085.17, 1434.11], [675.45, 1488.14]]],
     ['mosto', [[749.57, 1158.47], [1155.1, 1127.05], [1153.6, 1236.02], [749.41, 1275.86]]],
-    ['silent', [[820.1, 945.33], [1222.35, 929.32], [1220.73, 1040.21], [819.99, 1063.86]]],
+    ['blueprint', [[820.1, 945.33], [1222.35, 929.32], [1220.73, 1040.21], [819.99, 1063.86]]],
     ['silent', [[893.25, 730.33], [1291.6, 728.77], [1290.23, 842.14], [893.15, 852.0]]],
-    ['silent', [[966.71, 514.78], [1360.35, 530.2], [1360.06, 645.35], [966.59, 638.18]]],
+    ['mosto', [[966.71, 514.78], [1360.35, 530.2], [1360.06, 645.35], [966.59, 638.18]]],
   ];
   const N = Q.length;
   /* site integration: the ink layers as hashed media (build/build.mjs fills each %%m: key in) */
   const INK_SRC = { 'silent-title': '%%m:tm3/ink-silent-title%%', 'silent-desc': '%%m:tm3/ink-silent-desc%%', 'silent-origin': '%%m:tm3/ink-silent-origin%%',
-    'mosto-title': '%%m:tm3/ink-mosto-title%%', 'mosto-desc': '%%m:tm3/ink-mosto-desc%%', 'mosto-origin': '%%m:tm3/ink-mosto-origin%%' };
+    'blueprint-title': '%%m:tm3/ink-blueprint-title%%', 'mosto-title': '%%m:tm3/ink-mosto-title%%', 'mosto-desc': '%%m:tm3/ink-mosto-desc%%', 'mosto-origin': '%%m:tm3/ink-mosto-origin%%' };
 
   /* timing, seconds at printer speed 1 */
   const T_STAMP = 0.14, T_AFTER_STAMP = 0.16, T_CHAR = 1 / 82, T_CR = 0.12, T_BLOCK = 0.1;
