@@ -417,6 +417,7 @@ export const PAGES128 = [
           // cases-473 (Anne's new work, Nov 2026): the gift box at Christmas, and the four-to-one animation of the mark
           { row: [{ img: m("pain-plaisir/xmas-box"), alt: "The white Buchet de anemone box on a Christmas table, with anemones, a candle and pine branches" }, { video: m("pain-plaisir/anemone-mark"), poster: m("pain-plaisir/anemone-mark-poster"), r: 0.5625, alt: "Four anemones on white turn into one, under the Buchet de anemone mark" }], cap: "The Buchet de anemone box at Christmas, and four anemones turning into one." },
           { row: [{ img: m("pain-plaisir/bb-cover"), alt: "Brand book page: an Anemone with the quatrefoil mark drawn over it, next to Pain Plaisir and Anemonă" }, { img: m("pain-plaisir/anemone-light"), alt: "An Anemone on a pale ceramic bowl, in dappled light" }], cap: "The mark, drawn from the pastry's four folds" },
+          // pp (Daniel, 14 Dec): the sheet is redrawn from the correct stickers in Anne's brand book (pages 8, 9, 10, 13, 14, 15)
           { img: m("pain-plaisir/bb-xmas-stickers"), alt: "Six quatrefoil Christmas stickers in green and red on yellow: Buchet de anemone, Aroma sărbătorilor and Je ne sais quoi? anemone și cafea" , cap: "Christmas stickers, in green and red" },
           { img: m("pain-plaisir/bb-bites"), alt: "Four photos with the mark: a bite, an Anemone held in the palm, one torn open, a stack of Anemones" , cap: "The mark on the photos" }
         ]
@@ -430,6 +431,8 @@ export const PAGES128 = [
           { rail: ["The", "shoot"], items: [
             { img: m("pain-plaisir/photo-25") , alt: "Two anemones held over the eyes" },
             { img: m("pain-plaisir/photo-16"), alt: "Smiling over a plate of anemones" },
+            // pp (Daniel, 14 Dec): Anne's new frame from the same moment, the smile out of focus and the Anemones sharp
+            { img: m("pain-plaisir/photo-20"), alt: "A smile out of focus behind three Anemones on a glass cake stand" },
             { img: m("pain-plaisir/photo-31"), alt: "A bite of anemone" },
             { img: m("pain-plaisir/photo-5"), alt: "Hands tearing an anemone" },
             { img: m("pain-plaisir/photo-9"), alt: "An anemone on a bowl" },
@@ -439,14 +442,18 @@ export const PAGES128 = [
           { row: [{ img: m("pain-plaisir/photo-44"), alt: "Pastries and cookies at the Christmas table" }, { img: m("pain-plaisir/photo-52"), alt: "Sourdough loaf and cheese at the Christmas table" }], cap: "The Christmas table" },
           // cases-473: Christmas 2025 on white, a post from the carousel, two loops from the set
           { row: [{ img: m("pain-plaisir/xmas-boxes"), alt: "Two Pain Plaisir gift boxes stacked on white, with anemones beside them" }, { img: m("pain-plaisir/pyramid"), alt: "A pyramid of anemones on white" }, { img: m("pain-plaisir/ribbon-post"), full: true, alt: "An anemone on a ceramic plate, tied with a hand-drawn white ribbon: Combină-le după plac și gust" }], cap: "Christmas 2025: boxes, a pyramid of anemones and a post that ties one with a ribbon" },
-          { row: [{ video: m("pain-plaisir/cremeschnitte"), poster: m("pain-plaisir/cremeschnitte-poster"), r: 0.5625, alt: "A spoon breaks into a cremeschnitte on white until only crumbs are left" }, { video: m("pain-plaisir/making-of"), poster: m("pain-plaisir/making-of-poster"), r: 0.5625, alt: "Behind the scenes: the photographer, the lights and the model at the anemone table" }], cap: "From the same set: a cremeschnitte, and the shoot behind the pictures" }
+          // pp (Daniel, 14 Dec): the making of is Anne's two full takes now (making-of = her "making of 1", making-of-2 = "making of 2"),
+          // in place of the shorter, smaller cut that mixed them; on phones the second take gets a line of its own, like the ribbon post above
+          { row: [{ video: m("pain-plaisir/cremeschnitte"), poster: m("pain-plaisir/cremeschnitte-poster"), r: 0.5625, alt: "A spoon breaks into a cremeschnitte on white until only crumbs are left" }, { video: m("pain-plaisir/making-of"), poster: m("pain-plaisir/making-of-poster"), r: 0.5625, alt: "Behind the scenes: the photographer, the lights and the model at the anemone table" }, { video: m("pain-plaisir/making-of-2"), poster: m("pain-plaisir/making-of-2-poster"), r: 0.5625, full: true, alt: "Behind the scenes: a camera on a crane over the Anemones, the monitor and the umbrella lights" }], cap: "From the same set: a cremeschnitte, and two takes from behind the shoot" }
         ]
       }
     ],
     result: {
       text: "One pastry, one shape, a whole small brand: a mark you can bite into, stickers for every flavour and a shoot that makes you hungry."
     },
-    related: ["patiline", "yoshi-izakaya", "sip-coffee-wine"]
+    related: ["patiline", "yoshi-izakaya", "sip-coffee-wine"],
+    // pp (14 Dec): on phones a tall frame alone on its line stops at the page's max height; centre it instead of leaving it on the left
+    css: "@media (max-width:640px){.row--wrap-sm>figure.full-sm .frame{margin-inline:auto}}"
   },
 
   // ------------------------------------------------------------------ Casa Berero

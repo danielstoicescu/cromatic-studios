@@ -5440,9 +5440,9 @@
     20441
   ],
   "m:pain-plaisir/making-of-poster": [
-    480,
-    854,
-    47684
+    540,
+    960,
+    64681
   ],
   "m:pain-plaisir/pyramid": [
     1201,
@@ -5602,7 +5602,7 @@
   "m:pain-plaisir/bb-xmas-stickers": [
     1600,
     1102,
-    162843
+    268010
   ],
   "m:pain-plaisir/anemone-light": [
     1201,
@@ -5883,5 +5883,15 @@
     1400,
     1400,
     117344
+  ],
+  "m:pain-plaisir/making-of-2-poster": [
+    540,
+    960,
+    46084
+  ],
+  "m:pain-plaisir/photo-20": [
+    1200,
+    1500,
+    141378
   ]
 }

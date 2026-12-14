@@ -1,0 +1,316 @@
+/* tm-case (Daniel, 5 Dec 2026): the Two Minutes case page only (site/tm-case.mjs, site/tm-case.js). Everything is under
+   .theme-tm, so no other case page changes. The shelf is Anne's CSS 3D animation (two-min-boxes.html), ported: the
+   boxes are buttons now, the faces spans, the textures and timings hers. */
+.theme-tm .tm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.theme-tm .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+
+/* ---------- the hero: the page in the open box's colours ---------- */
+.tm-hero { --hb: #b2191a; --hf: #f2b8c6; --hfs: #f5c8d3; background: var(--hb); color: var(--hfs); padding: clamp(26px, 3.6vw, 52px) 0 clamp(18px, 2.6vw, 32px);
+  overflow-x: clip; transition: background-color .6s var(--eoq), color .6s var(--eoq); }
+.tm-hero .tm-eb { color: var(--hfs); margin-bottom: clamp(10px, 1.4vw, 18px); transition: color .6s var(--eoq); }
+.tm-title { color: var(--hf); font-size: clamp(38px, 5.2vw, 84px); font-weight: 900; line-height: .98; letter-spacing: -.035em; max-width: 13.5em; margin: 0; text-wrap: balance; transition: color .6s var(--eoq); }
+@media (min-width: 701px) { .tm-title .tm-l { display: block; } }
+/* r493g: the pause sits with the box name, so the right edge stays free for the docked film tab */
+.tm-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 12px clamp(24px, 4vw, 56px); }
+/* the open box: its name and number in mono, small; the line under it says where the name comes from */
+.tm-now { margin: 0; display: grid; gap: 6px; }
+.tm-nl { display: flex; align-items: baseline; gap: 12px; }
+.tm-name { color: var(--hfs); font-size: var(--fs-2); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; transition: color .6s var(--eoq); }
+.tm-count { font-size: var(--fs-2); color: var(--hfs); opacity: .8; }
+.tm-ctx { color: var(--hfs); font-size: clamp(16px, 1.3vw, 19px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; transition: color .6s var(--eoq); }
+.tm-ctl { display: flex; flex-wrap: wrap; gap: 10px; }
+/* real controls: paper ground, ink type, so they read on all twelve colours */
+.theme-tm .tm-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px; border-radius: 999px; border: 1px solid var(--ink); background: var(--paper); color: var(--ink);
+  font: 600 var(--fs-3)/1 var(--f); text-decoration: none; cursor: pointer; transition: background-color .15s, transform .15s var(--bounce); }
+.theme-tm .tm-btn:hover { background: #fff; }
+.theme-tm .tm-btn[hidden] { display: none; }
+/* the pause button keeps its place before the script shows it, so the row under it does not jump */
+@media (prefers-reduced-motion: no-preference) { .theme-tm .tm-pause[hidden] { display: inline-flex; visibility: hidden; } }
+.theme-tm .tm-btn:active { transform: scale(.97); }
+.theme-tm .tm-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 5px var(--paper); }
+.tm-pause .i-play, .tm-pause[aria-pressed="true"] .i-pause { display: none; }
+.tm-pause[aria-pressed="true"] .i-play { display: block; }
+
+/* ---------- the shelf (Anne) ---------- */
+.tm-stage { --w: clamp(132px, min(17vw, 30vh), 244px); --h: var(--w); --d: calc(var(--w) / 3); /* Daniel: three boxes on their side are as tall as one (165 × 165 × 55) */ --speed: 1s; --ease: cubic-bezier(.65, 0, .25, 1);
+  position: relative; width: 100%; height: calc(var(--h) * 1.92); perspective: 1800px; perspective-origin: 50% 35%; overflow-x: clip; touch-action: pan-y; margin-top: clamp(4px, 1vw, 12px); }
+@supports (height: 1svh) { .tm-stage { --w: clamp(132px, min(17vw, 30svh), 244px); } }
+/* the shelf board, a darker tone of the ground; the boxes stand on it */
+.tm-stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--h) * .22 - 12px); height: 12px; background: color-mix(in srgb, var(--hb) 72%, #000); transition: background-color .6s var(--eoq); }
+.tm-row { position: absolute; left: 0; bottom: calc(var(--h) * .22); display: flex; padding-right: calc(var(--w) * 1.24 - var(--d) - 4px); align-items: flex-end; transition: transform var(--speed) var(--ease); transform-style: preserve-3d; }
+.tm-row::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: -14px; height: 28px; background: radial-gradient(ellipse at center, rgba(0,0,0,.22) 0%, transparent 70%); z-index: -1; }
+.tm-stage .slot { appearance: none; -webkit-appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent;
+  position: relative; display: block; width: var(--d); height: var(--h); margin: 0 2px; translate: 0 0; transition: translate var(--speed) var(--ease); transform-style: preserve-3d; cursor: pointer; }
+/* the open box makes room by sliding its neighbours (translate, not width), so autoplay never shifts layout */
+.tm-stage .slot.open { translate: calc(var(--w) * .62 - var(--d) / 2 - 2px) 0; cursor: default; }
+.tm-stage .slot.open ~ .slot { translate: calc(var(--w) * 1.24 - var(--d) - 4px) 0; }
+/* focus: a bar under the box on the shelf board (an outline round a 3D box is half hidden by its own faces) */
+.tm-stage .slot:focus-visible { outline: none; }
+.tm-stage .slot::after { content: ""; position: absolute; left: -2px; right: -2px; bottom: -11px; height: 5px; border-radius: 3px; background: var(--hf); opacity: 0; transform: translateZ(calc(var(--d) / 2 + 1px)); }
+.tm-stage .slot:focus-visible::after { opacity: 1; }
+.tm-stage .box { position: absolute; left: 50%; bottom: 0; width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); transform-style: preserve-3d;
+  transform: translateZ(calc(var(--w) / -2 + var(--d) / 2)) rotateY(90deg); transform-origin: 50% 50% 0; transition: transform var(--speed) var(--ease); }
+.tm-stage .slot.open .box { transform: translateZ(0) rotateY(0deg); }
+.tm-stage .slot.open.flip .box { transform: translateZ(0) rotateY(180deg); transition-duration: calc(var(--speed) * 1.3); }
+@media (hover: hover) { .tm-stage .slot:not(.open):hover .box { transform: translateZ(calc(var(--w) / -2 + var(--d) / 2 + 10px)) rotateY(80deg); } }
+.tm-stage .face, .tm-stage .lid, .tm-stage .dust, .tm-stage .card, .tm-stage .bag { display: block; }
+.tm-stage .face { position: absolute; left: 50%; top: 50%; backface-visibility: hidden; background: var(--c); box-shadow: inset 0 0 0 1px rgba(255,255,255,.10), inset 0 0 calc(var(--w) * .06) rgba(0,0,0,.12); }
+.tm-stage .front, .tm-stage .back { width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); }
+.tm-stage .left, .tm-stage .right { width: var(--d); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2); }
+.tm-stage .top, .tm-stage .bottom { width: var(--w); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--w) / -2); }
+.tm-stage .front { transform: translateZ(calc(var(--d) / 2)); }
+.tm-stage .back { transform: rotateY(180deg) translateZ(calc(var(--d) / 2)); filter: brightness(.7); }
+.tm-stage .left { transform: rotateY(-90deg) translateZ(calc(var(--w) / 2)); box-shadow: inset 1px 0 0 rgba(0,0,0,.2), inset -1px 0 0 rgba(255,255,255,.14), inset 0 0 calc(var(--w) * .03) rgba(0,0,0,.12); }
+.tm-stage .right { transform: rotateY(90deg) translateZ(calc(var(--w) / 2)); filter: brightness(.68); }
+.tm-stage .top { transform: rotateX(90deg) translateZ(calc(var(--h) / 2)); filter: brightness(1.12); }
+.tm-stage .bottom { transform: rotateX(-90deg) translateZ(calc(var(--h) / 2)); filter: brightness(.5); }
+/* the window box's back: the rounded cut-out, proportions from the dieline */
+.tm-stage .back.window { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0Z M32.35 22.75H67.65A9.6 9.6 0 0 1 77.25 32.35V67.65A9.6 9.6 0 0 1 67.65 77.25H32.35A9.6 9.6 0 0 1 22.75 67.65V32.35A9.6 9.6 0 0 1 32.35 22.75Z'/%3E%3C/svg%3E") center / 100% 100%;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0Z M32.35 22.75H67.65A9.6 9.6 0 0 1 77.25 32.35V67.65A9.6 9.6 0 0 1 67.65 77.25H32.35A9.6 9.6 0 0 1 22.75 67.65V32.35A9.6 9.6 0 0 1 32.35 22.75Z'/%3E%3C/svg%3E") center / 100% 100%; filter: brightness(.92); }
+.tm-stage .inner { width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); transform: rotateY(180deg) translateZ(calc(var(--d) / -2 + 1px)); filter: brightness(.7); }
+/* the card (cartolina) in the window box, sliding out of the open top */
+.tm-stage .card { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .9); height: calc(var(--w) * .9 * 431 / 402); margin: calc(var(--w) * -.45) 0 0 calc(var(--w) * -.45);
+  background: #f7f5f0 var(--card, none) center / 100% 100% no-repeat; background-blend-mode: multiply; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+  transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - 2px)); transition: transform 1.1s var(--ease); }
+.tm-stage .card .tex { --tex-strength: .25; }
+.tm-stage .bag { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .94); height: calc(var(--h) * .9); margin: calc(var(--h) * -.45) 0 0 calc(var(--w) * -.47);
+  background: #ece2cf var(--bag, none) center / 100% 100% no-repeat; transform: rotateY(180deg) translateZ(calc(var(--d) * -.22)) translateY(calc(var(--h) * .05 - 1px)); border-radius: 3px 3px 2px 2px; }
+.tm-stage .slot.card-out .card { transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - var(--h) * .8)); }
+/* tuck-end closure on the window box */
+.tm-stage .lid, .tm-stage .dust { position: absolute; left: 50%; top: 50%; background: var(--c); transform-style: preserve-3d; }
+.tm-stage .lid { width: var(--w); height: var(--d); margin-left: calc(var(--w) / -2); margin-top: 0; transform-origin: 50% 0; transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-90deg); filter: brightness(1.08); transition: transform .75s var(--ease) .35s; }
+.tm-stage .tuck { display: block; position: absolute; left: 6%; right: 6%; top: 100%; height: calc(var(--d) * .33); background: var(--c); border-radius: 0 0 calc(var(--d) * .26) calc(var(--d) * .26); transform-origin: 50% 0; transform: rotateX(90deg); transition: transform .6s var(--ease) .35s; filter: brightness(.94); }
+.tm-stage .dust { width: var(--d); height: calc(var(--d) * .83); margin-left: calc(var(--d) / -2); margin-top: calc(var(--d) * -.83); transform-origin: 50% 100%; clip-path: polygon(0 100%, 6% 78%, 13% 0, 74% 0, 94% 71%, 100% 78%, 100% 100%); filter: brightness(.9); transition: transform .55s var(--ease); }
+.tm-stage .dust.l { transform: translate3d(calc(var(--w) / -2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(-89deg); }
+.tm-stage .dust.r { transform: translate3d(calc(var(--w) / 2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(89deg); }
+.tm-stage .slot.flaps-open .lid { transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-195deg); transition-delay: 0s; }
+.tm-stage .slot.flaps-open .tuck { transform: rotateX(8deg); transition-delay: 0s; }
+.tm-stage .slot.flaps-open .dust { transition-delay: .4s; }
+.tm-stage .slot.flaps-open .dust.l { transform: translate3d(calc(var(--w) / -2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(4deg); }
+.tm-stage .slot.flaps-open .dust.r { transform: translate3d(calc(var(--w) / 2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(-4deg); }
+/* the sticker label (12 x 4 cm) over the bottom edge of the front */
+.tm-stage .label { display: block; position: absolute; left: 9.5%; width: 81%; z-index: 2; background-color: #f5f4f0; background-image: var(--lab, none); background-repeat: no-repeat; background-blend-mode: multiply; }
+.tm-stage .front .label { bottom: 0; height: calc(var(--w) * .81 * 113.386 / 340.157 * .6); background-size: 100% calc(100% / .6); background-position: 50% 0; box-shadow: 0 -1px 2px rgba(0,0,0,.14); }
+.tm-stage .bottom .label { top: 0; height: calc(var(--w) * .81 * 113.386 / 340.157 * .4); background-size: 100% calc(100% / .4); background-position: 50% 100%; }
+/* light across each face, the board's grain (generated once in tm-case.js), the crease and the thumb notch */
+.tm-stage .face::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.12) 100%); }
+.tm-stage { --tex-strength: .45; }
+/* the grain is painted as border-image (1px slice, middle repeated at 140 / 190 px), not background-image: it arrives on idle and
+   would otherwise become the mobile LCP at ~2.7 s. Same tiles; the per-box offset is dropped. */
+.tm-stage .tex { position: absolute; inset: 0; pointer-events: none; z-index: 3; border-image: var(--paper, none) 1 fill / .636px / 0 repeat; mix-blend-mode: overlay; opacity: var(--tex-strength); }
+.tm-stage .tex::after { content: ""; position: absolute; inset: 0; border-image: var(--specks, none) 1 fill / .633px / 0 repeat; mix-blend-mode: multiply; opacity: .9; }
+.tm-stage .crease { position: absolute; left: 0; right: 0; top: 4%; height: 1px; background: rgba(0,0,0,.10); box-shadow: 0 1px 0 rgba(255,255,255,.10); z-index: 2; }
+.tm-stage .front::after { z-index: 2; content: ""; position: absolute; top: -1px; left: 50%; width: 11%; height: 5%; transform: translateX(-50%); border-radius: 0 0 999px 999px; background: rgba(0,0,0,.07); box-shadow: inset 0 -1px 0 rgba(0,0,0,.08); }
+/* the TWO MIN wordmark and the II' mark, sized and placed as on the dieline */
+.tm-stage .logo, .tm-stage .mark { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); color: var(--t); z-index: 2; opacity: .94; }
+.tm-stage .logo { width: 26.5%; }
+.tm-stage .mark { width: 30%; }
+.tm-stage .logo svg, .tm-stage .mark svg { display: block; width: 100%; height: auto; fill: currentColor; }
+/* the special edition: holographic foil; the light bands slide as the box turns (tm-case.js) */
+.tm-stage .slot.foil .logo svg { fill: url(#tm-holoF); filter: saturate(.6) contrast(.75) brightness(1.14); }
+.tm-stage .slot.foil .mark svg { fill: url(#tm-holoS); filter: saturate(.6) contrast(.75) brightness(1.14); }
+.tm-stage .slot.foil .logo, .tm-stage .slot.foil .mark { opacity: 1; z-index: 4; }
+@media (max-width: 700px) {
+  .tm-stage { --w: clamp(150px, min(52vw, 29vh), 214px); }
+  @supports (height: 1svh) { .tm-stage { --w: clamp(150px, min(52vw, 29svh), 214px); } }
+  .tm-bar { align-items: flex-start; }
+  .tm-ctl { width: 100%; }
+  .tm-ctl .tm-btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* ---------- the product: lines, boxes, pictures; the chapter takes a box's colour when you point at it ---------- */
+.tm-prod { --pb: var(--paper); --pf: var(--ink); --pfs: var(--ink); padding-bottom: clamp(56px, 7vw, 100px); transition: background-color .6s var(--eoq), color .6s var(--eoq); }
+.tm-prod.tinted { background: var(--pb); color: var(--pfs); }
+.tm-prod.tinted h2 { color: var(--pf); }
+.tm-prod.tinted :is(p, .mono, .tm-pg-h, .tm-pg-h span) { color: var(--pfs); }
+.tm-pl + .tm-pl { margin-top: clamp(48px, 6vw, 88px); }
+.tm-pl-h { margin: 0 0 clamp(16px, 2vw, 24px); font-size: var(--fs-2); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.tm-pgs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(40px, 5vw, 72px) clamp(16px, 2.2vw, 32px); }
+/* r493f: different sizes, an editorial rhythm (site/tm-case.mjs TM_PG / TM_SHOTS carry the spans and the frames) */
+.tm-pg { grid-column: var(--go, auto) / span var(--gs, 12); min-width: 0; display: flex; flex-direction: column; }
+.tm-pg.end { align-self: end; }
+.tm-pg-h { appearance: none; border: 0; background: none; color: inherit; font: inherit; padding: 0; margin: 0 0 14px; min-height: 44px; display: grid; gap: 2px; text-align: left; cursor: pointer; }
+.tm-pg-h b { font-size: var(--fs-2); letter-spacing: .08em; text-transform: uppercase; }
+.tm-pg-h span { font-size: clamp(16px, 1.25vw, 18px); opacity: .85; }
+.tm-pg-h[aria-pressed="true"] b { text-decoration: underline; text-underline-offset: 4px; }
+.tm-pg-h:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: 4px; }
+.tm-pg-row { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(12px, 2vw, 28px); align-items: end; }
+.tm-pg-row .tm-gi { grid-column: span var(--s, 12); }
+/* r493g: a justified row (Yellow Bourbon): every picture as wide as its frame's ratio, so all stand equally tall, nothing cropped */
+.tm-pg-row.just { display: flex; align-items: flex-start; }
+.tm-pg-row.just .tm-gi { flex: var(--ar) 1 0; min-width: 0; }
+@media (max-width: 700px) {
+  .tm-pgs { row-gap: 48px; }
+  .tm-pg { grid-column: span var(--gsm, 12); }
+  .tm-pg.end { grid-column-end: -1; }
+  .tm-pg-row { row-gap: 12px; }
+  .tm-pg-row .tm-gi { grid-column: span var(--sm, 12); }
+  .tm-pg-row.just { flex-direction: column; gap: 12px; }
+  .tm-pg-row.just .tm-gi { flex: none; width: 100%; }
+  .tm-pg-row.just .tm-gi + .tm-gi { width: 80%; align-self: flex-end; }
+}
+
+/* a box picture (shared by The product): its frame from --r, a zoomed detail from --z / --op; the frame holds its
+   size before the picture arrives, so nothing shifts */
+.tm-gi { margin: 0; border-radius: 18px; overflow: hidden; aspect-ratio: var(--r, 1856 / 2304); background: rgba(0,0,0,.06); }
+.tm-gi img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); transform: scale(var(--z, 1)); transform-origin: var(--op, 50% 50%); }
+/* r493h: the line's opener, the twelve boxes from above, the full width of the wrap (phones: its own tighter 5:4 cut) */
+.tm-grid { aspect-ratio: var(--r); margin: 0 0 clamp(48px, 6vw, 88px); }
+@media (max-width: 700px) { .tm-grid { aspect-ratio: var(--rm); } }
+
+/* ---------- craft: the box details and the boxes' film, then the stack across the whole width (no dieline, r493g) ---------- */
+.tm-craft-in { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(20px, 3vw, 44px); align-items: start; }
+.tm-spec { margin: 0; }
+.tm-craft-in .tm-spec { max-width: 30em; }
+.tm-spec div { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); gap: 12px; padding: 14px 0; border-top: 1px solid var(--ink); }
+.tm-spec div:last-child { border-bottom: 1px solid var(--ink); }
+.tm-spec dt { font-size: var(--fs-1); color: var(--muted); padding-top: 4px; }
+.tm-spec dd { margin: 0; font-size: var(--fs-4); line-height: 1.35; }
+.tm-film-boxes { justify-self: end; width: 100%; max-width: 440px; }
+.theme-tm .tm-film-boxes video { width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.tm-stack-w { margin-top: clamp(40px, 5vw, 72px); }
+.tm-stack { aspect-ratio: 16 / 9; }
+@media (max-width: 860px) { .tm-craft-in { grid-template-columns: minmax(0, 1fr); } .tm-film-boxes { justify-self: start; max-width: 420px; } }
+@media (max-width: 700px) { .tm-stack { aspect-ratio: 1856 / 2304; } }
+
+/* ---------- the chocolate box (CSS 3D from its dieline; mm × --u) ---------- */
+.tm-choc-in { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(20px, 3vw, 44px); align-items: center; }
+/* r493g (Daniel: "un fold the box la ciocolată să fie chiar pe animație, pe poză, în boxul ăla"): the button and the hint sit
+   inside the frame, over the stage (siblings of it, so the stage stays one image for screen readers) */
+.tm-cframe { position: relative; min-width: 0; }
+.tm-cui { position: absolute; left: clamp(12px, 1.6vw, 20px); right: clamp(12px, 1.6vw, 20px); bottom: clamp(12px, 1.6vw, 20px); display: flex; align-items: center; justify-content: space-between; gap: 12px; pointer-events: none; }
+.tm-cui .tm-btn { pointer-events: auto; }
+.tm-cui .tm-chint { text-align: right; }
+.tm-cstage { --u: 3px; --tx: -23; --tz: 0; --rx: 0deg; --ry: 0deg; --sh: 30%; position: relative; height: min(78vh, 760px); min-height: 420px; perspective: 2200px; overflow: hidden; border-radius: 28px; border: 1px solid var(--ink);
+  background: var(--alt); touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+.tm-cstage:focus-visible { outline: 2px solid var(--b); outline-offset: 3px; }
+.tm-cstage.drag { cursor: grabbing; }
+.tm-cstage.folded { --tx: 0; --tz: 7.5; --rx: -10deg; }
+.cb-root { position: absolute; left: 50%; top: 50%; width: 0; height: 0; transform-style: preserve-3d;
+  transform: translateX(calc(var(--tx) * var(--u))) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(calc(var(--tz) * var(--u))); transition: transform 1.3s var(--eoq); }
+.tm-cstage.drag .cb-root { transition: none; }
+.cb-root .cp { position: absolute; display: block; width: calc(var(--w) * var(--u)); height: calc(var(--h) * var(--u)); transform-style: preserve-3d; transition: transform .7s cubic-bezier(.65, 0, .25, 1) var(--dl, 0s); }
+.cb-root .cp-f, .cb-root .cp-b { position: absolute; inset: 0; display: block; }
+.cb-root .cp-f { backface-visibility: hidden; -webkit-backface-visibility: hidden; background: var(--atlas) no-repeat; background-size: calc(216 * var(--u)) calc(237 * var(--u)); background-position: calc(var(--x) * var(--u) * -1) calc(var(--y) * var(--u) * -1); clip-path: var(--cl, none); }
+/* the inside of the board: plain, a hair behind the print; seen only from behind */
+.cb-root .cp-b { background: #efe6d8; transform: translateZ(-.6px); clip-path: var(--cl, none); }
+.cb-root .c-front { left: calc(-38 * var(--u)); top: calc(-81 * var(--u)); }
+.cb-root .c-top, .cb-root .c-tuck.t, .cb-root .c-dust.tl, .cb-root .c-dust.tr { left: 0; bottom: 100%; transform-origin: 50% 100%; }
+.cb-root .c-bot, .cb-root .c-tuck.b, .cb-root .c-dust.bl, .cb-root .c-dust.br { left: 0; top: 100%; transform-origin: 50% 0; }
+.cb-root .c-spl, .cb-root .c-glue { right: 100%; top: 0; transform-origin: 100% 50%; }
+.cb-root .c-spr, .cb-root .c-back { left: 100%; top: 0; transform-origin: 0 50%; }
+.cb-root .c-tuck.t { --cl: polygon(0 100%, .66% 50%, 7.76% 8%, 11.7% 0, 88.3% 0, 92.24% 8%, 99.34% 50%, 100% 100%); }
+.cb-root .c-tuck.b { --cl: polygon(0 0, .66% 50%, 7.76% 92%, 11.7% 100%, 88.3% 100%, 92.24% 92%, 99.34% 50%, 100% 0); }
+.cb-root .c-glue { --cl: polygon(100% 0, 13.3% 2.65%, 0 5.56%, 0 94.44%, 13.3% 97.35%, 100% 100%); }
+.cb-root .c-dust.tl { --cl: polygon(100% 0, 66% 0, 19.3% 36%, 0 100%, 100% 100%); }
+.cb-root .c-dust.bl { --cl: polygon(100% 100%, 66% 100%, 19.3% 64%, 0 0, 100% 0); }
+.cb-root .c-dust.tr { --cl: polygon(0 0, 34% 0, 80.7% 36%, 100% 100%, 0 100%); }
+.cb-root .c-dust.br { --cl: polygon(0 100%, 34% 100%, 80.7% 64%, 100% 0, 0 0); }
+.cb-root .c-back { --cl: polygon(0 0, 95% 1.73%, 100% 4.2%, 100% 95.8%, 95% 98.27%, 0 100%); }
+/* folding: the sides and back first, the glue flap, the dust flaps, then the top and bottom, the tucks last.
+   Unfolding plays it backwards (the delays swap) */
+.tm-cstage.folded .c-spl { transform: rotateY(-90deg); }
+.tm-cstage.folded .c-spr { transform: rotateY(90deg); }
+.tm-cstage.folded .c-back { transform: rotateY(90deg); --dl: .25s; }
+.tm-cstage.folded .c-glue { transform: rotateY(-89deg); --dl: .15s; }
+.tm-cstage.folded .c-dust.tl, .tm-cstage.folded .c-dust.tr { transform: rotateX(91deg); --dl: .55s; }
+.tm-cstage.folded .c-dust.bl, .tm-cstage.folded .c-dust.br { transform: rotateX(-91deg); --dl: .55s; }
+.tm-cstage.folded .c-top { transform: rotateX(90deg); --dl: .8s; }
+.tm-cstage.folded .c-bot { transform: rotateX(-90deg); --dl: .8s; }
+.tm-cstage.folded .c-tuck.t { transform: rotateX(88deg); --dl: 1.05s; }
+.tm-cstage.folded .c-tuck.b { transform: rotateX(-88deg); --dl: 1.05s; }
+.tm-cstage:not(.folded) .c-tuck { --dl: 0s; }
+.tm-cstage:not(.folded) .c-top, .tm-cstage:not(.folded) .c-bot { --dl: .2s; }
+.tm-cstage:not(.folded) .c-dust { --dl: .45s; }
+.tm-cstage:not(.folded) .c-glue { --dl: .6s; }
+.tm-cstage:not(.folded) .c-back { --dl: .55s; }
+.tm-cstage:not(.folded) .c-spl, .tm-cstage:not(.folded) .c-spr { --dl: .75s; }
+/* the copper foil stamp: the foil layer of the print file as a mask, a copper sheen that moves as the box turns */
+.cb-root .c-foil { position: absolute; display: block; left: calc(2 * var(--u)); top: calc(1.5 * var(--u)); width: calc(28 * var(--u)); height: calc(25 * var(--u)); transform: translateZ(.4px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  -webkit-mask: var(--stamp) center / 100% 100% no-repeat; mask: var(--stamp) center / 100% 100% no-repeat;
+  background: linear-gradient(110deg, #6f3519 0%, #b8703f 18%, #f2c9a4 28%, #c27a48 38%, #7a3e1d 52%, #d99a6c 66%, #f8dcc1 74%, #a35e31 86%, #6f3519 100%) var(--sh) 0 / 300% 100%; transition: background-position .9s var(--eoq); }
+.tm-cstage.drag .c-foil { transition: none; }
+.tm-cside .tm-spec { width: 100%; }
+.tm-chint { margin: 0; font-size: var(--fs-1); color: var(--muted); }
+@media (max-width: 860px) { .tm-choc-in { grid-template-columns: minmax(0, 1fr); } .tm-cstage { height: min(72vh, 600px); min-height: 380px; } }
+
+/* ---------- Two Min Lab, in its own red ---------- */
+.tm-lab { --lab: #C6402E; background: var(--lab); color: #fff; margin-top: clamp(56px, 7vw, 100px); padding-bottom: clamp(56px, 7vw, 100px); }
+.tm-lab .c2-num, .tm-lab .c2-head p, .tm-lab .c2-count { color: #fff; }
+.tm-lab-top { margin-bottom: clamp(24px, 3vw, 40px); }
+.tm-lab-mk { display: block; height: clamp(84px, 10vw, 150px); width: auto; }
+.tm-lab :focus-visible { outline-color: #fff; }
+/* r493g: no rail; Ion's sheet large on the left, the mark and the signs in the car on the right, as tall as the sheet */
+.tm-lab-g { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(16px, 2.2vw, 32px); align-items: stretch; }
+.tm-lab-r { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: clamp(16px, 2.2vw, 32px); min-height: 0; }
+.tm-lab .c2-fig figcaption { color: #fff; }
+.theme-tm .tm-lab-g .c2-fig img { width: 100%; height: auto; }
+.tm-lab-a img { aspect-ratio: 3 / 4; object-fit: cover; }
+.tm-lab-b img { aspect-ratio: 1600 / 529; background: #fff; }
+/* the signs fill what is left of the column: the picture is taken out of the flow, so the sheet sets the height */
+.tm-lab-c { display: flex; flex-direction: column; min-height: 0; }
+.tm-lab-c picture, .tm-lab-c > img { position: relative; flex: 1 1 auto; min-height: 220px; display: block; }
+.theme-tm .tm-lab-g .tm-lab-c img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; }
+@media (max-width: 700px) {
+  .tm-lab-g { grid-template-columns: minmax(0, 1fr); row-gap: 40px; }
+  .tm-lab-r { row-gap: 40px; }
+  .tm-lab-c picture, .tm-lab-c > img { flex: none; aspect-ratio: 4 / 5; min-height: 0; }
+}
+
+/* ---------- ten years: one composition, no rail (r493g). 8 columns square + two 4-column squares stacked: equally tall ---------- */
+.tm-ten-g { --gap: clamp(16px, 2.2vw, 32px); display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: var(--gap); }
+.tm-ten-g .c2-fig { min-width: 0; }
+.tm-ten-0 { grid-column: 1 / span 8; grid-row: 1 / span 2; }
+.tm-ten-1 { grid-column: 9 / span 4; grid-row: 1; }
+.tm-ten-2 { grid-column: 9 / span 4; grid-row: 2; }
+.theme-tm .tm-ten-g .c2-fig img { width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; }
+@media (max-width: 700px) {
+  .tm-ten-0 { grid-column: 1 / -1; grid-row: auto; }
+  .tm-ten-1 { grid-column: 1 / span 6; grid-row: auto; }
+  .tm-ten-2 { grid-column: 7 / span 6; grid-row: auto; }
+}
+.tm-lab + .c2-ch { padding-top: clamp(56px, 7vw, 100px); }
+
+/* ---------- the film ---------- */
+.tm-film-box { border-radius: var(--rad); }
+.tm-film-box:focus-visible { outline: 2px solid var(--b); outline-offset: 4px; }
+.tm-film .yt { margin-top: 0; }
+
+/* ---------- "See how it all started", docked on the right edge (r493g); the year counts back in it during the fast-forward ---------- */
+.tm-peek { position: fixed; right: 0; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 45; display: flex; align-items: center; gap: 12px;
+  padding: 8px 16px 8px 8px; border: 1px solid var(--ink); border-right: 0; border-radius: 16px 0 0 16px; background: var(--paper); color: var(--ink); text-decoration: none;
+  transition: transform .2s var(--eoq), background-color .15s, visibility 0s; }
+.tm-peek.off { transform: translateX(calc(100% + 2px)); visibility: hidden; transition: transform .2s var(--eoq), visibility 0s .2s; }
+.tm-peek:hover { background: #fff; }
+.tm-peek:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+.tm-pk-v { position: relative; flex: none; width: 64px; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: #efe6d8; }
+.tm-pk-v picture, .tm-pk-v img, .tm-pk-v video { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* the poster framed on its cup (the 10 YRS mark), the calmest part of it at this size; the play mark sits above the cup */
+.tm-pk-v img { transform: scale(2.3); transform-origin: 54% 77%; }
+.tm-pk-ff { position: absolute; left: 50%; top: 30%; width: 30px; height: 30px; margin: -15px 0 0 -15px; display: grid; place-items: center; border-radius: 50%; border: 1px solid var(--ink); background: var(--y); color: var(--ink); }
+.tm-pk-ff svg { width: 14px; height: 14px; }
+.tm-pk-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--y); transform: scaleX(0); transform-origin: 0 50%; }
+.tm-pk-t { display: grid; gap: 4px; }
+.tm-pk-t b { font-size: 15px; font-weight: 700; line-height: 1.15; max-width: 8.5em; }
+.tm-pk-y { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-variant-numeric: tabular-nums; }
+.tm-peek.run .tm-pk-y { color: var(--ink); }
+/* the preview plays: the poster drifts slowly and the bar runs, like a film under way (never under reduced motion) */
+@media (prefers-reduced-motion: no-preference) {
+  .tm-pk-v img { animation: tm-pk-drift 7s ease-in-out infinite alternate; }
+  .tm-pk-bar { animation: tm-pk-run 7s linear infinite; }
+  .tm-peek.run .tm-pk-bar { animation-duration: .9s; }
+}
+@keyframes tm-pk-drift { from { transform: scale(2.3) translate(1.5%, 1%); } to { transform: scale(2.6) translate(-1.5%, -1.5%); } }
+@keyframes tm-pk-run { to { transform: scaleX(1); } }
+@media (max-width: 700px) {
+  .tm-peek { gap: 10px; padding: 6px 12px 6px 6px; border-radius: 14px 0 0 14px; }
+  .tm-pk-v { width: 44px; border-radius: 8px; }
+  .tm-pk-ff { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
+  .tm-pk-ff svg { width: 12px; height: 12px; }
+  .tm-pk-t b { font-size: 13px; max-width: 7em; }
+  .tm-pk-y { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-hero, .tm-prod, .tm-row, .tm-stage .slot, .tm-stage .box, .cb-root, .cb-root .cp, .tm-peek { transition: none !important; }
+}

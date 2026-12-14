@@ -129,12 +129,25 @@
     addEventListener("pointerup", () => { if (!drag) return; drag = null; setTimeout(() => tr.classList.remove("drag"), 0); });
     tr.addEventListener("click", (e) => { if (moved > 6) { e.stopPropagation(); e.preventDefault(); moved = 0; } }, true);
     // r130o: a vertical wheel or trackpad gesture over the rail scrolls it sideways until it reaches an end
+    // r493g (Daniel, 5 Dec: "întâi să se încarce până la mijlocul ecranului, adică să le vezi întregi și după aia să înceapă"):
+    // only once the rail is whole on screen. While its middle is still on the way to the middle of the screen the page
+    // scrolls as usual; the gesture that would carry it past stops the page exactly there (the rail centred), and only the
+    // next ones move it sideways. At its end the page goes on. Coming back up, the same in reverse. Never under reduced
+    // motion (the buttons, drag, swipe and arrow keys still move it).
     tr.addEventListener("wheel", (e) => {
-      if (e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+      if (reduced || e.ctrlKey || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
       const max = tr.scrollWidth - tr.clientWidth;
       if (max <= 1) return;
       const dd = e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? tr.clientWidth : 1);
       if ((dd > 0 && tr.scrollLeft >= max - 1) || (dd < 0 && tr.scrollLeft <= 1)) return;
+      const r = tr.getBoundingClientRect(), off = r.top + r.height / 2 - innerHeight / 2;
+      if (Math.abs(off) > 2) {
+        if ((dd > 0 && off < 0) || (dd < 0 && off > 0)) return; // moving away from the middle: the page's own scroll
+        if (Math.abs(dd) < Math.abs(off)) return; // still entering: the page scrolls
+        e.preventDefault();
+        scrollTo({ top: scrollY + off, behavior: "instant" }); // the rail lands centred, whole; sideways from the next gesture
+        return;
+      }
       e.preventDefault();
       tr.style.scrollSnapType = "none"; clearTimeout(tr._ws); tr._ws = setTimeout(() => { tr.style.scrollSnapType = ""; }, 220);
       tr.scrollLeft = Math.max(0, Math.min(max, tr.scrollLeft + dd));

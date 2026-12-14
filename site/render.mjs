@@ -6,6 +6,7 @@ import { STUDIO, FAQ, studioNode } from "../build/seo.mjs";
 import { SAME_AS, clip } from "../build/seo-pages.mjs";
 import { existsSync } from "node:fs";
 import { HK_GL_PRE, glLayout } from "./hero-gl-layout.mjs";
+import { makeTm } from "./tm-case.mjs";
 import { makeLp } from "./lp-case.mjs";
 const HUBS = await import("./hubs.mjs").catch(() => ({}));
 const INDUSTRIES = HUBS.INDUSTRIES || [], SERVICE_PAGES = HUBS.SERVICE_PAGES || [], SERVICE_SUB = HUBS.SERVICE_SUBPAGES || []; // r494: secondary service pages
@@ -33,7 +34,7 @@ const STAR = "";
 // The Romanian is in site/i18n/ro.json under the same English key ("One coffee away", and the services line using it)
 const CTA_DOOR = "One coffee away";
 
-export function makeRender({ SITE, A, cssHref, jsHref, hkHref = "", lpc = null, fonts, kz, heroCity = null, canvases = {}, coffee = null }) {
+export function makeRender({ SITE, A, cssHref, jsHref, hkHref = "", tmc = null, lpc = null, fonts, kz, heroCity = null, canvases = {}, coffee = null }) {
   const img = (name, alt = "", cls = "", eager = false) => {
     const a = A(name);
     if (!a) return "";
@@ -675,8 +676,12 @@ ${footer}`;
     + art(b.art, b.artCls, b.artLabel)
     + (b.pillars ? `<div class="wrap c2-pillars">${b.pillars.map((x, k) => `<article class="c2-pc c2-reveal" style="--pc:${x.c};--i:${k}"><span class="mono">${esc(x.k)}</span><h3>${esc(x.h)}</h3><p>${x.p}</p></article>`).join("")}</div>` : "")
     + (b.palette ? `<div class="wrap c2-pal c2-reveal">${b.palette.map((x, k) => `<div class="c2-sw" style="--sc:${x.c};--i:${k}"><button class="sw" data-hex="${x.c}" title="Copy ${x.c}"></button><h3>${esc(x.n)}</h3><p>${esc(x.p)}</p><span class="mono">${x.c}</span></div>`).join("")}</div>${b.note ? `<div class="wrap c2-note c2-reveal"><p>${b.note}</p></div>` : ""}` : "");
+  // tm-case: a chapter head with an id on its title (the Two Minutes chapters are labelled by it)
+  const caseHead = (b, hn, id) => `<div class="wrap c2-head c2-reveal"><span class="c2-num mono">${String(hn).padStart(2, "0")}</span><h2${id ? ` id="${id}"` : ""}>${esc(b.h)}</h2>${b.p ? paras(b.p) : ""}</div>`;
+  const tm = makeTm({ A, lbImg, vid, img, caseHead });
   const lp = makeLp({ A, vid, nightJs: lpc?.night || "" }); // lapterra-case: the Lapterra page's hero and chapters (r503b: + the night scene; r503c: our case-page system)
   function caseBlock(b, i, hn, d) {
+    if (b.tm) return tm.block[b.tm]?.(b, hn, d) || "";
     if (b.lp) return lp.block[b.lp]?.(b, hn, d) || "";
     const num = String(hn ?? i + 1).padStart(2, "0");
     const head = b.h || b.p ? `<div class="wrap c2-head c2-reveal">${b.yr ? img(b.yr, b.h, "cb-yr") : ""}${b.h && !b.yr ? `<span class="c2-num mono">${num}</span><h2>${esc(b.h)}</h2>` : ""}${b.p ? paras(b.p) : ""}</div>` : "";
@@ -690,7 +695,7 @@ ${footer}`;
     // "tall": a rail of big portrait frames; a landscape photo is cropped to portrait, around b.pos[k] (an object-position)
     const tall = b.layout === "tall";
     const figAttr = (m, k) => { if (!tall) return ""; const a = A(m); return a && a.w > a.h ? ` class="c2-fig crop"${b.pos?.[k] ? ` style="--op:${b.pos[k]}"` : ""}` : ""; };
-    const items = [...vids.map((v) => `<figure class="c2-fig vid">${vid(v)}</figure>`), ...imgs.map((m, k) => `<figure${figAttr(m, k) || ' class="c2-fig"'}>${lbImg(m, b.caps?.[k] || b.h || "")}${b.caps?.[k] ? `<figcaption class="mono">${esc(b.caps[k])}</figcaption>` : ""}</figure>`)];
+    const items = [...vids.map((v) => `<figure class="c2-fig vid">${vid(v)}</figure>`), ...imgs.map((m, k) => `<figure${figAttr(m, k) || ' class="c2-fig"'}>${lbImg(m, b.caps?.[k] || b.alts?.[k] || b.h || "")}${b.caps?.[k] ? `<figcaption class="mono">${esc(b.caps[k])}</figcaption>` : ""}</figure>`)];
     const n = items.length;
     const layout = b.layout || (n === 1 ? "full" : n === 2 ? "duo" : "rail");
     let media = "";
@@ -716,11 +721,20 @@ ${footer}`;
         { "@type": "ListItem", position: 3, name: d.name, item: `${SITE}/work/${slug}/` }
       ] }
     ] };
-    const isLp = d.theme === "lp" && lpc; // lapterra-case: the Lapterra page, its own hero, stylesheet and script
-    return `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld, extra: isLp ? `\n<link rel="stylesheet" href="${lpc.css}">\n<script src="${lpc.js}" defer></script>` : "" })}
-${header(false)}
+    const isTm = d.theme === "tm" && tmc; // tm-case: the Two Minutes page, its own hero, stylesheet and script
+    const isLp = d.theme === "lp" && lpc; // lapterra-case: the Lapterra page, the same way
+    const own = isTm ? tmc : isLp ? lpc : null;
+    const top = `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld, extra: own ? `\n<link rel="stylesheet" href="${own.css}">\n<script src="${own.js}" defer></script>` : "" })}
+${header(false)}`;
+    // tm3 (Daniel, 14 Dec): the Two Minutes page is the approved v3, the OMA case template filled with Two Minutes
+    // (site/tm-case.mjs page); the build adds the shared ending in its frame, as on every case page
+    if (isTm) return `${top}
+<main id="main" class="theme-tm tm3" style="--bc:${d.c};--bt:${d.t}">
+  ${tm.page(d)}</main>
+${footer}`;
+    return `${top}
 <main id="main" class="case${d.theme ? " theme-" + d.theme : ""}" style="--bc:${d.c};--bt:${d.t}">
-  ${isLp ? lp.hero(d) : `<section class="c-hero c2-hero">
+  ${isTm ? tm.hero(d) + tm.peek() : isLp ? lp.hero(d) : `<section class="c-hero c2-hero">
     <div class="wrap">
       <p class="eyebrow mono">${esc(d.eyebrow)}</p>
       <h1 class="c2-title">${esc(d.title).split(" ").map((w, k) => `<span class="w" style="--k:${k}">${w}</span>`).join(" ")}</h1>

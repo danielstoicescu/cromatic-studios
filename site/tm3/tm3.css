@@ -1,0 +1,189 @@
+/* Two Minutes case, test v3: the OMA case template (cards, chapter side + media, result, street rail)
+   filled with Two Minutes, plus the moments that are only this brand's: the shelf, the three labels,
+   the domino line and the tower. Transforms and opacity only; reduced motion gets a still page. */
+
+/* ---- frame: page segments between the full-bleed scenes ---- */
+.tm3{display:block;padding:0 0 8px}
+.tm3 .page{padding-top:var(--gutter);padding-bottom:0}
+html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
+.tm3 .page>.card{scroll-margin-top:80px}
+.tm3 .mono{margin:0}
+
+/* ---- hero card: Anne's shelf inside the template's first card ---- */
+.tm3 .tm-hcard{background:transparent;padding:0;display:block;min-height:0;border-color:var(--ink)}
+.tm3 .tm-hcard .tm-hero{border-radius:inherit;min-height:min(calc(100svh - 120px),860px);display:flex;flex-direction:column;justify-content:space-between;padding-top:clamp(28px,4vw,64px)}
+.tm3 .tm-hcard .tm-stage{flex:none}
+.tm3 .tm-hcard .wrap{width:min(1280px,100% - 2 * clamp(20px,3.4vw,52px))}
+.tm3 .tm-hcard .tm-title{font-size:clamp(40px,6vw,96px);letter-spacing:-.045em;line-height:.92}
+
+/* ---- problem card ---- */
+.tm3 .problem{background:var(--white)}
+.tm3 .oma-lede strong{font-weight:900;font-style:italic}
+
+/* ---- the three labels: a bento of cards, each photo is its card's background ---- */
+.tm-bento{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gutter)}
+.tm3 .tm-bento>.card{margin:0}
+.tm-lc{position:relative;overflow:hidden;isolation:isolate;background:var(--lc);color:var(--lt);min-width:0}
+.tm-lc-bg{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;max-width:none;object-fit:cover}
+.tm-lc-t{position:absolute;left:clamp(22px,3vw,48px);max-width:calc(100% - 2 * clamp(22px,3vw,48px))}
+.tm-lc-h{margin:0;font-weight:900;font-size:clamp(44px,5.4vw,88px);line-height:.9;letter-spacing:-.045em;color:var(--lf);text-wrap:balance}
+.tm-lc-p{margin:clamp(8px,1vw,14px) 0 0;font-size:clamp(15px,1.15vw,18px);line-height:1.4;font-weight:400;color:var(--lt)}
+/* Mosto: the wide plum shot, the title in the empty plum on its left */
+.tm-lc--mosto{grid-column:1/span 8;height:clamp(420px,42vw,620px)}
+.tm-lc--mosto .tm-lc-bg{object-position:70% 50%}
+.tm-lc--mosto .tm-lc-t{bottom:clamp(22px,3vw,48px)}
+.tm-lc--open{grid-column:9/span 4}
+/* The Blueprint: the photo hugs the right edge and melts into its own blue; the title sits in the blue */
+.tm-lc--blue{grid-column:1/span 7;height:clamp(520px,50vw,740px)}
+.tm-lc--blue .tm-lc-side{left:auto;right:-13%;width:auto;aspect-ratio:1598/2000;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}
+.tm-lc--blue .tm-lc-t{top:clamp(22px,3vw,48px);max-width:52%}
+.tm-lc--blue .tm-lc-h{font-size:clamp(40px,4.6vw,70px)}
+/* Silent Punch: the empty green above the box holds the title */
+.tm-lc--green{grid-column:8/span 5}
+.tm-lc--green .tm-lc-bg{object-position:50% 100%}
+.tm-lc--green .tm-lc-t{top:clamp(22px,2.6vw,40px)}
+.tm-lc--green .tm-lc-h{font-size:clamp(34px,3.7vw,58px)}
+
+/* parallax, subtle: pictures drift a little inside their frames (set by tm3.js) */
+[data-px]{transform:translate3d(0,var(--py,0px),0) scale(1.06);transform-origin:50% 50%;will-change:transform}
+[data-drift]{transform:translate3d(0,var(--dy,0px),0)}
+
+/* ---- the tower: full bleed, the photo framed top to bottom of the pinned screen ---- */
+.tm-tower{--tw:#263850;position:relative;height:250svh;margin-top:var(--gutter);background:var(--tw);color:#efe6cf}
+.tm-tower-pin{position:sticky;top:0;height:100svh;max-width:1440px;margin:0 auto;padding:0 0 0 clamp(20px,4vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,48px);align-items:center;overflow:hidden}
+.tm-stair{font-weight:900;font-size:clamp(36px,4.6vw,80px);line-height:.92;letter-spacing:-.05em;color:#efe6cf;margin:0}
+.tm-stair span{display:block;padding-left:calc(var(--s) * .56em);opacity:var(--o,1)}
+.tm-tower-scene{position:relative;height:100svh;aspect-ratio:1598/2000;max-width:62vw;min-width:0;justify-self:end}
+.tm-tower-fb{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
+/* integration with Luca's live scene (.tmt): full 100svh, no fade on the top and bottom edges */
+.tm-tower .tmt.is-live{height:100%}
+.tm-tower .tmt.is-live .tmt-cam{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.tm-tower .tmt-base{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
+
+/* ---- chapters ---- */
+.tm3 .oma-brief,.tm3 .oma-facts dd{font-weight:400}
+.tm3 .oma-brief{margin-top:clamp(14px,1.4vw,20px)}
+.tm3 .tm-film-box .yt-play img{object-position:50% 84%}
+.tm3 .chapter-side .tm-spec{margin-top:4px}
+.tm3 .tm-spec div{grid-template-columns:5.6em minmax(0,1fr)}
+.tm3 .tm-spec dd{font-size:clamp(15px,1.1vw,17px);font-weight:400}
+/* Made for the hand: body and spec at small-print size */
+.tm3 #the-boxes .chapter-text{font-size:14px!important;line-height:1.5!important;font-weight:400!important}
+.tm3 #the-boxes .tm-spec div{grid-template-columns:5.4em minmax(0,1fr);gap:10px;padding:9px 0}
+.tm3 #the-boxes .tm-spec dt{font-size:10px;letter-spacing:.12em;padding-top:2px}
+.tm3 #the-boxes .tm-spec dd{font-size:13px;line-height:1.4}
+.tm3 .chapter .frame{background:#ece9df}
+.tm3 .frame img[data-px]{height:100%}
+.tm-33{display:grid;grid-template-columns:1fr 1fr;gap:var(--gutter);align-items:start}
+.tm-33b{margin-top:clamp(40px,9vw,140px)}
+.tm-33 .frame{max-height:none}
+.tm-rail .rail-head{align-items:center}
+.tm-rc{color:var(--muted);font:700 12px/1.3 var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.tm-rail .track>figure .frame{background:#efe9de}
+.tm-rail .track img{object-fit:cover}
+/* the chocolate stage sits in the media column */
+.tm3 .tm-choc .tm-cstage{height:min(72vh,680px);border-radius:var(--radius-m)}
+/* Lab: the red chapter */
+.tm-lab3{--lab:#C6402E;background:var(--lab);color:#fff;border-color:var(--ink)}
+.tm3 .tm-lab3 .chapter-side{background:var(--lab);border-right-color:rgba(255,255,255,.35);color:#fff}
+.tm-lab3-h{margin:0}
+.tm-lab3-h img{display:block;height:clamp(96px,11vw,170px);width:auto}
+.tm-lab3 figcaption{color:#fff}
+.tm-lab3 .frame{background:#fff}
+.tm-lab-g{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--gutter);align-items:stretch}
+.tm-lab-r{display:grid;grid-template-rows:auto minmax(0,1fr);gap:var(--gutter);min-height:0}
+.tm-lab-c{display:flex;flex-direction:column;min-height:0}
+.tm-lab-c .frame{flex:1 1 auto;aspect-ratio:auto;min-height:240px}
+.tm3 .tm-lab-a img,.tm3 .tm-lab-b img{object-fit:cover}
+.tm-ten-g{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:var(--gutter)}
+.tm-ten-0{grid-column:1/span 8;grid-row:1/span 2}.tm-ten-1{grid-column:9/span 4;grid-row:1}.tm-ten-2{grid-column:9/span 4;grid-row:2}
+.tm-ten-g .frame{max-height:none}
+/* result: the film */
+.tm-result .tm-res-head{display:grid;gap:clamp(14px,1.6vw,22px);margin-bottom:clamp(28px,4vw,56px)}
+/* one line, in the shelf red (Daniel's call: 2.8:1 on ink, accepted for display type) */
+.tm-res-h{margin:0;font-weight:900;font-size:clamp(24px,7.2vw,96px);line-height:.95;letter-spacing:-.045em;white-space:nowrap;color:#b2191a}
+.tm-result .tm-res-p{font-size:clamp(18px,1.45vw,22px);font-weight:400;line-height:1.4;color:#efede6;max-width:24em}
+.tm-result .tm-film-box{border-radius:var(--radius-m);overflow:hidden}
+.tm-result .result-media{margin-top:0}
+.tm-result .yt-btn{color:var(--ink);white-space:nowrap;font-size:16px;padding:14px 22px}
+.tm-street .cz-street{margin-top:clamp(40px,6vw,72px)}
+
+/* ---- tablet and phone ---- */
+@media (max-width:1024px){
+  .tm3 .tm-lab3 .chapter-side{border-bottom-color:rgba(255,255,255,.35)}
+  .tm3 .chapter--product .chapter-side{background:var(--purple-soft)}
+}
+@media (max-width:900px){
+  /* labels: Mosto across, Blueprint and Silent Punch side by side; colour field on top, photo below, melted */
+  .tm-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tm-lc--mosto{grid-column:1/-1;height:auto;aspect-ratio:16/10}
+  .tm-lc--open{display:none}
+  .tm-lc--blue,.tm-lc--green{grid-column:auto;height:auto;display:flex;flex-direction:column}
+  .tm-lc--blue .tm-lc-t,.tm-lc--green .tm-lc-t{position:relative;z-index:1;order:-1;top:auto;left:auto;max-width:none;padding:clamp(20px,4vw,32px) clamp(20px,4vw,32px) 0}
+  .tm-lc--blue .tm-lc-bg,.tm-lc--green .tm-lc-bg{position:relative;inset:auto;z-index:0;width:100%;height:auto;aspect-ratio:4/5;margin-top:-8%;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%)}
+  .tm-lc--blue{--lc:#a7c4da}
+  .tm-lc--green{--lc:#3c573f}
+  .tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(34px,5.4vw,52px)}
+  /* tower: the title above, the photo below, as tall as the screen leaves */
+  .tm-tower{height:210svh}
+  .tm-tower-pin{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;padding:clamp(64px,10svh,96px) 20px 0;gap:12px}
+  .tm-stair{font-size:clamp(38px,8vw,64px)}
+  .tm-tower-scene{height:100%;width:100%;max-width:none;aspect-ratio:auto;justify-self:stretch}
+  .tm-tower-fb{object-fit:contain;object-position:50% 100%;-webkit-mask:linear-gradient(transparent,#000 12%);mask:linear-gradient(transparent,#000 12%)}
+}
+@media (max-width:760px){
+  .tm3 .tm-hcard .tm-hero{min-height:0;padding-top:24px}
+  .tm-bento{grid-template-columns:minmax(0,1fr);gap:12px}
+  .tm-lc--mosto{aspect-ratio:auto;height:auto;display:flex;flex-direction:column;--lc:#4a3540}
+  .tm-lc--mosto .tm-lc-t{position:relative;z-index:1;order:-1;left:auto;bottom:auto;max-width:none;padding:24px 22px 0}
+  .tm-lc--mosto .tm-lc-bg{position:relative;inset:auto;z-index:0;width:100%;height:auto;aspect-ratio:1;object-position:72% 50%;margin-top:-6%;-webkit-mask:linear-gradient(transparent,#000 20%);mask:linear-gradient(transparent,#000 20%)}
+  .tm-lc-h,.tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(40px,12.4vw,56px)}
+  .tm-lc--blue .tm-lc-t,.tm-lc--green .tm-lc-t{padding:24px 22px 0}
+  .tm-33{gap:10px}
+  .tm-lab-g{grid-template-columns:1fr}
+  .tm-lab-c .frame{aspect-ratio:4/5;min-height:0}
+  .tm-ten-0{grid-column:1/-1;grid-row:auto}.tm-ten-1{grid-column:1/span 6;grid-row:auto}.tm-ten-2{grid-column:7/span 6;grid-row:auto}
+  .tm-stair{font-size:clamp(36px,11vw,52px)}
+}
+
+@media (prefers-reduced-motion:reduce){
+  [data-px]{transform:none;will-change:auto}
+  [data-drift]{transform:none}
+  .tm-tower{height:auto}
+  .tm-tower-pin{position:relative}
+  .tm-stair span{opacity:1}
+}
+
+/* integration: Luca's scene sets the section's scroll height; the wrapper between the section and the
+   sticky stage has to fill it, or the stage has nowhere to stick */
+.tm-domino-scene>.tmd.is-live{height:100%}
+/* the film peek steps aside while a full-screen scene is on (it covered Luca's box names on phones) */
+html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidden;transition:transform .2s var(--eoq),visibility 0s .2s}
+
+/* The boxes: the box film tall, the stacked line beside it; the photo's warm grey ground runs on into its panel
+   (left darker, right lighter, like the photo) and the photo fades into it top and bottom */
+.tm-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:var(--gutter);align-items:stretch}
+.tm3 .tm-vs .tm-vs-vid{justify-self:stretch;width:100%;max-width:none}
+.tm3 .tm-vs .tm-vs-vid video{display:block;width:100%;height:auto;aspect-ratio:560/996;object-fit:cover;border:0;border-radius:var(--radius-m);background:#e7e2d8;cursor:auto}
+.tm3 .tm-vs .tm-vs-vid video:hover{transform:none;box-shadow:none}
+.tm-mixt{margin:0;position:relative;overflow:hidden;border-radius:var(--radius-m);background:linear-gradient(90deg,#bdb7ac,#d0cac0 42%,#dbd6cf);min-height:100%}
+.tm-mixt img{position:absolute;left:50%;top:50%;translate:-50% -50%;width:112%;height:auto;max-width:none;-webkit-mask:linear-gradient(transparent,#000 14%,#000 88%,transparent);mask:linear-gradient(transparent,#000 14%,#000 88%,transparent)}
+@media (max-width:760px){
+  .tm-vs{grid-template-columns:minmax(0,1fr);gap:12px}
+  .tm3 .tm-vs .tm-vs-vid video{aspect-ratio:4/5}
+  .tm-mixt{aspect-ratio:5/4;min-height:0}
+}
+/* result: the film, then one closing line under it */
+.tm-outro{margin-top:clamp(24px,3vw,44px);display:grid;gap:clamp(16px,2vw,24px)}
+.tm-outro .result-text{color:#efede6}
+
+
+/* every card is a card: the labels and both scenes take the template's rounded card (border + radius-l).
+   overflow:clip (not hidden) keeps the pinned stages sticky inside the scene cards */
+.tm-lc{border:var(--line);border-radius:var(--radius-l)}
+.tm3>.tm-tower,.tm3>.tm-domino-scene{width:min(1280px,100% - 2 * max(var(--gutter),16px));margin:var(--gutter) auto 0;border:var(--line);border-radius:var(--radius-l);overflow:clip}
+
+/* site integration (14 Dec): the studio yellow is #FED012 only; the case template carried #FFD147 for its accent pill */
+:root{--yellow:#FED012}
+/* site integration (14 Dec, /ro/): the comma under ș and ț hangs into the next step of the staircase at .92; a touch more leading */
+:lang(ro) .tm-stair{line-height:1.04}

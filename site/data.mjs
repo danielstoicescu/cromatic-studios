@@ -44,7 +44,7 @@ export const PROJECTS = [
   // full width și sip sub el, cu pain plaisir. la pain plaisir să punem o poză cu cutia de anemone"): rank puts a card first on
   // its street, in that order (before freshness); span: 12 gives it a whole row. Two Minutes and Lapterra share the first
   // row (7 + 5), OMA takes the next (its first fold, the wordmark and the forest folk), Sip and Pain Plaisir (the anemone box) share the third
-  { name: "Two Minutes", cat: "Brand · Boxes · Film", c: "#111111", t: "#fff", poster: "Two minutes, forever", img: "tmCover", badge: "bTm", page: "two-minutes", rank: 1, desc: "A specialty coffee shop brand made to be loved fast and remembered long. Two minutes to fall for it, a lifetime as a regular.", street: "A" },
+  { name: "Two Minutes", cat: "Brand · Boxes · Film", c: "#111111", t: "#fff", poster: "Two minutes, forever", img: "tmCover", badge: "bTm", page: "two-minutes", rank: 1, desc: "A specialty coffee shop brand made to be loved fast and remembered for long. Two minutes to fall for it, a lifetime as a regular.", street: "A" },
   // tm-case (Daniel, 5 Dec: "renunțăm la use case-ul Two Min Lab, că e același cu Two Minutes"): no card of its own any more;
   // the lab is a chapter of the Two Minutes page (CASES["two-minutes"], block tm: "lab"). The city keeps its Lab place.
   { name: "OMA Coffee", cat: "Brand · Coffee · Brașov", c: "#437743", t: "#fcfad4", poster: "We're brewing something", img: "m:oma2/card", page: "oma-coffee", rank: 3, span: 12, desc: "A specialty coffee shop at the foot of the mountains. Passionate baristas who love the craft of coffee as much as the peaks around them, and a brand as warm as the cup.", street: "A" },
@@ -249,26 +249,39 @@ export const CASES = {
   "two-minutes": {
     name: "Two Minutes",
     c: "#111111", t: "#fff",
-    eyebrow: "Two Minutes · Brand development & media · By Cromatic Studios",
+    // tm-case (Daniel, 5 Dec): the page is interactive. Its own hero (the shelf of 12 boxes, after Anne's animation),
+    // its own chapters (tm: "product" | "craft" | "choc" | "lab" | "ten" | "film", rendered by site/tm-case.mjs),
+    // its own small stylesheet and script (site/tm-case.css, site/tm-case.js), loaded on this page only
+    theme: "tm",
+    eyebrow: "Two Minutes · Brand, packaging & film · By Cromatic Studios",
     title: "Two minutes to fall for it. A lifetime as a regular.",
-    lead: "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered long. Poured daily at Aricescu 50A. Two Minutes has been our client and our neighbour for a decade.",
+    // tm3 (Daniel, 14 Dec): the page is the approved v3 (site/tm-case.mjs page, its words there); "remembered for long"
+    lead: "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A. Two Minutes has been our client and our neighbour for a decade.",
     meta: ["Brand · Packaging · Editorial · Film", "Two Min Lab · Boxes · Merch"],
+    // the film from ten years ago: no longer the opening; the last chapter (block tm: "film", id #film), muted and looping,
+    // started when it comes into view (build/film.mjs data-auto). Daniel, 5 Dec: the hero's "See how it all started"
+    // fast-forwards the page down to it
     youtube: "m4-5T3i3wN0",
-    // r339 (Daniel: "the YouTube video at the start does not start by itself"): the opening film starts by itself, muted, looping (build/film.mjs)
     youtubeAuto: true,
-    swatches: ["#111111", "#F2A9C4", "#28C840", "#119BFE"],
     blocks: [
-      { h: "The brand", p: "A stacked TWO MIN mark that works on a cup, a tote and a shop front, with a decade of taste and moments behind it.", imgs: ["tmCover", "tmPoster", "tmTote"] },
-      // r137: the Ghica Popa drop moves up, in big portrait frames; the whole crew closes it, full width
-      { h: "Two Minutes × Ghica Popa", p: "A T-shirt drop with Ghica Popa, shot in the studio with friends, a guitar and a pile of tees.", layout: "tall", imgs: ["m:tm/tee-033", "m:tm/tee-081", "m:tm/tee-014", "m:tm/tee-045", "m:tm/tee-022", "m:tm/tee-041", "m:tm/tee-071"], pos: [null, "47% 50%", null, null, null, "38% 50%"] },
+      // r493f (Daniel, 5 Dec: "unde e logo în 12 culori e prea basic. mai bine scoatem pe tot"): no system chapter; the
+      // shelf keeps its colour names and its own tint
+      { tm: "product", h: "The product", p: "The boxes up close, line by line. Point at one and the wall takes its colour." },
+      { tm: "craft", h: "Made for the hand", p: "Gmund Bio Cycle board, hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up." },
+      { h: "Inside the boxes", p: "Every box carries a card with the coffee's story: The Blueprint, Silent Punch, Mosto, set in a typewriter voice, with the recipe on the back. And a cube for the Roastery.", imgs: ["m:tm/card-blueprint", "m:tm/card-silent", "m:tm/card-mosto", "m:tm/card-silent-photo", "m:tm/cube-roastery"], alts: ["The Blueprint story card from a Two Minutes coffee box", "The Silent Punch story card from a Two Minutes coffee box", "The Mosto story card from a Two Minutes coffee box", "The Silent Punch card next to its box", "The Two Minutes Roastery cube"] },
+      { tm: "choc", h: "Two Min chocolate", p: "An orange box, the green TWO MIN and Răzvan Idicel's stamp in copper foil. Made by Tradiții din Natură in Reghin. Watch the dieline fold itself into the box." },
+      // r137: the Ghica Popa drop, in big portrait frames; the whole crew closes it, full width
+      { h: "Two Minutes × Ghica Popa", p: "A T-shirt drop with Ghica Popa, shot in the studio with friends, a guitar and a pile of tees.", layout: "tall", imgs: ["m:tm/tee-033", "m:tm/tee-081", "m:tm/tee-014", "m:tm/tee-045", "m:tm/tee-022", "m:tm/tee-041", "m:tm/tee-071"], pos: [null, "47% 50%", null, null, null, "38% 50%"], alts: Array(7).fill("Two Minutes × Ghica Popa T-shirt drop, shot in the Cromatic studio") },
       { imgs: ["m:tm/tee-048"], caps: ["Friends, a guitar and the tees, in the studio."] },
-      { h: "The boxes", p: "Green, pink, blue: coffee boxes designed to be picked up like favourite books. Straight from the shelf at Aricescu 50A.", vids: ["boxesvideo_default"], layout: "side" },
-      // r340 (Daniel: the Two Min Lab drinks are off the site for now): no bottles; the lab keeps its own identity work
-      // (the logo sketches, the acrylic signs, the box film), under its own name; the label making-of film and the editorial
-      // page (both on the Tonic Ionic) went with the bottles
-      { h: "Two Min Lab", p: "Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.", imgs: ["labSketch", "labSigns"], vids: ["labBox"] },
-      { h: "Inside the boxes", p: "Every box carries a card with the coffee's story: The Blueprint, Silent Punch, Mosto, set in a typewriter voice, with the recipe on the back. And cubes for the Roastery and the Lab.", imgs: ["m:tm/card-blueprint", "m:tm/card-silent", "m:tm/card-mosto", "m:tm/card-silent-photo", "m:tm/cube-roastery", "m:tm/cubes-lab"] },
-      { h: "Ten years", p: "Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.", imgs: ["m:tm/ten-years", "m:tm/ten-ani", "m:tm/ten-green"] }
+      // r340 (Daniel: the Two Min Lab drinks are off the site for now): no bottles, no tonic until the launch; the lab keeps
+      // its own identity work (the sketches on grid paper, the acrylic signs, the box film, the Lab cubes) in its own red
+      // r493g (Daniel, 5 Dec: "nu mai începem cu cutia care se folduiește ... lăsăm doar foaia de hârtie de la Ion, Tumin Lab și
+      // ultima poza din mașină"): no box film; the sketch, the mark, the signs in the car, laid out as one story, no rail
+      { tm: "lab", h: "Two Min Lab", p: "Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.", imgs: ["labSketch", "m:tm/cubes-lab", "labSigns"], alts: ["Ion's first Two Min Lab logo sketches on grid paper", "The Two Min Lab wordmark, in red", "The Two Min Lab acrylic signs, fresh from the maker"], caps: ["Ion's first sketches, on grid paper.", "The mark they became.", "The signs, fresh from the maker, on the back seat."] },
+      // r493g ("cele de 3 ani să nu mai fie așa ca și carusel"): the three artworks as one composition, no rail
+      { tm: "ten", h: "Ten years", p: "Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.", imgs: ["m:tm/ten-years", "m:tm/ten-ani", "m:tm/ten-green"], alts: ["Two Minutes 10 YRS anniversary artwork in red", "Two Minutes 10 ANI anniversary artwork", "Two Minutes ten years artwork in green"] },
+      // the end of the page (r493g, Daniel: "și poți scoți credituri de la final"): no credits chapter
+      { tm: "film", h: "Where it all started", p: "The film we made with Two Minutes ten years ago. It plays on mute. The sound is one click away." }
     ]
   },
   "the-aesthetic-court": {
