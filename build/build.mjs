@@ -912,6 +912,8 @@ page("privacy", R.privacyPage());
 // r514 (Daniel 8 Dec: "Da, cele 15"): the old blog as a journal (site/journal/). English articles at /journal/<slug>/;
 // Romanian ones are built here at their English address and moved to /ro/jurnal/<slug>/ in the Romanian pass
 const JOURNAL = (() => { try { return JSON.parse(readFileSync(join(root, "site", "journal", "articles.json"), "utf8")).articles; } catch (e) { console.warn("[journal]", e.message); return []; } })();
+// r530: who wrote each note, by its "author" key in articles.json (the article page has the same names in site/render.mjs JR_AUTHORS)
+const JR_NAMES = { daniel: "Daniel Stoicescu", lia: "Lia", beatrice: "Beatrice Crețu", iqads: "IQads" };
 for (const a of JOURNAL) { try { a.art = readFileSync(join(root, "site", "journal", "art", `${a.slug}.svg`), "utf8").trim(); } catch {} } // r518: each article's drawing
 // r520f: <!--scene:NAME--> in an article's body is the animated drawing site/journal/scenes/NAME.svg (made by
 // build/journal-scenes.py), shared by both languages of a story
@@ -1092,14 +1094,14 @@ try {
     for (const [lang, self, home, title, desc] of [["en", "/journal/feed.xml", "/journal/", "Cromatic Studios Journal", "Notes from Cromatic Studios, a branding studio in Bucharest."], ["ro", "/ro/jurnal/feed.xml", "/ro/jurnal/", "Jurnalul Cromatic Studios", "Note de la Cromatic Studios, studio de branding în București."]]) {
       const list = JOURNAL.filter((a) => a.lang === lang).sort((a, b) => (a.date < b.date ? 1 : -1));
       const items = list.map((a) => { const u = `${SITE_URL}${lang === "ro" ? `/ro/jurnal/${a.slug}/` : `/journal/${a.slug}/`}`, c = a.cover && mediaMap.get(a.cover)?.src;
-        return `<item><title>${x(a.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${rfc(a.date)}</pubDate>${a.author === "daniel" ? "<dc:creator>Daniel Stoicescu</dc:creator>" : ""}<description>${x(a.lead || a.desc)}</description>${c ? `<media:content url="${SITE_URL}${c}" medium="image"/>` : ""}</item>`; }).join("\n");
+        return `<item><title>${x(a.title)}</title><link>${u}</link><guid isPermaLink="true">${u}</guid><pubDate>${rfc(a.date)}</pubDate>${a.author ? `<dc:creator>${x(JR_NAMES[a.author] || a.author)}</dc:creator>` : ""}<description>${x(a.lead || a.desc)}</description>${c ? `<media:content url="${SITE_URL}${c}" medium="image"/>` : ""}</item>`; }).join("\n");
       const out = `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:media="http://search.yahoo.com/mrss/"><channel><title>${x(title)}</title><link>${SITE_URL}${home}</link><description>${x(desc)}</description><language>${lang}</language><atom:link href="${SITE_URL}${self}" rel="self" type="application/rss+xml"/>${list[0] ? `<lastBuildDate>${rfc(list[0].updated || list[0].date)}</lastBuildDate>` : ""}\n${items}\n</channel></rss>\n`;
       mkdirSync(join(pub, home), { recursive: true }); writeFileSync(join(pub, self), out);
     }
   }
   // r520o: IndexNow (Bing, Yandex, Seznam, Naver): the key's file at the site root; build/indexnow.mjs announces new or changed pages
   { const k = existsSync(join(root, "site", "indexnow.key")) ? readFileSync(join(root, "site", "indexnow.key"), "utf8").trim() : ""; if (/^[a-f0-9]{32}$/.test(k)) writeFileSync(join(pub, `${k}.txt`), k); }
-  writeFileSync(join(pub, "llms.txt"), llmsTxt(SITE_URL, { ...DATA, PROJECTS: PROJ_ALL, SAME_AS }, PAGES));
+  writeFileSync(join(pub, "llms.txt"), llmsTxt(SITE_URL, { ...DATA, PROJECTS: PROJ_ALL, SAME_AS, JOURNAL: JOURNAL.map((a) => ({ ...a, by: JR_NAMES[a.author] || "" })) }, PAGES));
   writeFileSync(join(pub, "llms-full.txt"), llmsFull(SITE_URL, order));
   LASTMOD.save();
 }

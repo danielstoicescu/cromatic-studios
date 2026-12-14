@@ -2,7 +2,7 @@
  "_about": "r514 (Daniel 8 Dec: \"Da, cele 15\"): the old WordPress blog, recovered from the Wayback Machine (text only; the pictures were not archived). One page per article in its own language: /journal/<slug>/ (EN) or /ro/jurnal/<slug>/ (RO). Bodies in site/journal/<slug>.html. 'old' is the WordPress address, redirected 301 by server.js. r518: every article here is 'archive' (small cards, 3 per row, each with a drawing in site/journal/art/<slug>.svg, or its original cover found later in the Wayback Machine: 'cover', site/media/journal/).",
  "articles": [
   {
-   "slug": "tot-acolo-sunteti", "author": "daniel", "tags": ["București", "Echipa", "Branduri indie"],
+   "slug": "tot-acolo-sunteti", "author": "lia", "tags": ["București", "Echipa", "Branduri indie"],
    "lang": "ro",
    "date": "2026-12-09",
    "series": "Studio",
@@ -19,7 +19,7 @@
    "pair": "are-you-still-there"
   },
   {
-   "slug": "are-you-still-there", "author": "daniel", "tags": ["Bucharest", "Team", "Indie brands"],
+   "slug": "are-you-still-there", "author": "lia", "tags": ["Bucharest", "Team", "Indie brands"],
    "lang": "en",
    "date": "2026-12-09",
    "series": "Studio",
@@ -77,7 +77,7 @@
    "coverAlt": "Un skater sare peste un butoi pe care scrie COVID19, pe fond galben: coperta originală a ghidului, din 2020."
   },
   {
-   "slug": "honest-friday-not-inspired",
+   "slug": "honest-friday-not-inspired", "author": "beatrice",
    "lang": "en",
    "date": "2020-01-28",
    "series": "Honest Friday",
@@ -89,7 +89,7 @@
    "archive": true
   },
   {
-   "slug": "case-study-bunnyshell",
+   "slug": "case-study-bunnyshell", "author": "daniel",
    "lang": "en",
    "date": "2019-12-22",
    "series": "Case study",
@@ -101,7 +101,7 @@
    "archive": true
   },
   {
-   "slug": "cristian-stoicescu-antreprenoriat-creativ",
+   "slug": "cristian-stoicescu-antreprenoriat-creativ", "author": "iqads",
    "lang": "ro",
    "date": "2019-11-06",
    "series": "Presă",
@@ -113,7 +113,7 @@
    "archive": true
   },
   {
-   "slug": "honest-friday-artist-vs-client",
+   "slug": "honest-friday-artist-vs-client", "author": "beatrice",
    "lang": "en",
    "date": "2019-10-24",
    "series": "Honest Friday",
@@ -137,7 +137,7 @@
    "archive": true
   },
   {
-   "slug": "honest-friday-bad-ads",
+   "slug": "honest-friday-bad-ads", "author": "beatrice",
    "lang": "en",
    "date": "2019-09-20",
    "series": "Honest Friday",
@@ -161,7 +161,7 @@
    "archive": true
   },
   {
-   "slug": "honest-friday-junior-creative",
+   "slug": "honest-friday-junior-creative", "author": "beatrice",
    "lang": "en",
    "date": "2019-08-30",
    "series": "Honest Friday",
@@ -197,7 +197,7 @@
    "archive": true
   },
   {
-   "slug": "iqads-buticul-de-creatie",
+   "slug": "iqads-buticul-de-creatie", "author": "iqads",
    "lang": "ro",
    "date": "2017-08-16",
    "series": "Presă",

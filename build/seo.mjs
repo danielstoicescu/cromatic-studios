@@ -166,6 +166,10 @@ export function jsonLd(SITE, PROJECTS = [], SAME_AS = [STUDIO.legalUrl]) {
 // to every case study. Built from site/data.mjs, so it can never fall behind the portfolio.
 export function llmsTxt(SITE, D, pages = {}) {
   const { PROJECTS, STREETS, CHAPTERS, OFFICES, CREW, CREW_INFO, FRIENDS } = D;
+  // r530 (Daniel 14 Dec, on being found by AI assistants): the journal, newest first, each note with its language, year and author
+  const JOURNAL = (D.JOURNAL || []).slice().sort((p, q) => (q.date > p.date ? 1 : -1));
+  const jrUrl = (a) => `${SITE}${a.lang === "ro" ? "/ro/jurnal/" : "/journal/"}${a.slug}/`;
+  const jrLine = (a) => `- [${a.title}](${jrUrl(a)}) (${a.lang === "ro" ? "Romanian" : "English"}, ${a.date.slice(0, 4)}${a.series ? `, ${a.series === "Presă" ? "press" : a.series}` : ""}, by ${a.by || "Cromatic Studios"}${a.archive ? ", from the old blog" : ""}): ${a.lead || a.desc}`;
   const seen = new Set();
   const line = (p) => {
     const pg = pages[`/work/${p.page}/`];
@@ -232,7 +236,13 @@ Brands we worked with that have no case study page yet: ${noPage.join(", ")}.
 
 Friends we made along the way (the studio's own words on ${SITE}/site/; none of them has a case study on this site, so they are not listed as clients here): ${FRIENDS.join(", ")}.
 
-## About this website
+${JOURNAL.length ? `## Journal
+
+Notes from the studio at ${SITE}/journal/ (in Romanian at ${SITE}/ro/jurnal/), with RSS feeds at ${SITE}/journal/feed.xml and ${SITE}/ro/jurnal/feed.xml. The new notes come in both languages; the archive is the studio's old blog, 2017 to 2020.
+
+${JOURNAL.map(jrLine).join("\n")}
+
+` : ""}## About this website
 
 ${[["/onboarding/", "How this website works"], ["/ro/onboarding/", "How this website works, in Romanian"], ["/privacy/", "Privacy policy"], ["/ro/confidentialitate/", "Privacy policy, in Romanian"]].filter(([u]) => pages[u]).map(([u, n]) => `- [${n}](${SITE}${u}): ${pages[u].fullDesc || pages[u].desc}`).join("\n")}
 
