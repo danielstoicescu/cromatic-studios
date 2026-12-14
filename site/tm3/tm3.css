@@ -2,6 +2,12 @@
    filled with Two Minutes, plus the moments that are only this brand's: the shelf, the three labels,
    the domino line and the tower. Transforms and opacity only; reduced motion gets a still page. */
 
+/* Round 8 One (atipo, web licence): the face printed on the cartolinas, for the coffee names (Daniel, 14 Dec).
+   A subset woff2 (Latin + Romanian), preloaded by the page */
+@font-face{font-family:"Round 8";src:url("%%m:tm3/round8-one%%") format("woff2");font-weight:400;font-style:normal;font-display:swap}
+/* the small coffee name in the hero, in the cartolina face, a little larger than the mono it replaces so the narrow letters still read */
+.tm3 .tm-name{font-family:"Round 8",var(--mono,ui-monospace,monospace);font-weight:400;font-size:20px;letter-spacing:.16em}
+
 /* ---- frame: page segments between the full-bleed scenes ---- */
 .tm3{display:block;padding:0 0 8px}
 .tm3 .page{padding-top:var(--gutter);padding-bottom:0}
@@ -41,13 +47,16 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
 .tm-lc .tm-lc-src{margin:clamp(26px,2.8vw,40px) 0 0;font-size:12px;line-height:1.55;font-weight:400;letter-spacing:.01em;color:var(--lt)} /* a quiet detail, only where the coffee names its source (Daniel, 14 Dec) */
 /* Mosto: the wide plum shot, the label in the empty plum on its left */
 .tm-lc--mosto{grid-column:1/span 8;min-height:clamp(420px,42vw,620px);display:flex;align-items:flex-end}
-.tm-lc--mosto .tm-lc-bg{object-position:70% 50%}
+/* the box sits smaller and further right, clear of the text (Daniel, 14 Dec): the photo is sized by the card's width and stands on the bottom edge;
+   above it the card carries the photo's own top row, so the wall runs on with no edge */
+.tm-lc--mosto{background:linear-gradient(90deg,#31232b .5%,#37262e 10.6%,#3f2b31 20.7%,#453037 30.8%,#483339 40.9%,#4d383f 51%,#533e45 61.1%,#584349 71.2%,#5e4951 81.3%,#604c55 91.4%,#5f4d59 101.5%)}
+.tm-lc--mosto .tm-lc-bg{inset:auto -1.5% 0 auto;width:101%;height:auto;aspect-ratio:2000/1125;object-position:50% 50%;-webkit-mask:linear-gradient(transparent,#000 24%);mask:linear-gradient(transparent,#000 24%)}
 .tm-lc--mosto .tm-lc-t{max-width:47%}
 .tm-lc--open{grid-column:9/span 4}
 /* The Blueprint: the photo hugs the right edge and melts into its own blue; the label sits in the blue */
 .tm-lc--blue{grid-column:1/span 7;min-height:clamp(520px,50vw,740px)}
-/* the photo keeps its own size at the bottom right, whatever height the label gives the card, and melts left and up */
-.tm-lc--blue .tm-lc-side{inset:auto -6% 0 auto;width:66%;height:auto;aspect-ratio:1598/2000;-webkit-mask:linear-gradient(90deg,transparent,#000 24%),linear-gradient(transparent,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 24%) intersect,linear-gradient(transparent,#000 16%)}
+/* the photo keeps its own size at the bottom right, whatever height the label gives the card, and melts left and up; a little bigger and lower since 14 Dec */
+.tm-lc--blue .tm-lc-side{inset:auto -9% -40px auto;width:75%;height:auto;aspect-ratio:1598/2000;-webkit-mask:linear-gradient(90deg,transparent,#000 24%),linear-gradient(transparent,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 24%) intersect,linear-gradient(transparent,#000 16%)}
 .tm-lc--blue .tm-lc-t{max-width:50%}
 .tm-lc--blue .tm-lc-h{font-size:clamp(40px,4.6vw,70px)}
 /* Silent Punch: the label on the green, the box under it, melted into the same green */
@@ -151,7 +160,7 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
 @media (max-width:760px){
   .tm3 .tm-hcard .tm-hero{min-height:0;padding-top:24px}
   .tm-bento{grid-template-columns:minmax(0,1fr);gap:12px}
-  .tm-lc--mosto{min-height:0;flex-direction:column;align-items:stretch;--lc:#4a3540}
+  .tm-lc--mosto{min-height:0;flex-direction:column;align-items:stretch;--lc:#4a3540;background:var(--lc)}
   .tm-lc--mosto .tm-lc-t{order:-1;max-width:none;padding:24px 22px 0}
   .tm-lc--mosto .tm-lc-bg{position:relative;inset:auto;z-index:0;width:100%;height:auto;aspect-ratio:1;object-position:72% 50%;margin-top:-6%;-webkit-mask:linear-gradient(transparent,#000 20%);mask:linear-gradient(transparent,#000 20%)}
   .tm-lc-h,.tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(40px,12.4vw,56px)}

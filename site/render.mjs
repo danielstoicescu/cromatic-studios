@@ -724,7 +724,7 @@ ${footer}`;
     const isTm = d.theme === "tm" && tmc; // tm-case: the Two Minutes page, its own hero, stylesheet and script
     const isLp = d.theme === "lp" && lpc; // lapterra-case: the Lapterra page, the same way
     const own = isTm ? tmc : isLp ? lpc : null;
-    const top = `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld, extra: own ? `\n<link rel="stylesheet" href="${own.css}">\n<script src="${own.js}" defer></script>` : "" })}
+    const top = `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld, extra: own ? `${own.font ? `\n<link rel="preload" href="${own.font}" as="font" type="font/woff2" crossorigin>` : ""}\n<link rel="stylesheet" href="${own.css}">\n<script src="${own.js}" defer></script>` : "" })}
 ${header(false)}`;
     // tm3 (Daniel, 14 Dec): the Two Minutes page is the approved v3, the OMA case template filled with Two Minutes
     // (site/tm-case.mjs page); the build adds the shared ending in its frame, as on every case page

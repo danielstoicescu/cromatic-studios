@@ -44,9 +44,9 @@
   background:var(--c,#242d4a);color:var(--fg,#efe6cf);transition:background-color .55s cubic-bezier(.22,1,.36,1),color .55s cubic-bezier(.22,1,.36,1)}
 .tmd-n{font-family:var(--mono,ui-monospace,monospace);font-size:12px;letter-spacing:.12em;text-transform:uppercase;opacity:.8}
 .tmd-n b{font-weight:400}
-.tmd-name{position:relative;display:grid;height:1.1em;overflow:hidden;font-family:var(--f,CromaticSans,system-ui,sans-serif);
-  font-weight:650;font-size:clamp(30px,3.2vw,46px);line-height:1.1;letter-spacing:-.03em}
-.tmd-w{grid-area:1/1;white-space:nowrap;will-change:transform}
+.tmd-name{position:relative;display:grid;height:1.1em;overflow:hidden;font-family:"Round 8",var(--f,CromaticSans,system-ui,sans-serif);
+  font-weight:400;font-size:clamp(40px,4.6vw,66px);line-height:1.1;letter-spacing:.1em;text-transform:uppercase} /* the cartolina title in Round 8 One; Daniel 14 Dec: tighter tracking, bigger */
+.tmd-w{grid-area:1/1;white-space:nowrap;will-change:transform;margin-right:-.1em} /* the last letter's tracking would widen the slab on the right */
 .tmd-desc{font-family:var(--f,CromaticSans,system-ui,sans-serif);font-size:15px;line-height:1.35;max-width:30ch}
 
 @media (max-width:700px){
