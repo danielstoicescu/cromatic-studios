@@ -53,7 +53,7 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
 .tm-tower-pin{position:sticky;top:0;height:100svh;max-width:1440px;margin:0 auto;padding:0 0 0 clamp(20px,4vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,48px);align-items:center;overflow:hidden}
 .tm-stair{font-weight:900;font-size:clamp(36px,4.6vw,80px);line-height:.92;letter-spacing:-.05em;color:#efe6cf;margin:0}
 /* Daniel 14 Dec: "aliniat la stanga": every line on the same left edge, no stair */
-.tm-stair span{display:block;padding-left:0;opacity:var(--o,1)}
+.tm-stair span{display:block;padding-left:0;opacity:var(--o,1);white-space:nowrap} /* Daniel 14 Dec ("Da, cere-le"): every line of the title stays one line, "multă vreme." never breaks */
 .tm-tower-scene{position:relative;height:100svh;aspect-ratio:1598/2000;max-width:62vw;min-width:0;justify-self:end}
 .tm-tower-fb{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
 /* integration with Luca's live scene (.tmt): full 100svh, no fade on the top and bottom edges */
