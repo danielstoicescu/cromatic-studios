@@ -104,7 +104,9 @@ export const SAME_AS = [
   "https://www.facebook.com/CromaticStudios",
   "https://www.behance.net/cromaticstudios",
   "https://www.linkedin.com/company/cromatic-studios",
-  "https://clutch.co/profile/cromatic-studios"
+  "https://clutch.co/profile/cromatic-studios",
+  "https://www.sortlist.com/agency/cromatic-studios",
+  "https://www.wikidata.org/wiki/Q142572160" // r533 (Daniel 14 Dec): the studio's Wikidata item, created from his account
 ];
 
 const decode = (t) => String(t).replace(/&nbsp;|&#160;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;|&#x27;|&rsquo;/g, "’").replace(/&#(\d+);/g, (m, n) => String.fromCodePoint(+n));
