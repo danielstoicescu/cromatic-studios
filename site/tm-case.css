@@ -5,7 +5,8 @@
 .theme-tm .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
 /* ---------- the hero: the page in the open box's colours ---------- */
-.tm-hero { --hb: #b2191a; --hf: #f2b8c6; --hfs: #f5c8d3; background: var(--hb); color: var(--hfs); padding: clamp(26px, 3.6vw, 52px) 0 clamp(18px, 2.6vw, 32px);
+/* Daniel, 14 Dec: reversed. --hb is the box's print colour, --hf / --hfs the box colour (set per box by tm-case.mjs and .js) */
+.tm-hero { --hb: #f2b8c6; --hf: #b2191a; --hfs: #b2191a; background: var(--hb); color: var(--hfs); padding: clamp(26px, 3.6vw, 52px) 0 clamp(18px, 2.6vw, 32px);
   overflow-x: clip; transition: background-color .6s var(--eoq), color .6s var(--eoq); }
 .tm-hero .tm-eb { color: var(--hfs); margin-bottom: clamp(10px, 1.4vw, 18px); transition: color .6s var(--eoq); }
 .tm-title { color: var(--hf); font-size: clamp(38px, 5.2vw, 84px); font-weight: 900; line-height: .98; letter-spacing: -.035em; max-width: 13.5em; margin: 0; text-wrap: balance; transition: color .6s var(--eoq); }
@@ -28,6 +29,10 @@
 @media (prefers-reduced-motion: no-preference) { .theme-tm .tm-pause[hidden] { display: inline-flex; visibility: hidden; } }
 .theme-tm .tm-btn:active { transform: scale(.97); }
 .theme-tm .tm-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 5px var(--paper); }
+/* Daniel, 14 Dec: on the shelf the pause button wears the box colour too, a line round the button on the print-colour ground */
+.theme-tm .tm-hero .tm-btn { background: transparent; color: var(--hf); border-color: var(--hf); transition: background-color .15s, color .15s, border-color .6s var(--eoq), transform .15s var(--bounce); }
+.theme-tm .tm-hero .tm-btn:hover { background: var(--hf); color: var(--hb); }
+.theme-tm .tm-hero .tm-btn:focus-visible { outline-color: var(--hf); box-shadow: 0 0 0 5px var(--hb); }
 .tm-pause .i-play, .tm-pause[aria-pressed="true"] .i-pause { display: none; }
 .tm-pause[aria-pressed="true"] .i-play { display: block; }
 

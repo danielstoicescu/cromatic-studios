@@ -119,9 +119,10 @@
       row.style.transform = "translateX(" + x + "px)";
     }
     function colours(i) {
-      var s = slots[i], c = s.getAttribute("data-c"), fg = s.getAttribute("data-fg"), fgs = s.getAttribute("data-fgs");
-      hero.style.setProperty("--hb", c); hero.style.setProperty("--hf", fg); hero.style.setProperty("--hfs", fgs);
-      if (meta && inView) meta.setAttribute("content", c);
+      // Daniel, 14 Dec: reversed, the ground in the box's print colour, the words in the box's colour
+      var s = slots[i], c = s.getAttribute("data-c"), t = s.getAttribute("data-t");
+      hero.style.setProperty("--hb", t); hero.style.setProperty("--hf", c); hero.style.setProperty("--hfs", c);
+      if (meta && inView) meta.setAttribute("content", t);
       if (nameEl) nameEl.textContent = s.getAttribute("data-label");
       if (ctxEl) ctxEl.textContent = s.getAttribute("data-title") || "";
       if (countEl) countEl.textContent = pad2(i + 1) + " / " + N;
@@ -180,7 +181,7 @@
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
       inView = es[0].isIntersecting;
       // the browser's bar takes the box colour only while the shelf is on screen (Daniel: the colour belongs to the hero)
-      if (meta) meta.setAttribute("content", inView ? slots[active].getAttribute("data-c") : metaPaper);
+      if (meta) meta.setAttribute("content", inView ? slots[active].getAttribute("data-t") : metaPaper);
     }, { threshold: .25 }).observe(stage);
     if (pauseBtn && !RM) {
       pauseBtn.hidden = false;

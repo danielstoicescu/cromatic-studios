@@ -110,7 +110,9 @@ const PAUSE = `<svg class="i-pause" viewBox="0 0 24 24" width="16" height="16" a
 
 export function makeTm({ A, lbImg, vid, img, caseHead }) {
   const url = (m) => { const a = A(m); return a ? a.src : ""; };
-  const vars = (b) => `--hb:${b.c};--hf:${b.fg};--hfs:${b.fgs}`;
+  // Daniel, 14 Dec: the hero reversed. The ground takes the colour of the print on the box (t), every word of the hero
+  // takes the box's own colour (c). fg / fgs stay for the product chapter, which still tints the old way.
+  const vars = (b) => `--hb:${b.t};--hf:${b.c};--hfs:${b.c}`;
 
   // one box of the shelf: a real button; the faces are spans (a button holds phrasing content only)
   function slot(b, i) {
@@ -120,7 +122,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     const name = win ? `${b.n} box, with ${b.cardName} card` : `${b.n} box`;
     const tx = Math.round(Math.sin(i * 12.9) * 110), ty = Math.round(Math.cos(i * 7.3) * 110); // Anne: no two boxes alike
     const open = i === START;
-    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-fg="${b.fg}" data-fgs="${b.fgs}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(b.card)}" data-lab="${url(b.label)}"` : ""} aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
+    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(b.card)}" data-lab="${url(b.label)}"` : ""} aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
       + (win ? `<span class="face inner"></span><span class="bag"></span><span class="card">${tex}</span>` : "")
       + `<span class="face front"><span class="crease"></span><span class="logo">${wordmark()}</span>${label}${tex}</span>`
       + `<span class="face back${win ? " window" : ""}">${tex}</span>`
@@ -393,7 +395,13 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
       ${nb("hero-mosto-wide", 2000, 1125, "The plum Mosto box standing on a plum ground, its label at the foot of the front", { sizes: "(max-width: 760px) 100vw, 66vw", cls: "tm-lc-bg", extra: " data-px" })}
       <div class="tm-lc-t">
         <h2 class="tm-lc-h" id="tm-mosto-h">Mosto</h2>
-        <p class="tm-lc-p">Grape must, like the coffee inside.</p>
+        <p class="tm-lc-lead">The finest luxuries never need to announce themselves.</p>
+        <div class="tm-lc-b">
+          <p>A silk shirt, an elegantly crafted car, a very good espresso... None last forever, yet each leaves behind the same feeling that for a moment, life has fallen perfectly into place.</p>
+          <p>Expect grape must and chestnut honey balanced by a tartaric acidity. You want another one to hit it again.</p>
+          <p>Slow down.</p>
+        </div>
+        <p class="tm-lc-src">Guatemala, Anacafé 14, Bourbon, Catuai, Pache, San Ramon<br>Natural/Dry Processed</p>
       </div>
     </section>
     <figure class="card tm-lc tm-lc--open" style="--lc:#4a3742">
@@ -403,14 +411,28 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
       ${nb("blueprint-card", 1598, 2000, "The Blueprint box open, its story card pulled up, the pouch seen through the window on the back", { sizes: "(max-width: 760px) 100vw, 45vw", cls: "tm-lc-bg tm-lc-side", extra: " data-px" })}
       <div class="tm-lc-t">
         <h2 class="tm-lc-h" id="tm-bp-h">The<br>Blueprint</h2>
-        <p class="tm-lc-p">Where it all began.</p>
+        <p class="tm-lc-lead">The exact intersection where coffee's history and human origin began.</p>
+        <div class="tm-lc-b">
+          <p>Ethiopia is the absolute biological blueprint from which all coffee on Earth descended.</p>
+          <p>While global agriculture spent centuries cross-breeding and changing coffee, these Ethiopian heirloom trees remained exactly as nature intended.</p>
+          <p>You are drinking a Yirgacheffe from Ethiopia, a living fossil in a cup, the blueprint of the original flavor.</p>
+        </div>
+        <p class="tm-lc-src">Ethiopia Heirloom<br>Natural/Dry Processed</p>
       </div>
     </section>
     <section class="card tm-lc tm-lc--green" style="--lc:#2f472f;--lf:#efe6cf;--lt:#efe6cf" aria-labelledby="tm-sp-h">
       ${nb("forest-hero", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
       <div class="tm-lc-t">
         <h2 class="tm-lc-h" id="tm-sp-h">Silent Punch</h2>
-        <p class="tm-lc-p">The label on the rest of the line.</p>
+        <div class="tm-lc-b">
+          <p>Starts off calm, smooth and balanced, then halfway through the sip, it clocks you right in the flavour zone. No fuss, no flash. Then boom, smooth chaos. Layered acidity and subtle sweetness unfold into a delicate, Negroni-like finish.</p>
+        </div>
+        <dl class="tm-lc-n">
+          <div><dt class="tm-lc-tag">Cherry</dt><dd>the sweet start that keeps you curious.</dd></div>
+          <div><dt class="tm-lc-tag">Citrus</dt><dd>lively brightness that cuts through the calm.</dd></div>
+          <div><dt class="tm-lc-tag">Botanical</dt><dd>aromatic hum that lingers long after the cup's gone.</dd></div>
+        </dl>
+        <p class="tm-lc-prep">Prepare it as a: <span class="tm-lc-tag">Espresso</span> <span class="tm-lc-tag">Filter</span> <span class="tm-lc-tag">Cold Brew</span></p>
       </div>
     </section>
   </div>

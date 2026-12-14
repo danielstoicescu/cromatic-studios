@@ -25,23 +25,35 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
 .tm3 .tm-bento>.card{margin:0}
 .tm-lc{position:relative;overflow:hidden;isolation:isolate;background:var(--lc);color:var(--lt);min-width:0}
 .tm-lc-bg{position:absolute;inset:0;z-index:-1;display:block;width:100%;height:100%;max-width:none;object-fit:cover}
-.tm-lc-t{position:absolute;left:clamp(22px,3vw,48px);max-width:calc(100% - 2 * clamp(22px,3vw,48px))}
+/* Daniel, 14 Dec: each card carries its coffee's printed card, set like the label, in Ion's words: the name, the mood, the story. The name in the site's heaviest sans,
+   every typed line in mono, the notes and the ways to brew as small inverted tags, the origin at the foot as on the sticker.
+   The text is in the flow now, so a longer Romanian line grows the card instead of being cut */
+.tm-lc-t{position:relative;z-index:1;padding:clamp(22px,3vw,48px)}
 .tm-lc-h{margin:0;font-weight:900;font-size:clamp(44px,5.4vw,88px);line-height:.9;letter-spacing:-.045em;color:var(--lf);text-wrap:balance}
-.tm-lc-p{margin:clamp(8px,1vw,14px) 0 0;font-size:clamp(15px,1.15vw,18px);line-height:1.4;font-weight:400;color:var(--lt)}
-/* Mosto: the wide plum shot, the title in the empty plum on its left */
-.tm-lc--mosto{grid-column:1/span 8;height:clamp(420px,42vw,620px)}
+.tm-lc-lead,.tm-lc-b p,.tm-lc-n dd,.tm-lc-prep,.tm-lc-src{font-family:var(--mono);letter-spacing:0;text-transform:none;text-wrap:pretty}
+.tm-lc .tm-lc-lead{margin:clamp(16px,1.6vw,24px) 0 0;font-size:clamp(16px,1.3vw,19px);line-height:1.4;font-weight:700;color:var(--lf);max-width:34em}
+.tm-lc-b{margin-top:clamp(12px,1.2vw,18px);display:grid;gap:.8em;max-width:40em}
+.tm-lc .tm-lc-b p,.tm-lc .tm-lc-n dd{margin:0;font-size:clamp(14px,1.02vw,15px);line-height:1.6;font-weight:400;color:var(--lt)}
+.tm-lc .tm-lc-n{margin:clamp(16px,1.6vw,22px) 0 0;display:grid;gap:12px}
+.tm-lc-n>div{display:grid;justify-items:start;gap:5px}
+.tm-lc-tag{display:inline-block;padding:3px 7px 2px;background:var(--lt);color:var(--lc);font:700 13px/1.3 var(--mono);letter-spacing:.02em;text-transform:none}
+.tm-lc .tm-lc-prep{margin:clamp(18px,1.8vw,24px) 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;font-size:clamp(14px,1.02vw,15px);line-height:1.5;font-weight:400;color:var(--lt)}
+.tm-lc .tm-lc-src{margin:clamp(26px,2.8vw,40px) 0 0;font-size:12px;line-height:1.55;font-weight:400;letter-spacing:.01em;color:var(--lt)} /* a quiet detail, only where the coffee names its source (Daniel, 14 Dec) */
+/* Mosto: the wide plum shot, the label in the empty plum on its left */
+.tm-lc--mosto{grid-column:1/span 8;min-height:clamp(420px,42vw,620px);display:flex;align-items:flex-end}
 .tm-lc--mosto .tm-lc-bg{object-position:70% 50%}
-.tm-lc--mosto .tm-lc-t{bottom:clamp(22px,3vw,48px)}
+.tm-lc--mosto .tm-lc-t{max-width:47%}
 .tm-lc--open{grid-column:9/span 4}
-/* The Blueprint: the photo hugs the right edge and melts into its own blue; the title sits in the blue */
-.tm-lc--blue{grid-column:1/span 7;height:clamp(520px,50vw,740px)}
-.tm-lc--blue .tm-lc-side{left:auto;right:-13%;width:auto;aspect-ratio:1598/2000;-webkit-mask:linear-gradient(90deg,transparent,#000 24%);mask:linear-gradient(90deg,transparent,#000 24%)}
-.tm-lc--blue .tm-lc-t{top:clamp(22px,3vw,48px);max-width:52%}
+/* The Blueprint: the photo hugs the right edge and melts into its own blue; the label sits in the blue */
+.tm-lc--blue{grid-column:1/span 7;min-height:clamp(520px,50vw,740px)}
+/* the photo keeps its own size at the bottom right, whatever height the label gives the card, and melts left and up */
+.tm-lc--blue .tm-lc-side{inset:auto -6% 0 auto;width:66%;height:auto;aspect-ratio:1598/2000;-webkit-mask:linear-gradient(90deg,transparent,#000 24%),linear-gradient(transparent,#000 16%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 24%) intersect,linear-gradient(transparent,#000 16%)}
+.tm-lc--blue .tm-lc-t{max-width:50%}
 .tm-lc--blue .tm-lc-h{font-size:clamp(40px,4.6vw,70px)}
-/* Silent Punch: the empty green above the box holds the title */
-.tm-lc--green{grid-column:8/span 5}
-.tm-lc--green .tm-lc-bg{object-position:50% 100%}
-.tm-lc--green .tm-lc-t{top:clamp(22px,2.6vw,40px)}
+/* Silent Punch: the label on the green, the box under it, melted into the same green */
+.tm-lc--green{grid-column:8/span 5;display:flex;flex-direction:column}
+.tm-lc--green .tm-lc-t{order:-1;padding-bottom:0}
+.tm-lc--green .tm-lc-bg{position:relative;inset:auto;z-index:0;flex:1 0 auto;aspect-ratio:20/21;min-height:0;height:auto;margin-top:8px;object-position:50% 100%;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%)} /* at least as tall as wide, so the whole box shows under the label */
 .tm-lc--green .tm-lc-h{font-size:clamp(34px,3.7vw,58px)}
 
 /* parallax, subtle: pictures drift a little inside their frames (set by tm3.js) */
@@ -114,17 +126,21 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
   .tm3 .tm-lab3 .chapter-side{border-bottom-color:rgba(255,255,255,.35)}
   .tm3 .chapter--product .chapter-side{background:var(--purple-soft)}
 }
-@media (max-width:900px){
-  /* labels: Mosto across, Blueprint and Silent Punch side by side; colour field on top, photo below, melted */
+@media (max-width:1100px){
+  /* labels: Mosto across, Blueprint and Silent Punch side by side; the label on top, photo below, melted */
   .tm-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .tm-lc--mosto{grid-column:1/-1;height:auto;aspect-ratio:16/10}
+  .tm-lc--mosto{grid-column:1/-1}
+  .tm-lc--mosto .tm-lc-t{max-width:52%}
   .tm-lc--open{display:none}
-  .tm-lc--blue,.tm-lc--green{grid-column:auto;height:auto;display:flex;flex-direction:column}
-  .tm-lc--blue .tm-lc-t,.tm-lc--green .tm-lc-t{position:relative;z-index:1;order:-1;top:auto;left:auto;max-width:none;padding:clamp(20px,4vw,32px) clamp(20px,4vw,32px) 0}
-  .tm-lc--blue .tm-lc-bg,.tm-lc--green .tm-lc-bg{position:relative;inset:auto;z-index:0;width:100%;height:auto;aspect-ratio:4/5;margin-top:-8%;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%)}
+  .tm-lc--blue,.tm-lc--green{grid-column:auto;min-height:0;display:flex;flex-direction:column}
+  .tm-lc--blue .tm-lc-t,.tm-lc--green .tm-lc-t{order:-1;max-width:none;padding:clamp(20px,4vw,32px) clamp(20px,4vw,32px) 0}
+  .tm-lc--blue .tm-lc-bg,.tm-lc--green .tm-lc-bg{position:relative;inset:auto;z-index:0;flex:none;width:100%;min-height:0;height:auto;aspect-ratio:4/5;margin-top:-8%;object-position:50% 50%;-webkit-mask:linear-gradient(transparent,#000 22%);mask:linear-gradient(transparent,#000 22%)}
+  .tm-lc--blue .tm-lc-side{right:auto;-webkit-mask:linear-gradient(transparent,#000 22%);-webkit-mask-composite:source-over;mask:linear-gradient(transparent,#000 22%);mask-composite:add}
   .tm-lc--blue{--lc:#a7c4da}
   .tm-lc--green{--lc:#3c573f}
   .tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(34px,5.4vw,52px)}
+}
+@media (max-width:900px){
   /* tower: the title above, the photo below, as tall as the screen leaves */
   .tm-tower{height:210svh}
   .tm-tower-pin{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr);align-items:start;padding:clamp(64px,10svh,96px) 20px 0;gap:12px}
@@ -135,8 +151,8 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
 @media (max-width:760px){
   .tm3 .tm-hcard .tm-hero{min-height:0;padding-top:24px}
   .tm-bento{grid-template-columns:minmax(0,1fr);gap:12px}
-  .tm-lc--mosto{aspect-ratio:auto;height:auto;display:flex;flex-direction:column;--lc:#4a3540}
-  .tm-lc--mosto .tm-lc-t{position:relative;z-index:1;order:-1;left:auto;bottom:auto;max-width:none;padding:24px 22px 0}
+  .tm-lc--mosto{min-height:0;flex-direction:column;align-items:stretch;--lc:#4a3540}
+  .tm-lc--mosto .tm-lc-t{order:-1;max-width:none;padding:24px 22px 0}
   .tm-lc--mosto .tm-lc-bg{position:relative;inset:auto;z-index:0;width:100%;height:auto;aspect-ratio:1;object-position:72% 50%;margin-top:-6%;-webkit-mask:linear-gradient(transparent,#000 20%);mask:linear-gradient(transparent,#000 20%)}
   .tm-lc-h,.tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(40px,12.4vw,56px)}
   .tm-lc--blue .tm-lc-t,.tm-lc--green .tm-lc-t{padding:24px 22px 0}

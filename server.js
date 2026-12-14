@@ -16,6 +16,7 @@ import { oneLine, multiLine, clientIp } from "./form-safety.js";
 import { createCore30 } from "./core30/core30.mjs";
 import { isInternalEmail } from "./ops/leads.mjs"; // who counts as us: one list, on the server only
 import { createOps, isOps, PROPOSAL_SLUG_RE, PROPOSAL_FILE_RE } from "./ops/ops.mjs";
+import { createProposalFeedback } from "./ops/proposal-feedback.mjs";
 
 const APP_DIR = dirname(fileURLToPath(import.meta.url));
 const ROOT = process.env.PUBLIC_DIR || join(APP_DIR, "public");
@@ -425,6 +426,8 @@ const statOr = (p) => { try { return statSync(p); } catch { return null; } };
 // TASK-135: offers made in /ops are published by the bridge (POST /api/ops/bridge/proposal) into <OPS_DATA>/proposals, no deploy:
 // the repo's folder first, then the data dir, same headers. The data dir only ever holds <slug>/<file>.html (checked again here).
 const PROPOSALS = join(APP_DIR, "proposals"), PROPOSALS_DATA = join(OPS_DATA, "proposals");
+// r541: stars and comments on a proposal page (Daniel, 14 Dec: the Two Minutes coffee proposals), see ops/proposal-feedback.mjs
+const proposalFeedback = createProposalFeedback({ dataDir: OPS_DATA, proposalDirs: [PROPOSALS, PROPOSALS_DATA], transport, mailFrom: MAIL_FROM, mailTo: MAIL_TO });
 function proposals(req, res) {
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
   let path; try { path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/\\/g, "/"); } catch { res.writeHead(400); return res.end(); }
@@ -802,6 +805,7 @@ const server = http.createServer((req, res) => {
     return res.end();
   }
   if (req.url.startsWith("/proposals/")) return proposals(req, res); // r312: client proposals (Daniel, 27 Oct)
+  if (req.url === "/api/proposal-feedback" || req.url.startsWith("/api/proposal-feedback?")) return void proposalFeedback(req, res).catch(() => send(res, 500, { ok: false })); // r541
   if (req.url.startsWith("/client-resources/") || req.url === "/client-resources") return ops.serveClientResource(req, res); // client resources (Daniel, 19 Nov): one password per client, no deploy
   if (req.url.startsWith("/f/")) return ops.serveFile(req, res); // TASK-142: /ops Fișiere, the links (sandboxed, see ops/files.mjs)
   if (isOps(req.url)) return void ops(req, res).then((done) => { if (!done) { res.writeHead(404); res.end(); } }).catch(() => send(res, 500, { ok: false })); // TASK-124: on live too (Daniel, 23 Oct: "deploy /ops si pe live")
