@@ -1081,6 +1081,22 @@ try {
     ONB_RO = { path: rp, title: t, desc: d, fullDesc: d, images: ONB.images, html: ro };
   }
   console.log(`[i18n] ${roPaths.length} Romanian pages, ${I18N.size} translations, ${I18N.saveMissing()} blocks still in English (site/i18n/ro.missing.json), ${I18N.sameAsEnglish()} English-equal entries to check (site/i18n/ro.same.json; ${I18N.keptEnglish} kept in English on purpose in ro.keep-en.json)`); // beta 3.48 r217
+  // r542 (Daniel 14 Dec, "Da, fă-le"): a project named in the text of a service, industry or street page links to its
+  // case page, once per page (build/projlinks.mjs), in both languages, on the finished files
+  try {
+    const { makeProjectLinker } = await import("./projlinks.mjs");
+    const link = makeProjectLinker(DATA.PROJECTS);
+    const ownPaths = [...hubPaths.filter((p) => /^\/(industries|services)\//.test(p)), ...PUBLIC_LP];
+    let pages = 0, links = 0;
+    for (const p of ownPaths) for (const [path, ro] of [[p, false], [roPath(p), true]]) {
+      const file = path && join(pub, path, "index.html");
+      if (!file || !existsSync(file)) continue;
+      const href = (slug) => { const w = `/work/${slug}/`, h = ro ? roPath(w) : w; return h && existsSync(join(pub, h, "index.html")) ? h : null; };
+      const r = link(readFileSync(file, "utf8"), href);
+      if (r.n) { writeFileSync(file, r.html); pages++; links += r.n; }
+    }
+    console.log(`[projlinks] ${links} links to case pages in the text of ${pages} pages`);
+  } catch (e) { console.warn("[build] projlinks:", e.message); }
 }
 {
   const homeText = pageText(html);
