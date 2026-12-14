@@ -19,7 +19,7 @@ export const STUDIO = {
   geo: { lat: 44.43886, lng: 26.11626 }, // OpenStreetMap, Strada Olari 9 (Sector 2)
   hours: { days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "10:00", closes: "17:00" }, // r501 (Daniel 8 Dec: "de luni pana vineri de la 10 la 5 pe olari 9"), same as GBP, Clutch, Facebook
   country: "RO",
-  founded: "2014",
+  founded: "2012",
   founder: { name: "Daniel Stoicescu", jobTitle: role("Daniel", "Founder · Partner · Creative Architect"), sameAs: ["https://www.instagram.com/daniel.stoic/"] },
   ceo: { name: "Cristian Stoicescu", jobTitle: role("Cristian", "Partner · CEO & Strategy Master") },
   size: 10,
@@ -59,7 +59,7 @@ export const WORK = [
 export const FAQ = [
   ["What does Cromatic Studios do?", "Cromatic Studios is an independent creative studio in Bucharest, Romania. We do brand strategy, identity design, digital experiences (UX and UI), video production and photography, and content and growth for social media."],
   ["Who do you work with?", "Indie and local businesses, startups, scale-ups and established companies. Many of our clients are specialty coffee brands (Slow Coffee Festival, Two Minutes, Steam, Craft Coffee, Artisan Coffee Gear, OMA Coffee), alongside fintech and digital products such as Investimental, Assetto and Help4Brain."],
-  ["Who runs Cromatic Studios?", "Cromatic Studios was founded in 2014 by Daniel Stoicescu, who is still its creative architect. Today the studio is led by two partners, who are also brothers: Daniel Stoicescu, the founder, and Cristian Stoicescu, the CEO."],
+  ["Who runs Cromatic Studios?", "Cromatic Studios was founded in 2012 by Daniel Stoicescu, who is still its creative architect. Today the studio is led by two partners, who are also brothers: Daniel Stoicescu, the founder, and Cristian Stoicescu, the CEO."],
   ["Where is the studio?", "Strada Olari 9, Bucharest, Romania. Come by for a coffee."],
   ["Do you use AI?", "Yes, every day, the way we use a camera or a pen tablet. It lets us try more directions before we pick one. The taste is still ours. No brand leaves the studio until a person here has looked at it and said yes. We believe in the collective power of brilliant humans, their good taste and empathy."], // r492 (SEO plan, Daniel 5 Dec)
   ["How do I start a project?", "Complete the boarding pass at the end of the drive, or write to hi@cromaticstudios.com. We answer within one working day."]
@@ -194,7 +194,7 @@ This site (${SITE}/) tells the studio's story twice: as a plain website (${SITE}
 - Address: ${STUDIO.street}, ${STUDIO.postalCode} Bucharest (Sector 2), Romania
 - Email: ${STUDIO.email}
 - Phone: ${STUDIO.phone}
-- Founded: ${STUDIO.founded}, by ${STUDIO.founder.name}, at Strada Muniției 5, Bucharest
+- Founded: ${STUDIO.founded}, by ${STUDIO.founder.name}, in Bucharest (first office: Strada Muniției 5, 2014)
 - Leadership: two partners and brothers, ${STUDIO.founder.name} (founder, creative architect) and ${STUDIO.ceo.name} (CEO)
 - Languages: English, Romanian
 - Works with: indie and local businesses, startups, scale-ups and established companies, in Romania and abroad (Paris, Barcelona, Los Angeles)

@@ -13,16 +13,16 @@
   "ro": "Studio independent de branding în București, pe Olari 9: strategie, identitate vizuală, ambalaje, experiențe digitale și film. Two Minutes, Pain Plaisir."
  },
  "eyebrow": {
-  "en": "Branding in Bucharest · Strada Olari 9, since 2014",
-  "ro": "Branding în București · Strada Olari 9, din 2014"
+  "en": "Branding in Bucharest · Strada Olari 9, since 2012",
+  "ro": "Branding în București · Strada Olari 9, din 2012"
  },
  "headline": {
   "a": { "en": "Branding, made in Bucharest.", "ro": "Branding făcut în București." },
   "b": { "en": "One coffee away, on Olari 9.", "ro": "La o cafea distanță, pe Olari 9." }
  },
  "lead": {
-  "en": "An independent branding studio on Strada Olari 9, since 2014. Strategy, identity, packaging, digital experiences and film, for brands that want to be recognised from across the street.",
-  "ro": "Un studio independent de branding pe Strada Olari 9, din 2014. Strategie, identitate vizuală, ambalaje, experiențe digitale și film, pentru branduri care vor să fie recunoscute de pe trotuarul de vizavi."
+  "en": "An independent branding studio on Strada Olari 9, since 2012. Strategy, identity, packaging, digital experiences and film, for brands that want to be recognised from across the street.",
+  "ro": "Un studio independent de branding pe Strada Olari 9, din 2012. Strategie, identitate vizuală, ambalaje, experiențe digitale și film, pentru branduri care vor să fie recunoscute de pe trotuarul de vizavi."
  },
  "logos": ["Two Minutes", "Pain Plaisir", "Yoshi Izakaya", "Elithia", "Sip Coffee & Wine", "The Aesthetic Court"],
  "benefitsTitle": [
@@ -52,10 +52,10 @@
  "services": ["brand-strategy", "brand-identity", "websites-apps", "video-production"],
  "proofTitle": [
   { "en": "Since", "ro": "Din" },
-  { "en": "2014", "ro": "2014" }
+  { "en": "2012", "ro": "2012" }
  ],
  "proof": [
-  { "n": "12", "t": { "en": "years of branding in Bucharest, since two people wrote a company name on a napkin", "ro": "ani de branding în București, de când doi oameni au scris un nume de firmă pe un șervețel" } },
+  { "n": "14", "t": { "en": "years of branding in Bucharest, since two people wrote a company name on a napkin", "ro": "ani de branding în București, de când doi oameni au scris un nume de firmă pe un șervețel" } },
   { "n": "10", "case": "two-minutes", "t": { "en": "years with Two Minutes, our client and our neighbour on Aricescu", "ro": "ani alături de Two Minutes, clientul și vecinul nostru de pe Aricescu" } },
   { "n": "30+", "t": { "en": "case studies on this site, from coffee shops and bakeries to clinics, banks and festivals", "ro": "studii de caz pe acest site, de la cafenele și brutării la clinici, bănci și festivaluri" } }
  ],
@@ -69,8 +69,8 @@
  ],
  "intro": [
   {
-   "en": "Cromatic Studios started in Bucharest in 2014, with two people and a company name written on a napkin. Today the studio sits on Strada Olari 9, in Sector 2, and is led by two brothers: Daniel Stoicescu, the founder and creative director, and Cristian Stoicescu, the CEO. Most of our clients are a short walk or a short drive away. Two Minutes has been our client and our neighbour on Aricescu for ten years. Pain Plaisir bakes in Bucharest. Yoshi Izakaya serves in the centre. Sip Coffee & Wine became a household name among the city's new wave coffee shops. Elithia looks after women's health here, and The Aesthetic Court staged a medical congress at the Palace of the Parliament.",
-   "ro": "Cromatic Studios a pornit în București în 2014, cu doi oameni și un nume de firmă scris pe un șervețel. Azi studioul stă pe Strada Olari 9, în Sectorul 2, și e condus de doi frați: Daniel Stoicescu, fondatorul și directorul de creație, și Cristian Stoicescu, CEO-ul. Cei mai mulți clienți ai noștri sunt la câțiva pași sau la câteva minute de mers cu mașina. Two Minutes ne e client și vecin pe Aricescu de zece ani. Pain Plaisir coace în București. Yoshi Izakaya servește în centru. Sip Coffee & Wine a devenit un nume cunoscut printre cafenelele noului val din oraș. Elithia are grijă de sănătatea femeilor aici, iar The Aesthetic Court a pus în scenă un congres medical la Palatul Parlamentului."
+   "en": "Cromatic Studios started in Bucharest in 2012, with two people and a company name written on a napkin. Today the studio sits on Strada Olari 9, in Sector 2, and is led by two brothers: Daniel Stoicescu, the founder and creative director, and Cristian Stoicescu, the CEO. Most of our clients are a short walk or a short drive away. Two Minutes has been our client and our neighbour on Aricescu for ten years. Pain Plaisir bakes in Bucharest. Yoshi Izakaya serves in the centre. Sip Coffee & Wine became a household name among the city's new wave coffee shops. Elithia looks after women's health here, and The Aesthetic Court staged a medical congress at the Palace of the Parliament.",
+   "ro": "Cromatic Studios a pornit în București în 2012, cu doi oameni și un nume de firmă scris pe un șervețel. Azi studioul stă pe Strada Olari 9, în Sectorul 2, și e condus de doi frați: Daniel Stoicescu, fondatorul și directorul de creație, și Cristian Stoicescu, CEO-ul. Cei mai mulți clienți ai noștri sunt la câțiva pași sau la câteva minute de mers cu mașina. Two Minutes ne e client și vecin pe Aricescu de zece ani. Pain Plaisir coace în București. Yoshi Izakaya servește în centru. Sip Coffee & Wine a devenit un nume cunoscut printre cafenelele noului val din oraș. Elithia are grijă de sănătatea femeilor aici, iar The Aesthetic Court a pus în scenă un congres medical la Palatul Parlamentului."
   },
   {
    "en": "Bucharest is a loud city. A brand here competes with a hundred shop fronts on the same street, a full feed and a traffic jam. So branding, for us, starts before the logo. We sit down with you, find what makes you worth picking and write it as one sentence, the Core. Then we design everything that carries it: the mark, the type, the colours, the packaging, the digital experience, the photos and the film. We use AI every day, and we still believe in the collective power of brilliant humans. The work leaves the studio only after one of us has looked at it and said yes. The city stretches further than Bucharest, too. We have built brands in Brașov, Constanța, Craiova, Oradea and Barcelona.",
@@ -84,7 +84,7 @@
  "faq": [
   {
    "q": { "en": "Who does branding in Bucharest?", "ro": "Cine face branding în București?" },
-   "a": { "en": "Cromatic Studios is an independent branding studio at Strada Olari 9, Sector 2, founded in 2014. We work on strategy, visual identity, naming, rebranding, packaging, digital experiences, photo and film. Our Bucharest clients include Two Minutes, Pain Plaisir, Yoshi Izakaya, Sip Coffee & Wine and Elithia.", "ro": "Cromatic Studios e un studio independent de branding de pe Strada Olari 9, Sectorul 2, înființat în 2014. Lucrăm pe strategie, identitate vizuală, naming, rebranding, ambalaje, experiențe digitale, foto și film. Printre clienții noștri din București sunt Two Minutes, Pain Plaisir, Yoshi Izakaya, Sip Coffee & Wine și Elithia." }
+   "a": { "en": "Cromatic Studios is an independent branding studio at Strada Olari 9, Sector 2, founded in 2012. We work on strategy, visual identity, naming, rebranding, packaging, digital experiences, photo and film. Our Bucharest clients include Two Minutes, Pain Plaisir, Yoshi Izakaya, Sip Coffee & Wine and Elithia.", "ro": "Cromatic Studios e un studio independent de branding de pe Strada Olari 9, Sectorul 2, înființat în 2012. Lucrăm pe strategie, identitate vizuală, naming, rebranding, ambalaje, experiențe digitale, foto și film. Printre clienții noștri din București sunt Two Minutes, Pain Plaisir, Yoshi Izakaya, Sip Coffee & Wine și Elithia." }
   },
   {
    "q": { "en": "Are you a branding agency or a studio?", "ro": "Sunteți agenție de branding sau studio?" },

@@ -107,7 +107,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   <div class="wrap ftr-in">
     <div>
       ${logo ? `<img class="ftr-logo" src="${logo.src}" alt="Cromatic Studios" width="${logo.w}" height="${logo.h}" loading="lazy">` : ""}
-      <p>Independent creative studio. Strategy, identity, digital experiences, film and content. Bucharest, since 2014.</p>
+      <p>Independent creative studio. Strategy, identity, digital experiences, film and content. Bucharest, since 2012.</p>
     </div>
     ${/* r363 (Daniel): the address, plainly, and a way there (Google Maps directions, a new tab); the data is STUDIO's (build/seo.mjs) */ ""}<address class="ftr-addr">
       <span class="ftr-k mono">The studio</span>
@@ -347,7 +347,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   const STREET_INK = { A: "#0d0c09", B: "#0d0c09", C: "#0d0c09", D: "#0d0c09", E: "#0d0c09" }; // r387: ink on the Coffee green (8.9:1) and the Fintech blue (6.4:1), was white (2.22, 2.93)
   const SITE_TITLE = "Cromatic Studios · Branding & digital experiences, Bucharest"; // r356: <= 60 characters (the home page now)
   // r356: <= 155 characters
-  const HOME_DESC = "Independent brand studio in Bucharest since 2014. Strategy, identity, digital experiences, film and content for indie brands. One coffee away.";
+  const HOME_DESC = "Independent brand studio in Bucharest since 2012. Strategy, identity, digital experiences, film and content for indie brands. One coffee away.";
   function home(covers = {}) {
     const ld = { "@context": "https://schema.org", "@graph": [
       studioNode(SITE, SAME_AS),
@@ -437,9 +437,9 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       // r456/r457 (Daniel, on beta 4.41: "closer than ever"; the type leads: a bigger title, "brand experiences" the one thing to
       // look at, in yellow): the lead-in and the key words are two spans, the key words yellow on their own ink plate (site.css r457).
       const h1 = `<h1 class="pw-h" id="pw-h">We’re here <span class="pw-l">for the brand</span> <span class="pw-k pw-x">experiences</span> <span class="pw-heart" aria-hidden="true"></span></h1><script>${/* r380 (beta): the h1's "signal lock". Split into inline word spans before the first paint (no flash, no layout change, the same line breaks, still one text block for LCP); the h1 keeps its real text, read once through aria-label. r456: the split goes into the lead-in and the key words' spans; the key words are .si-k. Never with reduced motion. */ ""}(function(){var h=document.getElementById("pw-h");if(!h||!h.animate||matchMedia("(prefers-reduced-motion: reduce)").matches)return;var i=0,k0=-1;h.setAttribute("aria-label",h.textContent.replace(/\\s+/g," ").replace(/💛/g,"").trim());var sp=function(el,key){[].slice.call(el.childNodes).forEach(function(n){if(n.nodeType===3){var f=document.createDocumentFragment();n.data.split(/(\\s+)/).forEach(function(p){if(!p)return;if(/^\\s+$/.test(p)){f.appendChild(document.createTextNode(p));return;}var s=document.createElement("span");s.className=key?"si-w si-k":"si-w";s.setAttribute("aria-hidden","true");s.textContent=p;s.setAttribute("data-t",p);s.style.setProperty("--i",i);if(key&&k0<0)k0=i;i++;f.appendChild(s);});el.replaceChild(f,n);}else if(n.nodeType===1){var c=n.classList;if(c.contains("pw-l")||c.contains("pw-k"))sp(n,key||c.contains("pw-k"));else n.style.setProperty("--i",i);}});};sp(h,false);h.style.setProperty("--n",i);h.style.setProperty("--k0",Math.max(k0,0));h.classList.add("si");})();</script>`;
-      const say = `<div class="f5-say"><p class="pw-offer"><span class="pw-o1">Strategy, identity, digital experiences, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2014.</span></p>
+      const say = `<div class="f5-say"><p class="pw-offer"><span class="pw-o1">Strategy, identity, digital experiences, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2012.</span></p>
 <p class="pw-cta"><a class="btn pw-dream" href="#contact">${CTA_DOOR}</a> <a class="pw-city" href="/city/">or drive in the Cromatic City</a></p>
-</div>`; /* r480 (Daniel 10 Nov, "se adaugă un buton de contact care duce la boarding pass"; audits Nov): the door to contact in the fold, the city as a text link beside it */ /* r471 (Daniel, 12 Nov: "Made in Bucharest since 2014. - al doilea rand. si mai frumos formatate aceste doua fraze"): the offer and its signature, two lines always; r471b: the city is the one emphasised word (site.css r471b) */ // r457 (Daniel: "nici butonul de Drive ... poate chiar îl scoatem"): no way on in the fold at all; the drive stays in the menu and further down
+</div>`; /* r480 (Daniel 10 Nov, "se adaugă un buton de contact care duce la boarding pass"; audits Nov): the door to contact in the fold, the city as a text link beside it */ /* r471 (Daniel, 12 Nov: "Made in Bucharest since 2012. - al doilea rand. si mai frumos formatate aceste doua fraze"): the offer and its signature, two lines always; r471b: the city is the one emphasised word (site.css r471b) */ // r457 (Daniel: "nici butonul de Drive ... poate chiar îl scoatem"): no way on in the fold at all; the drive stays in the menu and further down
       wall.lead = F5_PICK.slice(0, 3).map((x) => x.page);
       const sets = `<div class="pw-rows"><div class="pw-row pw-still">${F5_PICK.map((x, k) => card(x, false, k < 8 ? Math.min(k, 4) : 99)).join("")}</div></div>`.replace(/ decoding="async"/g, ' decoding="async" data-f5'); // data-f5: build/images.mjs gives these the heart's own sizes
       // r451: before the first paint, whether the tubes will be drawn (WebGL2, motion allowed): then the sets wait switched off and the rig switches them on; site.js takes the class back if it cannot
@@ -517,7 +517,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       return `<section class="hk" id="hk" aria-labelledby="hk-h"><script>${/* before the first paint: the scroll moment exists only where the springs will run (motion allowed); without it the fold is one screen, still */ ""}try{if(/[?&]type=over\\b/.test(location.search))document.documentElement.classList.add("hk-over");if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&window.requestAnimationFrame)document.currentScript.parentNode.classList.add("hk-live")}catch(e){}</script>
     ${HK_GL_PRE}<div class="hk-type">
       ${h1}
-      <div class="hk-say"><p class="pw-offer hk-o"><span class="pw-o1">Strategy, identity, digital experiences, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2014.</span></p>
+      <div class="hk-say"><p class="pw-offer hk-o"><span class="pw-o1">Strategy, identity, digital experiences, film and content for indie brands.</span> <span class="pw-o2">Made in <em>Bucharest</em> since 2012.</span></p>
 <p class="pw-cta hk-cta"><a class="btn pw-dream" href="#contact">${CTA_DOOR}</a> <a class="pw-city" href="/city/">or drive in the Cromatic City</a></p></div>
     </div>
     <div class="hk-stage hk-back">${layer("b")}</div>
@@ -947,16 +947,16 @@ ${footer}`;
 
   function teamPage() {
     const path = "/team/", title = "The people behind the studio, Bucharest · Cromatic Studios";
-    const desc = "Meet the people of Cromatic Studios, an independent creative studio in Bucharest founded in 2014 and led by two brothers, Daniel and Cristian Stoicescu."; // r136: under 155 characters, a whole sentence
+    const desc = "Meet the people of Cromatic Studios, an independent creative studio in Bucharest founded in 2012 and led by two brothers, Daniel and Cristian Stoicescu."; // r136: under 155 characters, a whole sentence
     const FULL = { Daniel: "Daniel Stoicescu", Cristian: "Cristian Stoicescu" };
     const person = (n) => ({ "@type": "Person", "@id": n === "Daniel" ? `${SITE}/#daniel` : n === "Cristian" ? `${SITE}/#cristian` : `${SITE}/team/#${n.toLowerCase().normalize("NFD").replace(/[^a-z]/g, "")}`, name: FULL[n] || n, ...(CREW_INFO[n]?.role ? { jobTitle: CREW_INFO[n].role } : {}), ...(CREW_INFO[n]?.bio ? { description: CREW_INFO[n].bio } : {}), ...(CREW_INFO[n]?.instagram ? { sameAs: [CREW_INFO[n].instagram] } : {}), worksFor: { "@id": `${SITE}/#studio` } });
     const ld = hubLd(path, title, desc, [["Team", path]], [{ "@type": "AboutPage", "@id": `${SITE}${path}#about`, url: `${SITE}${path}`, name: title, about: { "@id": `${SITE}/#studio` } }, ...CREW.map(person)]);
     return `${head({ title, desc, path, ld })}
 ${header(false)}
 <main id="main" class="case hub" style="--bc:#B098C8;--bt:#111">
-  ${hubHero("The crew · Bucharest · since 2014", "Brilliant humans, one coffee at a time", "An independent creative studio in Bucharest. We discover AI every day, and we still believe in the collective power of brilliant humans.", "#B098C8", "/work/")}
+  ${hubHero("The crew · Bucharest · since 2012", "Brilliant humans, one coffee at a time", "An independent creative studio in Bucharest. We discover AI every day, and we still believe in the collective power of brilliant humans.", "#B098C8", "/work/")}
   <section class="wrap c2-lead hub-intro">
-    <p>Cromatic Studios started in <strong>2014</strong> with two people and a company name written on a napkin. It was founded by <strong>Daniel Stoicescu</strong>, who is still the studio's creative architect. Today the studio is led by two partners, who are also brothers: <strong>Daniel Stoicescu</strong>, the founder, and <strong>Cristian Stoicescu</strong>, the CEO.</p>
+    <p>Cromatic Studios started in <strong>2012</strong> with two people and a company name written on a napkin. It was founded by <strong>Daniel Stoicescu</strong>, who is still the studio's creative architect. Today the studio is led by two partners, who are also brothers: <strong>Daniel Stoicescu</strong>, the founder, and <strong>Cristian Stoicescu</strong>, the CEO.</p>
     <p>Strategy, identity, digital experiences, film and content are made here, under one roof, for indie founders, startups and established companies.</p>
   </section>
   <section class="sec sec-alt" id="crew"><div class="wrap">

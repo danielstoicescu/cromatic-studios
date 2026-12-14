@@ -51,7 +51,7 @@ const T = {
     desc: (n) => `${n} case studies on 4 streets: specialty coffee, banks and fintech, clinics and pharma, print. Brand strategy, identity, digital experiences, film and content by Cromatic Studios, Bucharest.`,
     listName: "Cromatic Studios projects, street by street",
     nav: [["#index", "Work"], ["/site/#studio", "Studio"], ["/site/#services", "Services"], ["/site/#contact", "Contact"]],
-    wheel: "Take the wheel", eyebrow: "Cromatic Studios · Bucharest · since 2014",
+    wheel: "Take the wheel", eyebrow: "Cromatic Studios · Bucharest · since 2012",
     morph: "Someone could remember a", words: ["place", "facade", "brand"], h1a: "Nobody remembers a thumbnail.",
     sub: (n) => `An independent studio for brand strategy, identity, digital experiences, film and content. ${n} case studies on 4 streets of a city we built for them.`,
     read: "Read the work", drive: "Drive in the Cromatic City", pause: "Pause the film", play: "Play the film",
@@ -73,7 +73,7 @@ const T = {
     desc: (n) => `${n} studii de caz pe 4 străzi: cafea de specialitate, bănci și fintech, clinici și farma, print. Strategie de brand, identitate, experiențe digitale, film și conținut de la Cromatic Studios, București.`,
     listName: "Proiectele Cromatic Studios, stradă cu stradă",
     nav: [["#index", "Proiecte"], ["/ro/#studio", "Studio"], ["/ro/#services", "Servicii"], ["/ro/#contact", "Contact"]],
-    wheel: "Ia volanul", eyebrow: "Cromatic Studios · București · din 2014",
+    wheel: "Ia volanul", eyebrow: "Cromatic Studios · București · din 2012",
     morph: "Cineva ar putea ține minte", words: ["locul", "fațada", "brandul"], h1a: "Nimeni nu ține minte o miniatură.",
     sub: (n) => `Un studio independent de strategie de brand, identitate, experiențe digitale, film și conținut. ${n} studii de caz pe 4 străzi ale unui oraș construit pentru ele.`,
     read: "Citește proiectele", drive: "Condu prin orașul Cromatic", pause: "Oprește filmul", play: "Pornește filmul",
@@ -181,7 +181,7 @@ ${hub ? `<p class="si-foot"><a href="${hub}">${t.foot} <span aria-hidden="true">
     const ch = chrome(lang);
     const items = data.filter((r) => r.href).map((r, i) => ({ "@type": "ListItem", position: i + 1, url: SITE + r.href, name: r.name }));
     const ld = { "@context": "https://schema.org", "@graph": [
-      { "@type": "Organization", "@id": `${SITE}/#org`, name: "Cromatic Studios", url: `${SITE}/`, logo: `${SITE}/icon.svg`, email: "hi@cromaticstudios.com", foundingDate: "2014",
+      { "@type": "Organization", "@id": `${SITE}/#org`, name: "Cromatic Studios", url: `${SITE}/`, logo: `${SITE}/icon.svg`, email: "hi@cromaticstudios.com", foundingDate: "2012",
         address: { "@type": "PostalAddress", streetAddress: "Strada Olari 9", addressLocality: "Bucharest", addressCountry: "RO" } },
       { "@type": "CollectionPage", "@id": `${SITE}${t.path}#page`, url: `${SITE}${t.path}`, name: t.title, description: t.desc(cases), inLanguage: lang, isPartOf: { "@id": `${SITE}/#org` },
         mainEntity: { "@type": "ItemList", name: t.listName, numberOfItems: items.length, itemListElement: items } }

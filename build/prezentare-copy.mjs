@@ -15,7 +15,7 @@ export const COPY = {
       panHint: "Scroll, → or drag across the canvas · at its end, on to the next slide",
       open: "Open the case", close: "Close", newTab: "Open in a new tab", lang: "Language"
     },
-    cover: { part: "Process & Portfolio", title: "Cover", eyebrow: "Cromatic Studios // Process &amp; Portfolio", h1: "From the Core<br>to", words: ["market.", "shelf.", "screen.", "street.", "people.", "market."], lead: "How we build a brand, step by step, and the work it led to.", foot: "Str. Olari 9, Bucharest · since 2014" },
+    cover: { part: "Process & Portfolio", title: "Cover", eyebrow: "Cromatic Studios // Process &amp; Portfolio", h1: "From the Core<br>to", words: ["market.", "shelf.", "screen.", "street.", "people.", "market."], lead: "How we build a brand, step by step, and the work it led to.", foot: "Str. Olari 9, Bucharest · since 2012" },
     studio: { part: "The studio", title: "The studio", eyebrow: "01 · The studio", h: "A branding studio that solves creative [[puzzles.|b|r]]", lead: "We build every brand with its next step in mind: how it goes to market.",
       ticks: ["**Strategy in the design.** Design in the service of the brand.", "**You bring the puzzle.** We solve it as well as anyone can.", "**Simple on purpose.** Every detail means something, and that is where the wow comes from."],
       alts: ["Olari 9, the studio", "", "The studio, from the stairs"] },
@@ -90,7 +90,7 @@ export const COPY = {
       panHint: "Scroll, → sau trage peste canvas · la capăt, mai departe",
       open: "Deschide proiectul", close: "Închide", newTab: "Deschide în tab nou", lang: "Limba"
     },
-    cover: { part: "Proces & Portofoliu", title: "Copertă", eyebrow: "Cromatic Studios // Proces &amp; Portofoliu", h1: "De la Core<br>până la", words: ["piață.", "raft.", "ecran.", "stradă.", "oameni.", "piață."], lead: "Cum construim un brand, pas cu pas, și ce a ieșit din asta.", foot: "Str. Olari 9, București · din 2014" },
+    cover: { part: "Proces & Portofoliu", title: "Copertă", eyebrow: "Cromatic Studios // Proces &amp; Portofoliu", h1: "De la Core<br>până la", words: ["piață.", "raft.", "ecran.", "stradă.", "oameni.", "piață."], lead: "Cum construim un brand, pas cu pas, și ce a ieșit din asta.", foot: "Str. Olari 9, București · din 2012" },
     studio: { part: "Studioul", title: "Studioul", eyebrow: "01 · Studioul", h: "Un studio de branding care rezolvă [[puzzle-uri.|b|r]]", lead: "Construim fiecare brand cu gândul la pasul următor: cum iese în piață.",
       ticks: ["**Strategie în design.** Design în slujba brandului.", "**Tu aduci puzzle-ul.** Noi îl rezolvăm cât se poate de bine.", "**Simplu, cu intenție.** Fiecare detaliu înseamnă ceva, și de acolo vine efectul wow."],
       alts: ["Olari 9, studioul", "", "Studioul, de pe scări"] },
