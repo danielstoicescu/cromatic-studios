@@ -234,7 +234,7 @@ ${studioPages.map((u) => `- [${pages[u].title.replace(/ · Cromatic Studios$/, "
 
 Brands we worked with that have no case study page yet: ${noPage.join(", ")}.
 
-Friends we made along the way (the studio's own words on ${SITE}/site/; none of them has a case study on this site, so they are not listed as clients here): ${FRIENDS.join(", ")}.
+Friends we made along the way (the studio's own words at the end of the work list on ${SITE}/#work; none of them has a case study on this site, so they are not listed as clients here): ${FRIENDS.join(", ")}.
 
 ${JOURNAL.length ? `## Journal
 
