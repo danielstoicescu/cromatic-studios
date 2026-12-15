@@ -1122,6 +1122,8 @@ try {
   // only in OFFICES, not in PROJECTS), so no street lists it; the map's Eliade 18 place still opens its page. It leaves
   // the sitemap (EN and RO) instead of being linked from a street it does not belong to
   const UNLISTED = new Set(["/work/eliade-18/", roPath("/work/eliade-18/")].filter(Boolean));
+  // r547b: the Two Min Lab mini-game in the sitemap (it was noindex since beta 3.1; Daniel 15 Dec wants it found on Google)
+  if (existsSync(src("minigame.js"))) order.push({ path: "/play/gloves/", lastmod: LASTMOD.get("/play/gloves/", "2 Minutes 2 Fight w/ I O N", { files: ["src/minigame.js", "src/minigame.css"], own: true }), images: mediaMap.get("m:tm/gloves-title") ? [`${SITE_URL}${mediaMap.get("m:tm/gloves-title").src}`] : [] });
   writeFileSync(join(pub, "sitemap.xml"), sitemapXml(SITE_URL, order.filter((e) => !UNLISTED.has(e.path)).map((e) => ({ ...e, alt: pairs.get(e.path) }))));
   // r520o: the journal's RSS feeds, one per language (newest first), so feed readers and aggregators hear of a new note
   {
@@ -1298,7 +1300,8 @@ for (const f of ["streetindex/index.html", "ro/streetindex/index.html"]) { try {
 // beta 3.1 (Daniel): "at the gloves with I O N", the Two Min Lab mini-game: its own page, /play/gloves/, with its own
 // script and styles (src/minigame.js + .css, minified, hashed), so the map's bundle does not carry it: the map opens
 // the page in its case frame only when the game is asked for. Written after the pass above: no footer, no cookie card
-// (r211: it measures now, with the same consent card and GA4 as every page, see below), never in the sitemap
+// (r211: it measures now, with the same consent card and GA4 as every page, see below). r547b (Daniel 15 Dec: "mi se pare
+// cool sa fie gasit pe google"): indexable now, with a canonical, a VideoGame node and its own line in the sitemap
 {
   let mj = "", mc = "";
   try { mj = readFileSync(src("minigame.js"), "utf8"); mc = readFileSync(src("minigame.css"), "utf8"); } catch (e) { console.warn("[build] minigame:", e.message); }
@@ -1322,7 +1325,8 @@ for (const f of ["streetindex/index.html", "ro/streetindex/index.html"]) { try {
 <meta property="og:url" content="${SITE_URL}/play/gloves/">
 ${mediaMap.get("m:tm/gloves-title") ? `<meta property="og:image" content="${SITE_URL}${mediaMap.get("m:tm/gloves-title").src}">\n` : ""}
 <meta name="twitter:card" content="summary_large_image">
-<meta name="robots" content="noindex, follow">
+<link rel="canonical" href="${SITE_URL}/play/gloves/">
+<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", "@type": "VideoGame", "@id": `${SITE_URL}/play/gloves/#game`, name: "2 Minutes 2 Fight w/ I O N", url: `${SITE_URL}/play/gloves/`, description: "A small arcade fighting game from the Two Min Lab. Pick a fighter from the Cromatic crew and their friends and challenge I O N, the founder of Two Minutes, in front of his coffee shop.", genre: "Fighting", gamePlatform: "Web browser", applicationCategory: "Game", operatingSystem: "Any", isAccessibleForFree: true, author: { "@id": `${SITE_URL}/#studio` }, ...(mediaMap.get("m:tm/gloves-title") ? { image: `${SITE_URL}${mediaMap.get("m:tm/gloves-title").src}` } : {}) })}</script>
 <meta name="theme-color" content="#0b0816">
 <link rel="manifest" href="/play/gloves/app.webmanifest">
 <link rel="apple-touch-icon" href="/play/gloves/touch-icon.png">
