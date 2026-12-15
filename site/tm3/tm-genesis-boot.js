@@ -3,6 +3,6 @@
    OFL), Round 8 One (the card title, the site's own subset) and Mom's Typewriter (the card text), self-hosted. */
 (function () {
   var root = document.querySelector('[data-tg]'); if (!root || !window.TMGenesis) return;
-  window.TMGenesis.mount({ root: root, fonts: { roboto: '%%m:tm3/roboto-condensed-genesis%%', round8: '%%m:tm3/round8-one%%', typewriter: '%%m:tm3/moms-typewriter-card%%' } })
+  window.TMGenesis.mount({ root: root, fonts: { roboto: '%%m:tm3/roboto-condensed-genesis%%', round8: '%%m:tm3/round8-one%%', typewriter: '%%m:tm3/moms-typewriter-card-v2%%' } })
     .catch(function (e) { setTimeout(function () { throw e; }); });
 })();

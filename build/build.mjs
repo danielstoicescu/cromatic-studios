@@ -498,7 +498,7 @@ try {
   const cn = `assets/tmc.${hash(tc)}.css`, jn = `assets/tmc.${hash(tj)}.js`;
   writeFileSync(join(pub, cn), tc); writeFileSync(join(pub, jn), tj);
   // tm-genesis: the header's two other faces are preloaded too (the engine waits for all three before it draws)
-  tmc = { css: "/" + cn, js: "/" + jn, font: mediaMap.get("m:tm3/round8-one")?.src || "", fonts: ["m:tm3/roboto-condensed-genesis", "m:tm3/moms-typewriter-card"].map((k) => mediaMap.get(k)?.src).filter(Boolean) };
+  tmc = { css: "/" + cn, js: "/" + jn, font: mediaMap.get("m:tm3/round8-one")?.src || "", fonts: ["m:tm3/roboto-condensed-genesis", "m:tm3/moms-typewriter-card-v2"].map((k) => mediaMap.get(k)?.src).filter(Boolean) };
 } catch (e) { console.warn("[build] tm-case skipped:", e.message); }
 // lapterra-case (Daniel, 8 Dec): the Lapterra page's own stylesheet and script (the Christmas table you walk along, the system map),
 // on that page only (EN and RO), never in site.css/site.js
@@ -614,7 +614,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.03"; // live 5.03 (r549, Daniel 15 Dec: "deploy") = live 5.02 + the Two Minutes batch tried on beta (r544-r548c): genesis header v8.2, shelf peek + pin, Silent Punch cards out of their boxes, shelf on springs, chocolate on the centre line with a blue second box, label boxes at one scale, Lab + 10 years in one chapter, wider Ghica Popa rail, coffee names in Round 8, Inside the boxes removed, the coffee domino on every Two Minutes card, "our client, friends and our neighbours" everywhere
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.04"; // live 5.04 (r551, Daniel 15 Dec: "da", straight to live) = live 5.03 + the Two Minutes round tried on beta as r550: the shelf boxes have insides (no see-through) and stand on one cream ground with a fixed browser bar, the tower photo closer to its words and the zoom only the photo, the box specs (board, foil, sizes) removed, Blueprint/Silent Punch on the Mosto widths + forest-hero-v3, genesis v8.4 (timeline in Mom's Typewriter at 0.8x), Ion's grid-paper sketches in the Lab grid in place of the red 10 YRS tile
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};

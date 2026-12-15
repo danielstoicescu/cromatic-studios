@@ -10,7 +10,13 @@
   if (!root) return;
   const cam = root.querySelector('.tmt-cam');
   const host = root.closest('.tm-tower') || root.closest('section') || root;
+  // fb3 (Daniel, 15 Dec): the frame is the whole card now. At rest the photo stands at the right, as large as the title
+  // beside it allows, so the words sit close to the boxes; as the camera goes in, the title slides out to the left and
+  // only the photo is left, the edge where it melts into the navy (the veil) fading with it
+  const pin = host.querySelector('.tm-tower-pin') || root, txt = host.querySelector('.tm-tower-txt');
+  const NAVY = '#263850', BOX_L = 204, BOX_R = 1404, BOX_T = 427, BOX_B = 1716; // the tower's own extent in the photo
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
+  const SIDE = matchMedia('(min-width: 901px)');
   const IMG = { w: 1598, h: 2000 }, CAN = { w: 1840, h: 500 };
 
   /* ink layers, cropped from the 1840 x 500 sticker canvas: [file, x, y, w, h], lines: [top, bottom, left, right, chars] */
@@ -89,7 +95,7 @@
     return `matrix3d(${f(M[0])},${f(M[3])},0,${f(M[6])},${f(M[1])},${f(M[4])},0,${f(M[7])},0,0,1,0,${f(M[2])},${f(M[5])},0,1)`; };
 
   /* ---------- build ---------- */
-  let base, stickers = [], built = false;
+  let base, veil, stickers = [], built = false;
   function el(src, w, h, cls) {
     const i = new Image(); i.src = src; i.width = w; i.height = h; i.alt = ''; i.decoding = 'async'; i.className = cls;
     i.style.width = w + 'px'; i.style.height = h + 'px'; cam.appendChild(i); return i;
@@ -113,20 +119,42 @@
       const sw = Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]);
       return { Hq, title, text, total: t, cx, cy, sw, tau: 0, si };
     });
+    veil = document.createElement('div'); veil.className = 'tmt-veil'; cam.appendChild(veil);
   }
 
   /* ---------- state ---------- */
-  let Fw = 0, Fh = 0, fit = 1, live = false, running = false, visible = false;
+  let Fw = 0, Fh = 0, fit = 1, live = false, running = false, visible = false, side = true, txR = 0, txB = 0, txOut = -1, vOp = '';
   const C = { x: IMG.w / 2, y: IMG.h / 2, z: 0, vx: 0, vy: 0, vz: 0 }; // z = ln(zoom)
   let printed = 0, queued = 0, printing = -1, pt = 0, wait = 0, stampAt = -9, lastPush = 0;
 
   // full height: the photo always spans the frame top to bottom; the sides crop if the frame is narrow
-  function layout() { Fw = root.clientWidth; Fh = root.clientHeight; fit = Fh / IMG.h; }
-  function wideT() {
-    const half = Fw / (2 * fit);
-    const x = half * 2 >= IMG.w ? IMG.w / 2 : Math.min(IMG.w - half, Math.max(half, 905)); // 905: the tower's own centre
-    return { x, y: IMG.h / 2, z: 0 };
+  function layout() {
+    Fw = root.clientWidth; Fh = root.clientHeight; fit = Fh / IMG.h;
+    side = SIDE.matches; // the title beside the photo, or above it (phones, narrow tablets: tm3.css, max-width 900px)
+    txR = txt ? txt.offsetLeft + txt.offsetWidth : 0; txB = txt ? txt.offsetTop + txt.offsetHeight : 0;
+    if (veil) {
+      const F = side ? 190 : 260, g = `${NAVY},rgba(38,56,80,.74) 30%,rgba(38,56,80,.3) 62%,rgba(38,56,80,0)`; // image px: inside the photo's own margin round the tower, never on a box
+      veil.style.cssText = side ? `width:${F}px;height:${IMG.h}px;background:linear-gradient(90deg,${g})` : `width:${IMG.w}px;height:${F}px;background:linear-gradient(${g})`;
+    }
   }
+  function wideT() {
+    if (side) {
+      // the photo's right edge on the card's right edge; its scale such that the tower starts a clear gap after the
+      // title, never so large that the tower loses its air above and below
+      const gap = Math.max(48, Fw * 0.06);
+      const k0 = Math.max(fit, Math.min(fit * 1.32, (Fw - txR - gap) / (IMG.w - BOX_L)));
+      const half = Fw / (2 * k0), halfY = Fh / (2 * k0);
+      const x = half * 2 >= IMG.w ? IMG.w - half : Math.min(IMG.w - half, Math.max(half, 905));
+      const y = Math.min(IMG.h - halfY, Math.max(halfY, (BOX_T + BOX_B) / 2));
+      return { x, y, z: Math.log(k0 / fit) };
+    }
+    // under the title: the photo fills the height left below it, centred on the tower (905)
+    const top = Math.min(Fh * 0.5, txB + 12), k0 = (Fh - top) / IMG.h, half = Fw / (2 * k0);
+    const x = half * 2 >= IMG.w ? IMG.w / 2 : Math.min(IMG.w - half, Math.max(half, 905));
+    return { x, y: (Fh / 2 - top) / k0, z: Math.log(k0 / fit) };
+  }
+  // the zoom at which the photo covers the whole frame: the title is gone by then
+  const coverZ = () => Math.max(1, Fw / (IMG.w * fit));
   function target(p) {
     const wide = wideT();
     if (p < 0.035) return wide;
@@ -134,8 +162,8 @@
     const i = printing >= 0 ? printing : Math.max(0, Math.min(N - 1, printed - 1));
     if (printing < 0 && printed === 0) return wide;
     const s = stickers[i];
-    const want = (Fw < 600 ? 0.8 : 0.72) * Fw / (s.sw * fit);
-    const Z = Math.max(1, want), half = Fw / (2 * fit * Z), halfY = Fh / (2 * fit * Z);
+    const want = (Fw < 600 ? 0.8 : 0.72) * Math.min(Fw, IMG.w * fit) / (s.sw * fit); // the label as large as before, in the photo's old frame
+    const Z = Math.max(coverZ(), want), half = Fw / (2 * fit * Z), halfY = Fh / (2 * fit * Z);
     return { x: Math.min(IMG.w - half, Math.max(half, s.cx)), y: Math.min(IMG.h - halfY, Math.max(halfY, s.cy + 40)), z: Math.log(Z) };
   }
   function progress() {
@@ -181,8 +209,15 @@
   function render(dyPress) {
     const Z = Math.exp(C.z), k = fit * Z;
     const A = [k, 0, Fw / 2 - k * C.x, 0, k, Fh / 2 - k * C.y + dyPress, 0, 0, 1];
-    base.style.transform = `matrix(${k.toFixed(6)},0,0,${k.toFixed(6)},${A[2].toFixed(3)},${A[5].toFixed(3)})`;
+    const m = `matrix(${k.toFixed(6)},0,0,${k.toFixed(6)},${A[2].toFixed(3)},${A[5].toFixed(3)})`;
+    base.style.transform = m; veil.style.transform = m;
     stickers.forEach((s) => paintSticker(s, A, s.tau));
+    // out: 0 at rest, 1 once the photo covers the frame. The title slides out by its own right edge, the veil fades
+    const z0 = wideT().z, z1 = Math.log(coverZ());
+    let out = z1 - z0 > 0.01 ? Math.min(1, Math.max(0, (C.z - z0) / (z1 - z0))) : (C.z > z0 + 0.01 ? 1 : 0);
+    out = out * out * (3 - 2 * out);
+    const o = (1 - out).toFixed(3); if (o !== vOp) { veil.style.opacity = o; vOp = o; }
+    if (txt && Math.abs(out - txOut) > 0.0005) { txOut = out; txt.style.transform = out ? `translate3d(${(-out * (txR + 40)).toFixed(1)}px,0,0)` : ''; }
   }
 
   function setAll(done) {
@@ -229,11 +264,11 @@
 
   function start() { if (!running && live && visible) { running = true; last = 0; requestAnimationFrame(frame); } }
   function goLive() {
-    live = true; build(); root.classList.add('is-live'); layout();
+    live = true; build(); root.classList.add('is-live'); host.classList.add('tmt-live'); layout();
     const r = host.getBoundingClientRect();
     setAll(r.bottom < innerHeight * 0.5 || progress() > 0.86); render(0); start();
   }
-  function still() { live = false; running = false; root.classList.remove('is-live'); }
+  function still() { live = false; running = false; root.classList.remove('is-live'); host.classList.remove('tmt-live'); if (txt) txt.style.transform = ''; txOut = -1; }
   const mode = () => (RM.matches ? still() : goLive());
 
   new IntersectionObserver((es) => {

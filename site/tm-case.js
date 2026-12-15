@@ -119,6 +119,9 @@
   if (stage) (function () {
     var row = stage.querySelector(".tm-row"), slots = [].slice.call(row.querySelectorAll(".slot"));
     var ctxEl = D.querySelector("[data-tm-ctx]"), metaPaper = meta && meta.getAttribute("content");
+    // fb3 (Daniel, 15 Dec): one ground for the whole shelf (SHELF_BG in tm-case.mjs, on the hero as --hb); the browser bar
+    // takes it while the shelf is on screen, whatever the box
+    var BG = (getComputedStyle(hero).getPropertyValue("--hb") || "").trim() || "#f3ebd3";
     var nameEl = D.querySelector("[data-tm-name]"), countEl = D.querySelector("[data-tm-count]"), live = D.querySelector("[data-tm-live]");
     var pauseBtn = D.querySelector("[data-tm-pause]"), pauseLbl = pauseBtn && pauseBtn.querySelector("[data-tm-pl]");
     var N = slots.length, active = Math.max(0, slots.findIndex(function (s) { return s.classList.contains("open"); }));
@@ -142,13 +145,10 @@
       row.style.transform = "translateX(" + x + "px)";
     }
     function colours(i) {
-      // Daniel, 14 Dec: reversed, the ground in the box's print colour, the words in the box's colour
-      var s = slots[i], c = s.getAttribute("data-c"), t = s.getAttribute("data-t");
-      hero.style.setProperty("--hb", t); hero.style.setProperty("--hf", c); hero.style.setProperty("--hfs", c);
-      // v7 PATCH (README section 4): the line under the boxes reads at AA on every ground: the box colour where it
-      // holds 4.5 : 1 on the print colour, the ink where it does not (blueprint, blue, blush, orange, red, pink)
-      hero.style.setProperty("--hl", contrast(c, t) >= 4.5 ? c : (lum(t) > .18 ? "#141414" : "#f7f5f0"));
-      if (meta && inView) meta.setAttribute("content", t);
+      // fb3 (Daniel, 15 Dec): the ground stays; the words (the line, the pause) take the box's colour where it holds
+      // 4.5 : 1 on the ground, the ink where it does not (blush, orange, blueprint, lime, blue, pink)
+      var s = slots[i], c = s.getAttribute("data-c"), f = contrast(c, BG) >= 4.5 ? c : "#0d0c09";
+      hero.style.setProperty("--hf", f); hero.style.setProperty("--hfs", f); hero.style.setProperty("--hl", f);
       if (nameEl) nameEl.textContent = s.getAttribute("data-label");
       if (ctxEl) ctxEl.textContent = s.getAttribute("data-title") || "";
       if (countEl) countEl.textContent = pad2(i + 1) + " / " + N;
@@ -344,8 +344,8 @@
     stage.addEventListener("pointercancel", function () { st = false; });
     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
       inView = es[0].isIntersecting;
-      // the browser's bar takes the box colour only while the shelf is on screen (Daniel: the colour belongs to the hero)
-      if (meta) meta.setAttribute("content", inView ? slots[active].getAttribute("data-t") : metaPaper);
+      // the browser's bar takes the shelf's ground while the shelf is on screen (one colour, not the box's: fb3)
+      if (meta) meta.setAttribute("content", inView ? BG : metaPaper);
     }, { threshold: .25 }).observe(stage);
     if (pauseBtn && !RM) {
       pauseBtn.hidden = false;

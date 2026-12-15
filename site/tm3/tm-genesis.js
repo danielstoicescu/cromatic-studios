@@ -297,6 +297,17 @@ window.CFG = {
   const COL = CFG.colors, GR = COL.graphite, INK = COL.ink;
   const FONT = CFG.font.family, CAPH = CFG.font.capHeight;
   const BP = CFG.blueprint;
+  // v8.3: the timeline labels are typed in Mom's Typewriter (the face printed on the card). The face has no 1 or 0,
+  // like the machines it was scanned from: the typist's way is a lowercase l and a capital O. Advances in font units.
+  const TWB = CFG.cardFonts.body, NOW = String(opts.lang || 'en').slice(0, 2).toLowerCase() === 'ro' ? 'acum' : 'now';
+  // v8.4 (Daniel: smaller): the body is 1.35 x-height units, digits .8 em = 1.08 (0.8x v8.3), never under a 12.5 css px
+  // body (10 px digits). wordBold: the typist's second strike on words too (the face's lowercase is heavier than its digits)
+  const TW = { on: !!Object.assign({}, CFG.fontUrls || {}, opts.fonts || {}).typewriter, em: 1.35, min: 12.5, wordBold: false,
+    adv: { 2: 585, 3: 516, 5: 495, 6: 602, O: 620, l: 650, n: 727, o: 590, w: 763, a: 692, c: 644, u: 748, m: 736 }, us: 885 };
+  const twStr = s => s.replace(/0/g, 'O').replace(/1/g, 'l');
+  const twPx = (Sl, k) => Math.max(TW.em * Sl, TW.min * k);                               // font size, px (css or device)
+  const twAdv = c => (TW.adv[c] || 640) / 1000;                                             // in em
+  const twW = s => [...twStr(s)].reduce((w, c) => w + twAdv(c), 0);                         // in em
 
   const cv = opts.canvas; cv.width = W; cv.height = H;
   const ctx = cv.getContext('2d');
@@ -446,7 +457,10 @@ window.CFG = {
     const pad = Math.min(64, Math.max(10, cw * .033));
     const Sl = Math.min(15, Math.max(9, cw * .011));                         // year label: px per x-height
     const St = Math.min(9, Math.max(3.5, chh * .78 / 91.4));                // timeline: px per unit (8 units a year)
-    const labW = 3.5 * Sl;
+    let labW = 3.5 * Sl;
+    // typed labels are wider than the hand digits: they take the left padding first, and the column only widens where
+    // the current label (1.14x, scaled about its centre) would come closer than 8 px to the edge (phones)
+    if (TW.on) { const wm = Math.max(...['2016', '2020', '2025', NOW].map(twW)) * twPx(Sl, 1); labW = Math.max(labW, wm * 1.08 + 8 - pad); }
     LAY.Sl = Sl * k; LAY.St = St * k;
     LAY.xLab = Math.round((pad + labW) * k);                                // year labels, right-aligned, in the margin
     LAY.xm = Math.round((pad + labW + Sl * 1.05) * k) + .5;                 // the red margin line
@@ -816,7 +830,7 @@ window.CFG = {
   // timeline (v6: vertical, in the margin): 8 units a year, top to bottom, 2016 down to now. Year labels are laid out
   // at their own origin (x-height 1, right-aligned) and drawn at LAY.Sl px per unit next to their tick.
   const YEARS = [['2016', 1, T.years[0]], ['2020', 33, T.years[1]], ['2025', 73, T.years[2]]]
-    .concat(PAGE ? [] : [['2026', 81, T.y2026[0]]]).concat([['now', 89, T.now.label]])
+    .concat(PAGE ? [] : [['2026', 81, T.y2026[0]]]).concat([[NOW, 89, T.now.label]])
     .map(([s, y, t0]) => ({ s, y, A: anno(s, 0, 0, t0, { align: 'right', size: 1, g: 'tl', keep: true, dur: s === '2026' ? T.y2026[1] : undefined }) }));
 
 
@@ -974,6 +988,36 @@ window.CFG = {
     });
     return { x, v, idx, since, arrivals };
   }
+  // a year typed in the margin: struck left to right at the card's cadence (each strike lands at .55 and inks in over the
+  // next one). The current year: a size up (scaled about its centre), full ink, a second strike a hair to the right
+  // (the typist's bold) and an underline typed under it, one underscore per letter; it lifts when the marker leaves.
+  function typedYear(Y, t, Sl, ys, s0, alpha, wgt, up, ua) {
+    const A = Y.A, str = [...twStr(Y.s)], n = str.length, p = prog(t, A.t0, A.t0 + A.dur);
+    if (p <= 0 || alpha <= 0) return;
+    const px = twPx(Sl, DPR), base = ys + .4 * px;                                          // digits (.8 em) centred on the tick
+    const w = twW(Y.s) * px, x0 = LAY.xLab - w, cx = LAY.xLab - w / 2, cy = ys;
+    if (!TW.wordBold && !/\d/.test(Y.s)) wgt = 0;                                           // words: size, ink and underline only
+    const xs = []; str.reduce((x, c) => { xs.push(x); return x + twAdv(c) * px; }, x0);
+    pc.save(); pc.setTransform(s0, 0, 0, s0, cx * (1 - s0), cy * (1 - s0));
+    pc.font = `${px}px ${TWB}`; pc.letterSpacing = '0px'; pc.textAlign = 'left'; pc.textBaseline = 'alphabetic'; pc.fillStyle = GR;
+    const k = p >= 1 ? n + 2 : p * n + .55, ink = i => clamp(.55 + (k - i) * .45);
+    const dx = Math.max(.6 * DPR, .045 * px);
+    str.forEach((c, i) => {
+      if (k <= i) return;
+      pc.globalAlpha = alpha * ink(i); pc.fillText(c, xs[i], base);
+      if (wgt > 0) { pc.globalAlpha = alpha * ink(i) * wgt * .85; pc.fillText(c, xs[i] + dx, base); }
+    });
+    if (up > 0) {
+      const ku = up * n + .55;
+      str.forEach((c, i) => {
+        if (ku <= i) return;
+        pc.globalAlpha = alpha * ua * .9 * clamp(.55 + (ku - i) * .45);
+        const aw = twAdv(c) * px, sx = aw * 1.06 / (.855 * px);   // the underscore's ink (855 units) a little over its letter: one rule, typed
+        pc.save(); pc.translate(xs[i] - aw * .03, base + .035 * px); pc.scale(sx, 1); pc.fillText('_', -.019 * px, 0); pc.restore();
+      });
+    }
+    pc.restore();
+  }
   const SPR_CROSS = (() => { for (let u = 0; u < 1; u += 1 / 960) if (spring(u, 2.4, .6) >= 1) return u; return .25; })();
 
   // ---------- pencil
@@ -1016,14 +1060,16 @@ window.CFG = {
       YEARS.forEach((Y, i) => {
         const a = Y.A, wgt = mk ? mj(prog(t, yOn(i), yOn(i) + .22)) * (1 - mj(prog(t, yOff(i), yOff(i) + .22))) : 0;
         const s0 = 1 + .14 * (mk && i === cur ? spring(t - mk.since, 2.6, .5) : wgt);
-        const alpha = GA * (cur >= 0 ? .78 + .22 * wgt : 1);
+        const lo = TW.on ? .9 : .78, alpha = GA * (cur >= 0 ? lo + (1 - lo) * wgt : 1);    // typed: .9 keeps AA on the blue board at 10 px digits
         const ys = LAY.y0 + Y.y * St, base = ys + .68 * Sl;                 // digits (1.35 x-height tall) centred on the tick
+        const t0 = yOn(i) + .05, ua = 1 - mj(prog(t, yOff(i), yOff(i) + .2));
+        if (TW.on) { typedYear(Y, t, Sl, ys, s0, alpha, wgt, mk && ua > 0 ? prog(t, t0, t0 + .26) : 0, ua); return; }
         const half = a.lay.width / 2;
         pc.setTransform(Sl * s0, 0, 0, Sl * s0, LAY.xLab + half * Sl * (s0 - 1), base + .675 * Sl * (s0 - 1));
         drawAnno(pc, Object.assign({}, a, { w: 1.5 * DPR / Sl * (1 + .6 * wgt), a: 1 }), t, alpha);
         // underline: ruled in left to right as the year becomes current, lifted when the marker leaves
         pc.setTransform(Sl, 0, 0, Sl, LAY.xLab, base);
-        const t0 = yOn(i) + .05, up = handEase(prog(t, t0, t0 + .26)), ua = 1 - mj(prog(t, yOff(i), yOff(i) + .2));
+        const up = handEase(prog(t, t0, t0 + .26));
         if (mk && up > 0 && ua > 0) rule(-a.lay.width - .1, .42, .1, .38, up, { a: .9 * ua, w: 2.2 * DPR / Sl, seed: 60 + i });
       });
       setWorld(pc);
@@ -2123,7 +2169,7 @@ window.CFG = {
 
     // the shelf waits from the first moment (before the fonts are in), its card hidden until ours arrives
     if (!RM) { if (shelf && shelf.wait) shelf.wait('blueprint'); var c0 = shelfCard(); if (c0) c0.closest('.slot').classList.add('tg-wait'); }
-    var opts = { canvas: cv, mode: 'page', width: 2, height: 2, dpr: 1, fonts: o.fonts || {} };
+    var opts = { canvas: cv, mode: 'page', width: 2, height: 2, dpr: 1, fonts: o.fonts || {}, lang: lang };
     measure(); opts.width = cssW * dpr; opts.height = cssH * dpr; opts.dpr = dpr;
     return W.GenesisEngine.create(opts).then(function (eng) {
       E = eng; W.__tg = { E: E, m: m, get tau() { return tau; }, land: land };

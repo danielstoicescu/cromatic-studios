@@ -271,7 +271,7 @@ export const CASES = {
       // r493f (Daniel, 5 Dec: "unde e logo în 12 culori e prea basic. mai bine scoatem pe tot"): no system chapter; the
       // shelf keeps its colour names and its own tint
       { tm: "product", h: "The product", p: "The boxes up close, line by line. Point at one and the wall takes its colour." },
-      { tm: "craft", h: "Made for the hand", p: "Gmund Bio Cycle board, hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up." },
+      { tm: "craft", h: "Made for the hand", p: "Hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up." },
       { h: "Inside the boxes", p: "Every box carries a card with the coffee's story: The Blueprint, Silent Punch, Mosto, set in a typewriter voice, with the recipe on the back. And a cube for the Roastery.", imgs: ["m:tm/card-blueprint", "m:tm/card-silent", "m:tm/card-mosto", "m:tm/card-silent-photo", "m:tm/cube-roastery"], alts: ["The Blueprint story card from a Two Minutes coffee box", "The Silent Punch story card from a Two Minutes coffee box", "The Mosto story card from a Two Minutes coffee box", "The Silent Punch card next to its box", "The Two Minutes Roastery cube"] },
       { tm: "choc", h: "Two Min chocolate", p: "An orange box, the green TWO MIN and Răzvan Idicel's stamp in copper foil. Made by Tradiții din Natură in Reghin. Watch the dieline fold itself into the box." },
       // r137: the Ghica Popa drop, in big portrait frames; the whole crew closes it, full width

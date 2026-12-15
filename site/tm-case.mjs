@@ -33,6 +33,10 @@ const START = 6; // the box open on arrival (Red, the brand's own red), as in An
 // tm-genesis (Daniel, 15 Dec, the logo genesis header, v7): the shelf's own order. Blueprint takes the red box's place,
 // right under the header's card, and red takes Blueprint's old slot. TM_BOXES keeps its order (the domino, the gallery).
 const SHELF = ["navy", "blush", "forest", "orange", "mosto", "red", "blueprint", "lime", "burgundy", "blue", "pink", "special"].map((k) => TM_BOXES.find((b) => b.k === k));
+// fb3: the shelf's one ground (site/tm-case.js reads it back from the hero), and the box colour or ink at AA on it
+export const SHELF_BG = "#f3ebd3";
+const lum = (h) => { const n = parseInt(h.slice(1), 16), f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
+const aa = (c) => { const x = lum(c), y = lum(SHELF_BG); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) >= 4.5 ? c : "#0d0c09"; };
 const OPEN = "red"; // still the box open on arrival when the header does not run (reduced motion, no script)
 // every box carries a sticker: Blueprint and Mosto their own, the rest the Silent Punch one (no origin line: it states none)
 const SILENT_LABEL = "m:tm3/label-silent-punch";
@@ -125,7 +129,9 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
   const url = (m) => { const a = A(m); return a ? a.src : ""; };
   // Daniel, 14 Dec: the hero reversed. The ground takes the colour of the print on the box (t), every word of the hero
   // takes the box's own colour (c). fg / fgs stay for the product chapter, which still tints the old way.
-  const vars = (b) => `--hb:${b.t};--hf:${b.c};--hfs:${b.c}`;
+  // fb3 (Daniel, 15 Dec: "sa nu mai schimbam fundalul, cand se schimba cutia"): one ground for all twelve, the butter-white
+  // the Blueprint is printed in (SHELF_BG). The words keep the open box's colour where it holds 4.5 : 1 on it, ink where not
+  const vars = (b) => { const f = aa(b.c); return `--hb:${SHELF_BG};--hf:${f};--hfs:${f};--hl:${f}`; };
 
   // one box of the shelf: a real button; the faces are spans (a button holds phrasing content only)
   function slot(b, i) {
@@ -137,7 +143,9 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     const tx = Math.round(Math.sin(i * 12.9) * 110), ty = Math.round(Math.cos(i * 7.3) * 110); // Anne: no two boxes alike
     const open = b.k === OPEN;
     return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(card)}"` : ""} data-lab="${url(lab)}" aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
-      + (win ? `<span class="face inner"></span><span class="bag"></span><span class="card">${tex}</span>` : "")
+      // fb3: the inside of the side walls and of the floor. Seen through the window or the open top at an angle, the
+      // walls' outer faces are turned away (backface hidden), so without these the shelf showed through the box
+      + (win ? `<span class="face inner"></span><span class="face inl"></span><span class="face inr"></span><span class="face inb"></span><span class="bag"></span><span class="card">${tex}</span>` : "")
       + `<span class="face front"><span class="crease"></span><span class="logo">${wordmark()}</span>${label}${tex}</span>`
       + `<span class="face back${win ? " window" : ""}">${tex}</span>`
       + `<span class="face left"><span class="mark">${mark()}</span>${tex}</span>`
@@ -231,10 +239,8 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     return `<figure class="tm-gi tm-stack"><picture>${phone}${wide}<img src="${f(S.f, S.w[0], "jpg").src}" srcset="${set(S.f, S.w, "jpg")}" sizes="(max-width: 1100px) 92vw, 1280px" width="${S.w[0]}" height="${S.h}" alt="${esc(S.alt)}" loading="lazy" decoding="async" data-full></picture></figure>`;
   }
   function craft(b, num) {
-    const SPEC = [["Board", "Gmund Bio Cycle"], ["Foil", "Kurz Colorit 973, hot stamped"], ["Window", "Die-cut, with rounded corners"], ["Opening", "A pull tab to open strip"], ["Sizes", "155 × 155 × 40, 165 × 165 × 55 and 145 × 38 × 155 mm"]];
     return `<section class="c2-ch tm-craft" aria-labelledby="tm-craft-h">${caseHead(b, num, "tm-craft-h")}
     <div class="wrap tm-craft-in c2-reveal">
-      <dl class="tm-spec">${SPEC.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
       <figure class="c2-fig vid tm-film-boxes">${vid("boxesvideo_default")}</figure>
     </div>
     <div class="wrap tm-stack-w c2-reveal">${stackPic()}</div>
@@ -415,10 +421,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
   <section class="card chapter chapter--product" id="the-boxes" aria-labelledby="tm-boxes-h">
     <div class="chapter-side"><div>
       ${pillTitle("tm-boxes-h", "The", "boxes")}
-      <p class="chapter-text">Gmund Bio Cycle board, hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up. Next, three of the labels up close.</p>
-      <dl class="tm-spec">
-        ${spec([["Board", "Gmund Bio Cycle"], ["Foil", "Kurz Colorit 973, hot stamped"], ["Window", "Die-cut, with rounded corners"], ["Opening", "A pull tab to open strip"], ["Sizes", "155 × 155 × 40, 165 × 165 × 55 and 145 × 38 × 155 mm"]])}
-      </dl>
+      <p class="chapter-text">Hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up. Next, three of the labels up close.</p>
     </div></div>
     <div class="chapter-media">
       <div class="tm-vs">
@@ -459,7 +462,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
       </div>
     </section>
     <section class="card tm-lc tm-lc--green" style="--lc:#2f472f;--lf:#efe6cf;--lt:#efe6cf" aria-labelledby="tm-sp-h">
-      ${nb("forest-hero-v2", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
+      ${nb("forest-hero-v3", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
       <div class="tm-lc-t">
         <h2 class="tm-lc-h" id="tm-sp-h">Silent Punch</h2>
         <div class="tm-lc-b">
@@ -526,14 +529,13 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
       <h2 class="tm-lab3-h" id="tm-lab-h">${imgOf("labMarkWhite", "Two Min Lab")}</h2>
       <p class="chapter-text">Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.</p>
       <p class="chapter-text">Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.</p>
-      <figure class="tm-lt-sk"><div class="frame" style="--r:3/4">${imgOf("labSketch", "Ion's first Two Min Lab logo sketches on grid paper")}</div><figcaption>Ion's first sketches, on grid paper.</figcaption></figure>
     </div></div>
     <div class="chapter-media">
       <div class="tm-lt-g">
         <figure class="tm-lt-mk"><div class="frame" style="--r:1600/529">${imgOf("m:tm/cubes-lab", "The Two Min Lab wordmark, in red")}</div><figcaption>The mark they became.</figcaption></figure>
         <figure class="tm-lt-sg"><div class="frame">${imgOf("labSigns", "The Two Min Lab acrylic signs, fresh from the maker", " data-full")}</div><figcaption>The signs, fresh from the maker, on the back seat.</figcaption></figure>
         <figure class="tm-lt-10" id="ten"><div class="frame" style="--r:1">${imgOf("m:tm/ten-years", "Two Minutes 10 YRS anniversary artwork in red")}</div></figure>
-        <figure class="tm-lt-10"><div class="frame" style="--r:1">${imgOf("m:tm/ten-ani", "Two Minutes 10 ANI anniversary artwork")}</div></figure>
+        <figure class="tm-lt-10 tm-lt-sk"><div class="frame" style="--r:1">${imgOf("labSketch", "Ion's first Two Min Lab logo sketches on grid paper")}</div><figcaption>Ion's first sketches, on grid paper.</figcaption></figure>
         <figure class="tm-lt-10"><div class="frame" style="--r:1">${imgOf("m:tm/ten-green", "Two Minutes ten years artwork in green")}</div></figure>
       </div>
     </div>

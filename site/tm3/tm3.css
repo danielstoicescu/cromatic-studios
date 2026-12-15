@@ -72,15 +72,26 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
 /* ---- the tower: full bleed, the photo framed top to bottom of the pinned screen ---- */
 .tm-tower{--tw:#263850;position:relative;height:250svh;margin-top:var(--gutter);background:var(--tw);color:#efe6cf}
 .tm-tower-pin{position:sticky;top:0;height:100svh;max-width:1440px;margin:0 auto;padding:0 0 0 clamp(20px,4vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,48px);align-items:center;overflow:hidden}
+/* fb3 (Daniel, 15 Dec: "e mult spatiu gol care acopera din imagine"): the still photo (reduced motion, no script) a size larger and
+   closer to the title, its top and bottom air cropped by the pin; the live scene places it itself (below) */
+@media (min-width:901px){.tm-tower:not(.tmt-live) .tm-tower-pin{column-gap:clamp(0px,1vw,16px)}.tm-tower:not(.tmt-live) .tm-tower-scene{height:110svh}}
 .tm-stair{font-weight:900;font-size:clamp(36px,4.6vw,80px);line-height:.92;letter-spacing:-.05em;color:#efe6cf;margin:0}
 /* Daniel 14 Dec: "aliniat la stanga": every line on the same left edge, no stair */
 .tm-stair span{display:block;padding-left:0;opacity:var(--o,1);white-space:nowrap} /* Daniel 14 Dec ("Da, cere-le"): every line of the title stays one line, "multă vreme." never breaks */
 .tm-tower-scene{position:relative;height:100svh;aspect-ratio:1598/2000;max-width:62vw;min-width:0;justify-self:end}
 .tm-tower-fb{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
-/* integration with Luca's live scene (.tmt): full 100svh, no fade on the top and bottom edges */
+/* integration with Luca's live scene (.tmt): fb3 (Daniel, 15 Dec: "cand se face zoom sa se duca in stanga albastrul si
+   textul si sa fie doar imaginea"): the live scene is the whole card, the title over it. At rest the photo stands at the
+   right as large as the title allows (tm-tower.js wideT); the camera going in slides the title out to the left and fades
+   the veil where the photo melts into the navy, so the zoomed frames are only the photo, edge to edge. No masks on the
+   frame. Reduced motion and no script keep the still layout below */
 .tm-tower .tmt.is-live{height:100%}
-.tm-tower .tmt.is-live .tmt-cam{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
-.tm-tower .tmt-base{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
+.tm-tower.tmt-live .tm-tower-scene{position:absolute;inset:0;z-index:0;height:auto;width:auto;max-width:none;aspect-ratio:auto;justify-self:stretch;align-self:stretch}
+.tm-tower.tmt-live .tm-tower-txt{position:relative;z-index:1}
+@media (min-width:901px){
+  .tm-tower.tmt-live .tm-tower-pin{display:block;padding:0}
+  .tm-tower.tmt-live .tm-tower-txt{position:absolute;left:clamp(20px,4vw,72px);top:50%;translate:0 -50%}
+}
 
 /* ---- chapters ---- */
 .tm3 .oma-brief,.tm3 .oma-facts dd{font-weight:400}
@@ -223,9 +234,9 @@ html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidde
    under the words; the media are the mark across, then four squares: the signs, 10 YRS, 10 ANI, the green 10 YRS */
 .tm-labten .chapter-side>div{align-content:start}
 .tm-labten .chapter-text+.chapter-text{margin-top:calc(-1 * clamp(6px,.8vw,12px))}
-.tm-lt-sk{margin:clamp(8px,1.2vw,20px) 0 0;width:min(200px,70%)}
-.tm-lt-sk .frame{max-height:none}
-.tm-lt-sk figcaption{font-size:13px}
+/* fb3 (Daniel, 15 Dec: "punem Ion's first sketches, on grid paper. in loc de 10 yrs rosu pe rosu. nu se vede bine"): the sketch
+   is a square in the grid where the red 10 ANI was, cropped to the sheet with the letters */
+.tm3 .tm-lt-g .tm-lt-sk .frame img{object-position:50% 48%}
 .tm-lt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);align-items:start}
 .tm-lt-g figure{margin:0;min-width:0}
 .tm-lt-mk{grid-column:1/-1}
@@ -235,7 +246,6 @@ html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidde
 .tm3 .tm-lt-sg .frame img{object-position:50% 55%}
 @media (max-width:760px){
   .tm-lt-g{gap:12px}
-  .tm-lt-sk{width:150px}
 }
 
 /* r547d (Daniel, 15 Dec: the Ghica Popa photos had become too small beside the side column): the tees chapter takes the
@@ -302,4 +312,38 @@ html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidde
 }
 @media (prefers-reduced-motion:no-preference) and (max-width:700px){
   .tm3 .tm-shpin{--shPin:70svh}
+}
+
+/* fb3 (Daniel, 15 Dec: "boxurile ... sa fie de aceasi dimensiune ca si cele de sus, pe latime. in continuare prea lungi cele
+   doua carduri cel bleu si cel verde - cred ca se poate urca cutia de blueprint si micsora putin fontul si la cea verde"):
+   the Blueprint and Silent Punch row takes the Mosto row's split (8 + 4 columns; one card a row up to 1100 px, as Mosto is
+   there). The Blueprint photo stands beside its words, the card's full height, so the card is as tall as Mosto's. Silent
+   Punch is set a size smaller and its photo (forest-hero-v3, no halo round the box) tucks under the words: its own green
+   above the box melts into the card */
+.tm3 .tm-bento .tm-lc--green .tm-lc-b p,.tm3 .tm-bento .tm-lc--green .tm-lc-n dd,.tm3 .tm-bento .tm-lc--green .tm-lc-prep{font-size:13px;line-height:1.5}
+.tm3 .tm-bento .tm-lc--green .tm-lc-tag{font-size:12px}
+.tm3 .tm-bento .tm-lc--green .tm-lc-n{gap:10px}
+@media (min-width:761px){
+  .tm3 .tm-bento .tm-lc--blue{display:block;min-height:clamp(420px,42vw,620px)}
+  .tm3 .tm-bento .tm-lc--blue .tm-lc-t{max-width:50%;padding:clamp(22px,3vw,48px)}
+  .tm3 .tm-bento .tm-lc--blue .tm-lc-side{position:absolute;inset:0 0 0 auto;z-index:-1;width:52%;height:100%;margin:0;aspect-ratio:auto;object-fit:cover;object-position:50% 42%;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%);-webkit-mask-composite:source-over;mask-composite:add}
+}
+@media (min-width:1101px){
+  .tm3 .tm-bento .tm-lc--blue{grid-column:1/span 8}
+  .tm3 .tm-bento .tm-lc--green{grid-column:9/span 4}
+  .tm3 .tm-bento .tm-lc--green .tm-lc-t{padding:clamp(22px,2.6vw,40px) clamp(22px,2.6vw,40px) 0}
+  .tm3 .tm-bento .tm-lc--green .tm-lc-h{font-size:clamp(24px,2.2vw,34px)}
+  .tm3 .tm-bento .tm-lc--green .tm-lc-bg{width:76%;margin-top:-18%}
+}
+@media (min-width:761px) and (max-width:1100px){
+  .tm3 .tm-bento{grid-template-columns:minmax(0,1fr)}
+  .tm3 .tm-bento .tm-lc--green{display:block;min-height:clamp(420px,46vw,560px);background:var(--lc)}
+  .tm3 .tm-bento .tm-lc--green .tm-lc-t{max-width:54%;padding:clamp(22px,3vw,40px)}
+  .tm3 .tm-bento .tm-lc--green .tm-lc-bg{position:absolute;inset:0 0 0 auto;z-index:-1;width:46%;height:100%;margin:0;aspect-ratio:auto;object-fit:cover;object-position:50% 70%;
+    -webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%);-webkit-mask-composite:source-over;mask-composite:add}
+}
+@media (max-width:760px){
+  .tm3 .tm-bento .tm-lc--blue .tm-lc-bg{margin-top:-12%}
+  .tm3 .tm-bento .tm-lc--green .tm-lc-bg{margin-top:-30%}
 }

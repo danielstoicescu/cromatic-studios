@@ -6,7 +6,7 @@
 
 /* ---------- the hero: the page in the open box's colours ---------- */
 /* Daniel, 14 Dec: reversed. --hb is the box's print colour, --hf / --hfs the box colour (set per box by tm-case.mjs and .js) */
-.tm-hero { --hb: #f2b8c6; --hf: #b2191a; --hfs: #b2191a; background: var(--hb); color: var(--hfs); padding: clamp(26px, 3.6vw, 52px) 0 clamp(18px, 2.6vw, 32px);
+.tm-hero { --hb: #f3ebd3; --hf: #b2191a; --hfs: #b2191a; background: var(--hb); color: var(--hfs); padding: clamp(26px, 3.6vw, 52px) 0 clamp(18px, 2.6vw, 32px);
   overflow-x: clip; transition: background-color .6s var(--eoq), color .6s var(--eoq); }
 .tm-hero .tm-eb { color: var(--hfs); margin-bottom: clamp(10px, 1.4vw, 18px); transition: color .6s var(--eoq); }
 .tm-title { color: var(--hf); font-size: clamp(38px, 5.2vw, 84px); font-weight: 900; line-height: .98; letter-spacing: -.035em; max-width: 13.5em; margin: 0; text-wrap: balance; transition: color .6s var(--eoq); }
@@ -37,7 +37,7 @@
 .tm-pause[aria-pressed="true"] .i-play { display: block; }
 
 /* ---------- the shelf (Anne) ---------- */
-.tm-stage { --w: clamp(132px, min(17vw, 30vh), 244px); --h: var(--w); --d: calc(var(--w) / 3); /* Daniel: three boxes on their side are as tall as one (165 × 165 × 55) */ --speed: 1s; --ease: cubic-bezier(.65, 0, .25, 1);
+.tm-stage { --w: clamp(132px, min(17vw, 30vh), 244px); --h: var(--w); --d: calc(var(--w) / 3); /* Daniel: three boxes on their side are as tall as one */ --speed: 1s; --ease: cubic-bezier(.65, 0, .25, 1);
   position: relative; width: 100%; height: calc(var(--h) * 1.92); perspective: 1800px; perspective-origin: 50% 35%; overflow-x: clip; touch-action: pan-y; margin-top: clamp(4px, 1vw, 12px); }
 @supports (height: 1svh) { .tm-stage { --w: clamp(132px, min(17vw, 30svh), 244px); } }
 /* the shelf board, a darker tone of the ground; the boxes stand on it */
@@ -73,6 +73,13 @@
 .tm-stage .back.window { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0Z M32.35 22.75H67.65A9.6 9.6 0 0 1 77.25 32.35V67.65A9.6 9.6 0 0 1 67.65 77.25H32.35A9.6 9.6 0 0 1 22.75 67.65V32.35A9.6 9.6 0 0 1 32.35 22.75Z'/%3E%3C/svg%3E") center / 100% 100%;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0Z M32.35 22.75H67.65A9.6 9.6 0 0 1 77.25 32.35V67.65A9.6 9.6 0 0 1 67.65 77.25H32.35A9.6 9.6 0 0 1 22.75 67.65V32.35A9.6 9.6 0 0 1 32.35 22.75Z'/%3E%3C/svg%3E") center / 100% 100%; filter: brightness(.92); }
 .tm-stage .inner { width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); transform: rotateY(180deg) translateZ(calc(var(--d) / -2 + 1px)); filter: brightness(.7); }
+/* fb3 (Daniel, 15 Dec: "se vede prin cutii"): the window box's inside walls and floor, a hair inside the outer faces and
+   facing in, in the board's colour in shade. Without them a look through the window or the open top at an angle met the
+   walls' turned-away outer faces (backface hidden) and saw the shelf behind the box */
+.tm-stage .inl, .tm-stage .inr { width: var(--d); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2); background: color-mix(in srgb, var(--c) 62%, #000); box-shadow: none; }
+.tm-stage .inl { transform: rotateY(90deg) translateZ(calc(var(--w) / -2 + 1px)); }
+.tm-stage .inr { transform: rotateY(-90deg) translateZ(calc(var(--w) / -2 + 1px)); }
+.tm-stage .inb { width: var(--w); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--w) / -2); background: color-mix(in srgb, var(--c) 52%, #000); box-shadow: none; transform: rotateX(90deg) translateZ(calc(var(--h) / -2 + 1px)); }
 /* the card (cartolina) in the window box, sliding out of the open top */
 .tm-stage .card { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .9); height: calc(var(--w) * .9 * 431 / 402); margin: calc(var(--w) * -.45) 0 0 calc(var(--w) * -.45);
   background: #f7f5f0 var(--card, none) center / 100% 100% no-repeat; background-blend-mode: multiply; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
