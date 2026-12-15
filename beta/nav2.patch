@@ -1,8 +1,21 @@
 diff --git a/build/build.mjs b/build/build.mjs
-index 7541c248..753ce76b 100644
+index dad21fb4..19fe79e7 100644
 --- a/build/build.mjs
 +++ b/build/build.mjs
-@@ -486,15 +486,18 @@ try {
+@@ -245,10 +245,11 @@ const steamMedia = (t) => t.replace(/m:steam\/([\w-]+)/g, (x, k) => steamM.get(k
+ jsOut = steamMedia(jsOut);
+ // r474: the map's cards may name a video cover as "m:covers/<name>" (site/media/covers/<name>.mp4): the same hashed name
+ // the media loop below gives the file
++// tm-domino-card: a still too (site/media/covers/two-minutes-domino.jpg, the Two Minutes card in the city and on the site)
+ {
+   const d = join(root, "site", "media", "covers");
+   let fs = []; try { fs = readdirSync(d); } catch {}
+-  const cm = new Map(fs.filter((f) => /\.(mp4|webm)$/i.test(f)).map((f) => [f.replace(/\.[^.]+$/, ""), `/assets/m/covers-${f.replace(/\.[^.]+$/, "")}-${hash(readFileSync(join(d, f))).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`]));
++  const cm = new Map(fs.filter((f) => /\.(mp4|webm|jpe?g|webp)$/i.test(f)).map((f) => [f.replace(/\.[^.]+$/, ""), `/assets/m/covers-${f.replace(/\.[^.]+$/, "")}-${hash(readFileSync(join(d, f))).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`]));
+   jsOut = jsOut.replace(/"m:covers\/([\w-]+)"/g, (x, k) => (cm.has(k) ? `"${cm.get(k)}"` : (console.warn(`[build] map: missing cover m:covers/${k}`), x)));
+ }
+ // beta 3.16: the bundle's own pictures by absolute path: while a page or the game is open over the map the address
+@@ -486,15 +487,18 @@ try {
    // from site/cases' gen.mjs family), the page's own layer (tm3) and Luca's two scenes (the domino line, the tower), after
    // tm-case in the order the test page loaded them, in the same page-only files. Each script keeps its own scope (one
    // failing never stops the next, as when they were separate files); %%m:<dir>/<name>%% in them is a hashed media URL
@@ -24,7 +37,7 @@ index 7541c248..753ce76b 100644
  } catch (e) { console.warn("[build] tm-case skipped:", e.message); }
  // lapterra-case (Daniel, 8 Dec): the Lapterra page's own stylesheet and script (the Christmas table you walk along, the system map),
  // on that page only (EN and RO), never in site.css/site.js
-@@ -610,7 +613,7 @@ const DG = {};
+@@ -610,7 +614,7 @@ const DG = {};
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
  // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
@@ -68,11 +81,394 @@ index 53b43037..30beec3f 100644
    title = title.replace(/\s+—\s+Cromatic Studios$/, " · Cromatic Studios");
    head = head.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
    const fullDesc = decode((work && WORK_DESCS[work]) || get(/<meta name="description" content="([^"]*)"/) || project?.desc || STUDIO.description).replace(/\s+/g, " ").trim();
+diff --git a/build/tm-choc-recolour.py b/build/tm-choc-recolour.py
+new file mode 100644
+index 00000000..75eb6fc6
+--- /dev/null
++++ b/build/tm-choc-recolour.py
+@@ -0,0 +1,24 @@
++# python3 build/tm-choc-recolour.py site/media/tm-case/choc-atlas.webp site/media/tm-case/choc-atlas-blue.webp (r549c, Luca)
++# The Hermanita dieline print (choc-atlas) in the Two Min blue box colour, #347ad9, its inks in the pink print of the
++# blue coffee box, #f0a6d6, as on the boxes. Each pixel is unmixed into the three things printed on the sheet (the
++# orange board, the green TWO MIN, the grey P415U type), then mixed again from the new board and ink; the board's grain
++# (its lightness against the sampled orange) is carried over, so the sheet keeps its texture.
++import sys, numpy as np
++from PIL import Image
++src, out = sys.argv[1], sys.argv[2]
++im = np.asarray(Image.open(src).convert('RGBA')).astype(np.float64)
++rgb, al = im[..., :3].reshape(-1, 3), im[..., 3]
++O, G, K = np.array([246, 142, 77.]), np.array([15, 102, 68.]), np.array([72, 86, 95.])   # sampled medians
++O2, G2, K2 = np.array([52, 122, 217.]), np.array([240, 166, 214.]), np.array([240, 166, 214.])
++M = np.stack([G - O, K - O], 1)                       # 3 x 2
++coef, *_ = np.linalg.lstsq(M, (rgb - O).T, rcond=None)  # 2 x N
++coef = np.clip((coef - .05) / .95, 0, 1); s = coef.sum(0); coef[:, s > 1] /= s[s > 1]   # below 5 % it is the board's own tint, not ink
++# the board's own grain, as a change of lightness against the sampled board, carried onto the new board
++w = 1 - coef.sum(0)
++board = np.where(w[:, None] > .2, (rgb - (coef[0][:, None] * G + coef[1][:, None] * K)) / np.maximum(w, .2)[:, None], O)
++lum = lambda c: c @ np.array([.2126, .7152, .0722])
++f = np.clip(lum(board) / lum(O), .8, 1.15)
++new = (f * w)[:, None] * O2 + coef[0][:, None] * G2 + coef[1][:, None] * K2
++o = np.dstack([np.clip(new, 0, 255).reshape(im.shape[0], im.shape[1], 3), al]).astype(np.uint8)
++Image.fromarray(o).save(out, 'WEBP', quality=92, method=6)
++print(out, o.shape)
+diff --git a/build/tm-curves.mjs b/build/tm-curves.mjs
+new file mode 100644
+index 00000000..d2d409b5
+--- /dev/null
++++ b/build/tm-curves.mjs
+@@ -0,0 +1,31 @@
++// node build/tm-curves.mjs (r549, Luca): prints the linear() easings of the Two Minutes shelf (site/tm-case.css, .tm-stage)
++// linear() easings from simulated motion (semi-implicit Euler, 1 kHz), simplified to the fewest stops within tol
++const H = 1 / 1000;
++function spring(f, z, tol = .0015) {
++  const w = 2 * Math.PI * f; let x = 0, v = 0, t = 0; const pts = [[0, 0]]; let still = 0;
++  while (t < 6) { const a = -w * w * (x - 1) - 2 * z * w * v; v += a * H; x += v * H; t += H; pts.push([t, x]);
++    if (Math.abs(x - 1) < tol && Math.abs(v) < tol * 4) { if ((still += H) > .02) break; } else still = 0; }
++  return pts;
++}
++// a fall from rest under gravity onto a stop at 1, bouncing with restitution e (a card dropped into its box, a flap shut)
++function drop(e, tol = .002) {
++  const g = 2; let x = 0, v = 0, t = 0; const pts = [[0, 0]];
++  while (t < 6) { v += g * H; x += v * H; t += H; if (x >= 1) { x = 1 - (x - 1); v = -v * e; if (Math.abs(v) < .05) { pts.push([t, 1]); break; } } pts.push([t, x]); }
++  return pts;
++}
++function simplify(pts, tol) { // Ramer-Douglas-Peucker on (t normalised, x)
++  const T = pts[pts.length - 1][0], P = pts.map(([t, x]) => [t / T, x]);
++  const keep = new Set([0, P.length - 1]);
++  (function rdp(a, b) { let md = 0, mi = -1; const [x1, y1] = P[a], [x2, y2] = P[b];
++    for (let i = a + 1; i < b; i++) { const y = y1 + (y2 - y1) * (P[i][0] - x1) / (x2 - x1), d = Math.abs(P[i][1] - y); if (d > md) { md = d; mi = i; } }
++    if (md > tol) { keep.add(mi); rdp(a, mi); rdp(mi, b); } })(0, P.length - 1);
++  return { T, s: 'linear(' + [...keep].sort((a, b) => a - b).map((i) => { const [t, x] = P[i]; return i === 0 ? '0' : i === P.length - 1 ? '1' : `${+x.toFixed(4)} ${+(t * 100).toFixed(2)}%`; }).join(', ') + ')' };
++}
++const out = {};
++const add = (k, pts, tol = .002) => { const r = simplify(pts, tol); const mx = Math.max(...pts.map((p) => p[1])); out[k] = r; console.log(`/* ${k}: ${r.T.toFixed(2)} s, peak ${((mx - 1) * 100).toFixed(1)} % */ --${k}: ${r.s};`); };
++add('tm-pan', spring(1.0, .82));     // the row: a camera following, the faintest overshoot
++add('tm-lid', spring(1.35, .6));     // a scored flap swung open on its crease: it springs past and back
++add('tm-flap', spring(1.8, .55));    // the light dust flaps
++add('tm-pull', spring(1.15, .74));   // the card pulled up by hand
++add('tm-shut', drop(.22));            // a flap pushed shut onto the box, a small rebound
++add('tm-fall', drop(.18));            // the card let go: falls back into the box and comes to rest
+diff --git a/build/tm-domino-card.py b/build/tm-domino-card.py
+new file mode 100644
+index 00000000..58edebe6
+--- /dev/null
++++ b/build/tm-domino-card.py
+@@ -0,0 +1,69 @@
++#!/usr/bin/env python3
++# r546 (Daniel, 15 Dec: "la cardul two min hai sa punem poza cu dominoul de cafele… peste tot pe unde avem card two min"):
++# the Two Minutes card pictures, composed from the case page's domino still. One rerun remakes both when the line or the
++# plate changes (the Two Minutes session redraws site/media/tm3/domino-line.webp with the right Silent Punch sticker):
++#
++#   python3 build/tm-domino-card.py                  # writes the two files below
++#   python3 build/tm-domino-card.py --suffix -v2     # once the first pair is live: new names, then point
++#                                                    # data.mjs, src/app.js, render.mjs and onb.js (COVER_FILE) at them
++#
++# The composition is the case page's (site/tm3/tm-domino.css, the still): the plate at twice the line's scale, its origin
++# (-464, -3422) line px from the line's. Only the scale and the place of the line change per card:
++#   card   site/media/covers/two-minutes-domino.jpg        1200 x 1200, the boxes 86% of the width, their centre at 50% / 47%
++#          (one square that every card crops with object-fit: cover: 1:1 phones, 4:3 desktop, 16:10, 12:5, the 1200 x 630
++#          share card)
++#   cover  site/onboarding/media/covers/two-minutes-domino.webp  560 x 380 like every cover, the boxes 80% wide, centred
++#          (the home page's hero cards, which crop it to 4:3, and the walls)
++# plate offset: +200 plate px down from the still (the dark seam behind the boxes stays a soft wall, not a band).
++# Needs Pillow. After a rerun: build twice (the WebP/AVIF copies and the share card land in site/.img-cache) and commit them.
++import argparse
++from pathlib import Path
++from PIL import Image
++
++ROOT = Path(__file__).resolve().parent.parent
++TM3 = ROOT / "site" / "media" / "tm3"
++BOXES = (48, 4, 2521, 1030)  # the opaque bounds of the twelve boxes in domino-line.webp (alpha > 128); recheck on a new file
++
++
++def bounds(line):
++    a = line.split()[-1].point(lambda v: 255 if v > 128 else 0)
++    return a.getbbox()
++
++
++def compose(line, plate, W, H, frac, cx=0.5, cy=0.5, dy=200, box=BOXES):
++    s = frac * W / (box[2] - box[0])
++    lx = cx * W - (box[0] + box[2]) / 2 * s
++    ly = cy * H - (box[1] + box[3]) / 2 * s
++    ps = 2 * s
++    px, py = lx - 464 * s, ly - 3422 * s + dy * ps
++    pl = plate.resize((round(plate.width * ps), round(plate.height * ps)), Image.LANCZOS)
++    if px > 0 or py > 0 or px + pl.width < W or py + pl.height < H:
++        raise SystemExit(f"the plate does not cover the {W}x{H} card")
++    out = Image.new("RGB", (W, H), (0xCA, 0xC3, 0xB9))
++    out.paste(pl, (round(px), round(py)))
++    ln = line.resize((round(line.width * s), round(line.height * s)), Image.LANCZOS)
++    out.paste(ln, (round(lx), round(ly)), ln)
++    return out
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--suffix", default="", help="appended to the file names (never overwrite a file live serves)")
++    ap.add_argument("--line", default=str(TM3 / "domino-line-v2.webp"))  # r546c: the line with the right Silent Punch sticker
++    ap.add_argument("--plate", default=str(TM3 / "domino-plate.jpg"))
++    a = ap.parse_args()
++    line = Image.open(a.line).convert("RGBA")
++    plate = Image.open(a.plate).convert("RGB")
++    box = bounds(line)
++    if line.size != (2656, 1078):
++        print(f"note: the line is {line.size[0]}x{line.size[1]}, not 2656x1078; the plate offset assumes the case page's still")
++    print("boxes", box)
++    card = ROOT / "site" / "media" / "covers" / f"two-minutes-domino{a.suffix}.jpg"
++    cover = ROOT / "site" / "onboarding" / "media" / "covers" / f"two-minutes-domino{a.suffix}.webp"
++    compose(line, plate, 1200, 1200, 0.86, cy=0.47, box=box).save(card, quality=86, optimize=True, progressive=True, subsampling=0)
++    compose(line, plate, 560, 380, 0.80, box=box).save(cover, quality=88, method=6)
++    print("wrote", card.relative_to(ROOT), "and", cover.relative_to(ROOT))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/build/tm-sp-card.py b/build/tm-sp-card.py
+new file mode 100644
+index 00000000..ccfd13bd
+--- /dev/null
++++ b/build/tm-sp-card.py
+@@ -0,0 +1,61 @@
++# python3 build/tm-sp-card.py site/media/tm3 site/media/tm3/card-silent-punch.webp (r549, Luca, 15 Dec 2026)
++# The Silent Punch card, laid out as the Blueprint card (card-blueprint-genesis.webp, 960 x 1029, print on white):
++# title cap 283..380 from x 274, typed body from x 275, first baseline 408, 20 px pitch, 8.8 px typewriter advance.
++# Inks: ink-silent-title.webp and ink-silent-desc-v2.webp (the label's own print), re-flowed word by word into the
++# Blueprint card's measure, in its ink (#161616).
++import sys, numpy as np
++from PIL import Image
++M = sys.argv[1]; OUT = sys.argv[2]
++W, H = 960, 1029; INK = (22, 22, 22)
++canvas = np.zeros((H, W), np.float32)  # coverage
++def paste(alpha, x, y):
++    h, w = alpha.shape; x, y = int(round(x)), int(round(y))
++    canvas[y:y+h, x:x+w] = np.maximum(canvas[y:y+h, x:x+w], alpha)
++def scaled(arr, s):
++    im = Image.fromarray((arr * 255).astype(np.uint8)); w, h = im.size
++    return np.asarray(im.resize((max(1, round(w * s)), max(1, round(h * s))), Image.LANCZOS)).astype(np.float32) / 255
++# title: ink cap 6..84 -> 283..380
++t = np.asarray(Image.open(M + '/ink-silent-title.webp').convert('RGBA'))[..., 3].astype(np.float32); t = np.clip(t / t.max(), 0, 1)  # the ink is a print at ~82 %: full strength, as the Blueprint card
++s_t = (380 - 283 + 1) / (84 - 6 + 1)
++ts = scaled(t, s_t); paste(ts, 274 - 6 * s_t, 283 - 6 * s_t)
++# body
++d = np.asarray(Image.open(M + '/ink-silent-desc-v2.webp').convert('RGBA'))[..., 3].astype(np.float32); d = np.clip(d / d.max(), 0, 1)
++lines = [((0, 48), 33, "Starts off calm, smooth and balanced, then halfway"), ((49, 97), 82, "through the sip, it clocks you right in the flavour zone.")]
++words = []  # (alpha crop, baseline offset in crop, text)
++for (y0, y1), base, text in lines:
++    band = d[y0:y1 + 1]; col = (band > .4).any(0); xs = np.where(col)[0]
++    runs = []; s = None
++    for x in range(xs.min(), xs.max() + 2):
++        on = x < len(col) and col[x]
++        if on and s is None: s = x
++        if not on and s is not None: runs.append([s, x - 1]); s = None
++    ws = [runs[0]]
++    for r in runs[1:]:
++        if r[0] - ws[-1][1] - 1 >= 12: ws.append(r)
++        else: ws[-1][1] = r[1]
++    tw = text.split(' '); assert len(ws) == len(tw), (len(ws), tw)
++    # the line's typewriter grid: ink left of each word vs its character index
++    idx = []; c = 0
++    for w_ in tw: idx.append(c); c += len(w_) + 1
++    A = np.vstack([np.ones(len(idx)), idx]).T; x0, adv = np.linalg.lstsq(A, np.array([w[0] for w in ws], float), rcond=None)[0]
++    for (a, b), w_, ci in zip(ws, tw, idx):
++        words.append((band[:, max(0, a - 2):b + 3], base - y0, w_, a - (x0 + ci * adv) - (2 if a >= 2 else a), adv))
++adv0 = np.median([w[4] for w in words]); S = 8.8 / adv0
++print('scale', S, 'advance', adv0)
++# the label's typewriter face is not strictly monospaced: words keep their own widths and the label's word space
++# (19 px there), and wrap at the Blueprint card's measure (its longest line ends at x 679)
++GAP = 19 * S; MAXW = 679 - 275; flow = [[]]; x = 0
++for w in words:
++    wd = (w[0].shape[1] - 5) * S
++    if flow[-1] and x + GAP + wd > MAXW: flow.append([]); x = 0
++    xi = x + GAP if flow[-1] else 0
++    flow[-1].append((w, xi)); x = xi + wd
++for li, row in enumerate(flow):
++    base = 408 + li * 20
++    print(' '.join(w[2] for w, _ in row), round(row[-1][1] + (row[-1][0][0].shape[1] - 5) * S))
++    for (crop, bo, txt, off, _), xi in row:
++        cs = scaled(crop, S); paste(cs, 275 + xi - 2 * S, base - bo * S)
++cov = np.clip(canvas, 0, 1)[..., None]
++img = (255 * (1 - cov) + np.array(INK) * cov).astype(np.uint8)
++Image.fromarray(img).save(OUT, 'WEBP', quality=95, method=6)
++
+diff --git a/site/data.mjs b/site/data.mjs
+index df187b3a..7cfe012b 100644
+--- a/site/data.mjs
++++ b/site/data.mjs
+@@ -44,7 +44,11 @@ export const PROJECTS = [
+   // full width și sip sub el, cu pain plaisir. la pain plaisir să punem o poză cu cutia de anemone"): rank puts a card first on
+   // its street, in that order (before freshness); span: 12 gives it a whole row. Two Minutes and Lapterra share the first
+   // row (7 + 5), OMA takes the next (its first fold, the wordmark and the forest folk), Sip and Pain Plaisir (the anemone box) share the third
+-  { name: "Two Minutes", cat: "Brand · Boxes · Film", c: "#111111", t: "#fff", poster: "Two minutes, forever", img: "tmCover", badge: "bTm", page: "two-minutes", rank: 1, desc: "A specialty coffee shop brand made to be loved fast and remembered for long. Two minutes to fall for it, a lifetime as a regular.", street: "A" },
++  // tm-domino-card (Daniel, 15 Dec: "la cardul two min hai sa punem poza cu dominoul de cafele… peste tot pe unde avem card
++  // two min"): the card's picture is the twelve boxes standing like dominoes on their warm plate (site/media/covers/
++  // two-minutes-domino.jpg, 1200 square, composed like the case page's domino still). It is the card everywhere: the
++  // portfolio, /work/, the streets, the related cases, the menu, the Street Index, the city's card and the case's share picture
++  { name: "Two Minutes", cat: "Brand · Boxes · Film", c: "#111111", t: "#fff", poster: "Two minutes, forever", img: "m:covers/two-minutes-domino", badge: "bTm", page: "two-minutes", rank: 1, desc: "A specialty coffee shop brand made to be loved fast and remembered for long. Two minutes to fall for it, a lifetime as a regular.", street: "A" },
+   // tm-case (Daniel, 5 Dec: "renunțăm la use case-ul Two Min Lab, că e același cu Two Minutes"): no card of its own any more;
+   // the lab is a chapter of the Two Minutes page (CASES["two-minutes"], block tm: "lab"). The city keeps its Lab place.
+   { name: "OMA Coffee", cat: "Brand · Coffee · Brașov", c: "#437743", t: "#fcfad4", poster: "We're brewing something", img: "m:oma2/card", page: "oma-coffee", rank: 3, span: 12, desc: "A specialty coffee shop at the foot of the mountains. Passionate baristas who love the craft of coffee as much as the peaks around them, and a brand as warm as the cup.", street: "A" },
+@@ -256,7 +260,7 @@ export const CASES = {
+     eyebrow: "Two Minutes · Brand, packaging & film · By Cromatic Studios",
+     title: "Two minutes to fall for it. A lifetime as a regular.",
+     // tm3 (Daniel, 14 Dec): the page is the approved v3 (site/tm-case.mjs page, its words there); "remembered for long"
+-    lead: "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A. Two Minutes has been our client and our neighbour for a decade.",
++    lead: "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A. Two Minutes has been our client, friends and our neighbours for a decade.",
+     meta: ["Brand · Packaging · Editorial · Film", "Two Min Lab · Boxes · Merch"],
+     // the film from ten years ago: no longer the opening; the last chapter (block tm: "film", id #film), muted and looping,
+     // started when it comes into view (build/film.mjs data-auto). Daniel, 5 Dec: the hero's "See how it all started"
+diff --git a/site/hubs.mjs b/site/hubs.mjs
+index efea1b8c..eed99746 100644
+--- a/site/hubs.mjs
++++ b/site/hubs.mjs
+@@ -13,7 +13,7 @@ export const INDUSTRIES = [
+     h1: "Coffee, food and drink brands, made by regulars.",
+     lead: "Cromatic Studios is a Bucharest branding studio for specialty coffee, food and drink. We design the brand, the box, the shop and the feed for the places people come back to.",
+     intro: [
+-      "Coffee is where we grew up. <a href=\"/work/two-minutes/\">Two Minutes</a> has been our client and our neighbour for a decade, and in the Cromatic City we always stop there for four double espressos. Then the street filled up. Specialty shops like <a href=\"/work/steam/\">Steam</a>, Sip and OMA Coffee in Brașov. Equipment brands like <a href=\"/work/craft-coffee/\">Craft Coffee</a> and Artisan Coffee Gear. And <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, the biggest coffee lovers community in the country, whose brand universe we have upgraded every edition since 2021.",
++      "Coffee is where we grew up. <a href=\"/work/two-minutes/\">Two Minutes</a> has been our client, friends and our neighbours for a decade, and in the Cromatic City we always stop there for four double espressos. Then the street filled up. Specialty shops like <a href=\"/work/steam/\">Steam</a>, Sip and OMA Coffee in Brașov. Equipment brands like <a href=\"/work/craft-coffee/\">Craft Coffee</a> and Artisan Coffee Gear. And <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, the biggest coffee lovers community in the country, whose brand universe we have upgraded every edition since 2021.",
+       "Food and drink followed the coffee. A French-style bakery with a pastry that deserved its own name. A craft beer with two cans that spell one word. A charcuterie brand you spot from the end of the aisle. A fish farm that grew into a resort, with its own caviar. A B2B bakery that wanted to look like a partner. Each one got the same order of work. Strategy first, then a mark, a box, a shop and a feed that all sound alike.",
+       "The sector asks a lot of a brand. It has to work on a cup, a shelf, a van and a phone screen, often on the same day. It has to make a regular feel at home and give a stranger a reason to walk in. We design for both, from our studio at Strada Olari 9 in Bucharest, for coffee, food and drink brands across Romania."
+     ],
+@@ -274,7 +274,7 @@ export const SERVICE_PAGES = [
+     ],
+     includes: [
+       { t: "TV commercials", p: "Spots built around one line. Clinica Sante's opens on a question, who tests the people who run the tests, and closes on “Recomandată de medici, parafată de pacienți”. Help4Brain's TV commercial ran alongside its social launch." },
+-      { t: "Brand and campaign films", p: "Films that introduce a brand or a product. The first perfume campaign for Routine Paris, the video work for Bepco, the season reel for Steam, and film for Two Minutes, our neighbour for a decade." },
++      { t: "Brand and campaign films", p: "Films that introduce a brand or a product. The first perfume campaign for Routine Paris, the video work for Bepco, the season reel for Steam, and film for Two Minutes, our client, friends and our neighbours for a decade." },
+       { t: "Product photography", p: "Products shot like they are already loved. The Anemone up close for Pain Plaisir, COMM and UNITY cans in their own colours for Berero, Help4Brain boxes and tablets in lifestyle stills for everyday focus." },
+       { t: "Social reels", p: "Short video made for the feed. Help4Brain's reels on memory, power naps and dopamine, Printoteca's songs from the atelier and Sticker Zodiac for Sticker Republic, each built to be followed." },
+       { t: "Ongoing video partnerships", p: "Video that keeps going after the launch. ALTIUS made us its long-term partner for video content, including Vets Congress. After the Bepco rebrand we stayed on, filming some of the bravest entrepreneurs we have ever met." },
 diff --git a/site/i18n/ro.json b/site/i18n/ro.json
-index d228dd78..890e6538 100644
+index 10f5c63d..7a453b9e 100644
 --- a/site/i18n/ro.json
 +++ b/site/i18n/ro.json
-@@ -5933,5 +5933,8 @@
+@@ -937,7 +937,7 @@
+  "Coffee by day, wine by night": "Cafea ziua, vin seara",
+  "Coffee equipment: distribution, installation and service": "Echipamente pentru cafea: distribuție, instalare și service",
+  "Coffee gear for passionate customers, in a tailor made environment with a personal voice. A whole brand world, from the letterform pattern to the webshop.": "Echipamente de cafea pentru clienți pasionați, într-un univers croit pe măsură, cu o voce personală. O lume de brand întreagă, de la modelul desenat din litere până la magazinul online.",
+- "Coffee is where we grew up. <a href=\"/work/two-minutes/\">Two Minutes</a> has been our client and our neighbour for a decade, and on our 3D drive we always stop there for four double espressos. Then the street filled up. Specialty shops like <a href=\"/work/steam/\">Steam</a>, Sip and OMA Coffee in Brașov. Equipment brands like <a href=\"/work/craft-coffee/\">Craft Coffee</a> and Artisan Coffee Gear. And <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, the biggest coffee lovers community in the country, whose brand universe we have upgraded every edition since 2021.": "Cafeaua e locul în care am crescut. <a href=\"/work/two-minutes/\">Two Minutes</a> ne e client și vecin de zece ani, iar pe drumul nostru 3D oprim mereu acolo pentru patru espresso-uri duble. Apoi strada s-a umplut. Cafenele de specialitate precum <a href=\"/work/steam/\">Steam</a>, Sip și OMA Coffee din Brașov. Branduri de echipamente precum <a href=\"/work/craft-coffee/\">Craft Coffee</a> și Artisan Coffee Gear. Și <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, cea mai mare comunitate de iubitori de cafea din țară, căruia îi îmbunătățim universul de brand la fiecare ediție, din 2021.",
++ "Coffee is where we grew up. <a href=\"/work/two-minutes/\">Two Minutes</a> has been our client, friends and our neighbours for a decade, and on our 3D drive we always stop there for four double espressos. Then the street filled up. Specialty shops like <a href=\"/work/steam/\">Steam</a>, Sip and OMA Coffee in Brașov. Equipment brands like <a href=\"/work/craft-coffee/\">Craft Coffee</a> and Artisan Coffee Gear. And <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, the biggest coffee lovers community in the country, whose brand universe we have upgraded every edition since 2021.": "Cafeaua e locul în care am crescut. Cei de la <a href=\"/work/two-minutes/\">Two Minutes</a> ne sunt clienți, prieteni și vecini de zece ani, iar pe drumul nostru 3D oprim mereu acolo pentru patru espresso-uri duble. Apoi strada s-a umplut. Cafenele de specialitate precum <a href=\"/work/steam/\">Steam</a>, Sip și OMA Coffee din Brașov. Branduri de echipamente precum <a href=\"/work/craft-coffee/\">Craft Coffee</a> și Artisan Coffee Gear. Și <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, cea mai mare comunitate de iubitori de cafea din țară, căruia îi îmbunătățim universul de brand la fiecare ediție, din 2021.",
+  "Coffee menu board in orange": "Panoul de meniu pentru cafea, în portocaliu",
+  "Coffee shop branding": "Branding pentru cafenele",
+  "Coffee shop, HoReCa": "Cafenea, HoReCa",
+@@ -1201,7 +1201,7 @@
+  "Festival · Brand": "Festival · Brand",
+  "Film, photo and sound, made in house.": "Film, foto și sunet, făcute în casă.",
+  "Filmed in the 3D drive · Strada Constantin Aricescu 50A": "Filmat pe traseul 3D · Strada Constantin Aricescu 50A",
+- "Films that introduce a brand or a product. The first perfume campaign for Routine Paris, the video work for Bepco, the season reel for Steam, and film for Two Minutes, our neighbour for a decade.": "Filme care prezintă un brand sau un produs. Prima campanie de parfum pentru Routine Paris, video-urile pentru Bepco, filmul de sezon pentru Steam și filmele pentru Two Minutes, vecinii noștri de un deceniu.",
++ "Films that introduce a brand or a product. The first perfume campaign for Routine Paris, the video work for Bepco, the season reel for Steam, and film for Two Minutes, our client, friends and our neighbours for a decade.": "Filme care prezintă un brand sau un produs. Prima campanie de parfum pentru Routine Paris, video-urile pentru Bepco, filmul de sezon pentru Steam și filmele pentru Two Minutes, clienții, prietenii și vecinii noștri de un deceniu.",
+  "Filters": "Filtre",
+  "Final call · Strada Olari 9": "Ultimul apel · Strada Olari 9",
+  "Finance brands live offline too. ESD's vans announce “am ajuns” from the roof. Techventures Bank's wings sit on the branch façade and on cars at night. Longshield and Infinity Capital got stationery, roll-ups and pins.": "Brandurile financiare trăiesc și offline. Dubele ESD anunță „am ajuns” de pe acoperiș. Aripile Techventures Bank stau pe fațada sucursalei și, noaptea, pe mașini. Longshield și Infinity Capital au primit papetărie, roll-upuri și insigne.",
+@@ -1361,7 +1361,7 @@
+  "Identity design": "Design de identitate",
+  "Identity · Digital": "Identitate · Digital",
+  "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered long. Poured daily at Aricescu 50A.": "Identitate, ambalaje, editorial și film pentru un brand de cafea de specialitate pe care îl iubești repede și nu-l mai uiți. Zilnic pe Aricescu 50A.",
+- "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered long. Poured daily at Aricescu 50A. Two Minutes has been our client and our neighbour for a decade.": "Identitate, ambalaje, editorial și film pentru un brand de cafea de specialitate făcut să-l iubești repede și să nu-l mai uiți. Se toarnă zilnic pe Aricescu 50A. Two Minutes ne e client și vecin de un deceniu.",
++ "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered long. Poured daily at Aricescu 50A. Two Minutes has been our client, friends and our neighbours for a decade.": "Identitate, ambalaje, editorial și film pentru un brand de cafea de specialitate făcut să-l iubești repede și să nu-l mai uiți. Se toarnă zilnic pe Aricescu 50A. Cei de la Two Minutes ne sunt clienți, prieteni și vecini de un deceniu.",
+  "Illustration": "Ilustrație",
+  "Illustration system": "Sistem de ilustrații",
+  "Imagery": "Imagistică",
+@@ -2128,7 +2128,7 @@
+  "The classic website on a tablet": "Site-ul clasic pe o tabletă",
+  "The studio": "Studioul",
+  "The studio is a house in this city, on the <em>same</em> street as its clients.": "Studioul e o casă în orașul ăsta, pe <em>aceeași</em> stradă cu clienții lui.",
+- "Two Minutes is across the road from where we started, a client and a neighbour for a decade.": "Two Minutes e peste drum de locul unde am început, client și vecin de zece ani.",
++ "Two Minutes is across the road from where we started, our client, friends and our neighbours for a decade.": "Two Minutes e peste drum de locul unde am început. Ne sunt clienți, prieteni și vecini de zece ani.",
+  "Why a city": "De ce un oraș",
+  "You will switch them yourself, a little further down.": "Le schimbi chiar tu, puțin mai jos.",
+  "de la": "de la",
+@@ -2570,7 +2570,7 @@
+  "Two Minutes": "Two Minutes",
+  "Two Minutes <i>→</i>": "Two Minutes <i>→</i>",
+  "Two Minutes film": "Filmul Two Minutes",
+- "Two Minutes has been our client and our neighbour for a decade. On the drive we always stop here: four double espressos, and the coffee boxes fly down from the Cromatic mansard to the shelf.": "Two Minutes ne e client și vecin de zece ani. Pe traseu oprim mereu aici: patru espresso-uri duble, iar cutiile de cafea zboară de la mansarda Cromatic direct pe raft.",
++ "Two Minutes has been our client, friends and our neighbours for a decade. On the drive we always stop here: four double espressos, and the coffee boxes fly down from the Cromatic mansard to the shelf.": "Cei de la Two Minutes ne sunt clienți, prieteni și vecini de zece ani. Pe traseu oprim mereu aici: patru espresso-uri duble, iar cutiile de cafea zboară de la mansarda Cromatic direct pe raft.",
+  "Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.": "Two Minutes a împlinit zece ani: 10 YRS, 10 ANI, în roșul și verdele brandului.",
+  "Two Minutes · Brand development &amp; media · By Cromatic Studios": "Two Minutes · Dezvoltare de brand &amp; media · Semnat Cromatic Studios",
+  "Two Minutes × Ghica Popa": "Two Minutes × Ghica Popa",
+@@ -3517,7 +3517,7 @@
+  "Continue the story": "Continuă povestea",
+  "The coffee stop · Strada Constantin Aricescu 50A": "Oprirea la cafea · Strada Constantin Aricescu 50A",
+  "Four double espressos. Twelve boxes of coffee.": "Patru espresso-uri duble. Douăsprezece cutii de cafea.",
+- "Two Minutes has been the studio's client and neighbour for a decade, so the drive always stops here. Four double espressos, +5 XP each. The coffee boxes fly down from the Cromatic attic and stack by the door, like resources in a strategy game. Then the coffee rush hits.": "Two Minutes e clientul și vecinul studioului de un deceniu, așa că drumul se oprește mereu aici. Patru espresso-uri duble, +5 XP fiecare. Cutiile de cafea zboară din mansarda Cromatic și se stivuiesc lângă ușă, ca resursele într-un joc de strategie. Apoi te lovește valul de cofeină.",
++ "Two Minutes has been the studio's client, friends and neighbours for a decade, so the drive always stops here. Four double espressos, +5 XP each. The coffee boxes fly down from the Cromatic attic and stack by the door, like resources in a strategy game. Then the coffee rush hits.": "Cei de la Two Minutes sunt clienții, prietenii și vecinii studioului de un deceniu, așa că drumul se oprește mereu aici. Patru espresso-uri duble, +5 XP fiecare. Cutiile de cafea zboară din mansarda Cromatic și se stivuiesc lângă ușă, ca resursele într-un joc de strategie. Apoi te lovește valul de cofeină.",
+  "Two Minutes · Coffee stop": "Two Minutes · Oprire la cafea",
+  "DOUBLE ESPRESSO <em>+5 XP</em>": "ESPRESSO DUBLU <em>+5 XP</em>",
+  "Two Minutes knows good coffee.": "Two Minutes se pricepe la cafea bună.",
+@@ -3746,7 +3746,7 @@
+  "Or scroll, we’ll drive ↓": "Sau derulează, conducem noi ↓",
+  "<i class=\"dot\" aria-hidden=\"true\"></i>From here on, the city behind the words is the real one. Live, not a video.": "<i class=\"dot\" aria-hidden=\"true\"></i>De aici încolo, orașul din spatele textului e cel adevărat. Live, nu un video.",
+  "Keep scrolling. We'll fly you round it.": "Derulează mai departe. Te plimbăm noi prin el.",
+- "Two Minutes has been the studio's client and neighbour for a decade. The red attic across the street was ours.": "Two Minutes e clientul și vecinul studioului de un deceniu. Mansarda roșie de peste drum a fost a noastră.",
++ "Two Minutes has been the studio's client, friends and neighbours for a decade. The red attic across the street was ours.": "Cei de la Two Minutes sunt clienții, prietenii și vecinii studioului de un deceniu. Mansarda roșie de peste drum a fost a noastră.",
+  "On the map": "Pe hartă",
+  "Four taps from a street to a story.": "Patru atingeri, de la o stradă la o poveste.",
+  "The van drives to Investimental and the camera swings to the front": "Duba merge la Investimental, iar camera se rotește spre intrare",
+@@ -3757,7 +3757,7 @@
+  "Then the lights go down.": "Apoi se lasă seara.",
+  "Same street, after dark. Windows light up, headlights come on, the roads go wet. Every world in the city has its own night.": "Aceeași stradă, după ce se întunecă. Se aprind ferestrele și farurile, drumurile se fac ude. Fiecare lume din oraș are noaptea ei.",
+  "Still open: Two Minutes.": "Încă deschis: Two Minutes.",
+- "Two Minutes has been the studio's client and neighbour for a decade, so the drive always stops here.": "Two Minutes e clientul și vecinul studioului de un deceniu, așa că drumul se oprește mereu aici.",
++ "Two Minutes has been the studio's client, friends and neighbours for a decade, so the drive always stops here.": "Cei de la Two Minutes sunt clienții, prietenii și vecinii studioului de un deceniu, așa că drumul se oprește mereu aici.",
+  "Four double espressos, +5 XP each. The coffee boxes fly down from the Cromatic attic and stack by the door, like resources in a strategy game. Then the coffee rush hits.": "Patru espresso-uri duble, +5 XP fiecare. Cutiile de cafea zboară din mansarda Cromatic și se stivuiesc lângă ușă, ca resursele într-un joc de strategie. Apoi te lovește valul de cofeină.",
+  "Tap a world, or keep scrolling and the city changes under you. Each one has its own light, its own ambient sound and its own default ride.": "Atinge o lume sau derulează mai departe, și orașul se schimbă sub tine. Fiecare are lumina ei, sunetul ei de fundal și vehiculul ei.",
+  "Pick a world": "Alege o lume",
+@@ -3790,7 +3790,7 @@
+  "The palace from Dacia 99, the temporary home of our studio. Club 99 downstairs, the BISM faculty and a school of digital arts upstairs.": "Palatul de pe Dacia 99, casa temporară a studioului nostru. Club 99 la parter, facultatea BISM și o școală de arte digitale la etaj.",
+  "<span class=\"clock\" aria-hidden=\"true\"></span>8:00 am · Strada Constantin Aricescu 50A": "<span class=\"clock\" aria-hidden=\"true\"></span>8:00 dimineața · Strada Constantin Aricescu 50A",
+  "Good morning, Two Minutes.": "Bună dimineața, Two Minutes.",
+- "The sun comes up behind the shop. Two Minutes has been the studio's client and neighbour for a decade, so the drive always stops here. Keep scrolling: the coffee is on its way.": "Soarele răsare în spatele cafenelei. Two Minutes e clientul și vecinul studioului de un deceniu, așa că drumul se oprește mereu aici. Derulează mai departe: vine cafeaua.",
++ "The sun comes up behind the shop. Two Minutes has been the studio's client, friends and neighbours for a decade, so the drive always stops here. Keep scrolling: the coffee is on its way.": "Soarele răsare în spatele cafenelei. Cei de la Two Minutes sunt clienții, prietenii și vecinii studioului de un deceniu, așa că drumul se oprește mereu aici. Derulează mai departe: vine cafeaua.",
+  "02 · The Drive · Night Mode": "02 · Drumul · Night Mode",
+  "<i class=\"cup\" aria-hidden=\"true\"></i>with a coffee.": "<i class=\"cup\" aria-hidden=\"true\"></i>cu o cafea.",
+  "Coffee Street in the 3D city of Bucharest, the vintage yellow ride outside Two Min Lab": "Coffee Street în orașul 3D al Bucureștiului, cu mașina galbenă de epocă în fața Two Min Lab",
+@@ -4779,7 +4779,7 @@
+  "Or take the scenic route through the Cromatic City <span aria-hidden=\"true\">→</span>": "Sau ia-o pe drumul lung, prin orașul Cromatic <span aria-hidden=\"true\">→</span>",
+  "A tour of the city": "Un tur prin oraș",
+  "The coffee stop, filmed in the Cromatic City.": "Oprirea la cafea, filmată în orașul Cromatic.",
+- "Coffee is where we grew up. <a href=\"/work/two-minutes/\">Two Minutes</a> has been our client and our neighbour for a decade, and in the Cromatic City we always stop there for four double espressos. Then the street filled up. Specialty shops like <a href=\"/work/steam/\">Steam</a>, Sip and OMA Coffee in Brașov. Equipment brands like <a href=\"/work/craft-coffee/\">Craft Coffee</a> and Artisan Coffee Gear. And <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, the biggest coffee lovers community in the country, whose brand universe we have upgraded every edition since 2021.": "Cafeaua e locul în care am crescut. <a href=\"/work/two-minutes/\">Two Minutes</a> ne e client și vecin de zece ani, iar în orașul Cromatic oprim mereu acolo pentru patru espresso-uri duble. Apoi strada s-a umplut. Cafenele de specialitate precum <a href=\"/work/steam/\">Steam</a>, Sip și OMA Coffee din Brașov. Branduri de echipamente precum <a href=\"/work/craft-coffee/\">Craft Coffee</a> și Artisan Coffee Gear. Și <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, cea mai mare comunitate de iubitori de cafea din țară, căruia îi îmbunătățim universul de brand la fiecare ediție, din 2021.",
++ "Coffee is where we grew up. <a href=\"/work/two-minutes/\">Two Minutes</a> has been our client, friends and our neighbours for a decade, and in the Cromatic City we always stop there for four double espressos. Then the street filled up. Specialty shops like <a href=\"/work/steam/\">Steam</a>, Sip and OMA Coffee in Brașov. Equipment brands like <a href=\"/work/craft-coffee/\">Craft Coffee</a> and Artisan Coffee Gear. And <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, the biggest coffee lovers community in the country, whose brand universe we have upgraded every edition since 2021.": "Cafeaua e locul în care am crescut. Cei de la <a href=\"/work/two-minutes/\">Two Minutes</a> ne sunt clienți, prieteni și vecini de zece ani, iar în orașul Cromatic oprim mereu acolo pentru patru espresso-uri duble. Apoi strada s-a umplut. Cafenele de specialitate precum <a href=\"/work/steam/\">Steam</a>, Sip și OMA Coffee din Brașov. Branduri de echipamente precum <a href=\"/work/craft-coffee/\">Craft Coffee</a> și Artisan Coffee Gear. Și <a href=\"/work/slow-coffee-festival/\">Slow Coffee Festival</a>, cea mai mare comunitate de iubitori de cafea din țară, căruia îi îmbunătățim universul de brand la fiecare ediție, din 2021.",
+  "WIP": "WIP",
+  "024056 Bucharest, Sector 2": "024056 București, Sector 2",
+  "Get directions": "Cum ajungi",
+@@ -5819,15 +5819,25 @@
+  "Pink Bourbon": "Pink Bourbon",
+  "the rare Colombian variety": "soiul rar din Columbia",
+  "Special Edition box": "Cutia Special Edition",
++ "Altitude box, with Silent Punch card": "Cutia Altitude, cu cartolina Silent Punch",
++ "Cascara box, with Silent Punch card": "Cutia Cascara, cu cartolina Silent Punch",
++ "Shade Grown box, with Silent Punch card": "Cutia Shade Grown, cu cartolina Silent Punch",
++ "First Crack box, with Silent Punch card": "Cutia First Crack, cu cartolina Silent Punch",
++ "Ripe Cherry box, with Silent Punch card": "Cutia Ripe Cherry, cu cartolina Silent Punch",
++ "Yellow Bourbon box, with Silent Punch card": "Cutia Yellow Bourbon, cu cartolina Silent Punch",
++ "Carbonic box, with Silent Punch card": "Cutia Carbonic, cu cartolina Silent Punch",
++ "Washed box, with Silent Punch card": "Cutia Washed, cu cartolina Silent Punch",
++ "Pink Bourbon box, with Silent Punch card": "Cutia Pink Bourbon, cu cartolina Silent Punch",
++ "Special Edition box, with Silent Punch card": "Cutia Special Edition, cu cartolina Silent Punch",
+  "Special Edition": "Special Edition",
+  "holographic foil, one of a kind": "folie holografică, ediție unică",
+  "Use the arrow keys to move along the shelf.": "Te plimbi pe raft cu săgețile.",
+  "Pause the shelf": "Oprește raftul",
+  "Play the shelf": "Pornește raftul",
+  "See how it all started": "Vezi cum a început totul",
+- "Two Minutes has been our client and our neighbour for a <strong>decade</strong>.": "Two Minutes ne e client și vecin de un <strong>deceniu</strong>.",
++ "Two Minutes has been our client, friends and our neighbours for a <strong>decade</strong>.": "Cei de la Two Minutes ne sunt clienți, prieteni și vecini de un <strong>deceniu</strong>.",
+  "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A.": "Identitate, ambalaje, editorial și film pentru un brand de cafea de specialitate făcut să-l iubești din prima și să-l ții minte multă vreme. Se toarnă zilnic pe Aricescu 50A.",
+- "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A. Two Minutes has been our client and our neighbour for a decade.": "Identitate, ambalaje, editorial și film pentru un brand de cafea de specialitate făcut să-l iubești din prima și să-l ții minte multă vreme. Se toarnă zilnic pe Aricescu 50A. Two Minutes ne e client și vecin de un deceniu.",
++ "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A. Two Minutes has been our client, friends and our neighbours for a decade.": "Identitate, ambalaje, editorial și film pentru un brand de cafea de specialitate făcut să-l iubești din prima și să-l ții minte multă vreme. Se toarnă zilnic pe Aricescu 50A. Cei de la Two Minutes ne sunt clienți, prieteni și vecini de un deceniu.",
+  "Two Minutes specialty coffee, Aricescu 50A": "Cafeneaua de specialitate Two Minutes, Aricescu 50A",
+  "Identity, packaging, editorial and film": "Identitate, ambalaje, editorial și film",
+  "Together": "Împreună",
+@@ -5921,6 +5931,7 @@
+  "Fold the box": "Pliază cutia",
+  "Unfold the box": "Desfă cutia",
+  "Drag to turn it.": "Trage de ea ca s-o întorci.",
++ "The Two Min chocolate box in 3D: the flat dieline folds into the orange box with the green TWO MIN wordmark and Răzvan Idicel's copper foil stamp, then a second one, blue with a pink TWO MIN, comes out from behind it. Drag or use the arrow keys to turn them.": "Cutia de ciocolată Two Min în 3D: dieline-ul desfăcut se pliază în cutia portocalie, cu wordmark-ul TWO MIN verde și ștampila lui Răzvan Idicel în folio de cupru, apoi din spatele ei iese a doua, albastră, cu TWO MIN roz. Le întorci trăgând de ele sau cu săgețile.",
+  "Maker": "Producător",
+  "Tradiții din Natură, Reghin": "Tradiții din Natură, Reghin",
+  "Copper, for Răzvan Idicel's stamp": "Cupru, pentru ștampila lui Răzvan Idicel",
+@@ -5940,5 +5951,8 @@
   "Where it all started": "De aici a pornit totul",
   "The film we made with Two Minutes ten years ago. It plays on mute. The sound is one click away.": "Filmul pe care l-am făcut cu Two Minutes acum zece ani. Pornește fără sunet. Sunetul e la un click distanță.",
   "The Two Minutes film": "Filmul Two Minutes",
@@ -82,11 +478,157 @@ index d228dd78..890e6538 100644
 + "The Two Min mark drawn on a squared notebook page: the first lockup of 2016, the three marks of 2020, the wordmark of 2025, which turns into the title of the Blueprint card.": "Semnul Two Min desenat pe o pagină de caiet de matematică: primul logo din 2016, cele trei semne din 2020, wordmarkul din 2025, care devine titlul cartolinei Blueprint.",
 + "Two Minutes · coffee branding, Bucharest | Cromatic Studios": "Two Minutes · branding de cafea, București | Cromatic Studios"
  }
+diff --git a/site/landings/branding-bucharest.json b/site/landings/branding-bucharest.json
+index ca39afde..4304e2f7 100644
+--- a/site/landings/branding-bucharest.json
++++ b/site/landings/branding-bucharest.json
+@@ -56,7 +56,7 @@
+  ],
+  "proof": [
+   { "n": "14", "t": { "en": "years of branding in Bucharest, since two people wrote a company name on a napkin", "ro": "ani de branding în București, de când doi oameni au scris un nume de firmă pe un șervețel" } },
+-  { "n": "10", "case": "two-minutes", "t": { "en": "years with Two Minutes, our client and our neighbour on Aricescu", "ro": "ani alături de Two Minutes, clientul și vecinul nostru de pe Aricescu" } },
++  { "n": "10", "case": "two-minutes", "t": { "en": "years with Two Minutes, our client, friends and our neighbours on Aricescu", "ro": "ani alături de Two Minutes, clienții, prietenii și vecinii noștri de pe Aricescu" } },
+   { "n": "30+", "t": { "en": "case studies on this site, from coffee shops and bakeries to clinics, banks and festivals", "ro": "studii de caz pe acest site, de la cafenele și brutării la clinici, bănci și festivaluri" } }
+  ],
+  "drive": { "stills": ["map-olari", "map-tm", "map-welcome", "drive-fork"] },
+@@ -70,8 +70,8 @@
+  ],
+  "intro": [
+   {
+-   "en": "Cromatic Studios started in Bucharest in 2012, with two people and a company name written on a napkin. Today the studio sits on Strada Olari 9, in Sector 2, and is led by two brothers: Daniel Stoicescu, the founder and creative director, and Cristian Stoicescu, the CEO. Most of our clients are a short walk or a short drive away. Two Minutes has been our client and our neighbour on Aricescu for ten years. Pain Plaisir bakes in Bucharest. Yoshi Izakaya serves in the centre. Sip Coffee & Wine became a household name among the city's new wave coffee shops. Elithia looks after women's health here, and The Aesthetic Court staged a medical congress at the Palace of the Parliament.",
+-   "ro": "Cromatic Studios a pornit în București în 2012, cu doi oameni și un nume de firmă scris pe un șervețel. Azi studioul stă pe Strada Olari 9, în Sectorul 2, și e condus de doi frați: Daniel Stoicescu, fondatorul și directorul de creație, și Cristian Stoicescu, CEO-ul. Cei mai mulți clienți ai noștri sunt la câțiva pași sau la câteva minute de mers cu mașina. Two Minutes ne e client și vecin pe Aricescu de zece ani. Pain Plaisir coace în București. Yoshi Izakaya servește în centru. Sip Coffee & Wine a devenit un nume cunoscut printre cafenelele noului val din oraș. Elithia are grijă de sănătatea femeilor aici, iar The Aesthetic Court a pus în scenă un congres medical la Palatul Parlamentului."
++   "en": "Cromatic Studios started in Bucharest in 2012, with two people and a company name written on a napkin. Today the studio sits on Strada Olari 9, in Sector 2, and is led by two brothers: Daniel Stoicescu, the founder and creative director, and Cristian Stoicescu, the CEO. Most of our clients are a short walk or a short drive away. Two Minutes has been our client, friends and our neighbours on Aricescu for ten years. Pain Plaisir bakes in Bucharest. Yoshi Izakaya serves in the centre. Sip Coffee & Wine became a household name among the city's new wave coffee shops. Elithia looks after women's health here, and The Aesthetic Court staged a medical congress at the Palace of the Parliament.",
++   "ro": "Cromatic Studios a pornit în București în 2012, cu doi oameni și un nume de firmă scris pe un șervețel. Azi studioul stă pe Strada Olari 9, în Sectorul 2, și e condus de doi frați: Daniel Stoicescu, fondatorul și directorul de creație, și Cristian Stoicescu, CEO-ul. Cei mai mulți clienți ai noștri sunt la câțiva pași sau la câteva minute de mers cu mașina. Cei de la Two Minutes ne sunt clienți, prieteni și vecini pe Aricescu de zece ani. Pain Plaisir coace în București. Yoshi Izakaya servește în centru. Sip Coffee & Wine a devenit un nume cunoscut printre cafenelele noului val din oraș. Elithia are grijă de sănătatea femeilor aici, iar The Aesthetic Court a pus în scenă un congres medical la Palatul Parlamentului."
+   },
+   {
+    "en": "Bucharest is a loud city. A brand here competes with a hundred shop fronts on the same street, a full feed and a traffic jam. So branding, for us, starts before the logo. We sit down with you, find what makes you worth picking and write it as one sentence, the Core. Then we design everything that carries it: the mark, the type, the colours, the packaging, the digital experience, the photos and the film. We use AI every day, and we still believe in the collective power of brilliant humans. The work leaves the studio only after one of us has looked at it and said yes. The city stretches further than Bucharest, too. We have built brands in Brașov, Constanța, Craiova, Oradea and Barcelona.",
+@@ -114,6 +114,6 @@
+   {"q": {"en": "How much does a branding project cost?", "ro": "Cât costă un proiect de branding?"}, "a": {"en": "A project starts at 5,000 to 6,000 euros and can reach 25,000 euros. It depends on what we build: a Core on its own, a full identity, or a brand with packaging, signage and a digital experience. We give you the exact price after a first talk, at the studio or on the phone.", "ro": "Un proiect pornește de la 5.000–6.000 de euro și poate ajunge la 25.000 de euro. Depinde ce construim: doar Core-ul, o identitate completă sau un brand cu ambalaje, firmă și experiență digitală. Prețul exact ți-l spunem după prima discuție, la studio sau la telefon."}},
+   {"q": {"en": "How do you choose a branding agency?", "ro": "Cum alegi o agenție de branding?"}, "a": {"en": "Look at work in your own field and ask who actually made it. Ask to see the method, not just the portfolio. And come for a coffee: you will work together for months, so it matters that you get along. With us, the two partners are in the room on every project.", "ro": "Uită-te la proiecte din domeniul tău și întreabă cine le-a făcut efectiv. Cere să vezi metoda, nu doar portofoliul. Și vino la o cafea: o să lucrați împreună luni bune, deci contează să vă înțelegeți. La noi, cei doi parteneri sunt în cameră la fiecare proiect."}},
+   {"q": {"en": "Do you use AI in branding?", "ro": "Folosiți AI în branding?"}, "a": {"en": "Yes. We discover AI every day, and we still believe in the collective power of brilliant humans, their good taste and empathy. Tools help us work faster. The decisions about your brand are made by people.", "ro": "Da. Descoperim AI-ul în fiecare zi și credem în continuare în puterea oamenilor talentați, în gustul lor bun și în empatia lor. Instrumentele ne ajută să lucrăm mai repede. Deciziile despre brandul tău le iau oameni."}},
+-  {"q": {"en": "Do you stay on after the launch?", "ro": "Rămâneți alături și după lansare?"}, "a": {"en": "Yes, and we want to. A brand grows with the business, and its experiences change: a new product, a new season, a new screen. We look after them together. For Slow Coffee Festival we have rebuilt the brand universe every edition since 2021, and Two Minutes has been our client and our neighbour for ten years.", "ro": "Da, și chiar ne dorim asta. Un brand crește odată cu afacerea, iar experiențele lui se schimbă: un produs nou, un sezon nou, un ecran nou. Avem grijă de ele împreună. Pentru Slow Coffee Festival reconstruim universul brandului la fiecare ediție, din 2021, iar Two Minutes ne e client și vecin de zece ani."}}
++  {"q": {"en": "Do you stay on after the launch?", "ro": "Rămâneți alături și după lansare?"}, "a": {"en": "Yes, and we want to. A brand grows with the business, and its experiences change: a new product, a new season, a new screen. We look after them together. For Slow Coffee Festival we have rebuilt the brand universe every edition since 2021, and Two Minutes has been our client, friends and our neighbours for ten years.", "ro": "Da, și chiar ne dorim asta. Un brand crește odată cu afacerea, iar experiențele lui se schimbă: un produs nou, un sezon nou, un ecran nou. Avem grijă de ele împreună. Pentru Slow Coffee Festival reconstruim universul brandului la fiecare ediție, din 2021, iar cei de la Two Minutes ne sunt clienți, prieteni și vecini de zece ani."}}
+  ]
+ }
+diff --git a/site/landings/coffee-brands.json b/site/landings/coffee-brands.json
+index dd78a98d..2a7cd9c1 100644
+--- a/site/landings/coffee-brands.json
++++ b/site/landings/coffee-brands.json
+@@ -128,8 +128,8 @@
+       "n": "10",
+       "case": "two-minutes",
+       "t": {
+-        "en": "years with Two Minutes, our client and our neighbour on Aricescu",
+-        "ro": "ani alături de Two Minutes, clientul și vecinul nostru de pe Aricescu"
++        "en": "years with Two Minutes, our client, friends and our neighbours on Aricescu",
++        "ro": "ani alături de Two Minutes, clienții, prietenii și vecinii noștri de pe Aricescu"
+       }
+     },
+     {
+diff --git a/site/landings/coffee-street.json b/site/landings/coffee-street.json
+index 9b58f25b..b4c02f33 100644
+--- a/site/landings/coffee-street.json
++++ b/site/landings/coffee-street.json
+@@ -120,8 +120,8 @@
+       "n": "10",
+       "case": "two-minutes",
+       "t": {
+-        "en": "years with Two Minutes, our client and our neighbour on Aricescu",
+-        "ro": "ani alături de Two Minutes, clientul și vecinul nostru de pe Aricescu"
++        "en": "years with Two Minutes, our client, friends and our neighbours on Aricescu",
++        "ro": "ani alături de Two Minutes, clienții, prietenii și vecinii noștri de pe Aricescu"
+       }
+     },
+     {
+@@ -182,8 +182,8 @@
+   ],
+   "intro": [
+     {
+-      "en": "Coffee Street is where Cromatic Studios grew up. Two Minutes has been our client and our neighbour on Aricescu for ten years. Steam, Sip, Kómpus and OMA Coffee in Brașov followed. So did Craft Coffee and Artisan Coffee Gear, the people who bring in the machines and the grinders. And since 2021 we have upgraded the brand of Slow Coffee Festival, the country's biggest coffee community, every edition.",
+-      "ro": "Coffee Street e strada pe care a crescut Cromatic Studios. Two Minutes ne e client și vecin pe Aricescu de zece ani. Au urmat Steam, Sip, Kómpus și OMA Coffee din Brașov. Apoi Craft Coffee și Artisan Coffee Gear, cei care aduc espressoarele și râșnițele. Din 2021 reîmprospătăm brandul Slow Coffee Festival, cea mai mare comunitate de iubitori de cafea din țară, la fiecare ediție."
++      "en": "Coffee Street is where Cromatic Studios grew up. Two Minutes has been our client, friends and our neighbours on Aricescu for ten years. Steam, Sip, Kómpus and OMA Coffee in Brașov followed. So did Craft Coffee and Artisan Coffee Gear, the people who bring in the machines and the grinders. And since 2021 we have upgraded the brand of Slow Coffee Festival, the country's biggest coffee community, every edition.",
++      "ro": "Coffee Street e strada pe care a crescut Cromatic Studios. Cei de la Two Minutes ne sunt clienți, prieteni și vecini pe Aricescu de zece ani. Au urmat Steam, Sip, Kómpus și OMA Coffee din Brașov. Apoi Craft Coffee și Artisan Coffee Gear, cei care aduc espressoarele și râșnițele. Din 2021 reîmprospătăm brandul Slow Coffee Festival, cea mai mare comunitate de iubitori de cafea din țară, la fiecare ediție."
+     },
+     {
+       "en": "Specialty coffee branding asks for more than a logo. The mark has to work on a paper cup, a bag of beans, a shop front, a van and a reel, often in the same week. We start with the Core, one sentence about who you are for. Then come the identity, the packaging, the shop and the feed. All of it designed a few streets away from where the coffee is poured.",
+diff --git a/site/onboarding/index.html b/site/onboarding/index.html
+index 5d4bca03..8ee42b34 100644
+--- a/site/onboarding/index.html
++++ b/site/onboarding/index.html
+@@ -103,7 +103,7 @@
+     <ol class="why" aria-label="Why a city">
+       <li class="reveal"><span class="num mono">01</span><b>Nobody remembers a thumbnail. Everyone remembers an <em>address</em>.</b><span>Every client is a building, numbered and labelled, somewhere you can go back to.</span></li>
+       <li class="reveal"><span class="num mono">02</span><b>Each industry has a street. On Coffee Street, every door is a brand we <em>made</em>.</b><span>Specialty coffee, food and drink: fifteen case studies on one street.</span></li>
+-      <li class="reveal"><span class="num mono">03</span><b>The studio is a house in this city, on the <em>same</em> street as its clients.</b><span>Two Minutes is across the road from where we started, a client and a neighbour for a decade.</span></li>
++      <li class="reveal"><span class="num mono">03</span><b>The studio is a house in this city, on the <em>same</em> street as its clients.</b><span>Two Minutes is across the road from where we started, our client, friends and our neighbours for a decade.</span></li>
+       <li class="reveal"><span class="num mono">04</span><b>Nine worlds over the same streets. One will feel like <em>yours</em>. That is what the right brand feels like.</b><span>You will switch them yourself, a little further down.</span></li>
+     </ol>
+     <ul class="numbers" aria-label="The studio in numbers">
+diff --git a/site/onboarding/onb.js b/site/onboarding/onb.js
+index 2f2e2a27..802f7009 100644
+--- a/site/onboarding/onb.js
++++ b/site/onboarding/onb.js
+@@ -77,6 +77,8 @@
+     ["unde", "UNDÉ", "c"], ["patiline", "Patiline", "c"], ["eliade-18", "Eliade 18", "p"], ["rdw-2023", "RDW 2023", "p"], // r139i: all 36
+     ["echo-school", "Echo School", "f"], // r159: 37
+   ];
++  // tm-domino-card (Daniel, 15 Dec): Two Minutes shows the coffee domino, its own file beside the old cover
++  const COVER_FILE = { "two-minutes": "two-minutes-domino" };
+   const wall = $("[data-wall]");
+   let wallRows = [];
+   if (wall) {
+@@ -85,7 +87,7 @@
+       const list = CASES.slice(r * per, r * per + per);
+       const row = document.createElement("div");
+       row.className = "wall-row";
+-      const html = list.map(([s, n, st]) => `<a class="case" href="${RO ? "/ro/proiecte/" : "/work/"}${s}/" style="--sc:${STREET[st]}"><img src="${M}covers/${s}.webp" alt="${n}" loading="lazy" width="560" height="380"><i aria-hidden="true"></i><span>${n}</span></a>`).join("");
++      const html = list.map(([s, n, st]) => `<a class="case" href="${RO ? "/ro/proiecte/" : "/work/"}${s}/" style="--sc:${STREET[st]}"><img src="${M}covers/${COVER_FILE[s] || s}.webp" alt="${n}" loading="lazy" width="560" height="380"><i aria-hidden="true"></i><span>${n}</span></a>`).join("");
+       row.innerHTML = RM ? html : html + html.replace(/<a /g, '<a aria-hidden="true" tabindex="-1" ');
+       wall.appendChild(row);
+       wallRows.push(row);
 diff --git a/site/render.mjs b/site/render.mjs
-index 8d39a3c7..aac2f2cc 100644
+index 986cebfc..695791fe 100644
 --- a/site/render.mjs
 +++ b/site/render.mjs
-@@ -724,7 +724,7 @@ ${footer}`;
+@@ -386,6 +386,10 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
+     // directions with the scroll, site.js), the covers /onboarding/ uses, every case page of PROJECTS once. The picture
+     // alone at rest; the name comes up on hover or focus (a first tap shows it on a touch screen, the second opens it)
+     const WALL_DIR = new URL("./onboarding/media/covers/", import.meta.url).pathname;
++    // tm-domino-card (Daniel, 15 Dec: the coffee domino on every Two Minutes card): a case may show another file from the
++    // covers folder than its own <slug>.webp (560 x 380 like the rest); the old file stays where it is, live serves it
++    const COVER_FILE = { "two-minutes": "two-minutes-domino" };
++    const coverFile = (pg) => COVER_FILE[pg] || pg;
+     // r349: wall(true) is the first fold: the line over it (white on a soft dark scrim behind the words only), the
+     // first covers load at once (they are the first paint now); the rows still only follow the normal scroll
+     // r377 (Daniel, 29 Oct: out with Echo School, Printoteca and Sticker Republic; in with Craft Coffee, Two Minutes,
+@@ -427,7 +431,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
+       // r454 (Daniel, 10 Nov: "la Steam aș vrea să scrie doar Steam și poate le mai scurtăm pe unde se poate, să fie pe un singur
+       // rând"): the caption on a set is the brand as people say it, one line; the link still carries the full name (aria-label)
+       const HEART_NAME = { steam: "Steam", "unchain-festival": "Unchain", "the-aesthetic-court": "Aesthetic Court", "arca-resort": "ARCA", "slow-coffee-festival": "Slow Coffee", "sip-coffee-wine": "Sip", "techventures-bank": "Techventures" };
+-      const card = (x, hid, k = 99) => x.mural ? `<div class="pw-case pw-mural" data-k="${x.page}"${hid ? ' aria-hidden="true"' : ""}><img src="/onboarding/media/covers/${x.page}.webp" alt="${hid ? "" : "Mural at the Cromatic Studios studio"}" loading="${first && !hid && k < 5 ? "eager" : "lazy"}" decoding="async" width="560" height="380"></div>` : `<a class="pw-case" href="/work/${x.page}/" data-p="${x.page}" style="--bc:${x.c};--bt:${x.t}"${hid ? ' aria-hidden="true" tabindex="-1"' : ""}><img src="/onboarding/media/covers/${x.page}.webp" alt="" loading="${first && !hid && k < 5 ? "eager" : "lazy"}"${first && !hid && k < 3 ? ' fetchpriority="high"' : ""} decoding="async" width="560" height="380"><span class="pw-name"${hid ? ' aria-hidden="true"' : ""}>${esc(HEART_NAME[x.page] || x.name)}</span></a>`.replace('<a class="pw-case"', HEART_NAME[x.page] && !hid ? `<a class="pw-case" aria-label="${esc(x.name)}"` : '<a class="pw-case"'); // r387: the card's name names the link, the cover is alt="" (image-redundant-alt)
++      const card = (x, hid, k = 99) => x.mural ? `<div class="pw-case pw-mural" data-k="${x.page}"${hid ? ' aria-hidden="true"' : ""}><img src="/onboarding/media/covers/${x.page}.webp" alt="${hid ? "" : "Mural at the Cromatic Studios studio"}" loading="${first && !hid && k < 5 ? "eager" : "lazy"}" decoding="async" width="560" height="380"></div>` : `<a class="pw-case" href="/work/${x.page}/" data-p="${x.page}" style="--bc:${x.c};--bt:${x.t}"${hid ? ' aria-hidden="true" tabindex="-1"' : ""}><img src="/onboarding/media/covers/${coverFile(x.page)}.webp" alt="" loading="${first && !hid && k < 5 ? "eager" : "lazy"}"${first && !hid && k < 3 ? ' fetchpriority="high"' : ""} decoding="async" width="560" height="380"><span class="pw-name"${hid ? ' aria-hidden="true"' : ""}>${esc(HEART_NAME[x.page] || x.name)}</span></a>`.replace('<a class="pw-case"', HEART_NAME[x.page] && !hid ? `<a class="pw-case" aria-label="${esc(x.name)}"` : '<a class="pw-case"'); // r387: the card's name names the link, the cover is alt="" (image-redundant-alt)
+       // r450 (Daniel, 10 Nov, on r449: "nu arata bine cu tv-urile de dimnesiuni diferite si nici textul pe negru mult. vreau alta
+       // solutie, mult mai creativa si vizuala"). The first fold is a still composition: the title in ink on the paper, sets of one
+       // size standing still. r452 (Daniel, 10 Nov: "Hai să renunțăm la sortarea pe servicii în hero"): no service keys here any more,
+@@ -511,7 +515,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
+       const card = ([pg, x, y, z, r, , mx, my, mz, mr, mzi, wait, xr, yr, rr, zr, eye], i) => {
+         const p = byPage.get(pg), ph = mx != null, v = VID[pg] && A(VID[pg]);
+         const ld = ph && eager++ < 6 ? "eager" : "lazy";
+-        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}${eye ? " hk-e" : ""}${FITW[pg] ? " hk-fw" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${FITW[pg] ? `;--fb:${FITW[pg]}` : ""}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${HK_IMG[pg] || pg}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
++        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}${eye ? " hk-e" : ""}${FITW[pg] ? " hk-fw" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${FITW[pg] ? `;--fb:${FITW[pg]}` : ""}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${HK_IMG[pg] || coverFile(pg)}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
+       };
+       const layer = (l) => HKL.map((c, i) => (c[5] === l ? card(c, i) : "")).join("");
+       const h1 = `<h1 class="hk-h" id="hk-h" data-i18n="block"><span class="hk-a">We’re here</span> <span class="hk-b">for the brand</span> <span class="hk-k">experiences</span></h1>`;
+@@ -530,7 +534,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
+     // the TVs make way for the work itself, cards in the air around a bigger title, that gather into the heart on scroll.
+     // The TVs stay one ?hero=tvs away (an inert <template> swapped in before the first paint, scripts and all) for the A/B.
+     const hk = heroCards();
+-    const wallPre = hk ? "" : (wall.lead || []).map((pg) => `<link rel="preload" as="image" href="/onboarding/media/covers/${pg}.webp" fetchpriority="high">`).join("\n");
++    const wallPre = hk ? "" : (wall.lead || []).map((pg) => `<link rel="preload" as="image" href="/onboarding/media/covers/${coverFile(pg)}.webp" fetchpriority="high">`).join("\n");
+     const preload = wallPre || (false && hp.d ? `${hp.m ? `<link rel="preload" as="image" href="${hp.m.src}" media="(max-width: 700px)" fetchpriority="high">\n` : ""}<link rel="preload" as="image" href="${hp.d.src}"${hp.m ? ' media="(min-width: 701px)"' : ""} fetchpriority="high">` : "");
+     return `${head({ title: SITE_TITLE, desc: HOME_DESC, path: "/site/", ld, preload, extra: hk && hkHref ? `<script src="${hkHref}" async></script>` : "" })}
+ ${header(true)}
+@@ -724,7 +728,7 @@ ${footer}`;
      const isTm = d.theme === "tm" && tmc; // tm-case: the Two Minutes page, its own hero, stylesheet and script
      const isLp = d.theme === "lp" && lpc; // lapterra-case: the Lapterra page, the same way
      const own = isTm ? tmc : isLp ? lpc : null;
@@ -96,10 +638,112 @@ index 8d39a3c7..aac2f2cc 100644
      // tm3 (Daniel, 14 Dec): the Two Minutes page is the approved v3, the OMA case template filled with Two Minutes
      // (site/tm-case.mjs page); the build adds the shared ending in its frame, as on every case page
 diff --git a/site/tm-case.css b/site/tm-case.css
-index bae1d1e8..50daf380 100644
+index bae1d1e8..7482278e 100644
 --- a/site/tm-case.css
 +++ b/site/tm-case.css
-@@ -319,3 +319,13 @@
+@@ -42,7 +42,7 @@
+ @supports (height: 1svh) { .tm-stage { --w: clamp(132px, min(17vw, 30svh), 244px); } }
+ /* the shelf board, a darker tone of the ground; the boxes stand on it */
+ .tm-stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--h) * .22 - 12px); height: 12px; background: color-mix(in srgb, var(--hb) 72%, #000); transition: background-color .6s var(--eoq); }
+-.tm-row { position: absolute; left: 0; bottom: calc(var(--h) * .22); display: flex; padding-right: calc(var(--w) * 1.24 - var(--d) - 4px); align-items: flex-end; transition: transform var(--speed) var(--ease); transform-style: preserve-3d; }
++.tm-row { position: absolute; left: 0; bottom: calc(var(--h) * .22); display: flex; padding-right: calc(var(--w) * 1.24 - var(--d) - 4px); align-items: flex-end; transition: transform var(--pan-t, var(--speed)) var(--tm-pan, var(--ease)); transform-style: preserve-3d; }
+ .tm-row::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: -14px; height: 28px; background: radial-gradient(ellipse at center, rgba(0,0,0,.22) 0%, transparent 70%); z-index: -1; }
+ .tm-stage .slot { appearance: none; -webkit-appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent;
+   position: relative; display: block; width: var(--d); height: var(--h); margin: 0 2px; translate: 0 0; transition: translate var(--speed) var(--ease); transform-style: preserve-3d; cursor: pointer; }
+@@ -76,27 +76,45 @@
+ /* the card (cartolina) in the window box, sliding out of the open top */
+ .tm-stage .card { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .9); height: calc(var(--w) * .9 * 431 / 402); margin: calc(var(--w) * -.45) 0 0 calc(var(--w) * -.45);
+   background: #f7f5f0 var(--card, none) center / 100% 100% no-repeat; background-blend-mode: multiply; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+-  transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - 2px)); transition: transform 1.1s var(--ease); }
++  transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - 2px)); transition: transform var(--fall-t, 1.1s) var(--tm-fall, var(--ease)); }
+ .tm-stage .card .tex { --tex-strength: .25; }
+ .tm-stage .bag { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .94); height: calc(var(--h) * .9); margin: calc(var(--h) * -.45) 0 0 calc(var(--w) * -.47);
+   background: #ece2cf var(--bag, none) center / 100% 100% no-repeat; transform: rotateY(180deg) translateZ(calc(var(--d) * -.22)) translateY(calc(var(--h) * .05 - 1px)); border-radius: 3px 3px 2px 2px; }
+-.tm-stage .slot.card-out .card { transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - var(--h) * .8)); }
++.tm-stage .slot.card-out .card { transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - var(--h) * .8)); transition: transform var(--pull-t, 1.1s) var(--tm-pull, var(--ease)); }
+ /* tuck-end closure on the window box */
+ .tm-stage .lid, .tm-stage .dust { position: absolute; left: 50%; top: 50%; background: var(--c); transform-style: preserve-3d; }
+-.tm-stage .lid { width: var(--w); height: var(--d); margin-left: calc(var(--w) / -2); margin-top: 0; transform-origin: 50% 0; transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-90deg); filter: brightness(1.08); transition: transform .75s var(--ease) .35s; }
+-.tm-stage .tuck { display: block; position: absolute; left: 6%; right: 6%; top: 100%; height: calc(var(--d) * .33); background: var(--c); border-radius: 0 0 calc(var(--d) * .26) calc(var(--d) * .26); transform-origin: 50% 0; transform: rotateX(90deg); transition: transform .6s var(--ease) .35s; filter: brightness(.94); }
+-.tm-stage .dust { width: var(--d); height: calc(var(--d) * .83); margin-left: calc(var(--d) / -2); margin-top: calc(var(--d) * -.83); transform-origin: 50% 100%; clip-path: polygon(0 100%, 6% 78%, 13% 0, 74% 0, 94% 71%, 100% 78%, 100% 100%); filter: brightness(.9); transition: transform .55s var(--ease); }
++.tm-stage .lid { width: var(--w); height: var(--d); margin-left: calc(var(--w) / -2); margin-top: 0; transform-origin: 50% 0; transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-90deg); filter: brightness(1.08); transition: transform var(--shut-t, .75s) var(--tm-shut, var(--ease)) .35s; }
++.tm-stage .tuck { display: block; position: absolute; left: 6%; right: 6%; top: 100%; height: calc(var(--d) * .33); background: var(--c); border-radius: 0 0 calc(var(--d) * .26) calc(var(--d) * .26); transform-origin: 50% 0; transform: rotateX(90deg); transition: transform var(--shut-t, .6s) var(--tm-shut, var(--ease)) .35s; filter: brightness(.94); }
++.tm-stage .dust { width: var(--d); height: calc(var(--d) * .83); margin-left: calc(var(--d) / -2); margin-top: calc(var(--d) * -.83); transform-origin: 50% 100%; clip-path: polygon(0 100%, 6% 78%, 13% 0, 74% 0, 94% 71%, 100% 78%, 100% 100%); filter: brightness(.9); transition: transform var(--shut-t, .55s) var(--tm-shut, var(--ease)); }
+ .tm-stage .dust.l { transform: translate3d(calc(var(--w) / -2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(-89deg); }
+ .tm-stage .dust.r { transform: translate3d(calc(var(--w) / 2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(89deg); }
+-.tm-stage .slot.flaps-open .lid { transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-195deg); transition-delay: 0s; }
+-.tm-stage .slot.flaps-open .tuck { transform: rotateX(8deg); transition-delay: 0s; }
+-.tm-stage .slot.flaps-open .dust { transition-delay: .4s; }
++.tm-stage .slot.flaps-open .lid { transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-195deg); transition: transform var(--lid-t, .75s) var(--tm-lid, var(--ease)) 0s; }
++.tm-stage .slot.flaps-open .tuck { transform: rotateX(8deg); transition: transform var(--lid-t, .6s) var(--tm-lid, var(--ease)) 0s; }
++.tm-stage .slot.flaps-open .dust { transition: transform var(--flap-t, .55s) var(--tm-flap, var(--ease)) .4s; }
+ .tm-stage .slot.flaps-open .dust.l { transform: translate3d(calc(var(--w) / -2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(4deg); }
+ .tm-stage .slot.flaps-open .dust.r { transform: translate3d(calc(var(--w) / 2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(-4deg); }
+ /* the sticker label (12 x 4 cm) over the bottom edge of the front */
+ .tm-stage .label { display: block; position: absolute; left: 9.5%; width: 81%; z-index: 2; background-color: #f5f4f0; background-image: var(--lab, none); background-repeat: no-repeat; background-blend-mode: multiply; }
+ .tm-stage .front .label { bottom: 0; height: calc(var(--w) * .81 * 113.386 / 340.157 * .6); background-size: 100% calc(100% / .6); background-position: 50% 0; box-shadow: 0 -1px 2px rgba(0,0,0,.14); }
+ .tm-stage .bottom .label { top: 0; height: calc(var(--w) * .81 * 113.386 / 340.157 * .4); background-size: 100% calc(100% / .4); background-position: 50% 100%; }
++/* r549 (Daniel, 15 Dec: "a bit more dynamic"): the shelf moves with weight. site/tm-case.js runs the boxes themselves
++   (each turn is a spring, each box slides on the board and rocks on its bottom edges when it is pushed, tipping into its
++   neighbour, which rocks in turn: Housner rocking, cardboard restitution), so their own transitions are off once it runs
++   (.phys). The rest are CSS transitions on easings simulated the same way (build/tm-curves.mjs) and written out as
++   linear(): the row follows like a camera (1 % overshoot), the lid and the dust flaps spring open on their creases and
++   are pushed shut with a small rebound, the card is pulled up by hand and falls back in. Browsers without linear() keep
++   the old curve. */
++.tm-stage.phys .slot, .tm-stage.phys .box { transition: none; }
++@supports (transition-timing-function: linear(0, 1)) {
++  .tm-stage { --pan-t: 1.45s; --lid-t: 1.3s; --flap-t: 1.2s; --pull-t: 1.2s; --shut-t: .62s; --fall-t: .66s;
++    --tm-pan: linear(0, 0.0064 1.24%, 0.0245 2.55%, 0.0537 3.92%, 0.0972 5.51%, 0.139 6.81%, 0.1919 8.33%, 0.4251 14.52%, 0.5282 17.41%, 0.6277 20.51%, 0.7122 23.54%, 0.7834 26.57%, 0.8418 29.59%, 0.8913 32.83%, 0.9307 36.2%, 0.9609 39.78%, 0.9831 43.63%, 0.9984 47.97%, 1.0073 52.99%, 1.0106 62.15%, 1);
++    --tm-lid: linear(0, 0.0082 1.12%, 0.0321 2.32%, 0.0716 3.6%, 0.1258 4.94%, 0.1784 6.07%, 0.2479 7.42%, 0.5276 12.43%, 0.6465 14.68%, 0.7603 17.08%, 0.8519 19.33%, 0.8917 20.45%, 0.9275 21.57%, 0.9592 22.7%, 0.9888 23.9%, 1.0142 25.09%, 1.0354 26.29%, 1.0675 28.76%, 1.0821 30.56%, 1.0908 32.43%, 1.0939 34.46%, 1.0916 36.63%, 1.0783 40.45%, 1.0348 48.99%, 1.0159 53.41%, 1.0016 58.28%, 0.9936 63.45%, 0.9914 71.24%, 1);
++    --tm-flap: linear(0, 0.0081 0.89%, 0.0321 1.86%, 0.073 2.92%, 0.1309 4.05%, 0.1892 5.02%, 0.2644 6.16%, 0.5613 10.29%, 0.6879 12.16%, 0.7489 13.13%, 0.8057 14.1%, 0.8538 14.99%, 0.8978 15.88%, 0.941 16.86%, 0.9763 17.75%, 1.0073 18.64%, 1.0365 19.61%, 1.061 20.58%, 1.081 21.56%, 1.0969 22.53%, 1.1097 23.58%, 1.1198 24.88%, 1.1246 26.18%, 1.1245 27.63%, 1.1194 29.17%, 1.1015 31.93%, 1.0424 38.65%, 1.0168 42.14%, 0.9972 46.03%, 0.9867 50.16%, 0.985 56%, 0.9975 68.56%, 1.0014 75.69%, 1);
++    --tm-pull: linear(0, 0.0067 1.3%, 0.0276 2.76%, 0.0618 4.3%, 0.1083 5.92%, 0.1541 7.3%, 0.21 8.84%, 0.4571 15.17%, 0.5653 18.09%, 0.6682 21.17%, 0.7528 24.09%, 0.8241 27.01%, 0.8824 29.93%, 0.9308 33.01%, 0.9681 36.17%, 0.9947 39.33%, 1.0135 42.74%, 1.0253 46.47%, 1.0305 50.69%, 1.0285 57.34%, 1.0047 80.54%, 1);
++    --tm-shut: linear(0, 0.0039 4.02%, 0.0158 8.11%, 0.0352 12.13%, 0.0628 16.21%, 0.0977 20.23%, 0.141 24.32%, 0.1923 28.4%, 0.2505 32.43%, 0.3175 36.51%, 0.3913 40.53%, 0.4727 44.55%, 0.5618 48.57%, 0.6585 52.59%, 0.7648 56.68%, 0.877 60.7%, 0.999 64.79%, 0.9776 68.48%, 0.9628 71.98%, 0.9538 75.55%, 0.9508 79.12%, 0.9539 82.68%, 0.963 86.25%, 0.9782 89.82%, 0.9999 93.45%, 0.9973 96.69%, 1);
++    --tm-fall: linear(0, 0.0039 4.34%, 0.0155 8.68%, 0.0352 13.1%, 0.0623 17.44%, 0.097 21.78%, 0.1403 26.19%, 0.1905 30.53%, 0.2495 34.94%, 0.3164 39.36%, 0.39 43.7%, 0.4713 48.04%, 0.5618 52.45%, 0.6602 56.86%, 0.7648 61.2%, 0.877 65.55%, 0.999 69.96%, 0.9746 76.4%, 0.9687 79.55%, 0.9668 82.7%, 0.9689 85.85%, 0.9752 89.01%, 0.9999 95.38%, 1);
++  }
++}
+ /* light across each face, the board's grain (generated once in tm-case.js), the crease and the thumb notch */
+ .tm-stage .face::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.12) 100%); }
+ .tm-stage { --tex-strength: .45; }
+@@ -214,22 +232,28 @@
+ .cb-root .c-back { --cl: polygon(0 0, 95% 1.73%, 100% 4.2%, 100% 95.8%, 95% 98.27%, 0 100%); }
+ /* folding: the sides and back first, the glue flap, the dust flaps, then the top and bottom, the tucks last.
+    Unfolding plays it backwards (the delays swap) */
+-.tm-cstage.folded .c-spl { transform: rotateY(-90deg); }
+-.tm-cstage.folded .c-spr { transform: rotateY(90deg); }
+-.tm-cstage.folded .c-back { transform: rotateY(90deg); --dl: .25s; }
+-.tm-cstage.folded .c-glue { transform: rotateY(-89deg); --dl: .15s; }
+-.tm-cstage.folded .c-dust.tl, .tm-cstage.folded .c-dust.tr { transform: rotateX(91deg); --dl: .55s; }
+-.tm-cstage.folded .c-dust.bl, .tm-cstage.folded .c-dust.br { transform: rotateX(-91deg); --dl: .55s; }
+-.tm-cstage.folded .c-top { transform: rotateX(90deg); --dl: .8s; }
+-.tm-cstage.folded .c-bot { transform: rotateX(-90deg); --dl: .8s; }
+-.tm-cstage.folded .c-tuck.t { transform: rotateX(88deg); --dl: 1.05s; }
+-.tm-cstage.folded .c-tuck.b { transform: rotateX(-88deg); --dl: 1.05s; }
++.tm-cstage.folded .c-spl, .cb-two .c-spl { transform: rotateY(-90deg); }
++.tm-cstage.folded .c-spr, .cb-two .c-spr { transform: rotateY(90deg); }
++.tm-cstage.folded .c-back, .cb-two .c-back { transform: rotateY(90deg); --dl: .25s; }
++.tm-cstage.folded .c-glue, .cb-two .c-glue { transform: rotateY(-89deg); --dl: .15s; }
++.tm-cstage.folded .c-dust.tl, .tm-cstage.folded .c-dust.tr, .cb-two .c-dust.tl, .cb-two .c-dust.tr { transform: rotateX(91deg); --dl: .55s; }
++.tm-cstage.folded .c-dust.bl, .tm-cstage.folded .c-dust.br, .cb-two .c-dust.bl, .cb-two .c-dust.br { transform: rotateX(-91deg); --dl: .55s; }
++.tm-cstage.folded .c-top, .cb-two .c-top { transform: rotateX(90deg); --dl: .8s; }
++.tm-cstage.folded .c-bot, .cb-two .c-bot { transform: rotateX(-90deg); --dl: .8s; }
++.tm-cstage.folded .c-tuck.t, .cb-two .c-tuck.t { transform: rotateX(88deg); --dl: 1.05s; }
++.tm-cstage.folded .c-tuck.b, .cb-two .c-tuck.b { transform: rotateX(-88deg); --dl: 1.05s; }
+ .tm-cstage:not(.folded) .c-tuck { --dl: 0s; }
+ .tm-cstage:not(.folded) .c-top, .tm-cstage:not(.folded) .c-bot { --dl: .2s; }
+ .tm-cstage:not(.folded) .c-dust { --dl: .45s; }
+ .tm-cstage:not(.folded) .c-glue { --dl: .6s; }
+ .tm-cstage:not(.folded) .c-back { --dl: .55s; }
+ .tm-cstage:not(.folded) .c-spl, .tm-cstage:not(.folded) .c-spr { --dl: .75s; }
++/* r549c (Daniel, 15 Dec): the second box, blue with the pink TWO MIN, always folded, behind the first until it has
++   folded; site/tm-case.js moves the two apart (the individual translate, before the stage's own turn) */
++.cb-root.cb-two { visibility: hidden; }
++.cb-root.cb-two .cp { transition: none; }
++.tm-cstage.two-on .cb-root.cb-two { visibility: visible; }
++.tm-cstage.snap .cb-root, .tm-cstage.snap .cp, .tm-cstage.snap .c-foil { transition: none !important; } /* a reload below the centre line: folded at once */
+ /* the copper foil stamp: the foil layer of the print file as a mask, a copper sheen that moves as the box turns */
+ .cb-root .c-foil { position: absolute; display: block; left: calc(2 * var(--u)); top: calc(1.5 * var(--u)); width: calc(28 * var(--u)); height: calc(25 * var(--u)); transform: translateZ(.4px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
+   -webkit-mask: var(--stamp) center / 100% 100% no-repeat; mask: var(--stamp) center / 100% 100% no-repeat;
+@@ -319,3 +343,13 @@
  @media (prefers-reduced-motion: reduce) {
    .tm-hero, .tm-prod, .tm-row, .tm-stage .slot, .tm-stage .box, .cb-root, .cb-root .cp, .tm-peek { transition: none !important; }
  }
@@ -114,19 +758,55 @@ index bae1d1e8..50daf380 100644
 +/* the Blueprint box is put straight into its waiting state (TMShelf.wait), no transition */
 +.slot.tg-instant, .slot.tg-instant * { transition: none !important; }
 diff --git a/site/tm-case.js b/site/tm-case.js
-index e961c832..727cdee9 100644
+index e961c832..6a5d36f6 100644
 --- a/site/tm-case.js
 +++ b/site/tm-case.js
-@@ -108,7 +108,7 @@
+@@ -8,7 +8,14 @@
+   var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
+ 
+   // ---------- textures (Anne): the board's grain and specks, the rice-paper bag; drawn once, on idle ----------
+-  function makeTexture(size, draw) { var c = D.createElement("canvas"); c.width = c.height = size; draw(c.getContext("2d"), size); return c.toDataURL("image/png"); }
++  // r549e: a blob: URL, not the data: URL itself. The textures go into inherited custom properties (--paper, --specks,
++  // --bag; the beans alone are ~1 MB as text), and every element that uses one re-reads the whole string at each style
++  // recalc: with twelve window boxes, the hero's colour change cost ~110 ms a frame. A blob URL is ~60 characters
++  function makeTexture(size, draw) {
++    var c = D.createElement("canvas"); c.width = c.height = size; draw(c.getContext("2d"), size);
++    var u = c.toDataURL("image/png");
++    try { var bin = atob(u.slice(u.indexOf(",") + 1)), n = bin.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: "image/png" })); } catch (e) { return u; }
++  }
+   function rand(seed) { return function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; }; }
+   function paperTex() {
+     return makeTexture(220, function (g, n) {
+@@ -100,6 +107,14 @@
+ 
+   // ---------- the shelf ----------
+   var hero = D.querySelector(".tm-hero"), stage = D.querySelector("[data-tm-shelf]");
++  // r547h (Daniel, 15 Dec): the shelf card is held in the middle of the screen while it plays (tm3.css, .tm-shpin). The
++  // card's real height is handed to the CSS so the middle is the middle at every width; no scroll is taken over.
++  var shPin = D.querySelector("[data-tm-shelf-pin]"), shCard = shPin && shPin.firstElementChild;
++  if (shCard && "ResizeObserver" in window) new ResizeObserver(function () { shPin.style.setProperty("--shH", shCard.offsetHeight + "px"); }).observe(shCard);
++  // the edge of the shelf drawn under the genesis stage (tm3.css) goes once the stage is let go: the real card is there then
++  var tgRoot = D.querySelector(".tg"), tgStage = tgRoot && tgRoot.querySelector(".tg-stage"), pkRaf = 0;
++  function peek() { pkRaf = 0; tgRoot.classList.toggle("tm-peek-off", tgStage.getBoundingClientRect().top < (parseFloat(getComputedStyle(tgStage).top) || 0) - .5); }
++  if (tgStage && shPin) { addEventListener("scroll", function () { if (!pkRaf) pkRaf = requestAnimationFrame(peek); }, { passive: true }); peek(); }
+   var meta = D.querySelector('meta[name="theme-color"]');
+   if (stage) (function () {
+     var row = stage.querySelector(".tm-row"), slots = [].slice.call(row.querySelectorAll(".slot"));
+@@ -107,8 +122,11 @@
+     var nameEl = D.querySelector("[data-tm-name]"), countEl = D.querySelector("[data-tm-count]"), live = D.querySelector("[data-tm-live]");
      var pauseBtn = D.querySelector("[data-tm-pause]"), pauseLbl = pauseBtn && pauseBtn.querySelector("[data-tm-pl]");
      var N = slots.length, active = Math.max(0, slots.findIndex(function (s) { return s.classList.contains("open"); }));
-     var STEP = 2600, CARD_HOLD = 10200, USER_HOLD = 6000;
+-    var STEP = 2600, CARD_HOLD = 10200, USER_HOLD = 6000;
 -    var timer = 0, cardTimers = [], paused = false, hover = false, focusIn = false, inView = true, bagDone = false;
++    // r549: every box is a window box now (Silent Punch has its card too), so each one turns, opens and gives its card;
++    // the beat is tighter than before (10.2 s a box), the card still out for about two seconds
++    var STEP = 2600, CARD_HOLD = 9000, USER_HOLD = 6000;
++    var AT_FLIP = 2050, AT_FLAPS = 3200, AT_CARD = 3900, IN_CARD = 2300, IN_FLAPS = 1150;
 +    var waiting = false, alignX = null, timer = 0, cardTimers = [], paused = false, hover = false, focusIn = false, inView = true, bagDone = false;
      var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
  
      function layout() {
-@@ -116,17 +116,27 @@
+@@ -116,36 +134,182 @@
        var total = N * (Dp + gap) + (W - Dp) + openExtra, x;
        if (total <= sw - 32) x = (sw - total) / 2;
        else { x = sw / 2 - (active * (Dp + gap) + openExtra / 2 + W / 2 + gap / 2); x = Math.min(16, Math.max(sw - total - 16, x)); }
@@ -151,10 +831,171 @@ index e961c832..727cdee9 100644
      }
 +    function lum(h) { var n = parseInt(h.slice(1), 16), f = function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); }
 +    function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
++    // ---- r549 (Daniel, 15 Dec: "a bit more dynamic"): the boxes have weight. Every box is a body. Its turn (rotateY) and
++    // its depth are springs: into view it overshoots by ~4 deg and settles, back to the side it comes to rest against
++    // the row, the half turn to the window is a slower, heavier gesture. It slides along the board as a hand carries it
++    // (minimum jerk, re-planned from its current speed if it is sent elsewhere mid-way). It rocks on its base when the
++    // board's acceleration beats static friction (g x width / height: the narrow boxes standing on their side rock, the
++    // open box, three times as wide, never does): a damped rocking mode of the cardboard (3 Hz, damping .27) driven by
++    // the inertial force, pivoting on the edge it leans to. A box leaning far enough touches its neighbour, 4 px away,
++    // and passes the push on (an impulse at the top corners, restitution .3), so the row answers down its length.
++    // Fixed 240 Hz steps; the loop runs only while something moves. G_K: gravity slowed so the boxes read as heavy.
++    var HS = 1 / 240, G_K = .32, ROCK_W = 2 * Math.PI * 3, ROCK_Z = .27, E_HIT = .3;
++    var SP = { open: [1.05, .68], close: [1.5, .92], flip: [.8, .8], hover: [2.4, .62] };
++    var geo = {}, simT = 0, accT = 0, lastT = 0, mraf = 0, queue = [];
++    var LOG = /[?&]tmlog\b/.test(location.search) ? (window.__tmShelfLog = []) : null;
++    function sp(x, p) { return { x: x, v: 0, t: x, w: 2 * Math.PI * p[0], z: p[1] }; }
++    function aim(s, t, p) { s.t = t; s.w = 2 * Math.PI * p[0]; s.z = p[1]; }
++    function stepSp(s, h) { s.v += (-s.w * s.w * (s.x - s.t) - 2 * s.z * s.w * s.v) * h; s.x += s.v * h; }
++    function restSp(s) { return Math.abs(s.x - s.t) < .02 && Math.abs(s.v) < .05; }
++    // the slide: a quintic from where the box is (position, speed, acceleration) to rest at x1, in a time that grows with the distance
++    function slideTo(m, x1) {
++      var d = Math.abs(x1 - m.x); if (d < .5 && !m.plan) { m.x = m.t = x1; return; }
++      var T = Math.max(.34, Math.min(.68, .36 + d / geo.w * .27)), V = -m.v * T - m.a * T * T, A = -m.a * T * T, Dd = x1 - m.x - m.v * T - m.a * T * T / 2;
++      m.t = x1; m.plan = { t0: simT, T: T, x0: m.x, v0: m.v, a0: m.a, c3: 10 * Dd - 4 * V + A / 2, c4: -15 * Dd + 7 * V - A, c5: 6 * Dd - 3 * V + A / 2 };
++    }
++    function stepSlide(m) {
++      var P = m.plan; if (!P) { m.v = m.a = 0; return; }
++      var T = P.T, u = (simT - P.t0) / T;
++      if (u >= 1) { m.x = m.t; m.v = m.a = 0; m.plan = null; return; }
++      var u2 = u * u, u3 = u2 * u;
++      m.x = P.x0 + P.v0 * T * u + P.a0 * T * T * u2 / 2 + P.c3 * u3 + P.c4 * u3 * u + P.c5 * u3 * u2;
++      m.v = (P.v0 * T + P.a0 * T * T * u + 3 * P.c3 * u2 + 4 * P.c4 * u3 + 5 * P.c5 * u3 * u) / T;
++      m.a = (P.a0 * T * T + 6 * P.c3 * u + 12 * P.c4 * u2 + 20 * P.c5 * u3) / (T * T);
++    }
++    var bodies = slots.map(function (s) {
++      return { s: s, box: s.querySelector(".box"), phi: sp(90, SP.close), z: sp(0, SP.close), tr: { x: 0, v: 0, a: 0, t: 0, plan: null }, th: 0, om: 0, out: "" };
++    });
++    function measureGeo() {
++      var cs = getComputedStyle(bodies[0].box), w = parseFloat(cs.width) || 160, h = parseFloat(cs.height) || w;
++      geo = { w: w, d: w / 3, h: h, zc: -w / 2 + w / 6, S1: w * .62 - w / 6 - 2, S2: w * 1.24 - w / 3 - 4, g: G_K * 9.81 * (h / .165), L: .62 * h };
++    }
++    // where each box is going, from its classes and the open one
++    function targets(b, k) {
++      var s = b.s, open = s.classList.contains("open"), flip = open && s.classList.contains("flip"), hov = b.hover && !open;
++      return { phi: flip ? 180 : open ? 0 : hov ? 80 : 90, z: open ? 0 : geo.zc + (hov ? 10 : 0), tr: k < active ? 0 : k === active ? geo.S1 : geo.S2,
++        p: flip ? SP.flip : open ? SP.open : SP.close };
++    }
++    function retarget(k, dlTurn, dlSlide, p) {
++      var b = bodies[k], T = targets(b, k); if (p) T.p = p;
++      var turn = function () { aim(b.phi, T.phi, T.p); aim(b.z, T.z, T.p); }, slide = function () { if (Math.abs(T.tr - b.tr.t) > .5 || b.tr.plan) slideTo(b.tr, T.tr); };
++      if (dlTurn > 0) queue.push({ at: simT + dlTurn, fn: turn }); else turn();
++      if (dlSlide >= 0) { if (dlSlide > 0) queue.push({ at: simT + dlSlide, fn: slide }); else slide(); }
++      wake();
++    }
++    // a step along the shelf, overlapping, never all at once: the open box turns back to its side first and, narrow
++    // again, slides home to the row (its stop rocks it into its neighbour and the row answers); the run in between moves
++    // in a wave from it; the new box slides into the room and turns to face once it is there
++    function choreograph(from, to) {
++      queue = [];
++      var back = bodies[from].phi.x > 90 ? .42 : .28; // from the window (180 deg) the turn back is longer
++      bodies.forEach(function (b, k) {
++        if (k === from) return retarget(k, 0, back);
++        var dist = Math.abs(k - from), dl = Math.min(.5, back - .08 + .05 * dist);
++        if (k === to) return retarget(k, dl + .24, dl);
++        var T = targets(b, k); if (Math.abs(T.tr - b.tr.t) > .5 || Math.abs(T.phi - b.phi.t) > .5) retarget(k, dl, dl);
++      });
++    }
++    function snap() {
++      measureGeo(); queue = [];
++      bodies.forEach(function (b, k) {
++        var T = targets(b, k);
++        b.phi.x = b.phi.t = T.phi; b.z.x = b.z.t = T.z; b.phi.v = b.z.v = 0;
++        b.tr.x = b.tr.t = T.tr; b.tr.v = b.tr.a = 0; b.tr.plan = null;
++        b.th = b.om = 0; b.out = "";
++      });
++      render(true);
++    }
++    // half the width of a box's footprint on the board as it turns
++    function half(phi) { var r = phi * Math.PI / 180; return geo.w / 2 * Math.abs(Math.cos(r)) + geo.d / 2 * Math.abs(Math.sin(r)); }
++    function rock(b, h) {
++      var a = b.tr.a, thr = geo.g * 2 * half(b.phi.x) / geo.h, ae = a > thr ? a - thr : a < -thr ? a + thr : 0;
++      if (!ae && !b.th && !b.om) return;
++      b.om += (-ROCK_W * ROCK_W * b.th - 2 * ROCK_Z * ROCK_W * b.om - ae / geo.L) * h; b.th += b.om * h;
++      if (!ae && Math.abs(b.th) < 1e-4 && Math.abs(b.om) < 2e-3) b.th = b.om = 0;
++    }
++    function contacts() {
++      var H = geo.h, pitch = geo.d + 4;
++      for (var k = 0; k < bodies.length - 1; k++) {
++        var A = bodies[k], B = bodies[k + 1];
++        if (!A.th && !B.th) continue;
++        var gap = ((k + 1) * pitch + B.tr.x - half(B.phi.x)) - (k * pitch + A.tr.x + half(A.phi.x));
++        if (gap <= 0 || H * (Math.sin(A.th) - Math.sin(B.th)) < gap) continue; // apart, or still passing each other
++        var vr = H * (Math.cos(A.th) * A.om - Math.cos(B.th) * B.om); if (vr <= 0) continue;
++        var bA = 2 * half(A.phi.x), bB = 2 * half(B.phi.x), mA = (bA * bA + H * H) / (H * H), mB = (bB * bB + H * H) / (H * H);
++        var J = (1 + E_HIT) * vr / (1 / mA + 1 / mB);
++        A.om -= J / mA / H; B.om += J / mB / H;
++      }
++    }
++    function stepAll(h) {
++      for (var i = 0; i < queue.length; i++) if (queue[i].at <= simT + 1e-9) { var q = queue.splice(i--, 1)[0]; q.fn(); }
++      for (var k = 0; k < bodies.length; k++) { var b = bodies[k]; stepSp(b.phi, h); stepSp(b.z, h); stepSlide(b.tr); rock(b, h); }
++      contacts();
++    }
++    function still() {
++      if (queue.length) return false;
++      for (var k = 0; k < bodies.length; k++) { var b = bodies[k]; if (!restSp(b.phi) || !restSp(b.z) || b.tr.plan || b.th || b.om) return false; }
++      return true;
++    }
++    function render(all) {
++      for (var k = 0; k < bodies.length; k++) {
++        var b = bodies[k], deg = b.th * 180 / Math.PI, side = deg >= 0 ? 1 : -1;
++        var o = b.phi.x.toFixed(2) + "|" + b.z.x.toFixed(1) + "|" + b.tr.x.toFixed(1) + "|" + deg.toFixed(3);
++        if (!all && o === b.out) continue; b.out = o;
++        b.box.style.transform = "translateZ(" + b.z.x.toFixed(2) + "px) rotateY(" + b.phi.x.toFixed(2) + "deg)";
++        b.s.style.translate = b.tr.x.toFixed(2) + "px 0";
++        b.s.style.rotate = deg.toFixed(3) + "deg";
++        b.s.style.transformOrigin = "calc(50% + " + (side * half(b.phi.x)).toFixed(1) + "px) 100%";
++        if (b.foil) b.foil(b.phi.x);
++      }
++      if (LOG) LOG.push([+simT.toFixed(4)].concat(bodies.map(function (b) { return [+b.phi.x.toFixed(2), +b.tr.x.toFixed(2), +(b.th * 180 / Math.PI).toFixed(3)]; })));
++    }
++    function frame(now) {
++      mraf = 0;
++      var dt = lastT ? Math.min(.25, (now - lastT) / 1000) : 1 / 60; lastT = now; accT += dt; // the clock keeps up with the timers that set the classes
++      while (accT >= HS) { stepAll(HS); simT += HS; accT -= HS; }
++      if (still()) { bodies.forEach(function (b) { b.phi.x = b.phi.t; b.z.x = b.z.t; b.phi.v = b.z.v = 0; }); render(false); lastT = 0; return; }
++      render(false);
++      mraf = requestAnimationFrame(frame);
++    }
++    function wake() { if (!mraf && !RM) mraf = requestAnimationFrame(frame); }
++    if (!RM) {
++      snap(); stage.classList.add("phys");
++      bodies.forEach(function (b, k) {
++        b.s.addEventListener("pointerenter", function (e) { if (e.pointerType !== "mouse") return; b.hover = true; if (!b.s.classList.contains("open")) retarget(k, 0, -1, SP.hover); });
++        b.s.addEventListener("pointerleave", function () { if (!b.hover) return; b.hover = false; if (!b.s.classList.contains("open")) retarget(k, 0, -1, SP.hover); });
++      });
++    }
      function holdFor(i) { return slots[i].classList.contains("reverse") ? CARD_HOLD : STEP; }
      function select(i, user) {
        i = (i + N) % N;
-@@ -153,7 +163,7 @@
+       if (i !== active) {
+         cardTimers.forEach(clearTimeout); cardTimers = [];
+-        var prev = slots[active];
++        var prev = slots[active], from = active;
+         prev.classList.remove("open", "flip", "card-out", "flaps-open"); prev.setAttribute("aria-pressed", "false"); prev.tabIndex = -1;
+         active = i;
+         var s = slots[i];
+         s.classList.add("open"); s.setAttribute("aria-pressed", "true"); s.tabIndex = 0;
+         colours(i); layout();
++        if (!RM) choreograph(from, i);
+         // the window box: its front, then it turns round, opens and the card slides up out of it, then back in
+         if (s.classList.contains("reverse") && !RM) {
+           if (!bagDone) { bagDone = true; stage.style.setProperty("--bag", "url(" + bagTex() + ")"); }
+-          cardTimers.push(setTimeout(function () { s.classList.add("flip"); }, 2200));
+-          cardTimers.push(setTimeout(function () { s.classList.add("flaps-open"); }, 3600));
+-          cardTimers.push(setTimeout(function () { s.classList.add("card-out"); }, 4700));
+-          cardTimers.push(setTimeout(function () { s.classList.remove("card-out"); }, CARD_HOLD - 2500));
+-          cardTimers.push(setTimeout(function () { s.classList.remove("flaps-open"); }, CARD_HOLD - 1350));
++          cardTimers.push(setTimeout(function () { s.classList.add("flip"); retarget(i, 0, 0); }, AT_FLIP));
++          cardTimers.push(setTimeout(function () { s.classList.add("flaps-open"); }, AT_FLAPS));
++          cardTimers.push(setTimeout(function () { s.classList.add("card-out"); }, AT_CARD));
++          cardTimers.push(setTimeout(function () { s.classList.remove("card-out"); }, CARD_HOLD - IN_CARD));
++          cardTimers.push(setTimeout(function () { s.classList.remove("flaps-open"); }, CARD_HOLD - IN_FLAPS));
+         }
+       }
+       if (user && live) live.textContent = slots[i].getAttribute("data-label") + ", " + (slots[i].getAttribute("data-title") || "");
+@@ -153,7 +317,7 @@
      }
      // autoplay: one box after another; it waits while the pointer or the focus is on the shelf, the shelf is off
      // screen, the tab is hidden or the visitor pressed pause. Never under reduced motion.
@@ -163,7 +1004,30 @@ index e961c832..727cdee9 100644
      function schedule(ms) { if (RM) return; clearTimeout(timer); timer = setTimeout(tick, ms); }
      function tick() { if (blocked()) { timer = setTimeout(tick, 400); return; } select(active + 1, false); }
  
-@@ -220,6 +230,28 @@
+@@ -192,7 +356,7 @@
+         if (!paused) schedule(600);
+       });
+     }
+-    var rz = 0; addEventListener("resize", function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); });
++    var rz = 0; addEventListener("resize", function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { layout(); if (!RM) snap(); }); });
+ 
+     // the special edition's foil: the light bands slide across it while the box turns (only while it turns)
+     var foil = row.querySelector(".slot.foil");
+@@ -210,6 +374,13 @@
+       var done = function (e) { if (e.target !== fbox) return; running = Math.max(0, running - 1); if (!running) requestAnimationFrame(follow); };
+       fbox.addEventListener("transitionend", done); fbox.addEventListener("transitioncancel", done);
+       follow();
++      // r549: the box's turn is the engine's now (no transitions): it hands the angle over every frame it moves
++      var fb = bodies[slots.indexOf(foil)], lastK = null;
++      if (fb && !RM) fb.foil = function (deg) {
++        var k = deg / 90; if (lastK !== null && Math.abs(k - lastK) < .002) return; lastK = k;
++        if (gF) gF.setAttribute("gradientTransform", "translate(" + (k * 9 - 1.5).toFixed(3) + " " + (k * 6 - 1).toFixed(3) + ")");
++        if (gS) gS.setAttribute("gradientTransform", "translate(" + (k * 2.4 - 2).toFixed(3) + " " + (k * 3 - 2.4).toFixed(3) + ")");
++      };
+     }
+ 
+     // the grain, the cards and the labels, once the page has painted
+@@ -220,31 +391,116 @@
      });
      layout();
      schedule(STEP);
@@ -178,7 +1042,7 @@ index e961c832..727cdee9 100644
 +        active = i; var s = slots[i];
 +        s.classList.add("tg-instant", "open", "flip", "flaps-open", "card-out"); s.setAttribute("aria-pressed", "true"); s.tabIndex = 0;
 +        if (!bagDone) { bagDone = true; stage.style.setProperty("--bag", "url(" + bagTex() + ")"); }
-+        colours(i); layout();
++        colours(i); layout(); if (!RM) snap();
 +        requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.remove("tg-instant"); }); });
 +      },
 +      align: function (x) { alignX = x; if (waiting) layout(); },
@@ -192,8 +1056,105 @@ index e961c832..727cdee9 100644
    })();
  
    // ---------- the chocolate box: flat dieline, folding into the box when it comes into view ----------
++  // r549c (Daniel, 15 Dec): it folds the moment its middle reaches the middle of the screen, and unfolds when it goes
++  // back below it (a scroll check against the centre line, both directions; a reload further down shows it folded).
++  // Once folded, a second, identical box, blue with the pink TWO MIN, comes out from behind it: the first steps aside to
++  // the left, the second slides out to the right and comes forward beside it, both on springs (the first 1.5 Hz /
++  // damping .78, the second sideways 1.25 Hz / .66, about 5 % past and back, forward 1 Hz / .9, so its path arcs out
++  // from behind before it comes level). Unfolding plays it back: the blue one goes behind first, then the sheet opens.
+   var cs = D.querySelector("[data-tm-choc]");
+   if (cs) (function () {
+     var btn = D.querySelector("[data-tm-fold]"), lbl = btn && btn.querySelector("[data-tm-fl]");
+     var lF = btn && btn.getAttribute("data-label"), lU = btn && btn.getAttribute("data-title");
+-    var ry = 0, touched = false;
+-    function size() { var r = cs.getBoundingClientRect(); cs.style.setProperty("--u", Math.max(1, Math.min(r.width / 236, r.height / 256)).toFixed(3) + "px"); }
++    var one = cs.querySelector(".cb-one"), two = cs.querySelector(".cb-two");
++    var ry = 0, touched = false, u = 3, pairT = 0, foldT = 0;
++    function size() { var r = cs.getBoundingClientRect(); u = Math.max(1, Math.min(r.width / 236, r.height / 256)); cs.style.setProperty("--u", u.toFixed(3) + "px"); place(); }
+     function turn(deg) {
+       ry = deg; cs.style.setProperty("--ry", ry.toFixed(1) + "deg");
+       // the copper catches the light as the box turns
+       cs.style.setProperty("--sh", (50 + Math.sin(ry * Math.PI / 180) * 45).toFixed(1) + "%");
+     }
+-    function fold(on) {
+-      cs.classList.toggle("folded", on);
+-      if (on && !touched) turn(-32); else if (!on && !touched) turn(0);
+-      if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); if (lbl) lbl.textContent = on ? lU : lF; }
++    // the pair, in the box's millimetres: centres 88 mm apart (a box shows ~72 mm turned to the light, 16 mm of air)
++    var P = 44, BEHIND = -22, HS = 1 / 240, mr = 0, last = 0, acc = 0;
++    function spr(f, z) { return { x: 0, v: 0, t: 0, w: 2 * Math.PI * f, z: z }; }
++    var s1 = spr(1.5, .78), s2 = spr(1.25, .66), s2z = spr(1, .9); s2z.x = s2z.t = BEHIND;
++    function place() {
++      if (!two) return;
++      one.style.translate = (s1.x * u).toFixed(2) + "px 0";
++      two.style.translate = (s2.x * u).toFixed(2) + "px 0 " + (s2z.x * u).toFixed(2) + "px";
++    }
++    function settled() { return [s1, s2, s2z].every(function (q) { return Math.abs(q.x - q.t) < .01 && Math.abs(q.v) < .02; }); }
++    function loop(now) {
++      mr = 0; var dt = last ? Math.min(.25, (now - last) / 1000) : 1 / 60; last = now; acc += dt;
++      while (acc >= HS) { [s1, s2, s2z].forEach(function (q) { q.v += (-q.w * q.w * (q.x - q.t) - 2 * q.z * q.w * q.v) * HS; q.x += q.v * HS; }); acc -= HS; }
++      if (settled()) { [s1, s2, s2z].forEach(function (q) { q.x = q.t; q.v = 0; }); last = 0; if (!cs.classList.contains("pair")) cs.classList.remove("two-on"); place(); return; }
++      place(); mr = requestAnimationFrame(loop);
++    }
++    function pair(on, instant) {
++      if (!two || (on && cs.classList.contains("pair") && !instant)) return;
++      cs.classList.toggle("pair", on);
++      if (on) cs.classList.add("two-on");
++      s1.t = on ? -P : 0; s2.t = on ? P : 0; s2z.t = on ? 0 : BEHIND;
++      if (instant || RM) { [s1, s2, s2z].forEach(function (q) { q.x = q.t; q.v = 0; }); if (!on) cs.classList.remove("two-on"); place(); return; }
++      // the blue box follows a beat after the first one starts to step aside
++      if (on) { s2.t = 0; setTimeout(function () { if (cs.classList.contains("pair")) { s2.t = P; wake(); } }, 120); }
++      wake();
++    }
++    function wake() { if (!mr) mr = requestAnimationFrame(loop); }
++    function fold(on, instant) {
++      clearTimeout(pairT); clearTimeout(foldT);
++      var paired = cs.classList.contains("pair");
++      var go = function () {
++        if (instant) cs.classList.add("snap");
++        cs.classList.toggle("folded", on);
++        if (on && !touched) turn(-32); else if (!on && !touched) turn(0);
++        if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); if (lbl) lbl.textContent = on ? lU : lF; }
++        if (instant) requestAnimationFrame(function () { requestAnimationFrame(function () { cs.classList.remove("snap"); }); });
++      };
++      if (on) {
++        go();
++        // the sheet is a box after its tucks close (1.75 s); a breath, then the second one
++        if (instant || RM) pair(true, true); else pairT = setTimeout(function () { pair(true); }, 1900);
++      } else if (paired && !instant && !RM) {
++        // the blue box goes back behind first, then the sheet opens
++        pair(false); foldT = setTimeout(go, 650);
++      } else { pair(false, true); go(); }
+     }
+     size(); addEventListener("resize", size);
+     if (btn) { btn.hidden = false; btn.addEventListener("click", function () { fold(!cs.classList.contains("folded")); }); }
+-    if (RM || !("IntersectionObserver" in window)) fold(true);
++    if (RM) fold(true, true);
+     else {
+-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); setTimeout(function () { fold(true); }, 250); } }, { threshold: .55 });
+-      io.observe(cs);
++      // the centre line: folded while the box's middle is at or above the middle of the screen
++      var above = null, sraf = 0;
++      var check = function () {
++        sraf = 0; var r = cs.getBoundingClientRect(), now = r.top + r.height / 2 <= innerHeight / 2;
++        if (above === null) { above = now; if (now) fold(true, true); return; }
++        if (now !== above) { above = now; fold(now); }
++      };
++      var onScroll = function () { if (!sraf) sraf = requestAnimationFrame(check); };
++      var near = false, pre = false;
++      // the blue print is decoded before it is first shown, so its first frame is not a long one
++      var preload = function () { if (pre || !two) return; pre = true; var m = (two.getAttribute("style") || "").match(/url\(([^)]+)\)/); if (m) { var im = new Image(); im.src = m[1]; if (im.decode) im.decode().catch(function () {}); } };
++      if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
++        var n = es[0].isIntersecting; if (n === near) return; near = n;
++        if (n) { preload(); addEventListener("scroll", onScroll, { passive: true }); onScroll(); } else { removeEventListener("scroll", onScroll); check(); }
++      }, { rootMargin: "50% 0px" }).observe(cs);
++      else { addEventListener("scroll", onScroll, { passive: true }); }
++      check();
+     }
+     // drag (or the arrow keys) to turn it
+     var dx0 = 0, ry0 = 0, drag = false, pid = 0;
 diff --git a/site/tm-case.mjs b/site/tm-case.mjs
-index ec95aac8..ba275b4c 100644
+index ec95aac8..621530ad 100644
 --- a/site/tm-case.mjs
 +++ b/site/tm-case.mjs
 @@ -21,7 +21,7 @@ export const TM_BOXES = [
@@ -205,7 +1166,7 @@ index ec95aac8..ba275b4c 100644
    { k: "red", c: "#b2191a", t: "#f2b8c6", n: "Ripe Cherry", ctx: "picked only when red", fg: "#f2b8c6", fgs: "#f5c8d3" },
    { k: "lime", c: "#d2cd52", t: "#262626", n: "Yellow Bourbon", ctx: "the variety that ripens yellow", fg: "#262626", fgs: "#262626" },
    { k: "burgundy", c: "#901b36", t: "#f1e6c8", n: "Carbonic", ctx: "the winey fermentation", fg: "#f1e6c8", fgs: "#f1e6c8" },
-@@ -30,6 +30,12 @@ export const TM_BOXES = [
+@@ -30,6 +30,15 @@ export const TM_BOXES = [
    { k: "special", c: "#4a2232", t: "#d8d4cf", n: "Special Edition", ctx: "holographic foil, one of a kind", fg: "#d8d4cf", fgs: "#d8d4cf", kind: "foil" }
  ];
  const START = 6; // the box open on arrival (Red, the brand's own red), as in Anne's file (the middle of the shelf)
@@ -215,25 +1176,46 @@ index ec95aac8..ba275b4c 100644
 +const OPEN = "red"; // still the box open on arrival when the header does not run (reduced motion, no script)
 +// every box carries a sticker: Blueprint and Mosto their own, the rest the Silent Punch one (no origin line: it states none)
 +const SILENT_LABEL = "m:tm3/label-silent-punch";
++// r549 (Daniel, 15 Dec): every Silent Punch box turns, opens and gives its card too, as The Blueprint does. The card is
++// laid out like the Blueprint card from the label's own inks (build/tm-sp-card.py -> site/media/tm3/card-silent-punch)
++const SILENT_CARD = "m:tm3/card-silent-punch", SILENT_NAME = "Silent Punch";
  
  // "The product" (Daniel, 5 Dec): one gallery, by product line. A line shows only once it has pictures, so a line
  // with none leaves no trace on the page (no heading, no tab). Coffee pictures are grouped by box (TM_BOXES keys).
-@@ -118,11 +124,11 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+@@ -86,7 +95,11 @@ export const TM_STACK = { f: "lime-stack-wide-v2", w: [1600, 2400], h: 900, m: "
+ // are gone). The flat print of its dieline (print + foil layers, the nutrition table, ingredients, weight and lot
+ // covered: Daniel, no nutrition table) and the copper foil layer alone (the stamp), at 190 dpi. Hermanita, milk
+ // chocolate with specialty coffee, 70 g, from 04_Livrabile-finale/BxCCRI_1X_Ciocolata_1TWOII_BTFS13122025A.pdf
+-export const TM_CHOC = { n: "Hermanita", atlas: "m:tm-case/choc-atlas", stamp: "m:tm-case/choc-stamp" };
++export const TM_CHOC = { n: "Hermanita", atlas: "m:tm-case/choc-atlas", stamp: "m:tm-case/choc-stamp",
++  // r549c (Daniel, 15 Dec): once it has folded, a second, identical box comes out from behind it, in the blue of the Two Min
++  // box (#347ad9) with the pink print of that box (#f0a6d6) for the TWO MIN and the type; the copper stamp stays.
++  // The same print, unmixed and mixed again in those two colours (build/tm-choc-recolour.py); the board's grain kept
++  atlas2: "m:tm-case/choc-atlas-blue" };
+ 
+ // The TWO MIN wordmark and the II' spine mark: vector paths from the print file (cutii_two_min.pdf, via Anne's file)
+ const WORDMARK = `<path d="M 20.324 29.687 L 19.808 29.687 L 19.808 28.777 L 21.792 28.777 L 21.792 29.687 L 21.257 29.687 L 21.257 34.714 L 20.324 34.714 Z"/><path d="M 22.851 28.777 L 23.074 33.738 L 23.156 33.738 L 23.25 28.777 L 24.796 28.777 L 24.886 33.738 L 24.972 33.738 L 25.191 28.777 L 26.101 28.777 L 25.769 34.714 L 24.183 34.714 L 24.066 29.718 L 23.980 29.718 L 23.863 34.714 L 22.277 34.714 L 21.945 28.777 Z"/><path d="M 27.187 33.800 L 27.390 33.800 L 27.390 29.695 L 27.187 29.695 Z M 26.253 29.753 C 26.253 29.101 26.718 28.718 27.289 28.718 C 27.867 28.718 28.324 29.101 28.324 29.753 L 28.324 33.742 C 28.324 34.394 27.867 34.773 27.289 34.773 C 26.718 34.773 26.253 34.394 26.253 33.742 Z"/><path d="M 26.246 34.929 L 27.179 34.929 L 27.179 40.867 L 26.246 40.867 Z"/><path d="M 27.378 34.929 L 29.109 34.929 L 29.375 39.925 L 29.457 39.925 L 29.457 34.929 L 30.347 34.929 L 30.347 40.867 L 28.628 40.867 L 28.355 35.902 L 28.269 35.902 L 28.269 40.867 L 27.378 40.867 Z"/><path d="M 25.136 40.898 L 24.917 35.937 L 24.832 35.937 L 24.738 40.898 L 23.195 40.898 L 23.101 35.937 L 23.019 35.937 L 22.796 40.898 L 21.890 40.898 L 22.222 34.960 L 23.808 34.960 L 23.925 39.957 L 24.011 39.957 L 24.128 34.960 L 25.714 34.960 L 26.046 40.898 Z"/>`;
+@@ -116,13 +129,14 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+ 
+   // one box of the shelf: a real button; the faces are spans (a button holds phrasing content only)
    function slot(b, i) {
-     const win = b.kind === "win", foil = b.kind === "foil";
+-    const win = b.kind === "win", foil = b.kind === "foil";
++    // r549: every box is a window box with its card (Blueprint and Mosto their own, the rest Silent Punch)
++    const foil = b.kind === "foil", card = b.card || SILENT_CARD, win = !!A(card);
      const tex = `<i class="tex"></i>`;
 -    const label = win ? `<span class="label"></span>` : "";
-+    const lab = win ? b.label : SILENT_LABEL, label = `<span class="label"></span>`;
-     const name = win ? `${b.n} box, with ${b.cardName} card` : `${b.n} box`;
+-    const name = win ? `${b.n} box, with ${b.cardName} card` : `${b.n} box`;
++    const lab = b.label || SILENT_LABEL, label = `<span class="label"></span>`;
++    const name = win ? `${b.n} box, with ${b.cardName || SILENT_NAME} card` : `${b.n} box`;
      const tx = Math.round(Math.sin(i * 12.9) * 110), ty = Math.round(Math.cos(i * 7.3) * 110); // Anne: no two boxes alike
 -    const open = i === START;
 -    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(b.card)}" data-lab="${url(b.label)}"` : ""} aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
 +    const open = b.k === OPEN;
-+    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(b.card)}"` : ""} data-lab="${url(lab)}" aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
++    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(card)}"` : ""} data-lab="${url(lab)}" aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
        + (win ? `<span class="face inner"></span><span class="bag"></span><span class="card">${tex}</span>` : "")
        + `<span class="face front"><span class="crease"></span><span class="logo">${wordmark()}</span>${label}${tex}</span>`
        + `<span class="face back${win ? " window" : ""}">${tex}</span>`
-@@ -132,20 +138,19 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+@@ -132,20 +146,19 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
        + `<span class="face bottom">${label}</span></span></button>`;
    }
  
@@ -259,7 +1241,47 @@ index ec95aac8..ba275b4c 100644
        <p class="sr" aria-live="polite" data-tm-live></p>
        <div class="tm-ctl">
          <button class="tm-btn tm-pause" type="button" data-tm-pause aria-pressed="false" data-label="Pause the shelf" data-title="Play the shelf" hidden>${PAUSE}<span data-tm-pl>Pause the shelf</span></button>
-@@ -335,9 +340,21 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+@@ -246,16 +259,26 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+     const v = TM_CHOC;
+     if (!A(v.atlas) || !A(v.stamp)) return "";
+     // [class, x, y, w, h] in mm on the sheet (216 × 237), nested as they hinge
+-    const P = (cls, x, y, w, h, kids = "") => `<span class="cp ${cls}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><i class="cp-f"></i><i class="cp-b"></i>${kids}</span>`;
++    // the inside before the print: where a browser flattens the panel (WebKit here) it paints in this order, so the print
++    // stays on top; where it sorts in 3D the order does not matter (r549e)
++    const P = (cls, x, y, w, h, kids = "") => `<span class="cp ${cls}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><i class="cp-b"></i><i class="cp-f"></i>${kids}</span>`;
+     const box = P("c-front", 47, 37.5, 76, 162,
+       P("c-top", 47, 22, 76, 15.5, P("c-tuck t", 47, 2, 76, 20))
+       + P("c-bot", 47, 199.5, 76, 15.5, P("c-tuck b", 47, 215, 76, 20))
+       + P("c-spl", 32, 37.5, 15, 162, P("c-glue", 2, 37.5, 30, 162) + P("c-dust tl", 32, 23.6, 15, 13.9) + P("c-dust bl", 32, 199.5, 15, 13.9))
+       + P("c-spr", 123, 37.5, 15, 162, P("c-back", 138, 37.5, 76, 162) + P("c-dust tr", 123, 23.6, 15, 13.9) + P("c-dust br", 123, 199.5, 15, 13.9))
+       + `<i class="c-foil"></i>`);
++    // the second box stands behind the first (earlier in the markup: the two roots are painted in this order), always folded
++    // it never opens, so it is only the six outer panels, printed side only (half the layers of the folding one)
++    const Q = (cls, x, y, w, h, kids = "") => `<span class="cp ${cls}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><i class="cp-f"></i>${kids}</span>`;
++    const shut = Q("c-front", 47, 37.5, 76, 162, Q("c-top", 47, 22, 76, 15.5) + Q("c-bot", 47, 199.5, 76, 15.5) + Q("c-spl", 32, 37.5, 15, 162)
++      + Q("c-spr", 123, 37.5, 15, 162, Q("c-back", 138, 37.5, 76, 162)) + `<i class="c-foil"></i>`);
++    const two = A(v.atlas2) ? `<div class="cb-root cb-two" aria-hidden="true" style="--atlas:url(${url(v.atlas2)})">${shut}</div>` : "";
++    const al = two ? "The Two Min chocolate box in 3D: the flat dieline folds into the orange box with the green TWO MIN wordmark and Răzvan Idicel's copper foil stamp, then a second one, blue with a pink TWO MIN, comes out from behind it. Drag or use the arrow keys to turn them."
++      : "The Two Min chocolate box in 3D: the flat dieline folds into the orange box with the green TWO MIN wordmark and Răzvan Idicel's copper foil stamp. Drag or use the arrow keys to turn it.";
+     return `<div class="tm-cframe">
+-      <div class="tm-cstage" data-tm-choc tabindex="0" role="img" aria-label="The Two Min chocolate box in 3D: the flat dieline folds into the orange box with the green TWO MIN wordmark and Răzvan Idicel's copper foil stamp. Drag or use the arrow keys to turn it." style="--atlas:url(${url(v.atlas)});--stamp:url(${url(v.stamp)})">
+-        <div class="cb-root">${box}</div>
++      <div class="tm-cstage" data-tm-choc tabindex="0" role="img" aria-label="${esc(al)}" style="--atlas:url(${url(v.atlas)});--stamp:url(${url(v.stamp)})">
++        ${two}<div class="cb-root cb-one">${box}</div>
+       </div>
+       <div class="tm-cui"><button class="tm-btn" type="button" data-tm-fold aria-pressed="false" data-label="Fold the box" data-title="Unfold the box" hidden><span data-tm-fl>Fold the box</span></button><p class="mono tm-chint">Drag to turn it.</p></div>
+       </div>`;
+@@ -311,7 +334,8 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+   // the street rail; site/tm3/case.css + case.js, from site/cases' gen.mjs family) filled with Two Minutes, plus the
+   // moments that are only this brand's: the shelf, the three labels, Luca's tower and domino line (site/tm3/tm-tower.*,
+   // tm-domino.*), the chocolate box. Kept as approved: same markup, same words, same order (hero, problem, tower, the
+-  // boxes, the labels, the domino line, inside, chocolate, tees, lab, ten, the film), only the paths are the site's.
++  // boxes, the labels, the domino line, chocolate, tees, lab and ten, the film), only the paths are the site's. r547 (Daniel,
++  // 15 Dec): "Inside the boxes" is gone; the Lab and the ten years are one chapter.
+   // The new pictures are site/media/tm3 (m:tm3/<name>, each with its 1000 px copy as on the test page); they carry
+   // data-full, so the site's WebP/AVIF pass and the lazy gate leave them as approved (the scenes swap their files).
+   // The signs on the back seat keep their one file too: wrapped in a <picture>, tm-case.css's rule for the old Lab
+@@ -335,18 +359,32 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
    // the twelve boxes for the domino line's list (read out, and on /ro/ the words its label shows: data-label / data-title)
    const dominoList = TM_BOXES.map((b) => `<li data-label="${esc(b.n)}" data-title="${esc(b.ctx)}">${esc(b.n)}, ${esc(b.ctx)}</li>`).join("\n    ");
  
@@ -278,10 +1300,22 @@ index ec95aac8..ba275b4c 100644
      return `${DEFS}
  <div class="page">
 +  ${genesis()}
++  <div class="tm-shpin" data-tm-shelf-pin>
    <header class="card hero hero--full tm-hcard">
    ${hero(d, false)}
    </header>
-@@ -366,7 +383,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
++  </div>
+ 
+   <section class="card problem problem--raw" id="problem">
+     <div class="inner oma-intro">
+       <div class="oma-cols">
+         <div>
+-          <h2 class="oma-lede">Two Minutes has been our client and our neighbour for a <strong>decade</strong>.</h2>
++          <h2 class="oma-lede">Two Minutes has been our client, friends and our neighbours for a <strong>decade</strong>.</h2>
+           <p class="oma-brief">Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A.</p>
+         </div>
+         <dl class="oma-facts">
+@@ -366,7 +404,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
      </div>
      <section class="tm-tower-scene" id="tm-tower-scene" aria-label="Six Two Min boxes stacked in a leaning tower">
  <div class="tmt" data-tmt>
@@ -290,7 +1324,7 @@ index ec95aac8..ba275b4c 100644
    <div class="tmt-cam" aria-hidden="true"></div>
  </div>
  </section>
-@@ -421,7 +438,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+@@ -421,7 +459,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
        </div>
      </section>
      <section class="card tm-lc tm-lc--green" style="--lc:#2f472f;--lf:#efe6cf;--lt:#efe6cf" aria-labelledby="tm-sp-h">
@@ -299,6 +1333,89 @@ index ec95aac8..ba275b4c 100644
        <div class="tm-lc-t">
          <h2 class="tm-lc-h" id="tm-sp-h">Silent Punch</h2>
          <div class="tm-lc-b">
+@@ -444,7 +482,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+     <div class="tmd-frame">
+       <img class="tmd-plate" src="${url("m:tm3/domino-plate")}" width="1754" height="3056" alt="" decoding="async" loading="lazy" data-full>
+       <h2 class="tmd-title" id="tmd-title" data-i18n="block"><span class="tmd-ln tmd-ln-a">Twelve</span> <span class="tmd-ln tmd-ln-b">ways to</span> <span class="tmd-ln tmd-ln-c">fal<span class="tmd-tip">l</span> <span class="tmd-stop">f</span>or it.</span></h2>
+-      <img class="tmd-line" src="${url("m:tm3/domino-line")}" width="2656" height="1078" alt="The twelve Two Min coffee boxes standing in a line like dominoes, the navy box leaning on the rest" decoding="async" loading="lazy" data-full>
++      <img class="tmd-line" src="${url("m:tm3/domino-line-v2")}" width="2656" height="1078" alt="The twelve Two Min coffee boxes standing in a line like dominoes, the navy box leaning on the rest" decoding="async" loading="lazy" data-full>
+     </div>
+     <div class="tmd-hud" aria-hidden="true">
+       <div class="tmd-slab">
+@@ -461,19 +499,6 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+ </section>
+ 
+ <div class="page">
+-  <section class="card chapter chapter--product" id="inside" aria-labelledby="tm-in-h">
+-    <div class="chapter-side"><div>
+-      ${pillTitle("tm-in-h", "Inside", "the boxes")}
+-      <p class="chapter-text">Every box carries a card with the coffee's story: The Blueprint, Silent Punch, Mosto, set in a typewriter voice, with the recipe on the back. And a cube for the Roastery.</p>
+-    </div></div>
+-    <div class="chapter-media">${rail("Inside the boxes, scroll sideways", [
+-      ["m:tm/card-blueprint", "The Blueprint story card from a Two Minutes coffee box"],
+-      ["m:tm/card-silent", "The Silent Punch story card from a Two Minutes coffee box"],
+-      ["m:tm/card-mosto", "The Mosto story card from a Two Minutes coffee box"],
+-      ["m:tm/card-silent-photo", "The Silent Punch card next to its box"],
+-      ["m:tm/cube-roastery", "The Two Minutes Roastery cube"]])}</div>
+-  </section>
+-
+   <section class="card chapter chapter--product tm-choc" id="chocolate" aria-labelledby="tm-choc-h">
+     <div class="chapter-side"><div>
+       ${pillTitle("tm-choc-h", "Two Min", "chocolate")}
+@@ -496,32 +521,20 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+     </div>
+   </section>
+ 
+-  <section class="card chapter tm-lab3" id="lab" aria-labelledby="tm-lab-h">
++  <section class="card chapter tm-lab3 tm-labten" id="lab" aria-labelledby="tm-lab-h">
+     <div class="chapter-side"><div>
+       <h2 class="tm-lab3-h" id="tm-lab-h">${imgOf("labMarkWhite", "Two Min Lab")}</h2>
+       <p class="chapter-text">Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.</p>
+-    </div></div>
+-    <div class="chapter-media">
+-      <div class="tm-lab-g">
+-        <figure class="tm-lab-a"><div class="frame" style="--r:3/4">${imgOf("labSketch", "Ion's first Two Min Lab logo sketches on grid paper")}</div><figcaption>Ion's first sketches, on grid paper.</figcaption></figure>
+-        <div class="tm-lab-r">
+-          <figure class="tm-lab-b"><div class="frame" style="--r:1600/529">${imgOf("m:tm/cubes-lab", "The Two Min Lab wordmark, in red")}</div><figcaption>The mark they became.</figcaption></figure>
+-          <figure class="tm-lab-c"><div class="frame">${imgOf("labSigns", "The Two Min Lab acrylic signs, fresh from the maker", " data-full")}</div><figcaption>The signs, fresh from the maker, on the back seat.</figcaption></figure>
+-        </div>
+-      </div>
+-    </div>
+-  </section>
+-
+-  <section class="card chapter chapter--brand tm-ten3" id="ten" aria-labelledby="tm-ten-h">
+-    <div class="chapter-side"><div>
+-      ${pillTitle("tm-ten-h", "Ten", "years", "brand")}
+       <p class="chapter-text">Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.</p>
++      <figure class="tm-lt-sk"><div class="frame" style="--r:3/4">${imgOf("labSketch", "Ion's first Two Min Lab logo sketches on grid paper")}</div><figcaption>Ion's first sketches, on grid paper.</figcaption></figure>
+     </div></div>
+     <div class="chapter-media">
+-      <div class="tm-ten-g">
+-        <figure class="tm-ten-0"><div class="frame" style="--r:1">${imgOf("m:tm/ten-years", "Two Minutes 10 YRS anniversary artwork in red")}</div></figure>
+-        <figure class="tm-ten-1"><div class="frame" style="--r:1">${imgOf("m:tm/ten-ani", "Two Minutes 10 ANI anniversary artwork")}</div></figure>
+-        <figure class="tm-ten-2"><div class="frame" style="--r:1">${imgOf("m:tm/ten-green", "Two Minutes ten years artwork in green")}</div></figure>
++      <div class="tm-lt-g">
++        <figure class="tm-lt-mk"><div class="frame" style="--r:1600/529">${imgOf("m:tm/cubes-lab", "The Two Min Lab wordmark, in red")}</div><figcaption>The mark they became.</figcaption></figure>
++        <figure class="tm-lt-sg"><div class="frame">${imgOf("labSigns", "The Two Min Lab acrylic signs, fresh from the maker", " data-full")}</div><figcaption>The signs, fresh from the maker, on the back seat.</figcaption></figure>
++        <figure class="tm-lt-10" id="ten"><div class="frame" style="--r:1">${imgOf("m:tm/ten-years", "Two Minutes 10 YRS anniversary artwork in red")}</div></figure>
++        <figure class="tm-lt-10"><div class="frame" style="--r:1">${imgOf("m:tm/ten-ani", "Two Minutes 10 ANI anniversary artwork")}</div></figure>
++        <figure class="tm-lt-10"><div class="frame" style="--r:1">${imgOf("m:tm/ten-green", "Two Minutes ten years artwork in green")}</div></figure>
+       </div>
+     </div>
+   </section>
+diff --git a/site/tm3/tm-domino.js b/site/tm3/tm-domino.js
+index affe53fa..794cc691 100644
+--- a/site/tm3/tm-domino.js
++++ b/site/tm3/tm-domino.js
+@@ -18,7 +18,7 @@
+   const words = root.querySelectorAll('.tmd-w');
+   const RM = matchMedia('(prefers-reduced-motion: reduce)');
+   /* site integration: the line's three densities, hashed media (build/build.mjs fills each %%m: key in) */
+-  const LINE_1 = '%%m:tm3/domino-line%%', LINE_15 = '%%m:tm3/domino-line-15%%', LINE_2X = '%%m:tm3/domino-line-2x%%';
++  const LINE_1 = '%%m:tm3/domino-line-v2%%', LINE_15 = '%%m:tm3/domino-line-15-v2%%', LINE_2X = '%%m:tm3/domino-line-2x-v2%%'; // r546c: the v2 line, the navy box with the right Silent Punch sticker
+   const TS_MAX = 1.05; // the title may grow 5 % as the camera pushes in, never more
+ 
+   /* world = photo pixels of the 2688 x 1512 master */
 diff --git a/site/tm3/tm-genesis-boot.js b/site/tm3/tm-genesis-boot.js
 new file mode 100644
 index 00000000..f5854c21
@@ -315,15 +1432,19 @@ index 00000000..f5854c21
 +})();
 diff --git a/site/tm3/tm-genesis.css b/site/tm3/tm-genesis.css
 new file mode 100644
-index 00000000..7b072a17
+index 00000000..76d2c323
 --- /dev/null
 +++ b/site/tm3/tm-genesis.css
-@@ -0,0 +1,21 @@
-+/* Two Min, the genesis header. The section is tall (the pin), the stage sticks under the site's top bar.
-+   --tg-top: where the stage sticks (the site bar + the page gutter); --tg-pin: the scroll the stage is held for. */
+@@ -0,0 +1,58 @@
++/* Two Min, the genesis header. The section is tall (the pin), the stage sticks a gutter under the screen's top.
++   --tg-top: where the stage sticks (the page gutter); --tg-pin: the scroll the stage is held for.
++   --tg-y0: where the section starts at the top of the page (the site bar + the gutter; the player measures it).
++   v8: the stage fits one screen with the site bar showing: 100svh less the bar and a gutter above and below. Once
++   the bar has gone, a strip of the next section shows under the stage as it is released. */
 +.tg { --tg-top: var(--gutter, 16px); --tg-pin: 150svh; --tg-paper: #f6f3ec; --tg-board: #9fc0e3;
-+  position: relative; height: calc(100svh - 2 * var(--tg-top) + var(--tg-pin)); min-width: 0; }
-+.tg-stage { position: sticky; top: var(--tg-top); height: calc(100lvh - 2 * var(--tg-top));
++  --tg-y0: calc(73px + var(--tg-top)); --tg-h: max(360px, calc(100svh - var(--tg-y0) - var(--tg-top)));
++  position: relative; height: calc(var(--tg-h) + var(--tg-pin)); min-width: 0; }
++.tg-stage { position: sticky; top: var(--tg-top); height: var(--tg-h);
 +  overflow: hidden; border: var(--line, 2px solid #0d0c09); border-radius: var(--radius-l, 24px); background: var(--tg-paper);
 +  transition: background-color .5s linear; contain: layout paint; }
 +.tg.tg-board .tg-stage { background: var(--tg-board); }
@@ -338,15 +1459,49 @@ index 00000000..7b072a17
 +.tg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 +/* reduced motion: no pin, the finished frame */
 +.tg.tg-rm { height: auto; }
-+.tg.tg-rm .tg-stage { position: relative; top: 0; height: calc(100svh - 2 * var(--tg-top) - 73px); min-height: 420px; }
++.tg.tg-rm .tg-stage { position: relative; top: 0; }
 +@media (max-width: 700px) { .tg { --tg-pin: 130svh; } }
++/* v8: replay. Quiet, at the foot of the timeline (under "now"): a pencil turn and a word, no box around it. It shows
++   once the card is complete and stays after the card has gone into its box. */
++.tg-replay { position: absolute; z-index: 3; left: clamp(10px, 3.3vw, 64px); bottom: clamp(10px, 1.8svh, 18px);
++  display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 8px 6px 8px 4px; border: 0; background: none;
++  font: 600 13px/1 var(--font, inherit); letter-spacing: .01em; color: #3a3631; cursor: pointer;
++  opacity: 0; visibility: hidden; transition: opacity .45s ease .25s, visibility 0s linear .7s; }
++.tg-replay svg { width: 17px; height: 17px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.35;
++  stroke-linecap: round; stroke-linejoin: round; transition: transform .5s cubic-bezier(.3, 0, .1, 1); }
++.tg.tg-end .tg-replay { opacity: 1; visibility: visible; transition: opacity .45s ease .25s, visibility 0s; }
++.tg-replay:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
++.tg-replay:hover svg { transform: rotate(-40deg); }
++/* v8.1: its own ring, a plain rectangle (1 px corners, about 3 px on the ring), whatever the site's global focus style is */
++.tg .tg-replay:focus-visible { outline: 2px solid currentColor !important; outline-offset: 2px !important; border-radius: 1px !important; box-shadow: none !important; }
++.tg .tg-replay:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
++.tg.tg-rm .tg-replay { display: none; }
++/* v8.1: after a replay the player focuses the H1 (tabindex -1) with this class, taken off on blur: no ring, no pill */
++.tg .tg-title.tg-h1-focus:focus, .tg .tg-title.tg-h1-focus:focus-visible { outline: none !important; box-shadow: none !important; }
++/* v8: the scroll prompt, under the finished card, centred on it; it settles a few px down as it shows and goes the
++   moment the page is scrolled */
++.tg-hint { position: absolute; z-index: 3; left: var(--tg-xc, 50%); top: calc(var(--tg-cb, 70%) + clamp(12px, 2.2svh, 22px));
++  max-width: calc(2 * min(var(--tg-xc, 50%), 100% - var(--tg-xc, 50%)) - 24px); margin: 0;
++  display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
++  font: 500 14px/1.3 var(--font, inherit); color: #3a3631; pointer-events: none;
++  opacity: 0; transform: translate(-50%, -6px); transition: opacity .25s linear, transform 0s linear .25s; }
++.tg-hint svg { flex: none; width: 11px; height: 18px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; }
++.tg-hint svg path:first-child { stroke-dasharray: 16; stroke-dashoffset: 16; }
++.tg-hint .tg-hh { fill: currentColor; stroke: none; opacity: 0; }
++.tg.tg-hint-on .tg-hint { opacity: 1; transform: translate(-50%, 0);
++  transition: opacity .4s ease .45s, transform .7s cubic-bezier(.2, .8, .25, 1) .45s; }
++.tg.tg-hint-on .tg-hint svg path:first-child { stroke-dashoffset: 0; transition: stroke-dashoffset .38s cubic-bezier(.5, 0, .2, 1) .8s; }
++.tg.tg-hint-on .tg-hint .tg-hh { opacity: 1; transition: opacity .08s linear 1.12s; }
++.tg.tg-rm .tg-hint { display: none; }
++@media (max-width: 700px) { .tg-hint { flex-direction: column; gap: 5px; font-size: 13px; } }
 diff --git a/site/tm3/tm-genesis.js b/site/tm3/tm-genesis.js
 new file mode 100644
-index 00000000..fbb98b42
+index 00000000..199e497f
 --- /dev/null
 +++ b/site/tm3/tm-genesis.js
-@@ -0,0 +1,2010 @@
-+/* Two Min, logo genesis header (v7, Daniel approved 15 Dec 2026). The engine and the page player, as built by
+@@ -0,0 +1,2127 @@
++/* Two Min, logo genesis header (v8, 15 Dec 2026: the stage fits one screen, a replay, a clean TWO MIN beat, the scroll prompt; v8.1: the focus fix, no ring on the H1 after a replay, a plain 2 px ring on Replay).
++   The engine and the page player, as built by
 +   ~/Clienti/Two Min/05_Foto-Video/animatie-geneza-logo/web/build.mjs (src/config.js, font.js, logo.js, genesis.js,
 +   web/src/player.js), unminified; build/build.mjs minifies it into the page's tmc bundle. Edit it there, then copy. */
 +// ---- config.js
@@ -386,7 +1541,7 @@ index 00000000..fbb98b42
 +  blueprint: { board: '#9fc0e3', logo: '#f3ebd3', paper: '#f7f5f0', print: '#141414', text: '#121212' },
 +  cardFonts: { title: 'Round8One', body: 'MomsTypewriter' },
 +  foil: ['#bf9842', '#c9a24a', '#ecd189', '#c9a24a', '#bf9842'],
-+  duration: 40.4,
++  duration: 40.75,
 +  fps: 60
 +};
 +
@@ -715,6 +1870,10 @@ index 00000000..fbb98b42
 +  // train of boxes: a push, then a constant friction deceleration to rest
 +  const pushSlide = (() => { const n = 400, a = new Float32Array(n + 1); let s = 0; const v = u => u < .16 ? mj(u / .16) : 1 - (u - .16) / .84; for (let i = 1; i <= n; i++) { s += (v((i - .5) / n)) / n; a[i] = s; } for (let i = 0; i <= n; i++) a[i] /= s; return p => { p = clamp(p); const f = p * n, i = Math.floor(f); return i >= n ? 1 : lerp(a[i], a[i + 1], f - i); }; })();
 +
++  const mixHex = (a, b, p) => { const A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), c = s => Math.round(lerp((A >> s) & 255, (B >> s) & 255, p));
++    return `rgb(${c(16)},${c(8)},${c(0)})`; };
++  const letGo = bez(.5, 0, .9, .55);   // a line that lets go: it gathers speed and leaves, it does not settle
++
 +  // ---------- timeline (seconds, film time; the page cut plays a map of it, see PAGE_MAP)
 +  const T = {
 +    grid: [.15, 1.3], margin: [1.05, 1.5],
@@ -739,16 +1898,22 @@ index 00000000..fbb98b42
 +    // v6 box colours: each one whips in and hits ("pam-pam"), the next slams in over it, then the stack whips out
 +    box: { t0: 27.7, hits: [27.87, 28.29, 28.71], travel: .17, out: [29.23, 29.47] },
 +    camLab: [24.1, 24.9], camBox: [26.85, 27.65], cam3: [29.5, 30.2],
-+    end: { guides: 31.75, flip: 32.1, dims: 33.1, fade: [1e9, 1e9 + 1] },
++    end: { guides: 32.1, flip: 32.45, dims: 33.45, fade: [1e9, 1e9 + 1] },
++    // v8: TWO MIN on its own. As the box colours whip out the notebook lets go of everything it was holding: the
++    // grid un-rules itself (the columns lift first, then the rows run off, the reverse of how it was ruled in), the
++    // margin line and the timeline go, the paper clears to white. TWO MIN, black, alone, for a second. The board
++    // then pushes in over the clean page and the timeline is printed back with it
++    clean: { out: [29.38, 30.08], hold: 31.1 },
 +    // v7 ending: now on the timeline, the page becomes the Blueprint board, and TWO MIN itself turns into the
 +    // title. The wordmark rewinds to its six stems; the stems slide along the rows and print copies of themselves
 +    // into the title's columns (same stem, same cap: 3 and 19); MIN rises into TWO's row; the letters grow their
-+    // arms and bowls out of the stems, ink black, and the title settles to the head of the card
-+    now: { label: 30.25, move: 30.42 },
-+    board: [30.75, 31.5],
-+    mt: { u: [31.6, 32.1], s0: 32.1, lift: [32.92, 33.34], cam: [32.3, 33.5], ink: 33.5, settle: [34.45, 35.15] },
-+    body: [35.05, 36.6],
-+    card: { rule: 36.6, flood: [36.72, 37.22], fold: [36.9, 37.65] }
++    // arms and bowls out of the stems, ink black, and the title settles to the head of the card.
++    // v8: everything from the board on runs .35 s later; "now" is written once the board has printed the timeline
++    now: { label: 31.5, move: 31.66 },
++    board: [31.1, 31.85],
++    mt: { u: [31.95, 32.45], s0: 32.45, lift: [33.27, 33.69], cam: [32.65, 33.85], ink: 33.85, settle: [34.8, 35.5] },
++    body: [35.4, 36.95],
++    card: { rule: 36.95, flood: [37.07, 37.57], fold: [37.25, 38.0] }
 +  };
 +  T.endT = T.card.fold[1];                         // the card is complete
 +  if (PAGE) T.mark.moves = [[6.4, 7.0], [14.2, 14.8], [T.now.move, T.now.move + .55]];
@@ -756,11 +1921,15 @@ index 00000000..fbb98b42
 +  // the page cut: page time -> film time, piecewise linear. Holds and notes run fast, the physical moments
 +  // (bars, squash, pop, snap, stems) close to real time; LAB and the box colours are left out (one cut, at 23.15,
 +  // where the frame is the same: the black wordmark on the end camera hold, the 2025 pencil already gone).
-+  // v7: the page keeps a shorter hold on the finished wordmark (.45 s) and plays the morph close to real time
++  // v7: the page plays the morph close to real time.
++  // v8: the clean TWO MIN beat plays at real time on the page (its hold .85 s), so the rest gives a little back:
++  // the snap-back hold -.15 s, the hold on the inked wordmark .64 s (was 1.14; its notes fade at 21.3 on the page and
++  // the widths are not written, so the cut from 21.8 to 23.15 is the same frame), the box colours at 1.17x, the
++  // morph at 1.79x (was 1.6x), the settle .45 s. The cut is 15.97 s (v7: 15.83)
 +  const PAGE_MAP = [[0, 0], [.7, 2.15], [1.6, 4.3], [2.1, 6.4], [2.6, 7.15], [3.05, 8.1], [3.65, 8.85], [3.95, 9.6],
-+    [4.3, 10.46], [5.15, 11.6], [5.5, 12.95], [6.1, 13.6], [6.5, 14.95], [8.86, 20.42], [9.31, 21.67], [9.65, 22.45],
-+    [10.0, 23.15], [10.0, 27.7], [11.75, 29.45], [11.75, 30.2], [12.27, 31.5], [14.11, 34.45], [14.61, 35.15],
-+    [15.13, 36.6], [15.83, T.endT]];
++    [4.3, 10.46], [5.15, 11.6], [5.5, 12.95], [6.0, 13.6], [6.35, 14.95], [8.71, 20.42], [9.05, 21.3], [9.35, 21.8],
++    [9.35, 23.15], [9.35, 27.7], [10.85, 29.45], [11.3, 30.08], [12.15, 31.1], [12.65, 31.85], [14.3, 34.8], [14.75, 35.5],
++    [15.27, 36.95], [15.97, T.endT]];
 +  const PAGE_END = PAGE_MAP[PAGE_MAP.length - 1][0];
 +  function pageTime(tau) {
 +    if (tau <= 0) return 0;
@@ -876,7 +2045,7 @@ index 00000000..fbb98b42
 +  const GROUPS = {
 +    tl: [], g16: [[6.35, 6.95, .14], [9.2, 9.7, 0]], g20: [[9.2, 9.7, 0]], trio: [[12.85, 13.2, 0]],
 +    // page: the 2025 pencil is gone before the cut at 23.15 (the film keeps a ghost of it under LAB)
-+    gen: PAGE ? [[22.6, 23.1, 0]] : [[23.1, 23.65, .1], [26.75, 27.45, 0]], lab: [[26.7, 27.2, 0]], box: [], end: []
++    gen: PAGE ? [[21.3, 21.8, 0]] : [[23.1, 23.65, .1], [26.75, 27.45, 0]], lab: [[26.7, 27.2, 0]], box: [], end: []
 +  };
 +  let GA = 1;
 +  function groupAlpha(g, t) {
@@ -1174,19 +2343,30 @@ index 00000000..fbb98b42
 +    const p = prog(t, T.board[0], T.board[1]); if (p <= 0) return -1;
 +    return p >= 1 ? W + 2 : lerp(-2, W + 2, pushSlide(p));
 +  }
++  // v8: the clean beat. cleanGrid: the grid un-ruling (0..1); cleanP: the pencil and the margin gone; cleanW: the
++  // paper cleared to white. Left of the board's edge the board brings its own print back.
++  const CL = T.clean;
++  const cleanGrid = t => prog(t, CL.out[0], CL.out[0] + .6);
++  const cleanP = t => mj(prog(t, CL.out[0] + .08, CL.out[0] + .5));
++  const cleanW = t => mj(prog(t, CL.out[0] + .2, CL.out[1]));
 +  function drawPaper(t) {
 +    ctx.setTransform(1, 0, 0, 1, 0, 0);
-+    ctx.fillStyle = COL.paper; ctx.fillRect(0, 0, W, H);
++    const cw = cleanW(t);
++    ctx.fillStyle = cw > 0 ? mixHex(COL.paper, COL.white, cw) : COL.paper; ctx.fillRect(0, 0, W, H);
 +    setWorld(ctx);
 +    const v = view(), lite = LAY.lite ? .55 : 1;
-+    ctx.globalAlpha = .022; ctx.fillStyle = pat(ctx, texMottle, 1.6, 3.3, 1.7); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-+    ctx.globalAlpha = .05; ctx.fillStyle = pat(ctx, texFine, .045); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
++    if (cw < 1) {
++      ctx.globalAlpha = .022 * (1 - cw); ctx.fillStyle = pat(ctx, texMottle, 1.6, 3.3, 1.7); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
++      ctx.globalAlpha = .05 * (1 - cw); ctx.fillStyle = pat(ctx, texFine, .045); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
++    }
 +    ctx.globalAlpha = lite;
 +    ctx.strokeStyle = COL.grid; ctx.lineWidth = Math.max(.03, 1.15 * Math.min(1.4, DPR) / CUR.S);
-+    gridLines(ctx, t, v);
-+    // the margin: a red line down the page, by the timeline (screen-anchored, like the timeline)
-+    const mp = E.reach(prog(t, T.margin[0], T.margin[1]));
-+    if (mp > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.strokeStyle = COL.margin; ctx.lineWidth = 1.6 * DPR; ctx.beginPath(); ctx.moveTo(LAY.xm, 0); ctx.lineTo(LAY.xm, lerp(0, H, mp)); ctx.stroke(); }
++    const cg = cleanGrid(t);
++    if (cg <= 0) gridLines(ctx, t, v); else if (cg < 1) gridLetGo(ctx, cg, v);
++    // the margin: a red line down the page, by the timeline (screen-anchored, like the timeline). v8: it lets go
++    // upwards with the grid's columns
++    const mp = E.reach(prog(t, T.margin[0], T.margin[1])), mq = letGo(prog(t, CL.out[0] + .04, CL.out[0] + .42));
++    if (mp > 0 && mq < 1) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.strokeStyle = COL.margin; ctx.lineWidth = 1.6 * DPR; ctx.beginPath(); ctx.moveTo(LAY.xm, 0); ctx.lineTo(LAY.xm, lerp(0, H, mp) * (1 - mq)); ctx.stroke(); }
 +    ctx.globalAlpha = 1;
 +    // v6: the Blueprint board, printed: the grid shows faintly through it in white
 +    const bx = boardX(t);
@@ -1198,6 +2378,17 @@ index 00000000..fbb98b42
 +      ctx.globalAlpha = .16 * lite; ctx.strokeStyle = '#ffffff'; gridLines(ctx, 9, v);
 +      ctx.restore(); ctx.globalAlpha = 1;
 +    }
++  }
++  function gridLetGo(g, q, v) {
++    // the reverse of the ruling-in: the columns let go first (each one lifts off the top, left to right), then the
++    // rows run off to the right, top to bottom; each line gathers speed as it goes
++    const rows = [], cols = [];
++    for (let y = Math.floor(v.y0); y <= v.y1; y++) rows.push(y);
++    for (let x = Math.floor(v.x0); x <= v.x1; x++) cols.push(x);
++    g.beginPath();
++    cols.forEach((x, i) => { const s = .4 * i / cols.length, p = letGo(prog(q, s, s + .38)); if (p < 1) { g.moveTo(x, v.y0); g.lineTo(x, lerp(v.y1, v.y0, p)); } });
++    rows.forEach((y, i) => { const s = .22 + .4 * i / rows.length, p = letGo(prog(q, s, s + .38)); if (p < 1) { g.moveTo(lerp(v.x0, v.x1, p), y); g.lineTo(v.x1, y); } });
++    g.stroke();
 +  }
 +  function gridLines(g, t, v) {
 +    const gp = prog(t, T.grid[0], T.grid[1]);
@@ -1744,7 +2935,7 @@ index 00000000..fbb98b42
 +    ctx.restore();
 +    // lab
 +    const gp = E.extrude(prog(t, LB.grow[0], LB.grow[1])), op = E.reach(prog(t, LB.out[0], LB.out[1]));
-+    if (gp > 0 && op < 1) {
++    if (gp > 0 && op < 1 && t < LB.out[1]) {   // v8: not past its exit (a .1-square red sliver stayed under the grid)
 +      const y = 29 + 19.2 * gp * (1 - op);
 +      ctx.save(); ctx.beginPath(); ctx.rect(-19, 28.9, 22, y - 28.9); ctx.clip(); ctx.fillStyle = COL.lab; ctx.beginPath(); labPath(ctx); ctx.fill('evenodd'); ctx.restore();
 +    }
@@ -1847,7 +3038,8 @@ index 00000000..fbb98b42
 +  }
 +
 +  function drawLight(t) {
-+    const k = 1 - mj(prog(t, T.end.fade[0], T.end.fade[1]));
++    // v8: the clean page has no warm falloff; it comes back with the board
++    const k = (1 - mj(prog(t, T.end.fade[0], T.end.fade[1]))) * (1 - cleanW(t) * (1 - pushSlide(prog(t, T.board[0], T.board[1]))));
 +    ctx.setTransform(1, 0, 0, 1, 0, 0);
 +    const g = ctx.createRadialGradient(W * .4, H * .32, Math.min(W, H) * .25, W * .5, H * .5, Math.max(W, H) * .85);
 +    g.addColorStop(0, 'rgba(60,44,24,0)'); g.addColorStop(1, `rgba(60,44,24,${.06 * k})`);
@@ -2119,7 +3311,14 @@ index 00000000..fbb98b42
 +    if (boxActive(t)) CUR = { c: [CUR.c[0] + boxJolt(t), CUR.c[1]], S: CUR.S };
 +    drawPaper(t);
 +    drawPencil(t);
-+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(pcv, 0, 0);
++    ctx.setTransform(1, 0, 0, 1, 0, 0);
++    // v8: the pencil (the timeline) goes with the grid, and is printed back with the board as its edge passes
++    const cp = cleanP(t), bx = boardX(t);
++    if (cp <= 0 || bx > W) ctx.drawImage(pcv, 0, 0);
++    else {
++      if (cp < 1) { ctx.globalAlpha = 1 - cp; ctx.drawImage(pcv, 0, 0); ctx.globalAlpha = 1; }
++      if (bx > 0) { ctx.save(); ctx.beginPath(); ctx.rect(0, 0, bx, H); ctx.clip(); ctx.drawImage(pcv, 0, 0); ctx.restore(); }
++    }
 +    drawCards(t);
 +    drawInk(t);
 +    drawErasable(t);
@@ -2169,7 +3368,9 @@ index 00000000..fbb98b42
 +// animation. When the stage releases, the finished Blueprint card leaves the stage as a fixed overlay and is put
 +// into the Blueprint box on the shelf below, then the shelf's own card takes over (one way).
 +//
-+// TMGenesis.mount({ root, shelf }) ; root = the .tg section, shelf = window.TMShelf (wait / land), optional.
++// TMGenesis.mount({ root, shelf, lang }) ; root = the .tg section, shelf = window.TMShelf (wait / align / land), optional.
++// v8: the stage is one screen tall with the site bar showing (the section's start is measured into --tg-y0), and a
++// quiet replay button (made here, no markup needed) plays it again from the top and puts the shelf back to waiting.
 +(function () {
 +  'use strict';
 +  var D = document, W = window;
@@ -2193,8 +3394,37 @@ index 00000000..fbb98b42
 +    var landed = false, S = null, F = null, flyOn = false, flyW = 0, card = null;
 +    var m = { pinEnd: 1, r1: 1, ffEnd: 1, dropLen: 1 };
 +    var LOG = W.__tgLog = { frames: [], stages: {} };
++    // v8: replay. A pencil turn drawn like the timeline (open circle, the same filled head as the "now" marker) and a word
++    var rewind = 0, shelfBack = false;
++    var lang = (o.lang || D.documentElement.lang || 'en').slice(0, 2).toLowerCase();
++    var RL = lang === 'ro' ? { t: 'Din nou', a: 'Reia animația de la început', h: 'Dă scroll ca să pui cardul înapoi în cutie' } : { t: 'Replay', a: 'Play the animation again from the start', h: 'Scroll to put the card back in the box' };
++    var rb = D.createElement('button'); rb.type = 'button'; rb.className = 'tg-replay'; rb.setAttribute('aria-label', RL.a); rb.tabIndex = -1;
++    rb.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15.6 6.1C14.2 3.9 11.9 2.7 9.5 2.9 5.6 3.2 2.8 6.6 3.1 10.4c.3 3.8 3.7 6.7 7.5 6.4 3-.2 5.3-2.3 6.1-5"/>' +
++      '<path d="M17.2 2.3 16.6 7.4 11.9 6.2Z" style="fill:currentColor;stroke-width:.9"/></svg><span>' + RL.t + '</span>';
++    stage.appendChild(rb);
++    // v8: the scroll prompt, under the finished card. A polite live region: the words are put in when it shows (read
++    // once) and taken out once it has gone. A pencil arrow, drawn once, points down to the box.
++    var hint = D.createElement('p'); hint.className = 'tg-hint'; hint.setAttribute('aria-live', 'polite');
++    var hintT = D.createElement('span'); hint.appendChild(hintT);
++    hint.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 14 22" aria-hidden="true" focusable="false"><path d="M7.2 1.5C6.8 6 7.3 10.5 6.9 15.2"/><path d="M2.6 13.6 7 20.6 11.3 13.4Z" class="tg-hh"/></svg>');
++    stage.appendChild(hint);
++    var hintState = 0, hintY = 0, hintTm = 0;   // 0 not yet, 1 on screen, 2 done (until a replay)
++    function showHint() {
++      if (hintState || landed) return;
++      hintState = 1; hintY = W.scrollY; clearTimeout(hintTm);
++      var cr = E.cardRect(); root.style.setProperty('--tg-cb', ((cr.y + cr.h) / dpr).toFixed(1) + 'px');
++      hintT.textContent = RL.h; root.classList.add('tg-hint-on');
++    }
++    function hideHint(now) {
++      if (hintState === 1) hintState = 2;
++      root.classList.remove('tg-hint-on'); clearTimeout(hintTm);
++      if (now) hintT.textContent = ''; else hintTm = setTimeout(function () { hintT.textContent = ''; }, 500);
++    }
 +
 +    function measure() {
++      // v8: where the section starts on the page (the site bar and the gutter above it): the stage is a screen less that
++      var y0 = Math.round(root.getBoundingClientRect().top + W.scrollY), sv0 = W.innerHeight;
++      root.style.setProperty('--tg-y0', clamp(y0, 0, Math.round(sv0 * .22)) + 'px');
 +      var r = stage.getBoundingClientRect();
 +      cssW = Math.round(r.width); cssH = Math.round(r.height);
 +      dpr = Math.min(2, W.devicePixelRatio || 1);
@@ -2236,6 +3466,38 @@ index 00000000..fbb98b42
 +      return { x: sr.left + r.x / dpr, y: top + r.y / dpr, w: r.w / dpr, h: r.h / dpr };
 +    }
 +
++    function showReplay(on) { root.classList.toggle('tg-end', on); rb.tabIndex = on ? 0 : -1; }
++    // v8: from the top. The page goes back to the start (smoothly, unless reduced motion), the clock is held at zero on
++    // the way so the scroll does not fast-forward it, the card is the stage's again and the shelf waits for it again.
++    function replay() {
++      if (!E || rewind) return;
++      var wasLanded = landed;
++      landed = false; S = null; F = null; flyOn = false;
++      fly.style.transition = 'none'; fly.style.display = 'none'; fly.style.opacity = '1'; fly.style.clipPath = 'none'; fly.style.transform = '';
++      tau = 0; root.classList.remove('tg-done', 'tg-board'); showReplay(false);
++      hideHint(true); hintState = 0;
++      shelfBack = wasLanded; if (!wasLanded) putShelfBack();
++      rewind = performance.now(); LOG.replays = (LOG.replays || 0) + 1; LOG.landedAt = null;
++      try { W.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { W.scrollTo(0, 0); }
++      // the button hides while it plays: the focus goes to the section's title, so the keyboard keeps its place
++      // v8.1: the ring is suppressed for this programmatic focus only (the class goes on blur); the site's own focus
++      // ring would draw a pill round the heading. Screen readers still land on it.
++      if (title) {
++        if (!title.hasAttribute('tabindex')) title.setAttribute('tabindex', '-1');
++        title.classList.add('tg-h1-focus');
++        try { title.focus({ preventScroll: true }); } catch (e) {}
++      }
++      dirty = true; lastT = 0; wake();
++    }
++    function putShelfBack() {
++      shelfBack = false;
++      if (shelf && shelf.wait) shelf.wait('blueprint');
++      var c = shelfCard(); if (c) c.closest('.slot').classList.add('tg-wait');
++      if (shelf && shelf.align && E) { var cr = E.cardRect(); shelf.align(stage.getBoundingClientRect().left + (cr.x + cr.w / 2) / dpr); }
++    }
++    rb.addEventListener('click', replay);
++    if (title) title.addEventListener('blur', function () { title.classList.remove('tg-h1-focus'); });
++
 +    function land() {
 +      if (landed) return; landed = true;
 +      var c = shelfCard(); if (c) c.closest('.slot').classList.remove('tg-wait');
@@ -2252,6 +3514,13 @@ index 00000000..fbb98b42
 +      raf = 0;
 +      var dt = lastT ? Math.min(.1, (now - lastT) / 1000) : 1 / 60; lastT = now;
 +      var y = scrollPos();
++      // v8: the prompt goes the moment the page is scrolled
++      if (hintState === 1 && Math.abs(W.scrollY - hintY) > 6) hideHint();
++      // v8: on the way back up after a replay the clock waits at zero; the shelf is put back once it is off the screen
++      if (rewind) {
++        if (shelfBack) { var sc0 = shelfCard(), sr0 = sc0 && sc0.closest('.slot').getBoundingClientRect(); if (!sr0 || sr0.top > W.innerHeight || y + m.top < 2) putShelfBack(); }
++        if (y + m.top < 2 || now - rewind > 2500) { if (shelfBack) putShelfBack(); rewind = 0; lastT = 0; dt = 1 / 60; }
++      }
 +      // title out, stage centred (a spring follows the scroll so the settle has weight, never a jump)
 +      // the part of the stage still below the screen (before it has reached its sticky place): the centre is kept in what is seen
 +      var sr = stage.getBoundingClientRect(), vhv = W.innerHeight, overhang = clamp(sr.bottom - vhv - botIn, 0, titleH * 3);
@@ -2263,14 +3532,15 @@ index 00000000..fbb98b42
 +      if (title) { var q = clamp(p1 * 1.15, 0, 1); title.style.opacity = (1 - q * q).toFixed(3); title.style.transform = 'translate3d(0,' + (-q * titleH * .45).toFixed(2) + 'px,0)'; }
 +      // the clock: real time, or faster when the scroll asks for more (chased, so it is a fast-forward, not a cut)
 +      var end = E.pageEnd, before = tau;
-+      if (tau < end + .5) {
++      if (rewind) tau = 0;
++      else if (tau < end + .5) {
 +        var want = clamp((y - m.r1) / (m.ffEnd - m.r1), 0, 1) * end;
 +        tau += dt;
 +        if (want > tau) tau += (want - tau) * (1 - Math.exp(-dt * 7));
 +        if (y >= m.pinEnd) tau = Math.max(tau, end);
 +      }
 +      // the drop
-+      var dropping = !landed && y > m.pinEnd - .5;
++      var dropping = !landed && !rewind && y > m.pinEnd - .5;
 +      if (dropping) {
 +        if (!S) { S = cardStart(); F = { x: S.x, y: S.y, w: S.w, vx: 0, vy: 0, vw: 0 }; }
 +        var cEl = shelfCard(), R = cEl ? cEl.getBoundingClientRect() : null;
@@ -2297,7 +3567,7 @@ index 00000000..fbb98b42
 +          fly.style.clipPath = hid > .5 ? 'inset(0 0 ' + hid.toFixed(2) + 'px 0)' : 'none';
 +          if (p >= 1 && Math.abs(F.x - R.left) < 1 && Math.abs(F.y - R.top) < 1 && Math.abs(F.w - R.width) < 1) land();
 +        }
-+      } else if (flyOn && !landed) {
++      } else if (flyOn && !landed && !rewind) {
 +        // scrolled back up before the card was put in: the overlay goes back and the canvas draws the card again
 +        fly.style.display = 'none'; flyOn = false; S = null; dirty = true;
 +      }
@@ -2311,7 +3581,8 @@ index 00000000..fbb98b42
 +        dirty = false;
 +      }
 +      if (tau >= end && o.card && !root.classList.contains('tg-done')) {
-+        root.classList.add('tg-done');
++        root.classList.add('tg-done'); showReplay(true);
++        if (y < m.pinEnd - 40) showHint(); else hintState = 2;
 +        // paint the overlay card now, while nothing moves, so the drop starts without a long frame
 +        var c1 = shelfCard(), r1 = E.cardRect(); paintFly(Math.max(r1.w / dpr, c1 ? c1.getBoundingClientRect().width : 0));
 +      }
@@ -2320,7 +3591,7 @@ index 00000000..fbb98b42
 +    }
 +    function needLoop() {
 +      if (D.hidden) return false;
-+      if (flyOn && !landed) return true;
++      if (rewind || (flyOn && !landed)) return true;
 +      if (!inView) return false;
 +      return tau < E.pageEnd + .5 || insetV !== 0 || insetNow !== (1 - clamp((scrollPos() + m.top) / (m.top + m.r1), 0, 1)) * titleH || (!landed && scrollPos() > m.pinEnd - 2);
 +    }
@@ -2344,7 +3615,7 @@ index 00000000..fbb98b42
 +      size();
 +      insetNow = (1 - clamp((scrollPos() + m.top) / (m.top + m.r1), 0, 1)) * titleH;
 +      // a reload further down the page: everything is already done
-+      if (scrollPos() > m.pinEnd + m.dropLen) { tau = E.pageEnd + 1; land(); }
++      if (scrollPos() > m.pinEnd + m.dropLen) { tau = E.pageEnd + 1; land(); showReplay(true); hintState = 2; }
 +      root.classList.add('tg-on');
 +      if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; if (inView) wake(); }, { rootMargin: '200px 0px' }).observe(root);
 +      W.addEventListener('scroll', wake, { passive: true });
@@ -2397,3 +3668,118 @@ index 91d4dd6f..eda0600e 100644
      'blueprint-title': '%%m:tm3/ink-blueprint-title%%', 'mosto-title': '%%m:tm3/ink-mosto-title%%', 'mosto-desc': '%%m:tm3/ink-mosto-desc%%', 'mosto-origin': '%%m:tm3/ink-mosto-origin%%' };
  
    /* timing, seconds at printer speed 1 */
+diff --git a/site/tm3/tm3.css b/site/tm3/tm3.css
+index ec69cc92..11c59dac 100644
+--- a/site/tm3/tm3.css
++++ b/site/tm3/tm3.css
+@@ -218,3 +218,88 @@ html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidde
+    on a phone) on the film still pauses it, and the button comes back for a keyboard visitor who tabs to it (WCAG 2.2.2) */
+ .tm3 #film .yt-bz{display:none!important}
+ .tm3 #film .yt-pp:not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;opacity:0}
++
++/* r547c (Daniel, 15 Dec): the Lab and the ten years are one chapter, in the Lab's red. Ion's notebook is a small picture
++   under the words; the media are the mark across, then four squares: the signs, 10 YRS, 10 ANI, the green 10 YRS */
++.tm-labten .chapter-side>div{align-content:start}
++.tm-labten .chapter-text+.chapter-text{margin-top:calc(-1 * clamp(6px,.8vw,12px))}
++.tm-lt-sk{margin:clamp(8px,1.2vw,20px) 0 0;width:min(200px,70%)}
++.tm-lt-sk .frame{max-height:none}
++.tm-lt-sk figcaption{font-size:13px}
++.tm-lt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);align-items:start}
++.tm-lt-g figure{margin:0;min-width:0}
++.tm-lt-mk{grid-column:1/-1}
++.tm-lt-g .frame{max-height:none}
++.tm-lt-sg .frame{aspect-ratio:1}
++.tm3 .tm-lt-g .frame img{width:100%;height:100%;object-fit:cover}
++.tm3 .tm-lt-sg .frame img{object-position:50% 55%}
++@media (max-width:760px){
++  .tm-lt-g{gap:12px}
++  .tm-lt-sk{width:150px}
++}
++
++/* r547d (Daniel, 15 Dec: the Ghica Popa photos had become too small beside the side column): the tees chapter takes the
++   whole card. Its title and line sit on one band above, the rail and the group photo run the full width, and the rail is
++   taller (a phone already stacks the side above, so only wider screens change) */
++@media (min-width:1025px){
++  .tm3 #tees{grid-template-columns:minmax(0,1fr)}
++  .tm3 #tees .chapter-side{border-right:0;border-bottom:var(--line)}
++  .tm3 #tees .chapter-side>div{grid-template-columns:auto minmax(0,30em);justify-content:space-between;align-items:end;column-gap:clamp(32px,5vw,96px)}
++  .tm3 #tees .chapter-text{margin:0 0 6px}
++  .tm3 #tees .chapter-media{--rail-h:clamp(360px,40vw,600px)}
++}
++
++/* r547e (Daniel, 15 Dec: the green box was bigger than the Blueprint box and sat right under "Espresso, Filter, Cold Brew"):
++   the Silent Punch photo (forest-hero-v2) is drawn at the Blueprint box's scale (the box is 69% of its photo's width, the
++   blue one 57.5% of a photo 75% of a card 7/5 as wide, so 88% of this card; 83% where both cards are full width) and stands
++   on the card's foot, whole, with the label's words above it and air between. The photo melts into the card on all three
++   open sides; under it the card runs on in the photo's own greens (darker left, lighter right), above it the label's green */
++.tm-lc--green{background:linear-gradient(180deg,var(--lc) 0 44%,rgba(47,71,47,0) 76%),linear-gradient(90deg,#3a563f,#48684e 50%,#557659)}
++.tm-lc--green .tm-lc-bg{flex:none;align-self:center;width:88%;aspect-ratio:1500/2000;height:auto;margin-top:auto;padding-top:0;object-position:50% 50%;
++  -webkit-mask:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(transparent,#000 24%);-webkit-mask-composite:source-in;
++  mask:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent) intersect,linear-gradient(transparent,#000 24%)}
++.tm-lc--green .tm-lc-t{padding-bottom:clamp(28px,3vw,48px)}
++@media (max-width:1100px){
++  .tm-lc--green{background:linear-gradient(180deg,var(--lc) 0 46%,rgba(60,87,63,0) 74%),linear-gradient(90deg,#3c5841,#4a6a50 50%,#567759)}
++  .tm-lc--green .tm-lc-bg{width:83%;margin-top:auto;aspect-ratio:1500/2000;object-position:50% 50%}
++}
++
++/* r547f (Daniel, 15 Dec: every coffee name on the page in the coffee-name face): the three label cards' names are set as
++   on the printed cards and the domino line, Round 8 One in capitals, widely tracked (the brand's own type, not a page
++   eyebrow); the last letter's tracking is taken back so the name sits on the text's left edge and does not widen the line */
++.tm3 .tm-lc .tm-lc-h{font-family:"Round 8",var(--f,system-ui,sans-serif);font-weight:400;font-synthesis:none;text-transform:uppercase;letter-spacing:.1em;line-height:1.02;text-wrap:balance} /* .tm3 .tm-lc: above the template's .page :is(h1,h2,h3) weight and tracking */
++.tm-lc-h{font-size:clamp(40px,4.4vw,72px)}
++.tm-lc--blue .tm-lc-h{font-size:clamp(36px,3.9vw,62px)}
++.tm-lc--green .tm-lc-h{font-size:clamp(30px,3.1vw,50px)}
++@media (max-width:1100px){.tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(30px,4.6vw,46px)}}
++@media (max-width:760px){.tm-lc-h,.tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(34px,10.4vw,48px)}}
++
++/* r547g (Daniel, 15 Dec, item 3b): the shelf card is as tall as what it holds. No min-height and no spread: a little air,
++   the boxes (the stage keeps the room the Blueprint card rises into when it comes out), the line */
++.tm3 .tm-hcard .tm-hero{min-height:0;justify-content:flex-start;padding-top:clamp(18px,2vw,28px)}
++
++/* r547h (Daniel, 15 Dec, item 2), on genesis v8 (r548: the stage is one screen less the site bar, --tg-h): the band under
++   the held stage shows the top of the shelf card (a sticky edge in the shelf's waiting colour, the Blueprint box's print
++   #f3ebd3), drawn over the real card as it slides in beneath, and gone the moment the stage lets go, when the real card
++   is exactly in its place: the stage's margin and the section's negative margin make the two the same scroll. Then the shelf card is held in the middle of the
++   screen while it plays, the same way the genesis stage is held: sticky, the scroll is never taken over; a replay
++   scrolling back up passes through it. Reduced motion: no pin, no edge.
++   --pk: the edge that shows (the band less a gutter); --shPin: the scroll the shelf is held for; --shH: the card's
++   height (tm-case.js) */
++.tm3 .tm-shpin{min-width:0}
++.tm3 .tm-shpin>.card{min-width:0;border:var(--line);border-radius:var(--radius-l);overflow:hidden}
++@media (prefers-reduced-motion:no-preference){
++  .tm3 .tg:not(.tg-rm){--tg-band:max(var(--gutter,16px),calc(100svh - var(--tg-top) - var(--tg-h)));--pk:calc(var(--tg-band) - var(--gutter,16px));
++    margin-bottom:calc(-1 * var(--tg-band));z-index:1}
++  .tm3 .tg:not(.tg-rm) .tg-stage{margin-bottom:var(--tg-band)}
++  .tm3 .tg:not(.tg-rm)::after{content:"";display:block;position:sticky;top:calc(100svh - var(--pk));box-sizing:border-box;
++    height:calc(var(--pk) + 100lvh - 100svh);margin:calc(-1 * var(--pk)) 0 calc(100svh - 100lvh);
++    border:var(--line,2px solid #0d0c09);border-bottom:0;border-radius:var(--radius-l,36px) var(--radius-l,36px) 0 0;background:#f3ebd3}
++  .tm3 .tg.tm-peek-off::after{visibility:hidden} /* released: the real card is exactly here now (tm-case.js) */
++  .tm3 .tm-shpin{--shPin:90svh}
++  .tm3 .tm-shpin::after{content:"";display:block;height:var(--shPin)} /* room in the content box: a sticky card ignores padding */
++  .tm3 .tm-shpin>.tm-hcard{position:sticky;top:max(var(--gutter,16px),calc(50svh - var(--shH,620px) / 2))}
++}
++@media (prefers-reduced-motion:no-preference) and (max-width:700px){
++  .tm3 .tm-shpin{--shPin:70svh}
++}
+diff --git a/src/app.js b/src/app.js
+index b842709e..153db19d 100644
+--- a/src/app.js
++++ b/src/app.js
+@@ -34712,7 +34712,7 @@ void main(){
+   function projectMedia(name) {
+     const M = {
+       "Slow Coffee Festival": { badge: bScf, img: sP25b, scf: true },
+-      "Two Minutes": { badge: bTm, img: tmCover, tm: true },
++      "Two Minutes": { badge: bTm, img: "m:covers/two-minutes-domino", tm: true }, // tm-domino-card (Daniel, 15 Dec): the coffee domino, like the site's card
+       "Yoshi Izakaya": { badge: bYoshi, vid: "m:covers/yoshi" }, // r474: its illustrated reel as the card's cover
+       "K\u00f3mpus": { badge: bKompus },
+       "Investimental": { badge: bInvestimental },
+@@ -34973,7 +34973,7 @@ void main(){
+     coffee.innerHTML = `
+       <span class="eyebrow">COFFEE STREET · ARICESCU 50A</span>
+       <h2 class="site-h2 pill-title drop"><span class="pill" style="background:#F65342;--rot:-2.5deg">The coffee</span><span class="pill" style="background:#FED012;--rot:1.5deg">stop</span></h2>
+-      <p class="site-lead">Two Minutes has been our client and our neighbour for a decade.
++      <p class="site-lead">Two Minutes has been our client, friends and our neighbours for a decade.
+       On the drive we always stop here. On the page, you can still order.</p>`;
+     let shots = 0;
+     const cup = el("div", "coffee-card serve site-cup");
