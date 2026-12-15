@@ -528,7 +528,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     <div class="chapter-side"><div>
       <h2 class="tm-lab3-h" id="tm-lab-h">${imgOf("labMarkWhite", "Two Min Lab")}</h2>
       <p class="chapter-text">Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.</p>
-      <p class="chapter-text">Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.</p>
+      <p class="chapter-text">Two Minutes turned ten, in the brand's red and green.</p>
     </div></div>
     <div class="chapter-media">
       <div class="tm-lt-g">

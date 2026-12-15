@@ -283,7 +283,7 @@ export const CASES = {
       // ultima poza din mașină"): no box film; the sketch, the mark, the signs in the car, laid out as one story, no rail
       { tm: "lab", h: "Two Min Lab", p: "Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.", imgs: ["labSketch", "m:tm/cubes-lab", "labSigns"], alts: ["Ion's first Two Min Lab logo sketches on grid paper", "The Two Min Lab wordmark, in red", "The Two Min Lab acrylic signs, fresh from the maker"], caps: ["Ion's first sketches, on grid paper.", "The mark they became.", "The signs, fresh from the maker, on the back seat."] },
       // r493g ("cele de 3 ani să nu mai fie așa ca și carusel"): the three artworks as one composition, no rail
-      { tm: "ten", h: "Ten years", p: "Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.", imgs: ["m:tm/ten-years", "m:tm/ten-ani", "m:tm/ten-green"], alts: ["Two Minutes 10 YRS anniversary artwork in red", "Two Minutes 10 ANI anniversary artwork", "Two Minutes ten years artwork in green"] },
+      { tm: "ten", h: "Ten years", p: "Two Minutes turned ten, in the brand's red and green.", imgs: ["m:tm/ten-years", "m:tm/ten-ani", "m:tm/ten-green"], alts: ["Two Minutes 10 YRS anniversary artwork in red", "Two Minutes 10 ANI anniversary artwork", "Two Minutes ten years artwork in green"] },
       // the end of the page (r493g, Daniel: "și poți scoți credituri de la final"): no credits chapter
       { tm: "film", h: "Where it all started", p: "The film we made with Two Minutes ten years ago. It plays on mute. The sound is one click away." }
     ]

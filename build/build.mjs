@@ -614,7 +614,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.04"; // live 5.04 (r551, Daniel 15 Dec: "da", straight to live) = live 5.03 + the Two Minutes round tried on beta as r550: the shelf boxes have insides (no see-through) and stand on one cream ground with a fixed browser bar, the tower photo closer to its words and the zoom only the photo, the box specs (board, foil, sizes) removed, Blueprint/Silent Punch on the Mosto widths + forest-hero-v3, genesis v8.4 (timeline in Mom's Typewriter at 0.8x), Ion's grid-paper sketches in the Lab grid in place of the red 10 YRS tile
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.05"; // live 5.05 (r552, Daniel 15 Dec: "da, deploy live") = live 5.04 + Two Minutes: genesis v8.6 (timeline smaller on the notebook grid, the II' mark on whole squares, logos centred, the card at rest capped at 517.5px), the film tab tucked to the right (hover/focus/first tap opens it), the Lab line without "10 YRS, 10 ANI"
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};

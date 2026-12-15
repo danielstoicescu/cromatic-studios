@@ -268,12 +268,15 @@ window.CFG = {
   const LAB = [[[-5.267, 29.0], [-5.267, 48.0], [-1.422, 48.0], [-0.975, 47.911], [-0.126, 47.555], [0.142, 47.377], [0.724, 46.799], [1.126, 46.087], [1.35, 45.241], [1.35, 39.724], [1.126, 38.878], [0.947, 38.566], [1.215, 37.899], [1.35, 37.321], [1.35, 31.758], [1.126, 30.913], [0.679, 30.157], [0.053, 29.578], [-0.618, 29.222], [-1.556, 29.0]], [[-2.272, 39.946], [-1.646, 39.946], [-1.601, 39.991], [-1.601, 44.886], [-1.646, 44.929], [-2.272, 44.929], [-2.316, 44.886], [-2.316, 39.991]], [[-2.272, 32.114], [-1.646, 32.114], [-1.601, 32.159], [-1.601, 37.053], [-1.646, 37.098], [-2.272, 37.098], [-2.316, 37.053], [-2.316, 32.159]], [[-12.152, 29.0], [-13.135, 48.0], [-10.319, 48.0], [-10.14, 43.328], [-10.05, 43.239], [-8.888, 43.239], [-8.843, 43.283], [-8.62, 48.0], [-5.803, 48.0], [-6.25, 39.101], [-6.295, 39.056], [-6.295, 38.256], [-6.34, 38.211], [-6.34, 37.41], [-6.385, 37.365], [-6.385, 36.565], [-6.429, 36.52], [-6.429, 35.719], [-6.474, 35.675], [-6.474, 34.873], [-6.519, 34.829], [-6.519, 34.027], [-6.563, 33.984], [-6.563, 33.182], [-6.608, 33.138], [-6.608, 32.337], [-6.653, 32.293], [-6.653, 31.491], [-6.698, 31.448], [-6.698, 30.646], [-6.787, 29.8], [-6.787, 29.0]], [[-9.559, 31.981], [-9.335, 32.026], [-9.29, 32.337], [-9.29, 33.316], [-9.246, 33.361], [-9.246, 34.339], [-9.201, 34.384], [-9.201, 35.363], [-9.156, 35.407], [-9.156, 36.386], [-9.112, 36.431], [-9.112, 37.41], [-9.067, 37.454], [-9.067, 38.433], [-9.022, 38.478], [-9.022, 39.457], [-8.978, 39.501], [-8.978, 40.079], [-9.022, 40.124], [-9.916, 40.124], [-9.961, 40.079], [-9.648, 32.07]], [[-18.5, 29.0], [-18.5, 48.0], [-13.493, 48.0], [-13.493, 44.929], [-15.505, 44.929], [-15.549, 44.886], [-15.549, 29.0]]];
 
   // ---------- 2016 / 2020 mark at stroke scale: bar 38 px on the original = 3 squares
+  // v8.6 (Daniel: the II' exactly on the notebook grid): every edge on a whole square. The gaps go from 1 1/2 to 1
+  // (the original's 19 px gaps are half a bar; 1 keeps the mark's compact width and proportion closest to the file),
+  // the tick from 2 x 4 1/2 to 2 x 4 (the file's 22 x 54 px is 1.74 x 4.26 squares)
   const OX = -41, OY = 14;
   const old = {
     b1: { x0: OX, x1: OX + 3, y0: OY, y1: OY + 15 },
-    b2: { x0: OX + 4.5, x1: OX + 7.5, y0: OY, y1: OY + 15 },
-    tick: { x0: OX + 9, x1: OX + 11, y0: OY, y1: OY + 4.5 },          // 2016: 2 x 4 1/2  (22 x 54 px)
-    square: { x0: OX + 9, x1: OX + 12, y0: OY, y1: OY + 3 },          // 2020: 3 x 3, same area
+    b2: { x0: OX + 4, x1: OX + 7, y0: OY, y1: OY + 15 },
+    tick: { x0: OX + 8, x1: OX + 10, y0: OY, y1: OY + 4 },            // 2016: 2 x 4  (22 x 54 px)
+    square: { x0: OX + 8, x1: OX + 11, y0: OY, y1: OY + 3 },          // 2020: 3 x 3
     line1: { x0: OX - 5.5, x1: OX + 14, base: OY + 19.5, cap: 2.5 },  // TWO MINUTES, regular
     line2: { x0: OX - 5.5, x1: OX + 14, base: OY + 22, cap: 2 }       // COFFEE SHOP, light, tracked
   };
@@ -293,16 +296,16 @@ window.CFG = {
  function create(opts) {
   const CFG = window.CFG, LOGO = window.LOGO, HAND = window.HAND;
   const MODE = opts.mode || 'film', PAGE = MODE === 'page';
-  let W = Math.round(opts.width || 1920), H = Math.round(opts.height || 1080), DPR = opts.dpr || 1, INSET = 0, BINS = 0, DYNB = 0, RESERVE = 0;   // device px: top inset now, bottom inset, top reserve for fitting
+  let W = Math.round(opts.width || 1920), H = Math.round(opts.height || 1080), DPR = opts.dpr || 1, INSET = 0, BINS = 0, DYNB = 0, RESERVE = 0, TOPMAX = 0;   // device px: top inset now, bottom inset, top reserve for fitting
   const COL = CFG.colors, GR = COL.graphite, INK = COL.ink;
   const FONT = CFG.font.family, CAPH = CFG.font.capHeight;
   const BP = CFG.blueprint;
   // v8.3: the timeline labels are typed in Mom's Typewriter (the face printed on the card). The face has no 1 or 0,
   // like the machines it was scanned from: the typist's way is a lowercase l and a capital O. Advances in font units.
   const TWB = CFG.cardFonts.body, NOW = String(opts.lang || 'en').slice(0, 2).toLowerCase() === 'ro' ? 'acum' : 'now';
-  // v8.4 (Daniel: smaller): the body is 1.35 x-height units, digits .8 em = 1.08 (0.8x v8.3), never under a 12.5 css px
-  // body (10 px digits). wordBold: the typist's second strike on words too (the face's lowercase is heavier than its digits)
-  const TW = { on: !!Object.assign({}, CFG.fontUrls || {}, opts.fonts || {}).typewriter, em: 1.35, min: 12.5, wordBold: false,
+  // v8.5 (Daniel: smaller again): the body is 1.08 x-height units, digits .8 em = .864 (0.8x v8.4), never under an 11.25
+  // css px body (9 px digits). wordBold: the typist's second strike on words too (the face's lowercase is heavier than its digits)
+  const TW = { on: !!Object.assign({}, CFG.fontUrls || {}, opts.fonts || {}).typewriter, em: 1.08, min: 11.25, wordBold: false,
     adv: { 2: 585, 3: 516, 5: 495, 6: 602, O: 620, l: 650, n: 727, o: 590, w: 763, a: 692, c: 644, u: 748, m: 736 }, us: 885 };
   const twStr = s => s.replace(/0/g, 'O').replace(/1/g, 'l');
   const twPx = (Sl, k) => Math.max(TW.em * Sl, TW.min * k);                               // font size, px (css or device)
@@ -449,65 +452,90 @@ window.CFG = {
     return T.endT + (tau - PAGE_END);
   }
 
-  // ---------- frame layout: the timeline column on the left (in the margin, by the red line), the stage on the right
-  // All lengths in device px. The construction is centred in the free area right of the timeline column.
-  const LAY = {};
-  function layout() {
-    const cw = W / DPR, chh = (H - BINS) / DPR, k = DPR;
-    const pad = Math.min(64, Math.max(10, cw * .033));
-    const Sl = Math.min(15, Math.max(9, cw * .011));                         // year label: px per x-height
-    const St = Math.min(9, Math.max(3.5, chh * .78 / 91.4));                // timeline: px per unit (8 units a year)
-    let labW = 3.5 * Sl;
-    // typed labels are wider than the hand digits: they take the left padding first, and the column only widens where
-    // the current label (1.14x, scaled about its centre) would come closer than 8 px to the edge (phones)
-    if (TW.on) { const wm = Math.max(...['2016', '2020', '2025', NOW].map(twW)) * twPx(Sl, 1); labW = Math.max(labW, wm * 1.08 + 8 - pad); }
-    LAY.Sl = Sl * k; LAY.St = St * k;
-    LAY.xLab = Math.round((pad + labW) * k);                                // year labels, right-aligned, in the margin
-    LAY.xm = Math.round((pad + labW + Sl * 1.05) * k) + .5;                 // the red margin line
-    LAY.xr = Math.round((pad + labW + Sl * 2.25) * k);                      // the timeline rule
-    LAY.y0 = Math.round((chh - 91.4 * St) / 2 * k);
-    LAY.colR = Math.round(LAY.xr + 4.6 * St * k);
-    LAY.Xc = Math.round((LAY.colR + W) / 2);
-    LAY.lite = PAGE && cw < 700;                                            // phones: a lighter grid
-    LAY.portrait = (W - LAY.colR) < H * 1.15;
-    if (PAGE) fitHolds();
-  }
-  const yc = () => Math.round((INSET + H - BINS - DYNB) / 2);
-
-  // ---------- camera (S = px per square, c = world point at the stage centre). Holds land on whole pixels.
-  // Film: each hold is centred on that beat's ink and c * S is a whole number of pixels, so the grid lands on whole
-  // pixels. Page: the same holds, fitted to the viewport (whole px per square, the same snapping).
-  const HOLD = {
-    h16: { c: [-662 / 18, 25], S: 18 },             // 2016 lockup ink [-46.5,-27] x [14,36]
-    trio: { c: [-35, 301 / 12], S: 12 },             // three marks symmetric about the black mark, ink y [14,36.25]
-    snap: { c: [-35, 21.5], S: 12 },                 // after the type leaves: the black mark alone [-41,-29] x [14,29]
-    gen: { c: [-645 / 18, 346 / 18], S: 18 },        // wordmark ink [-52.656,-19] x [0,38.5]
-    lab: { c: [-410 / 16, 24], S: 16 },              // wordmark + lab ink [-52.656,1.35] x [0,48]
-    box: { c: [-36, 19.5], S: 18 },                  // box face [-56,-16] x [-3,42]
-    end: { c: [-645 / 18, 346 / 18], S: 18 },        // the wordmark alone, ink [-52.656,-19] x [0,38.5]
-    // v7: the title at cap 19 on TWO's row, ink [-76.50, 4.98] x [0, 19.2] (the card then takes the wordmark's place)
-    title: { c: [-608 / 17, 163 / 17], S: 17 }
-  };
-  // page: the ink box of each hold (world), padded and fitted
+  // ---------- frame layout. v8.5: one notebook grid per size, and everything on it.
+  // G.L is the base square in device px. Every camera hold uses a square of L / 2^k and a centre on a whole square,
+  // and the stage centre (Xc, gy) is a grid line crossing, so every hold's grid holds the lines of the L lattice through
+  // (Xc, gy). The margin column (red line, timeline rule, ticks, label baselines, marker) is built on that lattice.
+  // The film is one square (18 px) throughout. On the page the content is centred on the stage centre.
+  const LAY = {}, G = { L: 18, Y: 4, k: {} };
+  const HC = { h16: [-37, 25], trio: [-35, 25], snap: [-35, 22], gen: [-36, 19], lab: [-26, 24], box: [-36, 19], end: [-36, 19], title: [-36, 10] };
+  const HOLD = {};
+  // page: what has to fit in each hold (world), around its centre, clear of the margin column
   const BOXW = {
-    h16: [-47, -26, 10.5, 40], trio: [-80.5, 7, 9, 41], trioP: [-61.5, -13, 9, 37], snap: [-41, -29, 14, 29],
-    gen: [-57, -15, -4, 43], end: [-57, -15, -4, 43], title: [-78, 6.5, -1.5, 20.7]
+    h16: [-46.5, -27, 11, 39], trio: [-81, 7, 9, 41], trioP: [-62, -12.5, 9, 37], snap: [-41, -30, 14, 29],
+    gen: [-56, -16, -3, 42], title: [-78, 6.5, -1.5, 20.7]
   };
-  function fitHold(b, padF, smax, sFixed) {
-    const aw = W - LAY.colR - 2 * padF * Math.min(W, H), ah = H - RESERVE - BINS - 2 * padF * Math.min(W, H);
-    let S = sFixed || Math.floor(Math.min(aw / (b[1] - b[0]), ah / (b[3] - b[2])));
-    S = Math.max(3, Math.min(smax * DPR, S));
-    const cx = Math.round((b[0] + b[1]) / 2 * S) / S, cy = Math.round((b[2] + b[3]) / 2 * S) / S;
-    return { c: [cx, cy], S };
+  const SMAX = { h16: 20, trio: 20, gen: 11.5, title: 18 }, WGT = { h16: 1.5, trio: 2, gen: 5, title: 1 }, PADF = { h16: .07, trio: .05, gen: .07, title: .05 };
+  function column(L, Sl, cw, k) {
+    // the margin column on the lattice of square L through the grid origin gx: labels | red line | rule, one square apart
+    const pad = Math.min(28, Math.max(8, cw * .016));
+    const wm = TW.on ? Math.max(...['2016', '2020', '2025', NOW].map(twW)) * twPx(Sl, 1) : 3.5 * Sl;
+    const gap = Math.round(Math.max(4.5, .5 * Sl) * k), xLabMin = (pad + wm * 1.08) * k;
+    const xm = LAY.gx - Math.floor((LAY.gx - xLabMin - gap) / L) * L;
+    const chh = (H - BINS - RESERVE) / k;
+    const Y = Math.max(1, Math.min(8, Math.floor((chh * .88 * k / L - 2) / 11)));
+    const St = Y * L / 8;
+    return { xm, xr: xm + L, xLab: xm - gap, Y, St, colR: Math.round(xm + L + 3.4 * St) };
   }
-  function fitHolds() {
-    HOLD.h16 = fitHold(BOXW.h16, .07, 20);
-    HOLD.trio = fitHold(LAY.portrait ? BOXW.trioP : BOXW.trio, .05, 14);
-    HOLD.snap = fitHold(BOXW.snap, .05, 14, HOLD.trio.S);
-    HOLD.gen = fitHold(BOXW.gen, .07, 20);
-    HOLD.end = HOLD.lab = HOLD.box = HOLD.gen;
-    HOLD.title = fitHold(BOXW.title, .05, 18);
+  function fitS(b, c, col, L, Xc, padF) {
+    const pf = padF * Math.min(W, H), gx = 6 * DPR + pf, top = RESERVE + 6 * DPR + pf, bot = H - BINS - 6 * DPR - pf, cy = LAY.gy + (TOPMAX > 0 ? Math.round(TOPMAX / 2 / L) * L : 0);
+    const sx = Math.min((Xc - col.colR - gx) / Math.max(1e-6, c[0] - b[0]), (W - gx - Xc) / Math.max(1e-6, b[1] - c[0]));
+    const sy = Math.min((cy - top) / Math.max(1e-6, c[1] - b[2]), (bot - cy) / Math.max(1e-6, b[3] - c[1]));
+    return Math.min(sx, sy);
   }
+  function layout() {
+    const cw = W / DPR, k = DPR;
+    const Sl = Math.min(15, Math.max(9, cw * .011));                         // year label: px per x-height
+    LAY.Sl = Sl * k;
+    LAY.gx = Math.round(W / 2); LAY.gy = Math.round((H - BINS) / 2);          // the grid's origin: the stage centre
+    const narrow = PAGE && cw < 700;
+    let best = null;
+    const trial = L => {
+      const col = column(L, Sl, cw, k);
+      // the content centre: the stage centre; on narrow screens a lattice line near the middle of the area right of the
+      // margin column (the column takes a fifth of a phone's width), with tighter padding
+      const Xc = narrow ? LAY.gx + Math.round(((col.colR + W) / 2 - LAY.gx) / L) * L : LAY.gx;
+      const kk = (b, h) => {
+        const sf = Math.min(fitS(b, HC[h], col, L, Xc, PADF[h] * (narrow ? .6 : 1)) * 1.04, SMAX[h] * k);
+        let q = 0; while ((L / 2 ** q > sf || (L / 2 ** q) % 1) && q < 5) q++;
+        return (L / 2 ** q) % 1 ? 99 : q;                                     // every hold's square a whole device px
+      };
+      const ks = { h16: kk(BOXW.h16, 'h16'), gen: kk(BOXW.gen, 'gen'), title: kk(BOXW.title, 'title') };
+      const kl = kk(BOXW.trio, 'trio'), kp = kk(BOXW.trioP, 'trio');
+      const portrait = narrow ? kp <= kl : kp < kl; ks.trio = portrait ? kp : kl;
+      // the 2020 snap (the black mark alone) comes in as close as the wordmark that follows it, never wider than the trio
+      ks.snap = Math.min(ks.trio, Math.max(ks.gen, kk(BOXW.snap, 'trio')));
+      const S = h => ks[h] > 50 ? 0 : L / 2 ** ks[h];
+      // scored: log size, the wordmark, box and card weigh most (5), then the trio (2), the 2016 lockup (1.5), the title (1)
+      const bad = col.Y < 2 || Object.values(ks).some(q => q > 50);
+      // and each extra square size (a zoom between holds) costs .6: one grid throughout wins when it costs little
+      const nS = new Set(['gen', 'trio', 'h16', 'title'].map(S)).size;
+      const key = bad ? [-1e9] : [['gen', 'trio', 'h16', 'title'].reduce((a, h) => a + WGT[h] * Math.log2(S(h)), 0) - .6 * (nS - 1), -L];
+      return { L, col, ks, key, portrait, Xc };
+    };
+    const better = (a, b) => a[0] > b[0] + 1e-9 || (Math.abs(a[0] - b[0]) <= 1e-9 && (a[1] || 0) > (b[1] || 0));
+    if (!PAGE) best = Object.assign(trial(18 * k), { ks: { h16: 0, trio: 0, snap: 0, gen: 0, title: 0 }, portrait: false });
+    else for (let L = 8 * k; L <= 30 * k; L++) {
+      const r = trial(L, 0); if (!best || better(r.key, best.key)) best = r;
+    }
+    G.L = best.L; G.k = best.ks; const C = best.col;
+    G.Y = C.Y; LAY.St = C.St; LAY.xm = C.xm; LAY.xr = C.xr; LAY.xLab = C.xLab; LAY.colR = C.colR; LAY.Xc = best.Xc;
+    LAY.n0 = -Math.round(11 * C.Y / 2);                                       // the 2016 line, in squares from gy
+    LAY.lite = narrow;                                                      // phones: a lighter grid
+    LAY.portrait = PAGE && best.portrait;
+    const Sh = h => G.L / 2 ** (G.k[h] || 0);
+    ['h16', 'trio', 'snap', 'gen', 'lab', 'box', 'end', 'title'].forEach(h => {
+      const kh = (h === 'lab' || h === 'box' || h === 'end') ? 'gen' : h;
+      HOLD[h] = { c: HC[h], S: Sh(kh) };
+    });
+  }
+  // the title's top inset moves the content down by whole squares (interpolated while it changes), so at rest the
+  // grid is on the lattice with the title and without it
+  const dyQ = () => TOPMAX > 0 ? Math.round(clamp(INSET / TOPMAX) * Math.round(TOPMAX / 2 / G.L) * G.L) : 0;
+  const yc = () => LAY.gy + dyQ() - Math.round(DYNB / 2);
+  const tlY0 = () => yc() + LAY.n0 * G.L - LAY.St;                    // timeline unit 0 (2016 is unit 1, on a line)
+
+  // ---------- camera (S = px per square, c = world point at the stage centre). Holds land on whole squares.
   const CK = (t, h) => ({ t, h });
   const CAM = [
     CK(0, 'h16'), CK(T.cam1[0], 'h16'), CK(T.cam1[1], 'trio'), CK(12.72, 'trio'), CK(13.2, 'snap'), CK(T.cam2[0], 'snap'), CK(T.cam2[1], 'gen'),
@@ -763,24 +791,24 @@ window.CFG = {
   const G16 = 'g16', G20 = 'g20', GT = 'trio', GG = 'gen', GLB = 'lab', GE = 'end';
   const M16 = T.m16;
   const A16 = [
-    anno('3', -39.5, 11, M16 + .45, { align: 'center', g: G16 }), anno('1½', -37.25, 11, M16 + .55, { align: 'center', g: G16 }),
-    anno('3', -35, 11, M16 + .65, { align: 'center', g: G16 }), anno('1½', -32.75, 11, M16 + .75, { align: 'center', g: G16 }),
-    anno('2', -31, 11, M16 + .85, { align: 'center', g: G16 }),
+    anno('3', -39.5, 11, M16 + .45, { align: 'center', g: G16 }), anno('1', -37.5, 11, M16 + .55, { align: 'center', g: G16 }),
+    anno('3', -35.5, 11, M16 + .65, { align: 'center', g: G16 }), anno('1', -33.5, 11, M16 + .75, { align: 'center', g: G16 }),
+    anno('2', -32, 11, M16 + .85, { align: 'center', g: G16 }),
     anno('15', -43.6, 22, M16 + 1.1, { align: 'right', g: G16 }),
-    anno('4½', -27.4, 17, M16 + 1.45, { g: G16 }),
-    anno('2', -31, 22, M16 + 1.6, { align: 'center', g: G16 }),
+    anno('4', -28.4, 16.6, M16 + 1.45, { g: G16 }),
+    anno('2', -32, 22, M16 + 1.6, { align: 'center', g: G16 }),
     anno('tick 22 × 54 px', -25.5, 21, M16 + 1.75, { g: G16 }),
-    anno('= 2 × 4½ squares', -25.5, 23, M16 + 2.3, { g: G16 }),
+    anno('= 2 × 4 squares', -25.5, 23, M16 + 2.3, { g: G16 }),
     anno('19½', -36.75, 40, M16 + 1.25, { align: 'center', g: G16 }),
     anno('roboto condensed 400', -47.6, 33, M16 + 1.55, { align: 'right', g: G16 }),
     anno('300, tracked', -47.6, 36, M16 + 2.05, { align: 'right', g: G16 })
   ];
   const S20 = T.sq;
   const A20 = [
-    anno('3', -30.5, 9, S20.target + .55, { align: 'center', g: G20 }),
-    anno('3', -25.4, 16, S20.target + .7, { g: G20 }),
-    anno('tick 22 × 54 → square', -25.5, 25, S20.notes, { g: G20 }),
-    anno('2 × 4½ = 9 = 3 × 3, same ink', -25.5, 27, S20.notes + .75, { g: G20 })
+    anno('3', -31.5, 9, S20.target + .55, { align: 'center', g: G20 }),
+    anno('3', -26.4, 16, S20.target + .7, { g: G20 }),
+    anno('tick 2 × 4 → square 3 × 3', -25.5, 25, S20.notes, { g: G20 }),
+    anno('every edge on a line', -25.5, 27, S20.notes + .75, { g: G20 })
   ];
   const XT = 1.35;
   const TR = T.trio;
@@ -926,12 +954,13 @@ window.CFG = {
   function tickRect(t) {
     const tk = O16.tick, sq = O16.square, t0 = T.sq.squash;
     if (t < t0) return [tk.x0, tk.y0, tk.x1, tk.y1];
-    // area is kept (2 x 4.5 = 3 x 3): a short stretch up, then the squash, settling on a damped spring
-    const u = t - t0;
+    // v8.6: 2 x 4 to 3 x 3. A short stretch up (area kept), then the squash on a damped spring: the ink spreads
+    // from 8 squares to 9 as it lands
+    const u = t - t0, h0 = tk.y1 - tk.y0, a0 = (tk.x1 - tk.x0) * h0, a1 = 9;
     const pre = .06 * Math.sin(Math.PI * clamp(u / .18)) * (u < .18 ? 1 : 0);
     const s = spring(u - .12, 1.9, .62);
-    const h = (u < .12 ? 4.5 + pre * 4 : lerp(4.5, 3, s));
-    const w = 9 / h;
+    const h = (u < .12 ? h0 + pre * h0 : lerp(h0, 3, s));
+    const w = (u < .12 ? a0 : lerp(a0, a1, s)) / h;
     return [sq.x0, sq.y0, sq.x0 + w, sq.y0 + h];
   }
 
@@ -943,10 +972,10 @@ window.CFG = {
   // id: piece it comes from, start x (on the grid), column it slides to (on the grid), true stem it trues up to
   const STEMS = {
     T: { from: 'b1t', top: true, x0: -41, to: -51, tx: [L_.T.poly[0][0], L_.T.poly[5][0]] },
-    Ol: { from: 'b2t', top: true, x0: -36.5, to: -32, tx: [OW[0][0][0], OW[2][0][0]] },
-    Or: { from: 'sq', top: true, x0: -32, to: -28.5, tx: [OW[3][0][0], OW[1][0][0]] },
+    Ol: { from: 'b2t', top: true, x0: -37, to: -32, tx: [OW[0][0][0], OW[2][0][0]] },
+    Or: { from: 'sq', top: true, x0: -33, to: -28.5, tx: [OW[3][0][0], OW[1][0][0]] },
     I: { from: 'b1b', top: false, x0: -41, to: -32, tx: [L_.I.x0, L_.I.x1] },
-    Nl: { from: 'b2b', top: false, x0: -36.5, to: -28.5, tx: [NP[0][0], NP[10][0]] },
+    Nl: { from: 'b2b', top: false, x0: -37, to: -28.5, tx: [NP[0][0], NP[10][0]] },
     Nr: { from: 'dup', top: false, x0: -28.5, to: -22, tx: [NP[4][0], NP[5][0]] }
   };
   const slideDur = d => .32 + .046 * Math.abs(d);
@@ -954,7 +983,7 @@ window.CFG = {
   Object.entries(STEMS).forEach(([id, s]) => { if (s.from !== 'dup') SLIDE[id] = { t0: GN.slide[s.from], d: slideDur(s.to - s.x0) }; });
   SLIDE.Nr = { t0: SLIDE.Nl.t0 + SLIDE.Nl.d + GN.dupGap, d: slideDur(6.5) };
   const SQ_TC = Math.sqrt(2 * 2 / 110); // the square's first contact with the axis
-  function knifeX(t) { return lerp(-41.6, -32.9, E.reach(prog(t, GN.cut[0], GN.cut[1]))); }
+  function knifeX(t) { return lerp(-41.6, -33.9, E.reach(prog(t, GN.cut[0], GN.cut[1]))); }
   function stemRect(id, t) {
     // the piece slides on the grid, then the stem grows to cap height and trues up to the letter's own width
     const s = STEMS[id], sl = SLIDE[id];
@@ -994,8 +1023,8 @@ window.CFG = {
   function typedYear(Y, t, Sl, ys, s0, alpha, wgt, up, ua) {
     const A = Y.A, str = [...twStr(Y.s)], n = str.length, p = prog(t, A.t0, A.t0 + A.dur);
     if (p <= 0 || alpha <= 0) return;
-    const px = twPx(Sl, DPR), base = ys + .4 * px;                                          // digits (.8 em) centred on the tick
-    const w = twW(Y.s) * px, x0 = LAY.xLab - w, cx = LAY.xLab - w / 2, cy = ys;
+    const px = twPx(Sl, DPR), base = ys;                                                    // v8.5: the baseline on the year's line
+    const w = twW(Y.s) * px, x0 = LAY.xLab - w, cx = LAY.xLab - w / 2, cy = ys - .4 * px;
     if (!TW.wordBold && !/\d/.test(Y.s)) wgt = 0;                                           // words: size, ink and underline only
     const xs = []; str.reduce((x, c) => { xs.push(x); return x + twAdv(c) * px; }, x0);
     pc.save(); pc.setTransform(s0, 0, 0, s0, cx * (1 - s0), cy * (1 - s0));
@@ -1029,19 +1058,20 @@ window.CFG = {
     // Screen-anchored (it is the page's margin column): drawn in timeline units of LAY.St px, rule at x = 0.
     GA = groupAlpha('tl', t);
     if (GA > 0) {
-      const St = LAY.St, u = 1 / St;                       // u: one device px in timeline units
-      pc.setTransform(St, 0, 0, St, LAY.xr, LAY.y0);
-      const rp = E.reach(prog(t, T.tl[0], T.tl[1]));
-      rule(0, 0, 0, 91, rp, { a: .9, w: 1.7 * DPR * u, seed: 5 });
+      // v8.5: on the lattice. 8 units a year, Y squares a year: a tick on every grid line, 2016 to now, the rule from
+      // a square above 2016 to a square below now (the arrow's tip on that line)
+      const St = LAY.St, u = 1 / St, Yq = G.Y, du = 8 / Yq, nT = 11 * Yq;
+      pc.setTransform(St, 0, 0, St, LAY.xr, tlY0());
+      const rp = E.reach(prog(t, T.tl[0], T.tl[1])), yEnd = 89 + du;
+      rule(0, 1 - du, 0, yEnd, rp, { a: .9, w: 1.7 * DPR * u, seed: 5 });
       const tp = prog(t, T.tlTicks[0], T.tlTicks[1]);
-      const minor = St >= 5.5 * DPR ? 1 : 2;               // small screens: every other minor tick
-      for (let y = 1; y <= 89; y++) {
-        const q = clamp(tp * 96 - (y - 1), 0, 1); if (q <= 0) break;
-        const yr = (y - 1) % 8 === 0, half = (y - 1) % 4 === 0; if (!yr && !half && (y - 1) % minor) continue;
+      for (let j = 0; j <= nT; j++) {
+        const y = 1 + j * du, q = clamp(tp * (nT + 7) - j, 0, 1); if (q <= 0) break;
+        const yr = j % Yq === 0, half = Yq % 2 === 0 && j % (Yq / 2) === 0;
         const h = yr ? 1.15 : half ? .65 : .38;
-        rule(0, y, h * E.reach(q), y, 1, { a: yr ? .9 : .6, w: (yr ? 1.5 : 1.1) * DPR * u, seed: 40 + y });
+        rule(0, y, h * E.reach(q), y, 1, { a: yr ? .9 : .6, w: (yr ? 1.5 : 1.1) * DPR * u, seed: 40 + j });
       }
-      if (rp >= 1) arrowHead(0, 91.4, Math.PI / 2, .9, 4.2 * DPR * u);
+      if (rp >= 1) arrowHead(0, yEnd, Math.PI / 2, .9, 4.2 * DPR * u);
       const mk = markerState(t);
       if (mk) {
         // time passed: inked down the rule behind the marker
@@ -1061,7 +1091,7 @@ window.CFG = {
         const a = Y.A, wgt = mk ? mj(prog(t, yOn(i), yOn(i) + .22)) * (1 - mj(prog(t, yOff(i), yOff(i) + .22))) : 0;
         const s0 = 1 + .14 * (mk && i === cur ? spring(t - mk.since, 2.6, .5) : wgt);
         const lo = TW.on ? .9 : .78, alpha = GA * (cur >= 0 ? lo + (1 - lo) * wgt : 1);    // typed: .9 keeps AA on the blue board at 10 px digits
-        const ys = LAY.y0 + Y.y * St, base = ys + .68 * Sl;                 // digits (1.35 x-height tall) centred on the tick
+        const ys = tlY0() + Y.y * St, base = ys + .68 * Sl;                 // v8.5: the year's line (typed: the baseline on it)
         const t0 = yOn(i) + .05, ua = 1 - mj(prog(t, yOff(i), yOff(i) + .2));
         if (TW.on) { typedYear(Y, t, Sl, ys, s0, alpha, wgt, mk && ua > 0 ? prog(t, t0, t0 + .26) : 0, ua); return; }
         const half = a.lay.width / 2;
@@ -1078,16 +1108,16 @@ window.CFG = {
     // 2016: the lockup measured
     GA = groupAlpha(G16, t);
     if (GA > 0 && t > M16) {
-      const xs = [-41, -38, -36.5, -33.5, -32, -30];
+      const xs = [-41, -38, -37, -34, -33, -31];
       xs.forEach((x, i) => rule(x, 13.6, x, 11.6, mj(prog(t, M16 + i * .04, M16 + .18 + i * .04)), { a: .42, seed: 3 + i }));
-      rule(-41.4, 12, -29.6, 12, E.reach(prog(t, M16 + .08, M16 + .5)), { a: .64, seed: 9 });
+      rule(-41.4, 12, -30.6, 12, E.reach(prog(t, M16 + .08, M16 + .5)), { a: .64, seed: 9 });
       xs.forEach((x, i) => slash(x, 12, mj(prog(t, M16 + .35 + i * .05, M16 + .45 + i * .05))));
       dimV(-43, 14, 29, t - (M16 + .8), { e0: -41.4 });
-      dimV(-28, 14, 18.5, t - (M16 + 1.2), { e0: -29.6 });
-      dimH(-32, -30, 20, t - (M16 + 1.35), { e0: 18.9 });
+      dimV(-29, 14, 18, t - (M16 + 1.2), { e0: -30.6 });
+      dimH(-33, -31, 20, t - (M16 + 1.35), { e0: 18.4 });
       dimH(-46.5, -27, 38, t - (M16 + 1.0), { e0: 36.6 });
       A16.forEach(a => drawAnno(pc, a, t, GA));
-      const lp = noteHid(A16, -25.8, 20.5) ? 0 : mj(prog(t, M16 + 2.05, M16 + 2.3)); freehand([[-25.8, 20.5], [-27.6, 19.4], [-29.7, 18.75]], lp, { a: .6 }); if (lp >= 1) arrowHead(-29.75, 18.72, Math.atan2(18.72 - 19.4, -29.75 + 27.6), .7);
+      const lp = noteHid(A16, -25.8, 20.5) ? 0 : mj(prog(t, M16 + 2.05, M16 + 2.3)); freehand([[-25.8, 20.5], [-28.4, 19.2], [-30.7, 18.25]], lp, { a: .6 }); if (lp >= 1) arrowHead(-30.75, 18.22, Math.atan2(18.22 - 19.2, -30.75 + 28.4), .7);
     }
 
     // 2016 to 2020: the tick becomes the square
@@ -1100,10 +1130,10 @@ window.CFG = {
       rule(s.x0, s.y1 + ov, s.x0, s.y0 - ov, mj(prog(t, t0 + .2, t0 + .36)), { a: .58, seed: 204 });
       const hp = prog(t, t0 + .3, t0 + .75);
       if (hp > 0) { pc.save(); pc.beginPath(); pc.rect(s.x0, s.y0, 3, 3); pc.clip(); hatch(s.x0, s.y0, s.x1, s.y1, .3, .4, PW * .8, 205, hp); pc.restore(); }
-      dimH(-32, -29, 10, t - (t0 + .35), { e0: 13.6 });
-      dimV(-26, 14, 17, t - (t0 + .5), { e0: -28.6 });
+      dimH(-33, -30, 10, t - (t0 + .35), { e0: 13.6 });
+      dimV(-27, 14, 17, t - (t0 + .5), { e0: -29.6 });
       A20.forEach(a => drawAnno(pc, a, t, GA));
-      const lp = noteHid(A20, -25.8, 24.4) ? 0 : mj(prog(t, S20.notes + .3, S20.notes + .55)); freehand([[-25.8, 24.4], [-27.2, 21], [-28.8, 17.5]], lp, { a: .6 }); if (lp >= 1) arrowHead(-28.85, 17.4, Math.atan2(17.4 - 21, -28.85 + 27.2), .7);
+      const lp = noteHid(A20, -25.8, 24.4) ? 0 : mj(prog(t, S20.notes + .3, S20.notes + .55)); freehand([[-25.8, 24.4], [-28.2, 21], [-29.8, 17.5]], lp, { a: .6 }); if (lp >= 1) arrowHead(-29.85, 17.4, Math.atan2(17.4 - 21, -29.85 + 28.2), .7);
     }
 
     // 2020: two by two, same mark
@@ -1117,7 +1147,7 @@ window.CFG = {
     GA = 1;
     if (t > TR.pop - .05 && t < SNAP.impact + 1.2) {
       ripple(t, TR.pop, MARKBOX, 5, .9, 1);
-      SIDES.forEach((sd, i) => ripple(t, TR.pop + SIDE_LAND, [sd.ax, 14, sd.ax + 11, 29], 3, .7, 2 + i));
+      SIDES.forEach((sd, i) => ripple(t, TR.pop + SIDE_LAND, [sd.ax, 14, sd.ax + 10, 29], 3, .7, 2 + i));
       ripple(t, SNAP.impact, MARKBOX, 7, 1, 5);
     }
 
@@ -1139,8 +1169,8 @@ window.CFG = {
       drawAnno(pc, AGEN.cut, t, GA);
       // travel, noted just before each piece moves
       const trav = (x0, x1, y, id, seed) => { const t0 = SLIDE[id].t0, p = mj(prog(t, t0 - .16, t0 + .1)), k = 1 - mj(prog(t, t0 + SLIDE[id].d, t0 + SLIDE[id].d + .35)); if (p <= 0 || k <= 0) return; const ga = GA; GA *= k; rule(x0, y, x1, y, p, { a: .5, seed }); if (p >= 1) arrowHead(x1, y, x1 > x0 ? 0 : Math.PI, .6); GA = ga; };
-      trav(-30.5, -27.3, 12.5, 'Or', 441); trav(-35, -30.8, 12.5, 'Ol', 442); trav(-39.5, -49.2, 12.5, 'T', 443);
-      trav(-39.5, -30.8, 30.5, 'I', 444); trav(-35, -27.3, 31.5, 'Nl', 445); trav(-27, -20.8, 31.5, 'Nr', 446);
+      trav(-31.5, -27.3, 12.5, 'Or', 441); trav(-35.5, -30.8, 12.5, 'Ol', 442); trav(-39.5, -49.2, 12.5, 'T', 443);
+      trav(-39.5, -30.8, 30.5, 'I', 444); trav(-35.5, -27.3, 31.5, 'Nl', 445); trav(-27, -20.8, 31.5, 'Nr', 446);
       drawAnno(pc, AGEN.sqo, t, GA);
       const lq = PAGE && AGEN.sqo.hid ? 0 : mj(prog(t, AGEN.sqo.t0 + .42, AGEN.sqo.t0 + .7)); freehand([[-14.4, 13.6], [-20, 13.7], [-24.9, 15.4]], lq, { a: .55 }); if (lq >= 1) arrowHead(-25, 15.45, Math.atan2(15.45 - 13.7, -25 + 20), .7);
       drawAnno(pc, AGEN.nn, t, GA);
@@ -1259,10 +1289,10 @@ window.CFG = {
 
   // ---------- 2020: Two by Two. The two houses pop out of the black mark in their own colour, straight on the paper,
   // land with a shock, then snap back into it hard.
-  const MARKBOX = [-41, 14, -29, 29];
+  const MARKBOX = [-41, 14, -30, 29];
   // symmetric about the mark (-35). Page in portrait: they land closer (gap 4 squares) so the three fit the width
   const SIDES = [{ kind: 'espresso', ax: -75, dir: -1 }, { kind: 'vintage', ax: -6, dir: 1 }];
-  function sidesFor() { SIDES[0].ax = PAGE && LAY.portrait ? -56 : -75; SIDES[1].ax = PAGE && LAY.portrait ? -26 : -6; }
+  function sidesFor() { SIDES[0].ax = PAGE && LAY.portrait ? -56 : -75; SIDES[1].ax = PAGE && LAY.portrait ? -25 : -6; }
   const POPF = 2.1, POPZ = .58; // launch: an underdamped spring, about 10 % overshoot
   const SIDE_LAND = (() => { for (let u = 0; u < 1; u += 1 / 960) if (spring(u, POPF, POPZ) >= 1) return u; return .2; })();
   const SNAP = { t0: TR.snap, impact: TR.snap + TR.pull + TR.fall };
@@ -1284,27 +1314,28 @@ window.CFG = {
   }
   function drawSide(g, sd, ax, typeA) {
     const b = LOGO.OY, cd = CFG.twoByTwo[sd.kind], tf = TF(); setTF(g, tf);
-    g.fillStyle = cd.mark; g.fillRect(ax, b, 3, 15); g.fillRect(ax + 4.5, b, 3, 15); g.fillRect(ax + 9, b, 2, 4.5);
+    const o = LOGO.old, dx = ax - o.b1.x0; g.fillStyle = cd.mark;                     // the same mark as the black one
+    [o.b1, o.b2, o.tick].forEach(r => g.fillRect(r.x0 + dx, r.y0, r.x1 - r.x0, r.y1 - r.y0));
     if (typeA <= 0) return;
     if (sd.kind === 'espresso') {
       const a1 = clamp(typeA * 2), a2 = clamp(typeA * 2 - 1);
       fitText(g, 'TWO', 700, ax - 3, ax + 2.5, b + 18, 1.75, tf, cd.mark, a1);
-      fitText(g, 'TWO', 700, ax + 5, ax + 10.5, b + 18, 1.75, tf, cd.mark, a1);
+      fitText(g, 'TWO', 700, ax + 4.5, ax + 10, b + 18, 1.75, tf, cd.mark, a1);
       if (!PAGE) {
         g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = a1; g.fillStyle = cd.mark;
         g.font = `${2.6 * tf.S}px ${CFG.script}`; g.textAlign = 'center'; g.letterSpacing = '0px';
-        g.fillText('by', (ax + 3.75) * tf.S + tf.ox, (b + 18.6) * tf.S + tf.oy); g.restore();
+        g.fillText('by', (ax + 3.5) * tf.S + tf.ox, (b + 18.6) * tf.S + tf.oy); g.restore();
       } else {
         // the page has no system script face: the small 'by' is written by hand, in the same colour
-        const L = HAND.layout('by', ax + 3.75, b + 18.5, 1.05, 31, { align: 'center', slant: .32, track: .02 });
+        const L = HAND.layout('by', ax + 3.5, b + 18.5, 1.05, 31, { align: 'center', slant: .32, track: .02 });
         g.save(); setTF(g, tf); g.globalAlpha = a1; g.strokeStyle = cd.mark; g.lineWidth = .2; g.lineCap = 'round'; g.lineJoin = 'round';
         L.strokes.forEach(st => partialPoly(g, st.p, 1)); g.restore();
       }
-      fitText(g, 'ESPRESSO BAR', 400, ax - 5.5, ax + 12.5, b + 20.5, 1.4, tf, cd.mark, a2);
+      fitText(g, 'ESPRESSO BAR', 400, ax - 6, ax + 12, b + 20.5, 1.4, tf, cd.mark, a2);
     } else {
       const a1 = clamp(typeA * 2), a2 = clamp(typeA * 2 - 1);
-      fitText(g, 'TWO BY TWO', 400, ax - 6, ax + 13, b + 19.75, 2.5, tf, cd.mark, a1);
-      fitText(g, 'COFFEE AND VINTAGE', 300, ax - 4.5, ax + 13, b + 22.25, 1.5, tf, cd.mark, a2);
+      fitText(g, 'TWO BY TWO', 400, ax - 6.5, ax + 12.5, b + 19.75, 2.5, tf, cd.mark, a1);
+      fitText(g, 'COFFEE AND VINTAGE', 300, ax - 5, ax + 12.5, b + 22.25, 1.5, tf, cd.mark, a2);
     }
     g.globalAlpha = 1;
   }
@@ -1592,8 +1623,9 @@ window.CFG = {
 
   // ---------- the Blueprint card. Layout measured from the live card print (960 x 1028 px); the card itself is
   // 402 : 431, as the card in the shelf. v7: it takes the wordmark's place, as wide as it and on its centre.
-  const CARD = { x0: -52.656, x1: -19 }; CARD.w = CARD.x1 - CARD.x0; CARD.h = CARD.w * 431 / 402;
-  CARD.y0 = 19.25 - CARD.h / 2; CARD.y1 = CARD.y0 + CARD.h;
+  // v8.5: on the grid. 45 squares high, the box face's rows (-3 to 42), centred on column -36, the end hold's centre.
+  // 402 : 431 makes it 41.97 wide: its sides are .015 square off their lines (under a fifth of a css px at 12 px squares)
+  const CARD = { y0: -3, y1: 42, h: 45 }; CARD.w = 45 * 402 / 431; CARD.x0 = -36 - CARD.w / 2; CARD.x1 = -36 + CARD.w / 2;
   const CU = 960, CVH = CU * 431 / 402;
   const CT = {
     title: 'THE BLUEPRINT', tx0: 274, tx1: 690, ttop: 283, tbase: 380,
@@ -1892,14 +1924,15 @@ window.CFG = {
       renderFrame, resize, camAt, T, BOXES,
       // top: the title's space now (moves the centre), bottom: the part of the canvas under the phone's toolbar,
       // reserve: the space kept for the title when fitting the holds (so the card fits under the title too)
-      setInsets(o) { if (o.top != null) INSET = o.top; if (o.dyn != null) DYNB = o.dyn; let re = false; if (o.bottom != null && o.bottom !== BINS) { BINS = o.bottom; re = true; } if (o.reserve != null && o.reserve !== RESERVE) { RESERVE = o.reserve; re = true; } if (re) { layout(); sidesFor(); } },
+      setInsets(o) { if (o.top != null) INSET = o.top; if (o.topMax != null && o.topMax !== TOPMAX) { TOPMAX = o.topMax; layout(); sidesFor(); } if (o.dyn != null) DYNB = o.dyn; let re = false; if (o.bottom != null && o.bottom !== BINS) { BINS = o.bottom; re = true; } if (o.reserve != null && o.reserve !== RESERVE) { RESERVE = o.reserve; re = true; } if (re) { layout(); sidesFor(); } },
       duration: PAGE ? PAGE_END : CFG.duration, endT: T.endT, pageTime, pageEnd: PAGE_END,
       renderPage(tau, o) { renderFrame(pageTime(tau), o); },
       // the card at the end state: its rect in device px on this canvas, given the end camera
       cardRect() { CUR = camAt(T.endT); const c = cardScreen(); return { x: c.ox, y: c.oy, w: CU * c.k, h: CVH * c.k }; },
       // paints the finished card (sheet and print) into any canvas at width wpx
       paintCard(canvas, wpx, o = {}) { const k = wpx / CU; canvas.width = Math.round(wpx); canvas.height = Math.round(CVH * k); const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); drawCardInto(g, 1e6, 0, 0, k, Object.assign({ final: true }, o)); return canvas; },
-      layout: LAY
+      layout: LAY, grid: G,
+      _dbg: () => ({ G, HOLD, LAY, DPR, W, H, CARD: Object.assign({}, CARD), cols: MT.cols.map(c => [c.x0, c.x1]), yc: yc(), tlY0: tlY0(), stems: Object.fromEntries(Object.entries(STEMS).map(([k, s]) => [k, s.tx])), sides: SIDES.map(s => s.ax), years: YEARS.map(Y => ({ s: Y.s, y: Y.y, w: twW(Y.s) * twPx(LAY.Sl, DPR) * 1.14 })), du: 8 / G.Y })
     };
   });
  }
@@ -1991,7 +2024,7 @@ window.CFG = {
     function size() {
       measure();
       cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
-      if (E) { E.resize(cssW * dpr, cssH * dpr, dpr); E.setInsets({ bottom: botIn * dpr, reserve: (titleH + m.over0) * dpr, top: insetNow * dpr }); root.style.setProperty('--tg-xc', (E.layout.Xc / dpr).toFixed(1) + 'px');
+      if (E) { E.resize(cssW * dpr, cssH * dpr, dpr); E.setInsets({ bottom: botIn * dpr, reserve: (titleH + m.over0) * dpr, topMax: titleH * dpr, top: insetNow * dpr }); root.style.setProperty('--tg-xc', (E.layout.Xc / dpr).toFixed(1) + 'px');
         // v7: the shelf holds the Blueprint box right under the stage card, so the card drops straight down into it
         if (shelf && shelf.align && !landed) { var cr = E.cardRect(); shelf.align(stage.getBoundingClientRect().left + (cr.x + cr.w / 2) / dpr); } }
       dirty = true; S = null;
@@ -2163,7 +2196,7 @@ window.CFG = {
     function still() {
       root.classList.add('tg-rm', 'tg-done', 'tg-board');
       measure(); cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
-      E.resize(cssW * dpr, cssH * dpr, dpr); E.setInsets({ reserve: titleH * dpr, top: titleH * dpr }); root.style.setProperty('--tg-xc', (E.layout.Xc / dpr).toFixed(1) + 'px');
+      E.resize(cssW * dpr, cssH * dpr, dpr); E.setInsets({ reserve: titleH * dpr, topMax: titleH * dpr, top: titleH * dpr }); root.style.setProperty('--tg-xc', (E.layout.Xc / dpr).toFixed(1) + 'px');
       E.renderPage(E.pageEnd + 1, { card: true });
     }
 

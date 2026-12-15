@@ -319,6 +319,13 @@
 .tm-peek.off { transform: translateX(calc(100% + 2px)); visibility: hidden; transition: transform .2s var(--eoq), visibility 0s .2s; }
 .tm-peek:hover { background: #fff; }
 .tm-peek:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+/* fb3 (Daniel, 15 Dec: "sa stea bagat in dreapta, sa se vada doar preview-ul. doar la hover sa se retraga in stanga, ca acum"):
+   tucked into the right edge, only the preview shows (--pk-in: the border, the padding either side and the preview); it slides
+   out with its words on hover, on keyboard focus, and on a first tap on touch screens (.open, tm-case.js), and while it fast-
+   forwards. The words stay in the link, so its name is the same either way. Reduced motion: no slide (below) */
+.tm-peek { --pk-in: 81px; transform: translateX(calc(100% - var(--pk-in))); }
+.tm-peek:not(.off):focus-visible, .tm-peek.open:not(.off), .tm-peek.run:not(.off) { transform: none; }
+@media (hover: hover) { .tm-peek:not(.off):hover { transform: none; } }
 .tm-pk-v { position: relative; flex: none; width: 64px; aspect-ratio: 3 / 4; border-radius: 10px; overflow: hidden; background: #efe6d8; }
 .tm-pk-v picture, .tm-pk-v img, .tm-pk-v video { display: block; width: 100%; height: 100%; object-fit: cover; }
 /* the poster framed on its cup (the 10 YRS mark), the calmest part of it at this size; the play mark sits above the cup */
@@ -339,7 +346,7 @@
 @keyframes tm-pk-drift { from { transform: scale(2.3) translate(1.5%, 1%); } to { transform: scale(2.6) translate(-1.5%, -1.5%); } }
 @keyframes tm-pk-run { to { transform: scaleX(1); } }
 @media (max-width: 700px) {
-  .tm-peek { gap: 10px; padding: 6px 12px 6px 6px; border-radius: 14px 0 0 14px; }
+  .tm-peek { --pk-in: 57px; gap: 10px; padding: 6px 12px 6px 6px; border-radius: 14px 0 0 14px; }
   .tm-pk-v { width: 44px; border-radius: 8px; }
   .tm-pk-ff { width: 24px; height: 24px; margin: -12px 0 0 -12px; }
   .tm-pk-ff svg { width: 12px; height: 12px; }

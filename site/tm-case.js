@@ -577,8 +577,17 @@
       stopEv.forEach(function (t) { removeEventListener(t, stop, { passive: true }); });
     }
     var ease = function (p) { return p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2; };
+    // fb3: on a touch screen (no hover) the tab is tucked in to its preview: the first tap brings it out with its words, the
+    // second plays; it tucks itself back in after 4 s or when the page scrolls (not while it fast-forwards)
+    var TOUCH = window.matchMedia && matchMedia("(hover: none)").matches, tuck = 0;
+    function tuckIn() { clearTimeout(tuck); ffBtn.classList.remove("open"); }
+    if (TOUCH) addEventListener("scroll", function () { if (!run && ffBtn.classList.contains("open")) tuckIn(); }, { passive: true });
     ffBtn.addEventListener("click", function (e) {
       e.preventDefault();
+      if (TOUCH && !run && !ffBtn.classList.contains("open") && !ffBtn.matches(":focus-visible")) {
+        ffBtn.classList.add("open"); clearTimeout(tuck); tuck = setTimeout(tuckIn, 4000); return;
+      }
+      tuckIn();
       if (RM) { H.style.scrollBehavior = "auto"; scrollTo(0, target()); H.style.scrollBehavior = ""; arrive(); return; }
       stop();
       var y0 = scrollY, dist = Math.abs(target() - y0), dur = Math.min(3600, Math.max(1800, dist * .32)), t0 = 0;
