@@ -1,7 +1,16 @@
 diff --git a/build/build.mjs b/build/build.mjs
-index 838f2b81..4d9e1b81 100644
+index 838f2b81..34dc3186 100644
 --- a/build/build.mjs
 +++ b/build/build.mjs
+@@ -498,7 +498,7 @@ try {
+   const cn = `assets/tmc.${hash(tc)}.css`, jn = `assets/tmc.${hash(tj)}.js`;
+   writeFileSync(join(pub, cn), tc); writeFileSync(join(pub, jn), tj);
+   // tm-genesis: the header's two other faces are preloaded too (the engine waits for all three before it draws)
+-  tmc = { css: "/" + cn, js: "/" + jn, font: mediaMap.get("m:tm3/round8-one")?.src || "", fonts: ["m:tm3/roboto-condensed-genesis", "m:tm3/moms-typewriter-card"].map((k) => mediaMap.get(k)?.src).filter(Boolean) };
++  tmc = { css: "/" + cn, js: "/" + jn, font: mediaMap.get("m:tm3/round8-one")?.src || "", fonts: ["m:tm3/roboto-condensed-genesis", "m:tm3/moms-typewriter-card-v2"].map((k) => mediaMap.get(k)?.src).filter(Boolean) };
+ } catch (e) { console.warn("[build] tm-case skipped:", e.message); }
+ // lapterra-case (Daniel, 8 Dec): the Lapterra page's own stylesheet and script (the Christmas table you walk along, the system map),
+ // on that page only (EN and RO), never in site.css/site.js
 @@ -614,7 +614,7 @@ const DG = {};
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
@@ -11,3 +20,523 @@ index 838f2b81..4d9e1b81 100644
  const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
  const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
  const GS = {};
+diff --git a/site/data.mjs b/site/data.mjs
+index 7cfe012b..cc7939c6 100644
+--- a/site/data.mjs
++++ b/site/data.mjs
+@@ -271,7 +271,7 @@ export const CASES = {
+       // r493f (Daniel, 5 Dec: "unde e logo în 12 culori e prea basic. mai bine scoatem pe tot"): no system chapter; the
+       // shelf keeps its colour names and its own tint
+       { tm: "product", h: "The product", p: "The boxes up close, line by line. Point at one and the wall takes its colour." },
+-      { tm: "craft", h: "Made for the hand", p: "Gmund Bio Cycle board, hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up." },
++      { tm: "craft", h: "Made for the hand", p: "Hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up." },
+       { h: "Inside the boxes", p: "Every box carries a card with the coffee's story: The Blueprint, Silent Punch, Mosto, set in a typewriter voice, with the recipe on the back. And a cube for the Roastery.", imgs: ["m:tm/card-blueprint", "m:tm/card-silent", "m:tm/card-mosto", "m:tm/card-silent-photo", "m:tm/cube-roastery"], alts: ["The Blueprint story card from a Two Minutes coffee box", "The Silent Punch story card from a Two Minutes coffee box", "The Mosto story card from a Two Minutes coffee box", "The Silent Punch card next to its box", "The Two Minutes Roastery cube"] },
+       { tm: "choc", h: "Two Min chocolate", p: "An orange box, the green TWO MIN and Răzvan Idicel's stamp in copper foil. Made by Tradiții din Natură in Reghin. Watch the dieline fold itself into the box." },
+       // r137: the Ghica Popa drop, in big portrait frames; the whole crew closes it, full width
+diff --git a/site/i18n/ro.json b/site/i18n/ro.json
+index 4e54a486..b0c3b79c 100644
+--- a/site/i18n/ro.json
++++ b/site/i18n/ro.json
+@@ -5845,7 +5845,7 @@
+  "Six Two Min boxes stacked in a leaning tower": "Șase cutii Two Min stivuite într-un turn înclinat",
+  "Six Two Min boxes stacked in a leaning tower on a navy ground: navy, burgundy, plum, red, orange and lime, each with its label printed": "Șase cutii Two Min stivuite într-un turn înclinat, pe fundal bleumarin: bleumarin, vișiniu, prună, roșu, portocaliu și lime, fiecare cu eticheta ei tipărită",
+  "The | boxes": "Iată | cutiile",
+- "Gmund Bio Cycle board, hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up. Next, three of the labels up close.": "Carton Gmund Bio Cycle, folio aplicat la cald, o fereastră decupată cu colțuri rotunjite și o bandă pe care scrie „pull tab to open”. Fiecare detaliu e acolo pentru clipa în care iei cutia în mână. Mai jos, trei dintre etichete, de aproape.",
++ "Hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up. Next, three of the labels up close.": "Folio la cald, o fereastră decupată cu colțuri rotunjite și o bandă pe care scrie „pull tab to open”. Fiecare detaliu e gândit pentru clipa în care iei cutia în mână. Mai jos, trei dintre etichete, de aproape.",
+  "The Two Min boxes stacked in small towers, every colour of the line": "Cutiile Two Min stivuite în turnuri mici, toate culorile gamei",
+  "The three labels": "Cele trei etichete",
+  "The plum Mosto box standing on a plum ground, its label at the foot of the front": "Cutia Mosto, prună, în picioare pe fundal prună, cu eticheta jos, pe față",
+@@ -5908,17 +5908,8 @@
+  "The lime Silent Punch box lying flat, its label on top": "Cutia Silent Punch culcată, cu eticheta deasupra",
+  "The lime Silent Punch box standing, at three quarters, on a lime ground": "Cutia Silent Punch în picioare, din trei sferturi, pe fundal lime",
+  "Made for the hand": "Făcută pentru mână",
+- "Gmund Bio Cycle board, hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up.": "Carton Gmund Bio Cycle, folio aplicat la cald, o fereastră decupată cu colțuri rotunjite și o bandă pe care scrie „pull tab to open”. Fiecare detaliu e acolo pentru clipa în care iei cutia în mână.",
+- "Board": "Carton",
+- "Gmund Bio Cycle": "Gmund Bio Cycle",
++ "Hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up.": "Folio la cald, o fereastră decupată cu colțuri rotunjite și o bandă pe care scrie „pull tab to open”. Fiecare detaliu e gândit pentru clipa în care iei cutia în mână.",
+  "Foil": "Folio",
+- "Kurz Colorit 973, hot stamped": "Kurz Colorit 973, aplicat la cald",
+- "Window": "Fereastră",
+- "Die-cut, with rounded corners": "Decupată, cu colțuri rotunjite",
+- "Opening": "Deschidere",
+- "A pull tab to open strip": "O bandă „pull tab to open”",
+- "Sizes": "Formate",
+- "155 × 155 × 40, 165 × 165 × 55 and 145 × 38 × 155 mm": "155 × 155 × 40, 165 × 165 × 55 și 145 × 38 × 155 mm",
+  "Three lime boxes on their sides, as tall as the fourth standing next to them": "Trei cutii lime culcate, cât de înalte e a patra, în picioare lângă ele",
+  "Every box carries a card with the coffee's story: The Blueprint, Silent Punch, Mosto, set in a typewriter voice, with the recipe on the back. And a cube for the Roastery.": "În fiecare cutie stă o cartolină cu povestea cafelei: The Blueprint, Silent Punch, Mosto, scrise ca la mașina de scris, cu rețeta pe spate. Și un cub pentru Roastery.",
+  "The Blueprint story card from a Two Minutes coffee box": "Cartolina The Blueprint dintr-o cutie de cafea Two Minutes",
+diff --git a/site/tm-case.css b/site/tm-case.css
+index 7482278e..705810d6 100644
+--- a/site/tm-case.css
++++ b/site/tm-case.css
+@@ -6,7 +6,7 @@
+ 
+ /* ---------- the hero: the page in the open box's colours ---------- */
+ /* Daniel, 14 Dec: reversed. --hb is the box's print colour, --hf / --hfs the box colour (set per box by tm-case.mjs and .js) */
+-.tm-hero { --hb: #f2b8c6; --hf: #b2191a; --hfs: #b2191a; background: var(--hb); color: var(--hfs); padding: clamp(26px, 3.6vw, 52px) 0 clamp(18px, 2.6vw, 32px);
++.tm-hero { --hb: #f3ebd3; --hf: #b2191a; --hfs: #b2191a; background: var(--hb); color: var(--hfs); padding: clamp(26px, 3.6vw, 52px) 0 clamp(18px, 2.6vw, 32px);
+   overflow-x: clip; transition: background-color .6s var(--eoq), color .6s var(--eoq); }
+ .tm-hero .tm-eb { color: var(--hfs); margin-bottom: clamp(10px, 1.4vw, 18px); transition: color .6s var(--eoq); }
+ .tm-title { color: var(--hf); font-size: clamp(38px, 5.2vw, 84px); font-weight: 900; line-height: .98; letter-spacing: -.035em; max-width: 13.5em; margin: 0; text-wrap: balance; transition: color .6s var(--eoq); }
+@@ -37,7 +37,7 @@
+ .tm-pause[aria-pressed="true"] .i-play { display: block; }
+ 
+ /* ---------- the shelf (Anne) ---------- */
+-.tm-stage { --w: clamp(132px, min(17vw, 30vh), 244px); --h: var(--w); --d: calc(var(--w) / 3); /* Daniel: three boxes on their side are as tall as one (165 × 165 × 55) */ --speed: 1s; --ease: cubic-bezier(.65, 0, .25, 1);
++.tm-stage { --w: clamp(132px, min(17vw, 30vh), 244px); --h: var(--w); --d: calc(var(--w) / 3); /* Daniel: three boxes on their side are as tall as one */ --speed: 1s; --ease: cubic-bezier(.65, 0, .25, 1);
+   position: relative; width: 100%; height: calc(var(--h) * 1.92); perspective: 1800px; perspective-origin: 50% 35%; overflow-x: clip; touch-action: pan-y; margin-top: clamp(4px, 1vw, 12px); }
+ @supports (height: 1svh) { .tm-stage { --w: clamp(132px, min(17vw, 30svh), 244px); } }
+ /* the shelf board, a darker tone of the ground; the boxes stand on it */
+@@ -73,6 +73,13 @@
+ .tm-stage .back.window { -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0Z M32.35 22.75H67.65A9.6 9.6 0 0 1 77.25 32.35V67.65A9.6 9.6 0 0 1 67.65 77.25H32.35A9.6 9.6 0 0 1 22.75 67.65V32.35A9.6 9.6 0 0 1 32.35 22.75Z'/%3E%3C/svg%3E") center / 100% 100%;
+   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath fill-rule='evenodd' d='M0 0H100V100H0Z M32.35 22.75H67.65A9.6 9.6 0 0 1 77.25 32.35V67.65A9.6 9.6 0 0 1 67.65 77.25H32.35A9.6 9.6 0 0 1 22.75 67.65V32.35A9.6 9.6 0 0 1 32.35 22.75Z'/%3E%3C/svg%3E") center / 100% 100%; filter: brightness(.92); }
+ .tm-stage .inner { width: var(--w); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2); transform: rotateY(180deg) translateZ(calc(var(--d) / -2 + 1px)); filter: brightness(.7); }
++/* fb3 (Daniel, 15 Dec: "se vede prin cutii"): the window box's inside walls and floor, a hair inside the outer faces and
++   facing in, in the board's colour in shade. Without them a look through the window or the open top at an angle met the
++   walls' turned-away outer faces (backface hidden) and saw the shelf behind the box */
++.tm-stage .inl, .tm-stage .inr { width: var(--d); height: var(--h); margin: calc(var(--h) / -2) 0 0 calc(var(--d) / -2); background: color-mix(in srgb, var(--c) 62%, #000); box-shadow: none; }
++.tm-stage .inl { transform: rotateY(90deg) translateZ(calc(var(--w) / -2 + 1px)); }
++.tm-stage .inr { transform: rotateY(-90deg) translateZ(calc(var(--w) / -2 + 1px)); }
++.tm-stage .inb { width: var(--w); height: var(--d); margin: calc(var(--d) / -2) 0 0 calc(var(--w) / -2); background: color-mix(in srgb, var(--c) 52%, #000); box-shadow: none; transform: rotateX(90deg) translateZ(calc(var(--h) / -2 + 1px)); }
+ /* the card (cartolina) in the window box, sliding out of the open top */
+ .tm-stage .card { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .9); height: calc(var(--w) * .9 * 431 / 402); margin: calc(var(--w) * -.45) 0 0 calc(var(--w) * -.45);
+   background: #f7f5f0 var(--card, none) center / 100% 100% no-repeat; background-blend-mode: multiply; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
+diff --git a/site/tm-case.js b/site/tm-case.js
+index 6a5d36f6..a1c7b2ea 100644
+--- a/site/tm-case.js
++++ b/site/tm-case.js
+@@ -119,6 +119,9 @@
+   if (stage) (function () {
+     var row = stage.querySelector(".tm-row"), slots = [].slice.call(row.querySelectorAll(".slot"));
+     var ctxEl = D.querySelector("[data-tm-ctx]"), metaPaper = meta && meta.getAttribute("content");
++    // fb3 (Daniel, 15 Dec): one ground for the whole shelf (SHELF_BG in tm-case.mjs, on the hero as --hb); the browser bar
++    // takes it while the shelf is on screen, whatever the box
++    var BG = (getComputedStyle(hero).getPropertyValue("--hb") || "").trim() || "#f3ebd3";
+     var nameEl = D.querySelector("[data-tm-name]"), countEl = D.querySelector("[data-tm-count]"), live = D.querySelector("[data-tm-live]");
+     var pauseBtn = D.querySelector("[data-tm-pause]"), pauseLbl = pauseBtn && pauseBtn.querySelector("[data-tm-pl]");
+     var N = slots.length, active = Math.max(0, slots.findIndex(function (s) { return s.classList.contains("open"); }));
+@@ -142,13 +145,10 @@
+       row.style.transform = "translateX(" + x + "px)";
+     }
+     function colours(i) {
+-      // Daniel, 14 Dec: reversed, the ground in the box's print colour, the words in the box's colour
+-      var s = slots[i], c = s.getAttribute("data-c"), t = s.getAttribute("data-t");
+-      hero.style.setProperty("--hb", t); hero.style.setProperty("--hf", c); hero.style.setProperty("--hfs", c);
+-      // v7 PATCH (README section 4): the line under the boxes reads at AA on every ground: the box colour where it
+-      // holds 4.5 : 1 on the print colour, the ink where it does not (blueprint, blue, blush, orange, red, pink)
+-      hero.style.setProperty("--hl", contrast(c, t) >= 4.5 ? c : (lum(t) > .18 ? "#141414" : "#f7f5f0"));
+-      if (meta && inView) meta.setAttribute("content", t);
++      // fb3 (Daniel, 15 Dec): the ground stays; the words (the line, the pause) take the box's colour where it holds
++      // 4.5 : 1 on the ground, the ink where it does not (blush, orange, blueprint, lime, blue, pink)
++      var s = slots[i], c = s.getAttribute("data-c"), f = contrast(c, BG) >= 4.5 ? c : "#0d0c09";
++      hero.style.setProperty("--hf", f); hero.style.setProperty("--hfs", f); hero.style.setProperty("--hl", f);
+       if (nameEl) nameEl.textContent = s.getAttribute("data-label");
+       if (ctxEl) ctxEl.textContent = s.getAttribute("data-title") || "";
+       if (countEl) countEl.textContent = pad2(i + 1) + " / " + N;
+@@ -344,8 +344,8 @@
+     stage.addEventListener("pointercancel", function () { st = false; });
+     if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+       inView = es[0].isIntersecting;
+-      // the browser's bar takes the box colour only while the shelf is on screen (Daniel: the colour belongs to the hero)
+-      if (meta) meta.setAttribute("content", inView ? slots[active].getAttribute("data-t") : metaPaper);
++      // the browser's bar takes the shelf's ground while the shelf is on screen (one colour, not the box's: fb3)
++      if (meta) meta.setAttribute("content", inView ? BG : metaPaper);
+     }, { threshold: .25 }).observe(stage);
+     if (pauseBtn && !RM) {
+       pauseBtn.hidden = false;
+diff --git a/site/tm-case.mjs b/site/tm-case.mjs
+index 113fb724..0dcb45e4 100644
+--- a/site/tm-case.mjs
++++ b/site/tm-case.mjs
+@@ -33,6 +33,10 @@ const START = 6; // the box open on arrival (Red, the brand's own red), as in An
+ // tm-genesis (Daniel, 15 Dec, the logo genesis header, v7): the shelf's own order. Blueprint takes the red box's place,
+ // right under the header's card, and red takes Blueprint's old slot. TM_BOXES keeps its order (the domino, the gallery).
+ const SHELF = ["navy", "blush", "forest", "orange", "mosto", "red", "blueprint", "lime", "burgundy", "blue", "pink", "special"].map((k) => TM_BOXES.find((b) => b.k === k));
++// fb3: the shelf's one ground (site/tm-case.js reads it back from the hero), and the box colour or ink at AA on it
++export const SHELF_BG = "#f3ebd3";
++const lum = (h) => { const n = parseInt(h.slice(1), 16), f = (v) => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); };
++const aa = (c) => { const x = lum(c), y = lum(SHELF_BG); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05) >= 4.5 ? c : "#0d0c09"; };
+ const OPEN = "red"; // still the box open on arrival when the header does not run (reduced motion, no script)
+ // every box carries a sticker: Blueprint and Mosto their own, the rest the Silent Punch one (no origin line: it states none)
+ const SILENT_LABEL = "m:tm3/label-silent-punch";
+@@ -125,7 +129,9 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+   const url = (m) => { const a = A(m); return a ? a.src : ""; };
+   // Daniel, 14 Dec: the hero reversed. The ground takes the colour of the print on the box (t), every word of the hero
+   // takes the box's own colour (c). fg / fgs stay for the product chapter, which still tints the old way.
+-  const vars = (b) => `--hb:${b.t};--hf:${b.c};--hfs:${b.c}`;
++  // fb3 (Daniel, 15 Dec: "sa nu mai schimbam fundalul, cand se schimba cutia"): one ground for all twelve, the butter-white
++  // the Blueprint is printed in (SHELF_BG). The words keep the open box's colour where it holds 4.5 : 1 on it, ink where not
++  const vars = (b) => { const f = aa(b.c); return `--hb:${SHELF_BG};--hf:${f};--hfs:${f};--hl:${f}`; };
+ 
+   // one box of the shelf: a real button; the faces are spans (a button holds phrasing content only)
+   function slot(b, i) {
+@@ -137,7 +143,9 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+     const tx = Math.round(Math.sin(i * 12.9) * 110), ty = Math.round(Math.cos(i * 7.3) * 110); // Anne: no two boxes alike
+     const open = b.k === OPEN;
+     return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(card)}"` : ""} data-lab="${url(lab)}" aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
+-      + (win ? `<span class="face inner"></span><span class="bag"></span><span class="card">${tex}</span>` : "")
++      // fb3: the inside of the side walls and of the floor. Seen through the window or the open top at an angle, the
++      // walls' outer faces are turned away (backface hidden), so without these the shelf showed through the box
++      + (win ? `<span class="face inner"></span><span class="face inl"></span><span class="face inr"></span><span class="face inb"></span><span class="bag"></span><span class="card">${tex}</span>` : "")
+       + `<span class="face front"><span class="crease"></span><span class="logo">${wordmark()}</span>${label}${tex}</span>`
+       + `<span class="face back${win ? " window" : ""}">${tex}</span>`
+       + `<span class="face left"><span class="mark">${mark()}</span>${tex}</span>`
+@@ -231,10 +239,8 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+     return `<figure class="tm-gi tm-stack"><picture>${phone}${wide}<img src="${f(S.f, S.w[0], "jpg").src}" srcset="${set(S.f, S.w, "jpg")}" sizes="(max-width: 1100px) 92vw, 1280px" width="${S.w[0]}" height="${S.h}" alt="${esc(S.alt)}" loading="lazy" decoding="async" data-full></picture></figure>`;
+   }
+   function craft(b, num) {
+-    const SPEC = [["Board", "Gmund Bio Cycle"], ["Foil", "Kurz Colorit 973, hot stamped"], ["Window", "Die-cut, with rounded corners"], ["Opening", "A pull tab to open strip"], ["Sizes", "155 × 155 × 40, 165 × 165 × 55 and 145 × 38 × 155 mm"]];
+     return `<section class="c2-ch tm-craft" aria-labelledby="tm-craft-h">${caseHead(b, num, "tm-craft-h")}
+     <div class="wrap tm-craft-in c2-reveal">
+-      <dl class="tm-spec">${SPEC.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("")}</dl>
+       <figure class="c2-fig vid tm-film-boxes">${vid("boxesvideo_default")}</figure>
+     </div>
+     <div class="wrap tm-stack-w c2-reveal">${stackPic()}</div>
+@@ -415,10 +421,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+   <section class="card chapter chapter--product" id="the-boxes" aria-labelledby="tm-boxes-h">
+     <div class="chapter-side"><div>
+       ${pillTitle("tm-boxes-h", "The", "boxes")}
+-      <p class="chapter-text">Gmund Bio Cycle board, hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up. Next, three of the labels up close.</p>
+-      <dl class="tm-spec">
+-        ${spec([["Board", "Gmund Bio Cycle"], ["Foil", "Kurz Colorit 973, hot stamped"], ["Window", "Die-cut, with rounded corners"], ["Opening", "A pull tab to open strip"], ["Sizes", "155 × 155 × 40, 165 × 165 × 55 and 145 × 38 × 155 mm"]])}
+-      </dl>
++      <p class="chapter-text">Hot foil, a window cut with rounded corners and a strip that says pull tab to open. Every detail is there for the moment you pick the box up. Next, three of the labels up close.</p>
+     </div></div>
+     <div class="chapter-media">
+       <div class="tm-vs">
+@@ -459,7 +462,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+       </div>
+     </section>
+     <section class="card tm-lc tm-lc--green" style="--lc:#2f472f;--lf:#efe6cf;--lt:#efe6cf" aria-labelledby="tm-sp-h">
+-      ${nb("forest-hero-v2", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
++      ${nb("forest-hero-v3", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
+       <div class="tm-lc-t">
+         <h2 class="tm-lc-h" id="tm-sp-h">Silent Punch</h2>
+         <div class="tm-lc-b">
+diff --git a/site/tm3/tm-genesis-boot.js b/site/tm3/tm-genesis-boot.js
+index f5854c21..18e2983a 100644
+--- a/site/tm3/tm-genesis-boot.js
++++ b/site/tm3/tm-genesis-boot.js
+@@ -3,6 +3,6 @@
+    OFL), Round 8 One (the card title, the site's own subset) and Mom's Typewriter (the card text), self-hosted. */
+ (function () {
+   var root = document.querySelector('[data-tg]'); if (!root || !window.TMGenesis) return;
+-  window.TMGenesis.mount({ root: root, fonts: { roboto: '%%m:tm3/roboto-condensed-genesis%%', round8: '%%m:tm3/round8-one%%', typewriter: '%%m:tm3/moms-typewriter-card%%' } })
++  window.TMGenesis.mount({ root: root, fonts: { roboto: '%%m:tm3/roboto-condensed-genesis%%', round8: '%%m:tm3/round8-one%%', typewriter: '%%m:tm3/moms-typewriter-card-v2%%' } })
+     .catch(function (e) { setTimeout(function () { throw e; }); });
+ })();
+diff --git a/site/tm3/tm-genesis.js b/site/tm3/tm-genesis.js
+index 3329e335..e499f9d8 100644
+--- a/site/tm3/tm-genesis.js
++++ b/site/tm3/tm-genesis.js
+@@ -297,6 +297,17 @@ window.CFG = {
+   const COL = CFG.colors, GR = COL.graphite, INK = COL.ink;
+   const FONT = CFG.font.family, CAPH = CFG.font.capHeight;
+   const BP = CFG.blueprint;
++  // v8.3: the timeline labels are typed in Mom's Typewriter (the face printed on the card). The face has no 1 or 0,
++  // like the machines it was scanned from: the typist's way is a lowercase l and a capital O. Advances in font units.
++  const TWB = CFG.cardFonts.body, NOW = String(opts.lang || 'en').slice(0, 2).toLowerCase() === 'ro' ? 'acum' : 'now';
++  // v8.4 (Daniel: smaller): the body is 1.35 x-height units, digits .8 em = 1.08 (0.8x v8.3), never under a 12.5 css px
++  // body (10 px digits). wordBold: the typist's second strike on words too (the face's lowercase is heavier than its digits)
++  const TW = { on: !!Object.assign({}, CFG.fontUrls || {}, opts.fonts || {}).typewriter, em: 1.35, min: 12.5, wordBold: false,
++    adv: { 2: 585, 3: 516, 5: 495, 6: 602, O: 620, l: 650, n: 727, o: 590, w: 763, a: 692, c: 644, u: 748, m: 736 }, us: 885 };
++  const twStr = s => s.replace(/0/g, 'O').replace(/1/g, 'l');
++  const twPx = (Sl, k) => Math.max(TW.em * Sl, TW.min * k);                               // font size, px (css or device)
++  const twAdv = c => (TW.adv[c] || 640) / 1000;                                             // in em
++  const twW = s => [...twStr(s)].reduce((w, c) => w + twAdv(c), 0);                         // in em
+ 
+   const cv = opts.canvas; cv.width = W; cv.height = H;
+   const ctx = cv.getContext('2d');
+@@ -446,7 +457,10 @@ window.CFG = {
+     const pad = Math.min(64, Math.max(10, cw * .033));
+     const Sl = Math.min(15, Math.max(9, cw * .011));                         // year label: px per x-height
+     const St = Math.min(9, Math.max(3.5, chh * .78 / 91.4));                // timeline: px per unit (8 units a year)
+-    const labW = 3.5 * Sl;
++    let labW = 3.5 * Sl;
++    // typed labels are wider than the hand digits: they take the left padding first, and the column only widens where
++    // the current label (1.14x, scaled about its centre) would come closer than 8 px to the edge (phones)
++    if (TW.on) { const wm = Math.max(...['2016', '2020', '2025', NOW].map(twW)) * twPx(Sl, 1); labW = Math.max(labW, wm * 1.08 + 8 - pad); }
+     LAY.Sl = Sl * k; LAY.St = St * k;
+     LAY.xLab = Math.round((pad + labW) * k);                                // year labels, right-aligned, in the margin
+     LAY.xm = Math.round((pad + labW + Sl * 1.05) * k) + .5;                 // the red margin line
+@@ -816,7 +830,7 @@ window.CFG = {
+   // timeline (v6: vertical, in the margin): 8 units a year, top to bottom, 2016 down to now. Year labels are laid out
+   // at their own origin (x-height 1, right-aligned) and drawn at LAY.Sl px per unit next to their tick.
+   const YEARS = [['2016', 1, T.years[0]], ['2020', 33, T.years[1]], ['2025', 73, T.years[2]]]
+-    .concat(PAGE ? [] : [['2026', 81, T.y2026[0]]]).concat([['now', 89, T.now.label]])
++    .concat(PAGE ? [] : [['2026', 81, T.y2026[0]]]).concat([[NOW, 89, T.now.label]])
+     .map(([s, y, t0]) => ({ s, y, A: anno(s, 0, 0, t0, { align: 'right', size: 1, g: 'tl', keep: true, dur: s === '2026' ? T.y2026[1] : undefined }) }));
+ 
+ 
+@@ -974,6 +988,36 @@ window.CFG = {
+     });
+     return { x, v, idx, since, arrivals };
+   }
++  // a year typed in the margin: struck left to right at the card's cadence (each strike lands at .55 and inks in over the
++  // next one). The current year: a size up (scaled about its centre), full ink, a second strike a hair to the right
++  // (the typist's bold) and an underline typed under it, one underscore per letter; it lifts when the marker leaves.
++  function typedYear(Y, t, Sl, ys, s0, alpha, wgt, up, ua) {
++    const A = Y.A, str = [...twStr(Y.s)], n = str.length, p = prog(t, A.t0, A.t0 + A.dur);
++    if (p <= 0 || alpha <= 0) return;
++    const px = twPx(Sl, DPR), base = ys + .4 * px;                                          // digits (.8 em) centred on the tick
++    const w = twW(Y.s) * px, x0 = LAY.xLab - w, cx = LAY.xLab - w / 2, cy = ys;
++    if (!TW.wordBold && !/\d/.test(Y.s)) wgt = 0;                                           // words: size, ink and underline only
++    const xs = []; str.reduce((x, c) => { xs.push(x); return x + twAdv(c) * px; }, x0);
++    pc.save(); pc.setTransform(s0, 0, 0, s0, cx * (1 - s0), cy * (1 - s0));
++    pc.font = `${px}px ${TWB}`; pc.letterSpacing = '0px'; pc.textAlign = 'left'; pc.textBaseline = 'alphabetic'; pc.fillStyle = GR;
++    const k = p >= 1 ? n + 2 : p * n + .55, ink = i => clamp(.55 + (k - i) * .45);
++    const dx = Math.max(.6 * DPR, .045 * px);
++    str.forEach((c, i) => {
++      if (k <= i) return;
++      pc.globalAlpha = alpha * ink(i); pc.fillText(c, xs[i], base);
++      if (wgt > 0) { pc.globalAlpha = alpha * ink(i) * wgt * .85; pc.fillText(c, xs[i] + dx, base); }
++    });
++    if (up > 0) {
++      const ku = up * n + .55;
++      str.forEach((c, i) => {
++        if (ku <= i) return;
++        pc.globalAlpha = alpha * ua * .9 * clamp(.55 + (ku - i) * .45);
++        const aw = twAdv(c) * px, sx = aw * 1.06 / (.855 * px);   // the underscore's ink (855 units) a little over its letter: one rule, typed
++        pc.save(); pc.translate(xs[i] - aw * .03, base + .035 * px); pc.scale(sx, 1); pc.fillText('_', -.019 * px, 0); pc.restore();
++      });
++    }
++    pc.restore();
++  }
+   const SPR_CROSS = (() => { for (let u = 0; u < 1; u += 1 / 960) if (spring(u, 2.4, .6) >= 1) return u; return .25; })();
+ 
+   // ---------- pencil
+@@ -1016,14 +1060,16 @@ window.CFG = {
+       YEARS.forEach((Y, i) => {
+         const a = Y.A, wgt = mk ? mj(prog(t, yOn(i), yOn(i) + .22)) * (1 - mj(prog(t, yOff(i), yOff(i) + .22))) : 0;
+         const s0 = 1 + .14 * (mk && i === cur ? spring(t - mk.since, 2.6, .5) : wgt);
+-        const alpha = GA * (cur >= 0 ? .78 + .22 * wgt : 1);
++        const lo = TW.on ? .9 : .78, alpha = GA * (cur >= 0 ? lo + (1 - lo) * wgt : 1);    // typed: .9 keeps AA on the blue board at 10 px digits
+         const ys = LAY.y0 + Y.y * St, base = ys + .68 * Sl;                 // digits (1.35 x-height tall) centred on the tick
++        const t0 = yOn(i) + .05, ua = 1 - mj(prog(t, yOff(i), yOff(i) + .2));
++        if (TW.on) { typedYear(Y, t, Sl, ys, s0, alpha, wgt, mk && ua > 0 ? prog(t, t0, t0 + .26) : 0, ua); return; }
+         const half = a.lay.width / 2;
+         pc.setTransform(Sl * s0, 0, 0, Sl * s0, LAY.xLab + half * Sl * (s0 - 1), base + .675 * Sl * (s0 - 1));
+         drawAnno(pc, Object.assign({}, a, { w: 1.5 * DPR / Sl * (1 + .6 * wgt), a: 1 }), t, alpha);
+         // underline: ruled in left to right as the year becomes current, lifted when the marker leaves
+         pc.setTransform(Sl, 0, 0, Sl, LAY.xLab, base);
+-        const t0 = yOn(i) + .05, up = handEase(prog(t, t0, t0 + .26)), ua = 1 - mj(prog(t, yOff(i), yOff(i) + .2));
++        const up = handEase(prog(t, t0, t0 + .26));
+         if (mk && up > 0 && ua > 0) rule(-a.lay.width - .1, .42, .1, .38, up, { a: .9 * ua, w: 2.2 * DPR / Sl, seed: 60 + i });
+       });
+       setWorld(pc);
+@@ -2123,7 +2169,7 @@ window.CFG = {
+ 
+     // the shelf waits from the first moment (before the fonts are in), its card hidden until ours arrives
+     if (!RM) { if (shelf && shelf.wait) shelf.wait('blueprint'); var c0 = shelfCard(); if (c0) c0.closest('.slot').classList.add('tg-wait'); }
+-    var opts = { canvas: cv, mode: 'page', width: 2, height: 2, dpr: 1, fonts: o.fonts || {} };
++    var opts = { canvas: cv, mode: 'page', width: 2, height: 2, dpr: 1, fonts: o.fonts || {}, lang: lang };
+     measure(); opts.width = cssW * dpr; opts.height = cssH * dpr; opts.dpr = dpr;
+     return W.GenesisEngine.create(opts).then(function (eng) {
+       E = eng; W.__tg = { E: E, m: m, get tau() { return tau; }, land: land };
+diff --git a/site/tm3/tm-tower.css b/site/tm3/tm-tower.css
+index d9318831..148dd811 100644
+--- a/site/tm3/tm-tower.css
++++ b/site/tm3/tm-tower.css
+@@ -3,9 +3,9 @@
+ .tmt-cam{display:none}
+ .tmt.is-live{display:block;position:relative;width:100%;height:100%;min-height:100%;overflow:hidden;overflow:clip;align-self:stretch;justify-self:stretch}
+ .tmt.is-live .tmt-still{display:none}
+-.tmt.is-live .tmt-cam{display:block;position:absolute;inset:0;isolation:isolate;
+-  -webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
++.tmt.is-live .tmt-cam{display:block;position:absolute;inset:0;isolation:isolate}
+ .tmt-cam img{position:absolute;left:0;top:0;max-width:none;transform-origin:0 0;user-select:none;-webkit-user-drag:none}
+-.tmt-base{width:1598px;height:2000px;will-change:transform;
+-  -webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
++.tmt-base{width:1598px;height:2000px;will-change:transform}
++/* fb3: the photo's edge melts into the navy through a veil over it (not a mask on it), so the edge can fade out as the camera goes in */
++.tmt-veil{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform,opacity}
+ .tmt-ink{mix-blend-mode:multiply;opacity:.84;will-change:transform}
+diff --git a/site/tm3/tm-tower.js b/site/tm3/tm-tower.js
+index eda0600e..719d25ef 100644
+--- a/site/tm3/tm-tower.js
++++ b/site/tm3/tm-tower.js
+@@ -10,7 +10,13 @@
+   if (!root) return;
+   const cam = root.querySelector('.tmt-cam');
+   const host = root.closest('.tm-tower') || root.closest('section') || root;
++  // fb3 (Daniel, 15 Dec): the frame is the whole card now. At rest the photo stands at the right, as large as the title
++  // beside it allows, so the words sit close to the boxes; as the camera goes in, the title slides out to the left and
++  // only the photo is left, the edge where it melts into the navy (the veil) fading with it
++  const pin = host.querySelector('.tm-tower-pin') || root, txt = host.querySelector('.tm-tower-txt');
++  const NAVY = '#263850', BOX_L = 204, BOX_R = 1404, BOX_T = 427, BOX_B = 1716; // the tower's own extent in the photo
+   const RM = matchMedia('(prefers-reduced-motion: reduce)');
++  const SIDE = matchMedia('(min-width: 901px)');
+   const IMG = { w: 1598, h: 2000 }, CAN = { w: 1840, h: 500 };
+ 
+   /* ink layers, cropped from the 1840 x 500 sticker canvas: [file, x, y, w, h], lines: [top, bottom, left, right, chars] */
+@@ -89,7 +95,7 @@
+     return `matrix3d(${f(M[0])},${f(M[3])},0,${f(M[6])},${f(M[1])},${f(M[4])},0,${f(M[7])},0,0,1,0,${f(M[2])},${f(M[5])},0,1)`; };
+ 
+   /* ---------- build ---------- */
+-  let base, stickers = [], built = false;
++  let base, veil, stickers = [], built = false;
+   function el(src, w, h, cls) {
+     const i = new Image(); i.src = src; i.width = w; i.height = h; i.alt = ''; i.decoding = 'async'; i.className = cls;
+     i.style.width = w + 'px'; i.style.height = h + 'px'; cam.appendChild(i); return i;
+@@ -113,20 +119,42 @@
+       const sw = Math.hypot(quad[1][0] - quad[0][0], quad[1][1] - quad[0][1]);
+       return { Hq, title, text, total: t, cx, cy, sw, tau: 0, si };
+     });
++    veil = document.createElement('div'); veil.className = 'tmt-veil'; cam.appendChild(veil);
+   }
+ 
+   /* ---------- state ---------- */
+-  let Fw = 0, Fh = 0, fit = 1, live = false, running = false, visible = false;
++  let Fw = 0, Fh = 0, fit = 1, live = false, running = false, visible = false, side = true, txR = 0, txB = 0, txOut = -1, vOp = '';
+   const C = { x: IMG.w / 2, y: IMG.h / 2, z: 0, vx: 0, vy: 0, vz: 0 }; // z = ln(zoom)
+   let printed = 0, queued = 0, printing = -1, pt = 0, wait = 0, stampAt = -9, lastPush = 0;
+ 
+   // full height: the photo always spans the frame top to bottom; the sides crop if the frame is narrow
+-  function layout() { Fw = root.clientWidth; Fh = root.clientHeight; fit = Fh / IMG.h; }
++  function layout() {
++    Fw = root.clientWidth; Fh = root.clientHeight; fit = Fh / IMG.h;
++    side = SIDE.matches; // the title beside the photo, or above it (phones, narrow tablets: tm3.css, max-width 900px)
++    txR = txt ? txt.offsetLeft + txt.offsetWidth : 0; txB = txt ? txt.offsetTop + txt.offsetHeight : 0;
++    if (veil) {
++      const F = side ? 190 : 260, g = `${NAVY},rgba(38,56,80,.74) 30%,rgba(38,56,80,.3) 62%,rgba(38,56,80,0)`; // image px: inside the photo's own margin round the tower, never on a box
++      veil.style.cssText = side ? `width:${F}px;height:${IMG.h}px;background:linear-gradient(90deg,${g})` : `width:${IMG.w}px;height:${F}px;background:linear-gradient(${g})`;
++    }
++  }
+   function wideT() {
+-    const half = Fw / (2 * fit);
+-    const x = half * 2 >= IMG.w ? IMG.w / 2 : Math.min(IMG.w - half, Math.max(half, 905)); // 905: the tower's own centre
+-    return { x, y: IMG.h / 2, z: 0 };
++    if (side) {
++      // the photo's right edge on the card's right edge; its scale such that the tower starts a clear gap after the
++      // title, never so large that the tower loses its air above and below
++      const gap = Math.max(48, Fw * 0.06);
++      const k0 = Math.max(fit, Math.min(fit * 1.32, (Fw - txR - gap) / (IMG.w - BOX_L)));
++      const half = Fw / (2 * k0), halfY = Fh / (2 * k0);
++      const x = half * 2 >= IMG.w ? IMG.w - half : Math.min(IMG.w - half, Math.max(half, 905));
++      const y = Math.min(IMG.h - halfY, Math.max(halfY, (BOX_T + BOX_B) / 2));
++      return { x, y, z: Math.log(k0 / fit) };
++    }
++    // under the title: the photo fills the height left below it, centred on the tower (905)
++    const top = Math.min(Fh * 0.5, txB + 12), k0 = (Fh - top) / IMG.h, half = Fw / (2 * k0);
++    const x = half * 2 >= IMG.w ? IMG.w / 2 : Math.min(IMG.w - half, Math.max(half, 905));
++    return { x, y: (Fh / 2 - top) / k0, z: Math.log(k0 / fit) };
+   }
++  // the zoom at which the photo covers the whole frame: the title is gone by then
++  const coverZ = () => Math.max(1, Fw / (IMG.w * fit));
+   function target(p) {
+     const wide = wideT();
+     if (p < 0.035) return wide;
+@@ -134,8 +162,8 @@
+     const i = printing >= 0 ? printing : Math.max(0, Math.min(N - 1, printed - 1));
+     if (printing < 0 && printed === 0) return wide;
+     const s = stickers[i];
+-    const want = (Fw < 600 ? 0.8 : 0.72) * Fw / (s.sw * fit);
+-    const Z = Math.max(1, want), half = Fw / (2 * fit * Z), halfY = Fh / (2 * fit * Z);
++    const want = (Fw < 600 ? 0.8 : 0.72) * Math.min(Fw, IMG.w * fit) / (s.sw * fit); // the label as large as before, in the photo's old frame
++    const Z = Math.max(coverZ(), want), half = Fw / (2 * fit * Z), halfY = Fh / (2 * fit * Z);
+     return { x: Math.min(IMG.w - half, Math.max(half, s.cx)), y: Math.min(IMG.h - halfY, Math.max(halfY, s.cy + 40)), z: Math.log(Z) };
+   }
+   function progress() {
+@@ -181,8 +209,15 @@
+   function render(dyPress) {
+     const Z = Math.exp(C.z), k = fit * Z;
+     const A = [k, 0, Fw / 2 - k * C.x, 0, k, Fh / 2 - k * C.y + dyPress, 0, 0, 1];
+-    base.style.transform = `matrix(${k.toFixed(6)},0,0,${k.toFixed(6)},${A[2].toFixed(3)},${A[5].toFixed(3)})`;
++    const m = `matrix(${k.toFixed(6)},0,0,${k.toFixed(6)},${A[2].toFixed(3)},${A[5].toFixed(3)})`;
++    base.style.transform = m; veil.style.transform = m;
+     stickers.forEach((s) => paintSticker(s, A, s.tau));
++    // out: 0 at rest, 1 once the photo covers the frame. The title slides out by its own right edge, the veil fades
++    const z0 = wideT().z, z1 = Math.log(coverZ());
++    let out = z1 - z0 > 0.01 ? Math.min(1, Math.max(0, (C.z - z0) / (z1 - z0))) : (C.z > z0 + 0.01 ? 1 : 0);
++    out = out * out * (3 - 2 * out);
++    const o = (1 - out).toFixed(3); if (o !== vOp) { veil.style.opacity = o; vOp = o; }
++    if (txt && Math.abs(out - txOut) > 0.0005) { txOut = out; txt.style.transform = out ? `translate3d(${(-out * (txR + 40)).toFixed(1)}px,0,0)` : ''; }
+   }
+ 
+   function setAll(done) {
+@@ -229,11 +264,11 @@
+ 
+   function start() { if (!running && live && visible) { running = true; last = 0; requestAnimationFrame(frame); } }
+   function goLive() {
+-    live = true; build(); root.classList.add('is-live'); layout();
++    live = true; build(); root.classList.add('is-live'); host.classList.add('tmt-live'); layout();
+     const r = host.getBoundingClientRect();
+     setAll(r.bottom < innerHeight * 0.5 || progress() > 0.86); render(0); start();
+   }
+-  function still() { live = false; running = false; root.classList.remove('is-live'); }
++  function still() { live = false; running = false; root.classList.remove('is-live'); host.classList.remove('tmt-live'); if (txt) txt.style.transform = ''; txOut = -1; }
+   const mode = () => (RM.matches ? still() : goLive());
+ 
+   new IntersectionObserver((es) => {
+diff --git a/site/tm3/tm3.css b/site/tm3/tm3.css
+index 11c59dac..f71eda3f 100644
+--- a/site/tm3/tm3.css
++++ b/site/tm3/tm3.css
+@@ -72,15 +72,26 @@ html:not(.embed) .tm3 .page:first-of-type{padding-top:var(--gutter)}
+ /* ---- the tower: full bleed, the photo framed top to bottom of the pinned screen ---- */
+ .tm-tower{--tw:#263850;position:relative;height:250svh;margin-top:var(--gutter);background:var(--tw);color:#efe6cf}
+ .tm-tower-pin{position:sticky;top:0;height:100svh;max-width:1440px;margin:0 auto;padding:0 0 0 clamp(20px,4vw,72px);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:clamp(16px,3vw,48px);align-items:center;overflow:hidden}
++/* fb3 (Daniel, 15 Dec: "e mult spatiu gol care acopera din imagine"): the still photo (reduced motion, no script) a size larger and
++   closer to the title, its top and bottom air cropped by the pin; the live scene places it itself (below) */
++@media (min-width:901px){.tm-tower:not(.tmt-live) .tm-tower-pin{column-gap:clamp(0px,1vw,16px)}.tm-tower:not(.tmt-live) .tm-tower-scene{height:110svh}}
+ .tm-stair{font-weight:900;font-size:clamp(36px,4.6vw,80px);line-height:.92;letter-spacing:-.05em;color:#efe6cf;margin:0}
+ /* Daniel 14 Dec: "aliniat la stanga": every line on the same left edge, no stair */
+ .tm-stair span{display:block;padding-left:0;opacity:var(--o,1);white-space:nowrap} /* Daniel 14 Dec ("Da, cere-le"): every line of the title stays one line, "multă vreme." never breaks */
+ .tm-tower-scene{position:relative;height:100svh;aspect-ratio:1598/2000;max-width:62vw;min-width:0;justify-self:end}
+ .tm-tower-fb{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 50%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
+-/* integration with Luca's live scene (.tmt): full 100svh, no fade on the top and bottom edges */
++/* integration with Luca's live scene (.tmt): fb3 (Daniel, 15 Dec: "cand se face zoom sa se duca in stanga albastrul si
++   textul si sa fie doar imaginea"): the live scene is the whole card, the title over it. At rest the photo stands at the
++   right as large as the title allows (tm-tower.js wideT); the camera going in slides the title out to the left and fades
++   the veil where the photo melts into the navy, so the zoomed frames are only the photo, edge to edge. No masks on the
++   frame. Reduced motion and no script keep the still layout below */
+ .tm-tower .tmt.is-live{height:100%}
+-.tm-tower .tmt.is-live .tmt-cam{-webkit-mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+-.tm-tower .tmt-base{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 94%,transparent)}
++.tm-tower.tmt-live .tm-tower-scene{position:absolute;inset:0;z-index:0;height:auto;width:auto;max-width:none;aspect-ratio:auto;justify-self:stretch;align-self:stretch}
++.tm-tower.tmt-live .tm-tower-txt{position:relative;z-index:1}
++@media (min-width:901px){
++  .tm-tower.tmt-live .tm-tower-pin{display:block;padding:0}
++  .tm-tower.tmt-live .tm-tower-txt{position:absolute;left:clamp(20px,4vw,72px);top:50%;translate:0 -50%}
++}
+ 
+ /* ---- chapters ---- */
+ .tm3 .oma-brief,.tm3 .oma-facts dd{font-weight:400}
+@@ -303,3 +314,37 @@ html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidde
+ @media (prefers-reduced-motion:no-preference) and (max-width:700px){
+   .tm3 .tm-shpin{--shPin:70svh}
+ }
++
++/* fb3 (Daniel, 15 Dec: "boxurile ... sa fie de aceasi dimensiune ca si cele de sus, pe latime. in continuare prea lungi cele
++   doua carduri cel bleu si cel verde - cred ca se poate urca cutia de blueprint si micsora putin fontul si la cea verde"):
++   the Blueprint and Silent Punch row takes the Mosto row's split (8 + 4 columns; one card a row up to 1100 px, as Mosto is
++   there). The Blueprint photo stands beside its words, the card's full height, so the card is as tall as Mosto's. Silent
++   Punch is set a size smaller and its photo (forest-hero-v3, no halo round the box) tucks under the words: its own green
++   above the box melts into the card */
++.tm3 .tm-bento .tm-lc--green .tm-lc-b p,.tm3 .tm-bento .tm-lc--green .tm-lc-n dd,.tm3 .tm-bento .tm-lc--green .tm-lc-prep{font-size:13px;line-height:1.5}
++.tm3 .tm-bento .tm-lc--green .tm-lc-tag{font-size:12px}
++.tm3 .tm-bento .tm-lc--green .tm-lc-n{gap:10px}
++@media (min-width:761px){
++  .tm3 .tm-bento .tm-lc--blue{display:block;min-height:clamp(420px,42vw,620px)}
++  .tm3 .tm-bento .tm-lc--blue .tm-lc-t{max-width:50%;padding:clamp(22px,3vw,48px)}
++  .tm3 .tm-bento .tm-lc--blue .tm-lc-side{position:absolute;inset:0 0 0 auto;z-index:-1;width:52%;height:100%;margin:0;aspect-ratio:auto;object-fit:cover;object-position:50% 42%;
++    -webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%);-webkit-mask-composite:source-over;mask-composite:add}
++}
++@media (min-width:1101px){
++  .tm3 .tm-bento .tm-lc--blue{grid-column:1/span 8}
++  .tm3 .tm-bento .tm-lc--green{grid-column:9/span 4}
++  .tm3 .tm-bento .tm-lc--green .tm-lc-t{padding:clamp(22px,2.6vw,40px) clamp(22px,2.6vw,40px) 0}
++  .tm3 .tm-bento .tm-lc--green .tm-lc-h{font-size:clamp(24px,2.2vw,34px)}
++  .tm3 .tm-bento .tm-lc--green .tm-lc-bg{width:76%;margin-top:-18%}
++}
++@media (min-width:761px) and (max-width:1100px){
++  .tm3 .tm-bento{grid-template-columns:minmax(0,1fr)}
++  .tm3 .tm-bento .tm-lc--green{display:block;min-height:clamp(420px,46vw,560px);background:var(--lc)}
++  .tm3 .tm-bento .tm-lc--green .tm-lc-t{max-width:54%;padding:clamp(22px,3vw,40px)}
++  .tm3 .tm-bento .tm-lc--green .tm-lc-bg{position:absolute;inset:0 0 0 auto;z-index:-1;width:46%;height:100%;margin:0;aspect-ratio:auto;object-fit:cover;object-position:50% 70%;
++    -webkit-mask:linear-gradient(90deg,transparent,#000 22%);mask:linear-gradient(90deg,transparent,#000 22%);-webkit-mask-composite:source-over;mask-composite:add}
++}
++@media (max-width:760px){
++  .tm3 .tm-bento .tm-lc--blue .tm-lc-bg{margin-top:-12%}
++  .tm3 .tm-bento .tm-lc--green .tm-lc-bg{margin-top:-30%}
++}
