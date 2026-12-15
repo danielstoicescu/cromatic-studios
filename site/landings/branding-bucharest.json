@@ -61,6 +61,7 @@
  ],
  "drive": { "stills": ["map-olari", "map-tm", "map-welcome", "drive-fork"] },
  "public": { "path": "/branding-bucharest/", "ro": "/ro/branding-bucuresti/" },
+ "city": "Bucharest",
  "streetName": "Branding in Bucharest",
  "introEyebrow": { "en": "Strada Olari 9, Bucharest", "ro": "Strada Olari 9, București" },
  "introTitle": [

@@ -1166,7 +1166,10 @@ if (CLIPPED.length) console.warn(`[seo] description cut mid-sentence on ${CLIPPE
 {
   const SHOT = { "/": "city-jet", "/site/": "city-jet", "/onboarding/": "dacia", "/team/": "olari-night",
     "/industries/coffee-food-drink/": "dacia", "/industries/finance-fintech/": "fintech", "/industries/healthcare/": "night", "/industries/print-merch/": "sketchbook",
-    "/services/brand-strategy/": "city-jet", "/services/brand-identity/": "sketchbook", "/services/websites-apps/": "fintech", "/services/social-media-content/": "dacia", "/services/video-production/": "night" };
+    "/services/brand-strategy/": "city-jet", "/services/brand-identity/": "sketchbook", "/services/websites-apps/": "fintech", "/services/social-media-content/": "dacia", "/services/video-production/": "night",
+    // r545 (Daniel 15 Dec, "Da, fă-le" + "fa si celalalte pagini"): the street pages had the site's own og.jpg; Bucharest gets
+    // the studio's house on Olari 9, Coffee Street its yellow Dacia, the medical street the city at night
+    "/branding-bucharest/": "olari-night", "/coffee-branding/": "dacia", "/beauty-medical-branding/": "night" };
   for (const d of HUBS_DATA.INDUSTRIES || []) SHOT[`/industries/${d.slug}/`] ||= "night";
   for (const d of [...(HUBS_DATA.SERVICE_PAGES || []), ...(HUBS_DATA.SERVICE_SUBPAGES || [])]) SHOT[`/services/${d.slug}/`] ||= "city-jet";
   const ALT = {
