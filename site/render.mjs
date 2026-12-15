@@ -1337,7 +1337,7 @@ ${footer}`;
     const PUB = !!L.public;
     const robots = PUB ? "" : '<meta name="robots" content="noindex, follow">';
     const faq = PUB ? (L.faq || []).map((x) => [esc(x.q), esc(x.a)]) : [];
-    const ld = PUB ? hubLd(L.path, L.title, L.desc, [["Industries", "/site/#work"], [L.streetName || L.vertical, L.path]], [
+    const ld = PUB ? hubLd(L.path, L.title, L.desc, L.city ? [[L.streetName || L.vertical, L.path]] : [["Industries", "/site/#work"], [L.streetName || L.vertical, L.path]], [ // r545d (Daniel 15 Dec: "Da, schimbă breadcrumb-ul"): a city page sits under the studio, not under Industries
       { "@type": "Service", "@id": `${SITE}${L.path}#service`, name: L.title.replace(/ · Cromatic Studios$/, ""), serviceType: "Branding and design", provider: { "@id": `${SITE}/#studio` },
         // r545 (Daniel 15 Dec, "Da, fă-le"): a city page names its city first (Bucharest, Wikidata Q19660), then the country
         areaServed: L.city === "Bucharest" ? [{ "@type": "City", name: "Bucharest", alternateName: "București", sameAs: "https://www.wikidata.org/wiki/Q19660", containedInPlace: { "@type": "Country", name: "Romania" } }, { "@type": "Country", name: "Romania" }] : { "@type": "Country", name: "Romania" } },
