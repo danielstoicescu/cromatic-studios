@@ -614,7 +614,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.06"; // live 5.06 (r554, Daniel 15 Dec: "Deploy pe live") = live 5.05 + Two Minutes: the card no longer shows a white tip under the boxes (rest position from its height), a soft contact shadow under each shelf box, genesis v8.8 (trio grouped on wide screens, box colours out, LAB back, short release after the card, release counting the stage band)
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.07"; // live 5.07 (r555, Daniel 15 Dec: "deploy pe live") = live 5.06 + Two Minutes: a closed shelf box hides its card and its front label (seen edge-on they showed as white slivers in the gaps); the open, hovered or selected box shows its label as before
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};
