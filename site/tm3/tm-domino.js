@@ -18,7 +18,7 @@
   const words = root.querySelectorAll('.tmd-w');
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   /* site integration: the line's three densities, hashed media (build/build.mjs fills each %%m: key in) */
-  const LINE_1 = '%%m:tm3/domino-line%%', LINE_15 = '%%m:tm3/domino-line-15%%', LINE_2X = '%%m:tm3/domino-line-2x%%';
+  const LINE_1 = '%%m:tm3/domino-line-v2%%', LINE_15 = '%%m:tm3/domino-line-15-v2%%', LINE_2X = '%%m:tm3/domino-line-2x-v2%%'; // r546c: the v2 line, the navy box with the right Silent Punch sticker
   const TS_MAX = 1.05; // the title may grow 5 % as the camera pushes in, never more
 
   /* world = photo pixels of the 2688 x 1512 master */

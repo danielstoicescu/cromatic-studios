@@ -16,19 +16,21 @@
   /* ink layers, cropped from the 1840 x 500 sticker canvas: [file, x, y, w, h], lines: [top, bottom, left, right, chars] */
   const INK = {
     // Daniel 14 Dec ("prima blueprint, apoi silent punch si mosto pe cutii, apoi de la capat in ordinea asta"): The
-    // Blueprint's own title; its description and origin are the same lines as Silent Punch's, so it reuses those layers
+    // Blueprint's own title, line and origin. tm-genesis (15 Dec): the two layers named ink-silent-desc / -origin always
+    // carried The Blueprint's words ("The exact intersection...", "Ethiopia Heirloom"), so they are The Blueprint's now
     blueprint: {
       title: ['blueprint-title', 696, 58, 415, 95],
       text: [
-        { f: ['silent-desc', 430, 181, 980, 99], lines: [[187, 223, 436, 1403, 45], [236, 272, 627, 1132, 22]] },
-        { f: ['silent-origin', 469, 396, 844, 45], lines: [[403, 434, 475, 1306, 40]] },
+        { f: ['blueprint-desc', 430, 181, 980, 99], lines: [[187, 223, 436, 1403, 45], [236, 272, 627, 1132, 22]] },
+        { f: ['blueprint-origin', 469, 396, 844, 45], lines: [[403, 434, 475, 1306, 40]] },
       ],
     },
+    // Silent Punch: its card's own first sentence, set in Mom's Typewriter at the live layers' size and leading, and no
+    // origin line (Silent Punch states none). The same words as its sticker on the shelf (m:tm3/label-silent-punch)
     silent: {
       title: ['silent-title', 713, 59, 336, 92],
       text: [
-        { f: ['silent-desc', 430, 181, 980, 99], lines: [[187, 223, 436, 1403, 45], [236, 272, 627, 1132, 22]] },
-        { f: ['silent-origin', 469, 396, 844, 45], lines: [[403, 434, 475, 1306, 40]] },
+        { f: ['silent-desc', 299, 181, 1240, 98], lines: [[187, 222, 375, 1462, 50], [236, 271, 305, 1531, 57]] },
       ],
     },
     mosto: {
@@ -50,7 +52,8 @@
   ];
   const N = Q.length;
   /* site integration: the ink layers as hashed media (build/build.mjs fills each %%m: key in) */
-  const INK_SRC = { 'silent-title': '%%m:tm3/ink-silent-title%%', 'silent-desc': '%%m:tm3/ink-silent-desc%%', 'silent-origin': '%%m:tm3/ink-silent-origin%%',
+  const INK_SRC = { 'silent-title': '%%m:tm3/ink-silent-title%%', 'silent-desc': '%%m:tm3/ink-silent-desc-v2%%',
+    'blueprint-desc': '%%m:tm3/ink-silent-desc%%', 'blueprint-origin': '%%m:tm3/ink-silent-origin%%',
     'blueprint-title': '%%m:tm3/ink-blueprint-title%%', 'mosto-title': '%%m:tm3/ink-mosto-title%%', 'mosto-desc': '%%m:tm3/ink-mosto-desc%%', 'mosto-origin': '%%m:tm3/ink-mosto-origin%%' };
 
   /* timing, seconds at printer speed 1 */

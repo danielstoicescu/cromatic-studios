@@ -44,7 +44,11 @@ export const PROJECTS = [
   // full width și sip sub el, cu pain plaisir. la pain plaisir să punem o poză cu cutia de anemone"): rank puts a card first on
   // its street, in that order (before freshness); span: 12 gives it a whole row. Two Minutes and Lapterra share the first
   // row (7 + 5), OMA takes the next (its first fold, the wordmark and the forest folk), Sip and Pain Plaisir (the anemone box) share the third
-  { name: "Two Minutes", cat: "Brand · Boxes · Film", c: "#111111", t: "#fff", poster: "Two minutes, forever", img: "tmCover", badge: "bTm", page: "two-minutes", rank: 1, desc: "A specialty coffee shop brand made to be loved fast and remembered for long. Two minutes to fall for it, a lifetime as a regular.", street: "A" },
+  // tm-domino-card (Daniel, 15 Dec: "la cardul two min hai sa punem poza cu dominoul de cafele… peste tot pe unde avem card
+  // two min"): the card's picture is the twelve boxes standing like dominoes on their warm plate (site/media/covers/
+  // two-minutes-domino.jpg, 1200 square, composed like the case page's domino still). It is the card everywhere: the
+  // portfolio, /work/, the streets, the related cases, the menu, the Street Index, the city's card and the case's share picture
+  { name: "Two Minutes", cat: "Brand · Boxes · Film", c: "#111111", t: "#fff", poster: "Two minutes, forever", img: "m:covers/two-minutes-domino", badge: "bTm", page: "two-minutes", rank: 1, desc: "A specialty coffee shop brand made to be loved fast and remembered for long. Two minutes to fall for it, a lifetime as a regular.", street: "A" },
   // tm-case (Daniel, 5 Dec: "renunțăm la use case-ul Two Min Lab, că e același cu Two Minutes"): no card of its own any more;
   // the lab is a chapter of the Two Minutes page (CASES["two-minutes"], block tm: "lab"). The city keeps its Lab place.
   { name: "OMA Coffee", cat: "Brand · Coffee · Brașov", c: "#437743", t: "#fcfad4", poster: "We're brewing something", img: "m:oma2/card", page: "oma-coffee", rank: 3, span: 12, desc: "A specialty coffee shop at the foot of the mountains. Passionate baristas who love the craft of coffee as much as the peaks around them, and a brand as warm as the cup.", street: "A" },
@@ -256,7 +260,7 @@ export const CASES = {
     eyebrow: "Two Minutes · Brand, packaging & film · By Cromatic Studios",
     title: "Two minutes to fall for it. A lifetime as a regular.",
     // tm3 (Daniel, 14 Dec): the page is the approved v3 (site/tm-case.mjs page, its words there); "remembered for long"
-    lead: "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A. Two Minutes has been our client and our neighbour for a decade.",
+    lead: "Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A. Two Minutes has been our client, friends and our neighbours for a decade.",
     meta: ["Brand · Packaging · Editorial · Film", "Two Min Lab · Boxes · Merch"],
     // the film from ten years ago: no longer the opening; the last chapter (block tm: "film", id #film), muted and looping,
     // started when it comes into view (build/film.mjs data-auto). Daniel, 5 Dec: the hero's "See how it all started"

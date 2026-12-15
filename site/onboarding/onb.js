@@ -77,6 +77,8 @@
     ["unde", "UNDÉ", "c"], ["patiline", "Patiline", "c"], ["eliade-18", "Eliade 18", "p"], ["rdw-2023", "RDW 2023", "p"], // r139i: all 36
     ["echo-school", "Echo School", "f"], // r159: 37
   ];
+  // tm-domino-card (Daniel, 15 Dec): Two Minutes shows the coffee domino, its own file beside the old cover
+  const COVER_FILE = { "two-minutes": "two-minutes-domino" };
   const wall = $("[data-wall]");
   let wallRows = [];
   if (wall) {
@@ -85,7 +87,7 @@
       const list = CASES.slice(r * per, r * per + per);
       const row = document.createElement("div");
       row.className = "wall-row";
-      const html = list.map(([s, n, st]) => `<a class="case" href="${RO ? "/ro/proiecte/" : "/work/"}${s}/" style="--sc:${STREET[st]}"><img src="${M}covers/${s}.webp" alt="${n}" loading="lazy" width="560" height="380"><i aria-hidden="true"></i><span>${n}</span></a>`).join("");
+      const html = list.map(([s, n, st]) => `<a class="case" href="${RO ? "/ro/proiecte/" : "/work/"}${s}/" style="--sc:${STREET[st]}"><img src="${M}covers/${COVER_FILE[s] || s}.webp" alt="${n}" loading="lazy" width="560" height="380"><i aria-hidden="true"></i><span>${n}</span></a>`).join("");
       row.innerHTML = RM ? html : html + html.replace(/<a /g, '<a aria-hidden="true" tabindex="-1" ');
       wall.appendChild(row);
       wallRows.push(row);

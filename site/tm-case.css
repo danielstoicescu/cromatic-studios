@@ -42,7 +42,7 @@
 @supports (height: 1svh) { .tm-stage { --w: clamp(132px, min(17vw, 30svh), 244px); } }
 /* the shelf board, a darker tone of the ground; the boxes stand on it */
 .tm-stage::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(var(--h) * .22 - 12px); height: 12px; background: color-mix(in srgb, var(--hb) 72%, #000); transition: background-color .6s var(--eoq); }
-.tm-row { position: absolute; left: 0; bottom: calc(var(--h) * .22); display: flex; padding-right: calc(var(--w) * 1.24 - var(--d) - 4px); align-items: flex-end; transition: transform var(--speed) var(--ease); transform-style: preserve-3d; }
+.tm-row { position: absolute; left: 0; bottom: calc(var(--h) * .22); display: flex; padding-right: calc(var(--w) * 1.24 - var(--d) - 4px); align-items: flex-end; transition: transform var(--pan-t, var(--speed)) var(--tm-pan, var(--ease)); transform-style: preserve-3d; }
 .tm-row::after { content: ""; position: absolute; left: -2%; right: -2%; bottom: -14px; height: 28px; background: radial-gradient(ellipse at center, rgba(0,0,0,.22) 0%, transparent 70%); z-index: -1; }
 .tm-stage .slot { appearance: none; -webkit-appearance: none; border: 0; padding: 0; background: none; color: inherit; font: inherit; -webkit-tap-highlight-color: transparent;
   position: relative; display: block; width: var(--d); height: var(--h); margin: 0 2px; translate: 0 0; transition: translate var(--speed) var(--ease); transform-style: preserve-3d; cursor: pointer; }
@@ -76,27 +76,45 @@
 /* the card (cartolina) in the window box, sliding out of the open top */
 .tm-stage .card { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .9); height: calc(var(--w) * .9 * 431 / 402); margin: calc(var(--w) * -.45) 0 0 calc(var(--w) * -.45);
   background: #f7f5f0 var(--card, none) center / 100% 100% no-repeat; background-blend-mode: multiply; box-shadow: 0 0 0 1px rgba(0,0,0,.06);
-  transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - 2px)); transition: transform 1.1s var(--ease); }
+  transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - 2px)); transition: transform var(--fall-t, 1.1s) var(--tm-fall, var(--ease)); }
 .tm-stage .card .tex { --tex-strength: .25; }
 .tm-stage .bag { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .94); height: calc(var(--h) * .9); margin: calc(var(--h) * -.45) 0 0 calc(var(--w) * -.47);
   background: #ece2cf var(--bag, none) center / 100% 100% no-repeat; transform: rotateY(180deg) translateZ(calc(var(--d) * -.22)) translateY(calc(var(--h) * .05 - 1px)); border-radius: 3px 3px 2px 2px; }
-.tm-stage .slot.card-out .card { transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - var(--h) * .8)); }
+.tm-stage .slot.card-out .card { transform: rotateY(180deg) translateY(calc(var(--h) * .5 - var(--w) * .9 * 431 / 402 * .5 - var(--h) * .8)); transition: transform var(--pull-t, 1.1s) var(--tm-pull, var(--ease)); }
 /* tuck-end closure on the window box */
 .tm-stage .lid, .tm-stage .dust { position: absolute; left: 50%; top: 50%; background: var(--c); transform-style: preserve-3d; }
-.tm-stage .lid { width: var(--w); height: var(--d); margin-left: calc(var(--w) / -2); margin-top: 0; transform-origin: 50% 0; transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-90deg); filter: brightness(1.08); transition: transform .75s var(--ease) .35s; }
-.tm-stage .tuck { display: block; position: absolute; left: 6%; right: 6%; top: 100%; height: calc(var(--d) * .33); background: var(--c); border-radius: 0 0 calc(var(--d) * .26) calc(var(--d) * .26); transform-origin: 50% 0; transform: rotateX(90deg); transition: transform .6s var(--ease) .35s; filter: brightness(.94); }
-.tm-stage .dust { width: var(--d); height: calc(var(--d) * .83); margin-left: calc(var(--d) / -2); margin-top: calc(var(--d) * -.83); transform-origin: 50% 100%; clip-path: polygon(0 100%, 6% 78%, 13% 0, 74% 0, 94% 71%, 100% 78%, 100% 100%); filter: brightness(.9); transition: transform .55s var(--ease); }
+.tm-stage .lid { width: var(--w); height: var(--d); margin-left: calc(var(--w) / -2); margin-top: 0; transform-origin: 50% 0; transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-90deg); filter: brightness(1.08); transition: transform var(--shut-t, .75s) var(--tm-shut, var(--ease)) .35s; }
+.tm-stage .tuck { display: block; position: absolute; left: 6%; right: 6%; top: 100%; height: calc(var(--d) * .33); background: var(--c); border-radius: 0 0 calc(var(--d) * .26) calc(var(--d) * .26); transform-origin: 50% 0; transform: rotateX(90deg); transition: transform var(--shut-t, .6s) var(--tm-shut, var(--ease)) .35s; filter: brightness(.94); }
+.tm-stage .dust { width: var(--d); height: calc(var(--d) * .83); margin-left: calc(var(--d) / -2); margin-top: calc(var(--d) * -.83); transform-origin: 50% 100%; clip-path: polygon(0 100%, 6% 78%, 13% 0, 74% 0, 94% 71%, 100% 78%, 100% 100%); filter: brightness(.9); transition: transform var(--shut-t, .55s) var(--tm-shut, var(--ease)); }
 .tm-stage .dust.l { transform: translate3d(calc(var(--w) / -2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(-89deg); }
 .tm-stage .dust.r { transform: translate3d(calc(var(--w) / 2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(89deg); }
-.tm-stage .slot.flaps-open .lid { transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-195deg); transition-delay: 0s; }
-.tm-stage .slot.flaps-open .tuck { transform: rotateX(8deg); transition-delay: 0s; }
-.tm-stage .slot.flaps-open .dust { transition-delay: .4s; }
+.tm-stage .slot.flaps-open .lid { transform: translate3d(0, calc(var(--h) / -2), calc(var(--d) / 2)) rotateX(-195deg); transition: transform var(--lid-t, .75s) var(--tm-lid, var(--ease)) 0s; }
+.tm-stage .slot.flaps-open .tuck { transform: rotateX(8deg); transition: transform var(--lid-t, .6s) var(--tm-lid, var(--ease)) 0s; }
+.tm-stage .slot.flaps-open .dust { transition: transform var(--flap-t, .55s) var(--tm-flap, var(--ease)) .4s; }
 .tm-stage .slot.flaps-open .dust.l { transform: translate3d(calc(var(--w) / -2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(4deg); }
 .tm-stage .slot.flaps-open .dust.r { transform: translate3d(calc(var(--w) / 2), calc(var(--h) / -2 + 1px), 0) rotateY(90deg) rotateX(-4deg); }
 /* the sticker label (12 x 4 cm) over the bottom edge of the front */
 .tm-stage .label { display: block; position: absolute; left: 9.5%; width: 81%; z-index: 2; background-color: #f5f4f0; background-image: var(--lab, none); background-repeat: no-repeat; background-blend-mode: multiply; }
 .tm-stage .front .label { bottom: 0; height: calc(var(--w) * .81 * 113.386 / 340.157 * .6); background-size: 100% calc(100% / .6); background-position: 50% 0; box-shadow: 0 -1px 2px rgba(0,0,0,.14); }
 .tm-stage .bottom .label { top: 0; height: calc(var(--w) * .81 * 113.386 / 340.157 * .4); background-size: 100% calc(100% / .4); background-position: 50% 100%; }
+/* r549 (Daniel, 15 Dec: "a bit more dynamic"): the shelf moves with weight. site/tm-case.js runs the boxes themselves
+   (each turn is a spring, each box slides on the board and rocks on its bottom edges when it is pushed, tipping into its
+   neighbour, which rocks in turn: Housner rocking, cardboard restitution), so their own transitions are off once it runs
+   (.phys). The rest are CSS transitions on easings simulated the same way (build/tm-curves.mjs) and written out as
+   linear(): the row follows like a camera (1 % overshoot), the lid and the dust flaps spring open on their creases and
+   are pushed shut with a small rebound, the card is pulled up by hand and falls back in. Browsers without linear() keep
+   the old curve. */
+.tm-stage.phys .slot, .tm-stage.phys .box { transition: none; }
+@supports (transition-timing-function: linear(0, 1)) {
+  .tm-stage { --pan-t: 1.45s; --lid-t: 1.3s; --flap-t: 1.2s; --pull-t: 1.2s; --shut-t: .62s; --fall-t: .66s;
+    --tm-pan: linear(0, 0.0064 1.24%, 0.0245 2.55%, 0.0537 3.92%, 0.0972 5.51%, 0.139 6.81%, 0.1919 8.33%, 0.4251 14.52%, 0.5282 17.41%, 0.6277 20.51%, 0.7122 23.54%, 0.7834 26.57%, 0.8418 29.59%, 0.8913 32.83%, 0.9307 36.2%, 0.9609 39.78%, 0.9831 43.63%, 0.9984 47.97%, 1.0073 52.99%, 1.0106 62.15%, 1);
+    --tm-lid: linear(0, 0.0082 1.12%, 0.0321 2.32%, 0.0716 3.6%, 0.1258 4.94%, 0.1784 6.07%, 0.2479 7.42%, 0.5276 12.43%, 0.6465 14.68%, 0.7603 17.08%, 0.8519 19.33%, 0.8917 20.45%, 0.9275 21.57%, 0.9592 22.7%, 0.9888 23.9%, 1.0142 25.09%, 1.0354 26.29%, 1.0675 28.76%, 1.0821 30.56%, 1.0908 32.43%, 1.0939 34.46%, 1.0916 36.63%, 1.0783 40.45%, 1.0348 48.99%, 1.0159 53.41%, 1.0016 58.28%, 0.9936 63.45%, 0.9914 71.24%, 1);
+    --tm-flap: linear(0, 0.0081 0.89%, 0.0321 1.86%, 0.073 2.92%, 0.1309 4.05%, 0.1892 5.02%, 0.2644 6.16%, 0.5613 10.29%, 0.6879 12.16%, 0.7489 13.13%, 0.8057 14.1%, 0.8538 14.99%, 0.8978 15.88%, 0.941 16.86%, 0.9763 17.75%, 1.0073 18.64%, 1.0365 19.61%, 1.061 20.58%, 1.081 21.56%, 1.0969 22.53%, 1.1097 23.58%, 1.1198 24.88%, 1.1246 26.18%, 1.1245 27.63%, 1.1194 29.17%, 1.1015 31.93%, 1.0424 38.65%, 1.0168 42.14%, 0.9972 46.03%, 0.9867 50.16%, 0.985 56%, 0.9975 68.56%, 1.0014 75.69%, 1);
+    --tm-pull: linear(0, 0.0067 1.3%, 0.0276 2.76%, 0.0618 4.3%, 0.1083 5.92%, 0.1541 7.3%, 0.21 8.84%, 0.4571 15.17%, 0.5653 18.09%, 0.6682 21.17%, 0.7528 24.09%, 0.8241 27.01%, 0.8824 29.93%, 0.9308 33.01%, 0.9681 36.17%, 0.9947 39.33%, 1.0135 42.74%, 1.0253 46.47%, 1.0305 50.69%, 1.0285 57.34%, 1.0047 80.54%, 1);
+    --tm-shut: linear(0, 0.0039 4.02%, 0.0158 8.11%, 0.0352 12.13%, 0.0628 16.21%, 0.0977 20.23%, 0.141 24.32%, 0.1923 28.4%, 0.2505 32.43%, 0.3175 36.51%, 0.3913 40.53%, 0.4727 44.55%, 0.5618 48.57%, 0.6585 52.59%, 0.7648 56.68%, 0.877 60.7%, 0.999 64.79%, 0.9776 68.48%, 0.9628 71.98%, 0.9538 75.55%, 0.9508 79.12%, 0.9539 82.68%, 0.963 86.25%, 0.9782 89.82%, 0.9999 93.45%, 0.9973 96.69%, 1);
+    --tm-fall: linear(0, 0.0039 4.34%, 0.0155 8.68%, 0.0352 13.1%, 0.0623 17.44%, 0.097 21.78%, 0.1403 26.19%, 0.1905 30.53%, 0.2495 34.94%, 0.3164 39.36%, 0.39 43.7%, 0.4713 48.04%, 0.5618 52.45%, 0.6602 56.86%, 0.7648 61.2%, 0.877 65.55%, 0.999 69.96%, 0.9746 76.4%, 0.9687 79.55%, 0.9668 82.7%, 0.9689 85.85%, 0.9752 89.01%, 0.9999 95.38%, 1);
+  }
+}
 /* light across each face, the board's grain (generated once in tm-case.js), the crease and the thumb notch */
 .tm-stage .face::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 1; background: linear-gradient(115deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,0) 45%, rgba(0,0,0,.12) 100%); }
 .tm-stage { --tex-strength: .45; }
@@ -214,22 +232,28 @@
 .cb-root .c-back { --cl: polygon(0 0, 95% 1.73%, 100% 4.2%, 100% 95.8%, 95% 98.27%, 0 100%); }
 /* folding: the sides and back first, the glue flap, the dust flaps, then the top and bottom, the tucks last.
    Unfolding plays it backwards (the delays swap) */
-.tm-cstage.folded .c-spl { transform: rotateY(-90deg); }
-.tm-cstage.folded .c-spr { transform: rotateY(90deg); }
-.tm-cstage.folded .c-back { transform: rotateY(90deg); --dl: .25s; }
-.tm-cstage.folded .c-glue { transform: rotateY(-89deg); --dl: .15s; }
-.tm-cstage.folded .c-dust.tl, .tm-cstage.folded .c-dust.tr { transform: rotateX(91deg); --dl: .55s; }
-.tm-cstage.folded .c-dust.bl, .tm-cstage.folded .c-dust.br { transform: rotateX(-91deg); --dl: .55s; }
-.tm-cstage.folded .c-top { transform: rotateX(90deg); --dl: .8s; }
-.tm-cstage.folded .c-bot { transform: rotateX(-90deg); --dl: .8s; }
-.tm-cstage.folded .c-tuck.t { transform: rotateX(88deg); --dl: 1.05s; }
-.tm-cstage.folded .c-tuck.b { transform: rotateX(-88deg); --dl: 1.05s; }
+.tm-cstage.folded .c-spl, .cb-two .c-spl { transform: rotateY(-90deg); }
+.tm-cstage.folded .c-spr, .cb-two .c-spr { transform: rotateY(90deg); }
+.tm-cstage.folded .c-back, .cb-two .c-back { transform: rotateY(90deg); --dl: .25s; }
+.tm-cstage.folded .c-glue, .cb-two .c-glue { transform: rotateY(-89deg); --dl: .15s; }
+.tm-cstage.folded .c-dust.tl, .tm-cstage.folded .c-dust.tr, .cb-two .c-dust.tl, .cb-two .c-dust.tr { transform: rotateX(91deg); --dl: .55s; }
+.tm-cstage.folded .c-dust.bl, .tm-cstage.folded .c-dust.br, .cb-two .c-dust.bl, .cb-two .c-dust.br { transform: rotateX(-91deg); --dl: .55s; }
+.tm-cstage.folded .c-top, .cb-two .c-top { transform: rotateX(90deg); --dl: .8s; }
+.tm-cstage.folded .c-bot, .cb-two .c-bot { transform: rotateX(-90deg); --dl: .8s; }
+.tm-cstage.folded .c-tuck.t, .cb-two .c-tuck.t { transform: rotateX(88deg); --dl: 1.05s; }
+.tm-cstage.folded .c-tuck.b, .cb-two .c-tuck.b { transform: rotateX(-88deg); --dl: 1.05s; }
 .tm-cstage:not(.folded) .c-tuck { --dl: 0s; }
 .tm-cstage:not(.folded) .c-top, .tm-cstage:not(.folded) .c-bot { --dl: .2s; }
 .tm-cstage:not(.folded) .c-dust { --dl: .45s; }
 .tm-cstage:not(.folded) .c-glue { --dl: .6s; }
 .tm-cstage:not(.folded) .c-back { --dl: .55s; }
 .tm-cstage:not(.folded) .c-spl, .tm-cstage:not(.folded) .c-spr { --dl: .75s; }
+/* r549c (Daniel, 15 Dec): the second box, blue with the pink TWO MIN, always folded, behind the first until it has
+   folded; site/tm-case.js moves the two apart (the individual translate, before the stage's own turn) */
+.cb-root.cb-two { visibility: hidden; }
+.cb-root.cb-two .cp { transition: none; }
+.tm-cstage.two-on .cb-root.cb-two { visibility: visible; }
+.tm-cstage.snap .cb-root, .tm-cstage.snap .cp, .tm-cstage.snap .c-foil { transition: none !important; } /* a reload below the centre line: folded at once */
 /* the copper foil stamp: the foil layer of the print file as a mask, a copper sheen that moves as the box turns */
 .cb-root .c-foil { position: absolute; display: block; left: calc(2 * var(--u)); top: calc(1.5 * var(--u)); width: calc(28 * var(--u)); height: calc(25 * var(--u)); transform: translateZ(.4px); backface-visibility: hidden; -webkit-backface-visibility: hidden;
   -webkit-mask: var(--stamp) center / 100% 100% no-repeat; mask: var(--stamp) center / 100% 100% no-repeat;
@@ -319,3 +343,13 @@
 @media (prefers-reduced-motion: reduce) {
   .tm-hero, .tm-prod, .tm-row, .tm-stage .slot, .tm-stage .box, .cb-root, .cb-root .cp, .tm-peek { transition: none !important; }
 }
+
+/* tm-genesis (Daniel, 15 Dec): the line under the boxes, where the row of box names was, a real line in the old
+   title's place and colour. --hl (site/tm-case.js colours()): the box colour where it holds 4.5 : 1 on the ground,
+   the ink where it does not */
+.tm-hero .tm-line { margin: 0; color: var(--hl, var(--hf)); font-size: clamp(24px, 2.7vw, 42px); font-weight: 900; line-height: 1.02;
+  letter-spacing: -.035em; max-width: 24em; text-wrap: balance; transition: color .6s var(--eoq); }
+@media (min-width: 701px) { .tm-hero .tm-line .tm-l { display: block; } }
+.tm-hero .tm-bar { justify-content: space-between; align-items: flex-end; }
+/* the Blueprint box is put straight into its waiting state (TMShelf.wait), no transition */
+.slot.tg-instant, .slot.tg-instant * { transition: none !important; }

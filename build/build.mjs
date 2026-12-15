@@ -245,10 +245,11 @@ const steamMedia = (t) => t.replace(/m:steam\/([\w-]+)/g, (x, k) => steamM.get(k
 jsOut = steamMedia(jsOut);
 // r474: the map's cards may name a video cover as "m:covers/<name>" (site/media/covers/<name>.mp4): the same hashed name
 // the media loop below gives the file
+// tm-domino-card: a still too (site/media/covers/two-minutes-domino.jpg, the Two Minutes card in the city and on the site)
 {
   const d = join(root, "site", "media", "covers");
   let fs = []; try { fs = readdirSync(d); } catch {}
-  const cm = new Map(fs.filter((f) => /\.(mp4|webm)$/i.test(f)).map((f) => [f.replace(/\.[^.]+$/, ""), `/assets/m/covers-${f.replace(/\.[^.]+$/, "")}-${hash(readFileSync(join(d, f))).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`]));
+  const cm = new Map(fs.filter((f) => /\.(mp4|webm|jpe?g|webp)$/i.test(f)).map((f) => [f.replace(/\.[^.]+$/, ""), `/assets/m/covers-${f.replace(/\.[^.]+$/, "")}-${hash(readFileSync(join(d, f))).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`]));
   jsOut = jsOut.replace(/"m:covers\/([\w-]+)"/g, (x, k) => (cm.has(k) ? `"${cm.get(k)}"` : (console.warn(`[build] map: missing cover m:covers/${k}`), x)));
 }
 // beta 3.16: the bundle's own pictures by absolute path: while a page or the game is open over the map the address
@@ -486,15 +487,18 @@ try {
   // from site/cases' gen.mjs family), the page's own layer (tm3) and Luca's two scenes (the domino line, the tower), after
   // tm-case in the order the test page loaded them, in the same page-only files. Each script keeps its own scope (one
   // failing never stops the next, as when they were separate files); %%m:<dir>/<name>%% in them is a hashed media URL
-  for (const f of ["case", "tm3", "tm-domino", "tm-tower"]) tc += "\n" + readFileSync(siteSrc(`tm3/${f}.css`), "utf8");
-  for (const f of ["case", "tm3", "tm-domino", "tm-tower"]) tj += `\ntry {\n${readFileSync(siteSrc(`tm3/${f}.js`), "utf8")}\n} catch (e) { setTimeout(() => { throw e; }); }`;
+  // tm-genesis (Daniel, 15 Dec): the logo genesis header (engine + player, its stylesheet), then its start, last: it
+  // needs window.TMShelf from tm-case.js above
+  for (const f of ["case", "tm3", "tm-domino", "tm-tower", "tm-genesis"]) tc += "\n" + readFileSync(siteSrc(`tm3/${f}.css`), "utf8");
+  for (const f of ["case", "tm3", "tm-domino", "tm-tower", "tm-genesis", "tm-genesis-boot"]) tj += `\ntry {\n${readFileSync(siteSrc(`tm3/${f}.js`), "utf8")}\n} catch (e) { setTimeout(() => { throw e; }); }`;
   tj = tj.replace(/%%(m:[\w\/.-]+)%%/g, (_, k) => { const a = mediaMap.get(k); if (!a) console.warn(`[build] tm-case: no media ${k}`); return a ? a.src : ""; });
   // the stylesheet too (Daniel, 14 Dec: Round 8 One, the face on the cartolinas, self-hosted as a subset woff2: m:tm3/round8-one), preloaded on the page
   tc = tc.replace(/%%(m:[\w\/.-]+)%%/g, (_, k) => { const a = mediaMap.get(k); if (!a) console.warn(`[build] tm-case: no media ${k}`); return a ? a.src : ""; });
   try { const { transformSync } = await import("esbuild"); tc = transformSync(tc, { loader: "css", minify: true }).code; tj = transformSync(tj, { minify: true, target: "es2019", legalComments: "none" }).code; } catch {}
   const cn = `assets/tmc.${hash(tc)}.css`, jn = `assets/tmc.${hash(tj)}.js`;
   writeFileSync(join(pub, cn), tc); writeFileSync(join(pub, jn), tj);
-  tmc = { css: "/" + cn, js: "/" + jn, font: mediaMap.get("m:tm3/round8-one")?.src || "" };
+  // tm-genesis: the header's two other faces are preloaded too (the engine waits for all three before it draws)
+  tmc = { css: "/" + cn, js: "/" + jn, font: mediaMap.get("m:tm3/round8-one")?.src || "", fonts: ["m:tm3/roboto-condensed-genesis", "m:tm3/moms-typewriter-card"].map((k) => mediaMap.get(k)?.src).filter(Boolean) };
 } catch (e) { console.warn("[build] tm-case skipped:", e.message); }
 // lapterra-case (Daniel, 8 Dec): the Lapterra page's own stylesheet and script (the Christmas table you walk along, the system map),
 // on that page only (EN and RO), never in site.css/site.js
@@ -610,7 +614,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.02"; // live 5.02 (r547, Daniel 15 Dec: "Da, deploy") = live 5.01 + the four secondary service pages listed on every main service page, and the Two Min Lab mini-game open to search (r547b). live 5.01 (r546, Daniel 15 Dec: "Da, deploy") = live 5.00 + the coffee and medical street pages linked from the footer and their industry pages, their keywords in title, H1 and a heading, and four more FAQ each. live 5.00 (r545, Daniel 15 Dec: "Da, deploy") = live 4.99 + the street pages with their own share pictures (Bucharest: Olari 9 at night; coffee: the Dacia; medical: the city at night) and Bucharest as the area of /branding-bucharest/'s Service. live 4.99 (r543, Daniel 14 Dec: "apoi direct pe live, da") = live 4.98 + Two Minutes: Mosto card box ~20% smaller and 78 px clear of the text, Blueprint box ~14% bigger, the domino coffee names and the hero label in Round 8 One (atipo, web licence, self-hosted 6 KB subset). live 4.98 (r542, Daniel 14 Dec: "Da, deploy") = live 4.97 + project names in the text of the service, industry and street pages link to their case pages, once per page, EN and RO (build/projlinks.mjs). live 4.97 (r541, Daniel 14 Dec: "punem live") = live 4.96 + the Two Minutes hero shelf swapped (background = the box's print colour, text = the box colour) + the three coffee cards as printed on their cartolinas, in English on both pages + POST/GET /api/proposal-feedback (stars and comments on a proposal page, first used by /proposals/two-minutes-cafele-911d1a817f/). live 4.96 (r540, Daniel 14 Dec: "deploy") = live 4.95 + the Two Minutes tower title keeps every line whole (RO "multă vreme." broke in two at 1410 px). live 4.95 (r539, Daniel 14 Dec: "deploy") = live 4.94 + the OMA card measured on the brown letters only: 4.94 had counted the drawn characters too and left the wordmark 21 px right and 53 px low; now 0, 0 (the original art moved 9 px left and 75 px up). live 4.94 (r538, Daniel 14 Dec: "deploy") = live 4.93 + the OMA card with its wordmark exactly in the middle (Daniel: "logo oma de pe card nu e centrat. vreau sa fie perfect centrat"; the art moved 12 px right and 22 px up in the 2400 x 1000 still). live 4.93 (r537, Daniel 14 Dec: "deploy") = live 4.92 + Two Minutes: the tower title on one left edge, TWO MIN centred on the green box, the domino title in warm grey #57524b, the film without its pause button (a click still pauses; the button shows on keyboard focus). live 4.92 (r536, Daniel 14 Dec: "deploy") = live 4.91 + the Two Minutes tower prints its labels as The Blueprint, Silent Punch, Mosto, then the same again, bottom to top (Daniel: "prima blueprint, apoi silent punch si mosto pe cutii, apoi de la capat in ordinea asta"). live 4.91 (r535b, Daniel 14 Dec: "Da, după 4.90") = live 4.90 + eight new FAQ questions on /branding-bucharest/ (r535). live 4.90 (r534, Daniel 14 Dec: "da, urcă și two minutes odată cu pain plaisir") = live 4.89 + the Two Minutes case page v3 on live, EN and RO (tm-case + tm3: the tower, the boxes, the three labels, the domino, Anna's shelf with Blueprint in butter white) + Pain Plaisir with Anne's correct Christmas stickers, the two making-of takes and photo-20 (pp)
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.03"; // live 5.03 (r549, Daniel 15 Dec: "deploy") = live 5.02 + the Two Minutes batch tried on beta (r544-r548c): genesis header v8.2, shelf peek + pin, Silent Punch cards out of their boxes, shelf on springs, chocolate on the centre line with a blue second box, label boxes at one scale, Lab + 10 years in one chapter, wider Ghica Popa rail, coffee names in Round 8, Inside the boxes removed, the coffee domino on every Two Minutes card, "our client, friends and our neighbours" everywhere
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};

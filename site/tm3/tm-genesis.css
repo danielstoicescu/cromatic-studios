@@ -1,0 +1,58 @@
+/* Two Min, the genesis header. The section is tall (the pin), the stage sticks a gutter under the screen's top.
+   --tg-top: where the stage sticks (the page gutter); --tg-pin: the scroll the stage is held for.
+   --tg-y0: where the section starts at the top of the page (the site bar + the gutter; the player measures it).
+   v8: the stage fits one screen with the site bar showing: 100svh less the bar and a gutter above and below. Once
+   the bar has gone, a strip of the next section shows under the stage as it is released. */
+.tg { --tg-top: var(--gutter, 16px); --tg-pin: 150svh; --tg-paper: #f6f3ec; --tg-board: #9fc0e3;
+  --tg-y0: calc(73px + var(--tg-top)); --tg-h: max(360px, calc(100svh - var(--tg-y0) - var(--tg-top)));
+  position: relative; height: calc(var(--tg-h) + var(--tg-pin)); min-width: 0; }
+.tg-stage { position: sticky; top: var(--tg-top); height: var(--tg-h);
+  overflow: hidden; border: var(--line, 2px solid #0d0c09); border-radius: var(--radius-l, 24px); background: var(--tg-paper);
+  transition: background-color .5s linear; contain: layout paint; }
+.tg.tg-board .tg-stage { background: var(--tg-board); }
+.tg-cv { position: absolute; inset: 0 auto auto 0; display: block; }
+/* the H1: small, centred over the construction (the free area right of the timeline column) */
+.tg-title { position: absolute; z-index: 2; left: var(--tg-xc, 50%); top: clamp(14px, 2.4svh, 28px); translate: -50% 0; margin: 0;
+  font-size: clamp(17px, 1.5vw, 22px); line-height: 1.1; font-weight: 900; letter-spacing: -.01em; color: #121212; white-space: nowrap;
+  will-change: transform, opacity; }
+.tg-fly { position: fixed; left: 0; top: 0; z-index: 40; display: none; pointer-events: none; transform-origin: 0 0; will-change: transform; }
+/* the Blueprint box waits with its card out; the card is shown when the falling one arrives */
+.slot.tg-wait .card { visibility: hidden; }
+.tg-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* reduced motion: no pin, the finished frame */
+.tg.tg-rm { height: auto; }
+.tg.tg-rm .tg-stage { position: relative; top: 0; }
+@media (max-width: 700px) { .tg { --tg-pin: 130svh; } }
+/* v8: replay. Quiet, at the foot of the timeline (under "now"): a pencil turn and a word, no box around it. It shows
+   once the card is complete and stays after the card has gone into its box. */
+.tg-replay { position: absolute; z-index: 3; left: clamp(10px, 3.3vw, 64px); bottom: clamp(10px, 1.8svh, 18px);
+  display: inline-flex; align-items: center; gap: 6px; margin: 0; padding: 8px 6px 8px 4px; border: 0; background: none;
+  font: 600 13px/1 var(--font, inherit); letter-spacing: .01em; color: #3a3631; cursor: pointer;
+  opacity: 0; visibility: hidden; transition: opacity .45s ease .25s, visibility 0s linear .7s; }
+.tg-replay svg { width: 17px; height: 17px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.35;
+  stroke-linecap: round; stroke-linejoin: round; transition: transform .5s cubic-bezier(.3, 0, .1, 1); }
+.tg.tg-end .tg-replay { opacity: 1; visibility: visible; transition: opacity .45s ease .25s, visibility 0s; }
+.tg-replay:hover { text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.tg-replay:hover svg { transform: rotate(-40deg); }
+/* v8.1: its own ring, a plain rectangle (1 px corners, about 3 px on the ring), whatever the site's global focus style is */
+.tg .tg-replay:focus-visible { outline: 2px solid currentColor !important; outline-offset: 2px !important; border-radius: 1px !important; box-shadow: none !important; }
+.tg .tg-replay:focus:not(:focus-visible) { outline: none !important; box-shadow: none !important; }
+.tg.tg-rm .tg-replay { display: none; }
+/* v8.1: after a replay the player focuses the H1 (tabindex -1) with this class, taken off on blur: no ring, no pill */
+.tg .tg-title.tg-h1-focus:focus, .tg .tg-title.tg-h1-focus:focus-visible { outline: none !important; box-shadow: none !important; }
+/* v8: the scroll prompt, under the finished card, centred on it; it settles a few px down as it shows and goes the
+   moment the page is scrolled */
+.tg-hint { position: absolute; z-index: 3; left: var(--tg-xc, 50%); top: calc(var(--tg-cb, 70%) + clamp(12px, 2.2svh, 22px));
+  max-width: calc(2 * min(var(--tg-xc, 50%), 100% - var(--tg-xc, 50%)) - 24px); margin: 0;
+  display: flex; align-items: center; justify-content: center; gap: 8px; text-align: center;
+  font: 500 14px/1.3 var(--font, inherit); color: #3a3631; pointer-events: none;
+  opacity: 0; transform: translate(-50%, -6px); transition: opacity .25s linear, transform 0s linear .25s; }
+.tg-hint svg { flex: none; width: 11px; height: 18px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.35; stroke-linecap: round; }
+.tg-hint svg path:first-child { stroke-dasharray: 16; stroke-dashoffset: 16; }
+.tg-hint .tg-hh { fill: currentColor; stroke: none; opacity: 0; }
+.tg.tg-hint-on .tg-hint { opacity: 1; transform: translate(-50%, 0);
+  transition: opacity .4s ease .45s, transform .7s cubic-bezier(.2, .8, .25, 1) .45s; }
+.tg.tg-hint-on .tg-hint svg path:first-child { stroke-dashoffset: 0; transition: stroke-dashoffset .38s cubic-bezier(.5, 0, .2, 1) .8s; }
+.tg.tg-hint-on .tg-hint .tg-hh { opacity: 1; transition: opacity .08s linear 1.12s; }
+.tg.tg-rm .tg-hint { display: none; }
+@media (max-width: 700px) { .tg-hint { flex-direction: column; gap: 5px; font-size: 13px; } }

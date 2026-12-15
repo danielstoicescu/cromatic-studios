@@ -218,3 +218,88 @@ html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidde
    on a phone) on the film still pauses it, and the button comes back for a keyboard visitor who tabs to it (WCAG 2.2.2) */
 .tm3 #film .yt-bz{display:none!important}
 .tm3 #film .yt-pp:not(:focus-visible){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0 0 0 0)!important;border:0!important;opacity:0}
+
+/* r547c (Daniel, 15 Dec): the Lab and the ten years are one chapter, in the Lab's red. Ion's notebook is a small picture
+   under the words; the media are the mark across, then four squares: the signs, 10 YRS, 10 ANI, the green 10 YRS */
+.tm-labten .chapter-side>div{align-content:start}
+.tm-labten .chapter-text+.chapter-text{margin-top:calc(-1 * clamp(6px,.8vw,12px))}
+.tm-lt-sk{margin:clamp(8px,1.2vw,20px) 0 0;width:min(200px,70%)}
+.tm-lt-sk .frame{max-height:none}
+.tm-lt-sk figcaption{font-size:13px}
+.tm-lt-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--gutter);align-items:start}
+.tm-lt-g figure{margin:0;min-width:0}
+.tm-lt-mk{grid-column:1/-1}
+.tm-lt-g .frame{max-height:none}
+.tm-lt-sg .frame{aspect-ratio:1}
+.tm3 .tm-lt-g .frame img{width:100%;height:100%;object-fit:cover}
+.tm3 .tm-lt-sg .frame img{object-position:50% 55%}
+@media (max-width:760px){
+  .tm-lt-g{gap:12px}
+  .tm-lt-sk{width:150px}
+}
+
+/* r547d (Daniel, 15 Dec: the Ghica Popa photos had become too small beside the side column): the tees chapter takes the
+   whole card. Its title and line sit on one band above, the rail and the group photo run the full width, and the rail is
+   taller (a phone already stacks the side above, so only wider screens change) */
+@media (min-width:1025px){
+  .tm3 #tees{grid-template-columns:minmax(0,1fr)}
+  .tm3 #tees .chapter-side{border-right:0;border-bottom:var(--line)}
+  .tm3 #tees .chapter-side>div{grid-template-columns:auto minmax(0,30em);justify-content:space-between;align-items:end;column-gap:clamp(32px,5vw,96px)}
+  .tm3 #tees .chapter-text{margin:0 0 6px}
+  .tm3 #tees .chapter-media{--rail-h:clamp(360px,40vw,600px)}
+}
+
+/* r547e (Daniel, 15 Dec: the green box was bigger than the Blueprint box and sat right under "Espresso, Filter, Cold Brew"):
+   the Silent Punch photo (forest-hero-v2) is drawn at the Blueprint box's scale (the box is 69% of its photo's width, the
+   blue one 57.5% of a photo 75% of a card 7/5 as wide, so 88% of this card; 83% where both cards are full width) and stands
+   on the card's foot, whole, with the label's words above it and air between. The photo melts into the card on all three
+   open sides; under it the card runs on in the photo's own greens (darker left, lighter right), above it the label's green */
+.tm-lc--green{background:linear-gradient(180deg,var(--lc) 0 44%,rgba(47,71,47,0) 76%),linear-gradient(90deg,#3a563f,#48684e 50%,#557659)}
+.tm-lc--green .tm-lc-bg{flex:none;align-self:center;width:88%;aspect-ratio:1500/2000;height:auto;margin-top:auto;padding-top:0;object-position:50% 50%;
+  -webkit-mask:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent),linear-gradient(transparent,#000 24%);-webkit-mask-composite:source-in;
+  mask:linear-gradient(90deg,transparent,#000 13%,#000 87%,transparent) intersect,linear-gradient(transparent,#000 24%)}
+.tm-lc--green .tm-lc-t{padding-bottom:clamp(28px,3vw,48px)}
+@media (max-width:1100px){
+  .tm-lc--green{background:linear-gradient(180deg,var(--lc) 0 46%,rgba(60,87,63,0) 74%),linear-gradient(90deg,#3c5841,#4a6a50 50%,#567759)}
+  .tm-lc--green .tm-lc-bg{width:83%;margin-top:auto;aspect-ratio:1500/2000;object-position:50% 50%}
+}
+
+/* r547f (Daniel, 15 Dec: every coffee name on the page in the coffee-name face): the three label cards' names are set as
+   on the printed cards and the domino line, Round 8 One in capitals, widely tracked (the brand's own type, not a page
+   eyebrow); the last letter's tracking is taken back so the name sits on the text's left edge and does not widen the line */
+.tm3 .tm-lc .tm-lc-h{font-family:"Round 8",var(--f,system-ui,sans-serif);font-weight:400;font-synthesis:none;text-transform:uppercase;letter-spacing:.1em;line-height:1.02;text-wrap:balance} /* .tm3 .tm-lc: above the template's .page :is(h1,h2,h3) weight and tracking */
+.tm-lc-h{font-size:clamp(40px,4.4vw,72px)}
+.tm-lc--blue .tm-lc-h{font-size:clamp(36px,3.9vw,62px)}
+.tm-lc--green .tm-lc-h{font-size:clamp(30px,3.1vw,50px)}
+@media (max-width:1100px){.tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(30px,4.6vw,46px)}}
+@media (max-width:760px){.tm-lc-h,.tm-lc--blue .tm-lc-h,.tm-lc--green .tm-lc-h{font-size:clamp(34px,10.4vw,48px)}}
+
+/* r547g (Daniel, 15 Dec, item 3b): the shelf card is as tall as what it holds. No min-height and no spread: a little air,
+   the boxes (the stage keeps the room the Blueprint card rises into when it comes out), the line */
+.tm3 .tm-hcard .tm-hero{min-height:0;justify-content:flex-start;padding-top:clamp(18px,2vw,28px)}
+
+/* r547h (Daniel, 15 Dec, item 2), on genesis v8 (r548: the stage is one screen less the site bar, --tg-h): the band under
+   the held stage shows the top of the shelf card (a sticky edge in the shelf's waiting colour, the Blueprint box's print
+   #f3ebd3), drawn over the real card as it slides in beneath, and gone the moment the stage lets go, when the real card
+   is exactly in its place: the stage's margin and the section's negative margin make the two the same scroll. Then the shelf card is held in the middle of the
+   screen while it plays, the same way the genesis stage is held: sticky, the scroll is never taken over; a replay
+   scrolling back up passes through it. Reduced motion: no pin, no edge.
+   --pk: the edge that shows (the band less a gutter); --shPin: the scroll the shelf is held for; --shH: the card's
+   height (tm-case.js) */
+.tm3 .tm-shpin{min-width:0}
+.tm3 .tm-shpin>.card{min-width:0;border:var(--line);border-radius:var(--radius-l);overflow:hidden}
+@media (prefers-reduced-motion:no-preference){
+  .tm3 .tg:not(.tg-rm){--tg-band:max(var(--gutter,16px),calc(100svh - var(--tg-top) - var(--tg-h)));--pk:calc(var(--tg-band) - var(--gutter,16px));
+    margin-bottom:calc(-1 * var(--tg-band));z-index:1}
+  .tm3 .tg:not(.tg-rm) .tg-stage{margin-bottom:var(--tg-band)}
+  .tm3 .tg:not(.tg-rm)::after{content:"";display:block;position:sticky;top:calc(100svh - var(--pk));box-sizing:border-box;
+    height:calc(var(--pk) + 100lvh - 100svh);margin:calc(-1 * var(--pk)) 0 calc(100svh - 100lvh);
+    border:var(--line,2px solid #0d0c09);border-bottom:0;border-radius:var(--radius-l,36px) var(--radius-l,36px) 0 0;background:#f3ebd3}
+  .tm3 .tg.tm-peek-off::after{visibility:hidden} /* released: the real card is exactly here now (tm-case.js) */
+  .tm3 .tm-shpin{--shPin:90svh}
+  .tm3 .tm-shpin::after{content:"";display:block;height:var(--shPin)} /* room in the content box: a sticky card ignores padding */
+  .tm3 .tm-shpin>.tm-hcard{position:sticky;top:max(var(--gutter,16px),calc(50svh - var(--shH,620px) / 2))}
+}
+@media (prefers-reduced-motion:no-preference) and (max-width:700px){
+  .tm3 .tm-shpin{--shPin:70svh}
+}

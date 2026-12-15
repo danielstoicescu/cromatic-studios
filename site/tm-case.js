@@ -8,7 +8,14 @@
   var idle = window.requestIdleCallback || function (f) { return setTimeout(f, 200); };
 
   // ---------- textures (Anne): the board's grain and specks, the rice-paper bag; drawn once, on idle ----------
-  function makeTexture(size, draw) { var c = D.createElement("canvas"); c.width = c.height = size; draw(c.getContext("2d"), size); return c.toDataURL("image/png"); }
+  // r549e: a blob: URL, not the data: URL itself. The textures go into inherited custom properties (--paper, --specks,
+  // --bag; the beans alone are ~1 MB as text), and every element that uses one re-reads the whole string at each style
+  // recalc: with twelve window boxes, the hero's colour change cost ~110 ms a frame. A blob URL is ~60 characters
+  function makeTexture(size, draw) {
+    var c = D.createElement("canvas"); c.width = c.height = size; draw(c.getContext("2d"), size);
+    var u = c.toDataURL("image/png");
+    try { var bin = atob(u.slice(u.indexOf(",") + 1)), n = bin.length, a = new Uint8Array(n); for (var i = 0; i < n; i++) a[i] = bin.charCodeAt(i); return URL.createObjectURL(new Blob([a], { type: "image/png" })); } catch (e) { return u; }
+  }
   function rand(seed) { return function () { return (seed = (seed * 16807) % 2147483647) / 2147483647; }; }
   function paperTex() {
     return makeTexture(220, function (g, n) {
@@ -100,6 +107,14 @@
 
   // ---------- the shelf ----------
   var hero = D.querySelector(".tm-hero"), stage = D.querySelector("[data-tm-shelf]");
+  // r547h (Daniel, 15 Dec): the shelf card is held in the middle of the screen while it plays (tm3.css, .tm-shpin). The
+  // card's real height is handed to the CSS so the middle is the middle at every width; no scroll is taken over.
+  var shPin = D.querySelector("[data-tm-shelf-pin]"), shCard = shPin && shPin.firstElementChild;
+  if (shCard && "ResizeObserver" in window) new ResizeObserver(function () { shPin.style.setProperty("--shH", shCard.offsetHeight + "px"); }).observe(shCard);
+  // the edge of the shelf drawn under the genesis stage (tm3.css) goes once the stage is let go: the real card is there then
+  var tgRoot = D.querySelector(".tg"), tgStage = tgRoot && tgRoot.querySelector(".tg-stage"), pkRaf = 0;
+  function peek() { pkRaf = 0; tgRoot.classList.toggle("tm-peek-off", tgStage.getBoundingClientRect().top < (parseFloat(getComputedStyle(tgStage).top) || 0) - .5); }
+  if (tgStage && shPin) { addEventListener("scroll", function () { if (!pkRaf) pkRaf = requestAnimationFrame(peek); }, { passive: true }); peek(); }
   var meta = D.querySelector('meta[name="theme-color"]');
   if (stage) (function () {
     var row = stage.querySelector(".tm-row"), slots = [].slice.call(row.querySelectorAll(".slot"));
@@ -107,8 +122,11 @@
     var nameEl = D.querySelector("[data-tm-name]"), countEl = D.querySelector("[data-tm-count]"), live = D.querySelector("[data-tm-live]");
     var pauseBtn = D.querySelector("[data-tm-pause]"), pauseLbl = pauseBtn && pauseBtn.querySelector("[data-tm-pl]");
     var N = slots.length, active = Math.max(0, slots.findIndex(function (s) { return s.classList.contains("open"); }));
-    var STEP = 2600, CARD_HOLD = 10200, USER_HOLD = 6000;
-    var timer = 0, cardTimers = [], paused = false, hover = false, focusIn = false, inView = true, bagDone = false;
+    // r549: every box is a window box now (Silent Punch has its card too), so each one turns, opens and gives its card;
+    // the beat is tighter than before (10.2 s a box), the card still out for about two seconds
+    var STEP = 2600, CARD_HOLD = 9000, USER_HOLD = 6000;
+    var AT_FLIP = 2050, AT_FLAPS = 3200, AT_CARD = 3900, IN_CARD = 2300, IN_FLAPS = 1150;
+    var waiting = false, alignX = null, timer = 0, cardTimers = [], paused = false, hover = false, focusIn = false, inView = true, bagDone = false;
     var pad2 = function (n) { return (n < 10 ? "0" : "") + n; };
 
     function layout() {
@@ -116,36 +134,182 @@
       var total = N * (Dp + gap) + (W - Dp) + openExtra, x;
       if (total <= sw - 32) x = (sw - total) / 2;
       else { x = sw / 2 - (active * (Dp + gap) + openExtra / 2 + W / 2 + gap / 2); x = Math.min(16, Math.max(sw - total - 16, x)); }
+      // v7 GENESIS PATCH: while the shelf waits for the header's card, the waiting box sits under the stage card
+      if (waiting && alignX != null) {
+        var rr = row.getBoundingClientRect(), br = slots[active].querySelector(".box").getBoundingClientRect();
+        x = alignX - stage.getBoundingClientRect().left - (br.left + br.width / 2 - rr.left);
+      }
       row.style.transform = "translateX(" + x + "px)";
     }
     function colours(i) {
       // Daniel, 14 Dec: reversed, the ground in the box's print colour, the words in the box's colour
       var s = slots[i], c = s.getAttribute("data-c"), t = s.getAttribute("data-t");
       hero.style.setProperty("--hb", t); hero.style.setProperty("--hf", c); hero.style.setProperty("--hfs", c);
+      // v7 PATCH (README section 4): the line under the boxes reads at AA on every ground: the box colour where it
+      // holds 4.5 : 1 on the print colour, the ink where it does not (blueprint, blue, blush, orange, red, pink)
+      hero.style.setProperty("--hl", contrast(c, t) >= 4.5 ? c : (lum(t) > .18 ? "#141414" : "#f7f5f0"));
       if (meta && inView) meta.setAttribute("content", t);
       if (nameEl) nameEl.textContent = s.getAttribute("data-label");
       if (ctxEl) ctxEl.textContent = s.getAttribute("data-title") || "";
       if (countEl) countEl.textContent = pad2(i + 1) + " / " + N;
+    }
+    function lum(h) { var n = parseInt(h.slice(1), 16), f = function (v) { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(n >> 16) + .7152 * f((n >> 8) & 255) + .0722 * f(n & 255); }
+    function contrast(a, b) { var x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); }
+    // ---- r549 (Daniel, 15 Dec: "a bit more dynamic"): the boxes have weight. Every box is a body. Its turn (rotateY) and
+    // its depth are springs: into view it overshoots by ~4 deg and settles, back to the side it comes to rest against
+    // the row, the half turn to the window is a slower, heavier gesture. It slides along the board as a hand carries it
+    // (minimum jerk, re-planned from its current speed if it is sent elsewhere mid-way). It rocks on its base when the
+    // board's acceleration beats static friction (g x width / height: the narrow boxes standing on their side rock, the
+    // open box, three times as wide, never does): a damped rocking mode of the cardboard (3 Hz, damping .27) driven by
+    // the inertial force, pivoting on the edge it leans to. A box leaning far enough touches its neighbour, 4 px away,
+    // and passes the push on (an impulse at the top corners, restitution .3), so the row answers down its length.
+    // Fixed 240 Hz steps; the loop runs only while something moves. G_K: gravity slowed so the boxes read as heavy.
+    var HS = 1 / 240, G_K = .32, ROCK_W = 2 * Math.PI * 3, ROCK_Z = .27, E_HIT = .3;
+    var SP = { open: [1.05, .68], close: [1.5, .92], flip: [.8, .8], hover: [2.4, .62] };
+    var geo = {}, simT = 0, accT = 0, lastT = 0, mraf = 0, queue = [];
+    var LOG = /[?&]tmlog\b/.test(location.search) ? (window.__tmShelfLog = []) : null;
+    function sp(x, p) { return { x: x, v: 0, t: x, w: 2 * Math.PI * p[0], z: p[1] }; }
+    function aim(s, t, p) { s.t = t; s.w = 2 * Math.PI * p[0]; s.z = p[1]; }
+    function stepSp(s, h) { s.v += (-s.w * s.w * (s.x - s.t) - 2 * s.z * s.w * s.v) * h; s.x += s.v * h; }
+    function restSp(s) { return Math.abs(s.x - s.t) < .02 && Math.abs(s.v) < .05; }
+    // the slide: a quintic from where the box is (position, speed, acceleration) to rest at x1, in a time that grows with the distance
+    function slideTo(m, x1) {
+      var d = Math.abs(x1 - m.x); if (d < .5 && !m.plan) { m.x = m.t = x1; return; }
+      var T = Math.max(.34, Math.min(.68, .36 + d / geo.w * .27)), V = -m.v * T - m.a * T * T, A = -m.a * T * T, Dd = x1 - m.x - m.v * T - m.a * T * T / 2;
+      m.t = x1; m.plan = { t0: simT, T: T, x0: m.x, v0: m.v, a0: m.a, c3: 10 * Dd - 4 * V + A / 2, c4: -15 * Dd + 7 * V - A, c5: 6 * Dd - 3 * V + A / 2 };
+    }
+    function stepSlide(m) {
+      var P = m.plan; if (!P) { m.v = m.a = 0; return; }
+      var T = P.T, u = (simT - P.t0) / T;
+      if (u >= 1) { m.x = m.t; m.v = m.a = 0; m.plan = null; return; }
+      var u2 = u * u, u3 = u2 * u;
+      m.x = P.x0 + P.v0 * T * u + P.a0 * T * T * u2 / 2 + P.c3 * u3 + P.c4 * u3 * u + P.c5 * u3 * u2;
+      m.v = (P.v0 * T + P.a0 * T * T * u + 3 * P.c3 * u2 + 4 * P.c4 * u3 + 5 * P.c5 * u3 * u) / T;
+      m.a = (P.a0 * T * T + 6 * P.c3 * u + 12 * P.c4 * u2 + 20 * P.c5 * u3) / (T * T);
+    }
+    var bodies = slots.map(function (s) {
+      return { s: s, box: s.querySelector(".box"), phi: sp(90, SP.close), z: sp(0, SP.close), tr: { x: 0, v: 0, a: 0, t: 0, plan: null }, th: 0, om: 0, out: "" };
+    });
+    function measureGeo() {
+      var cs = getComputedStyle(bodies[0].box), w = parseFloat(cs.width) || 160, h = parseFloat(cs.height) || w;
+      geo = { w: w, d: w / 3, h: h, zc: -w / 2 + w / 6, S1: w * .62 - w / 6 - 2, S2: w * 1.24 - w / 3 - 4, g: G_K * 9.81 * (h / .165), L: .62 * h };
+    }
+    // where each box is going, from its classes and the open one
+    function targets(b, k) {
+      var s = b.s, open = s.classList.contains("open"), flip = open && s.classList.contains("flip"), hov = b.hover && !open;
+      return { phi: flip ? 180 : open ? 0 : hov ? 80 : 90, z: open ? 0 : geo.zc + (hov ? 10 : 0), tr: k < active ? 0 : k === active ? geo.S1 : geo.S2,
+        p: flip ? SP.flip : open ? SP.open : SP.close };
+    }
+    function retarget(k, dlTurn, dlSlide, p) {
+      var b = bodies[k], T = targets(b, k); if (p) T.p = p;
+      var turn = function () { aim(b.phi, T.phi, T.p); aim(b.z, T.z, T.p); }, slide = function () { if (Math.abs(T.tr - b.tr.t) > .5 || b.tr.plan) slideTo(b.tr, T.tr); };
+      if (dlTurn > 0) queue.push({ at: simT + dlTurn, fn: turn }); else turn();
+      if (dlSlide >= 0) { if (dlSlide > 0) queue.push({ at: simT + dlSlide, fn: slide }); else slide(); }
+      wake();
+    }
+    // a step along the shelf, overlapping, never all at once: the open box turns back to its side first and, narrow
+    // again, slides home to the row (its stop rocks it into its neighbour and the row answers); the run in between moves
+    // in a wave from it; the new box slides into the room and turns to face once it is there
+    function choreograph(from, to) {
+      queue = [];
+      var back = bodies[from].phi.x > 90 ? .42 : .28; // from the window (180 deg) the turn back is longer
+      bodies.forEach(function (b, k) {
+        if (k === from) return retarget(k, 0, back);
+        var dist = Math.abs(k - from), dl = Math.min(.5, back - .08 + .05 * dist);
+        if (k === to) return retarget(k, dl + .24, dl);
+        var T = targets(b, k); if (Math.abs(T.tr - b.tr.t) > .5 || Math.abs(T.phi - b.phi.t) > .5) retarget(k, dl, dl);
+      });
+    }
+    function snap() {
+      measureGeo(); queue = [];
+      bodies.forEach(function (b, k) {
+        var T = targets(b, k);
+        b.phi.x = b.phi.t = T.phi; b.z.x = b.z.t = T.z; b.phi.v = b.z.v = 0;
+        b.tr.x = b.tr.t = T.tr; b.tr.v = b.tr.a = 0; b.tr.plan = null;
+        b.th = b.om = 0; b.out = "";
+      });
+      render(true);
+    }
+    // half the width of a box's footprint on the board as it turns
+    function half(phi) { var r = phi * Math.PI / 180; return geo.w / 2 * Math.abs(Math.cos(r)) + geo.d / 2 * Math.abs(Math.sin(r)); }
+    function rock(b, h) {
+      var a = b.tr.a, thr = geo.g * 2 * half(b.phi.x) / geo.h, ae = a > thr ? a - thr : a < -thr ? a + thr : 0;
+      if (!ae && !b.th && !b.om) return;
+      b.om += (-ROCK_W * ROCK_W * b.th - 2 * ROCK_Z * ROCK_W * b.om - ae / geo.L) * h; b.th += b.om * h;
+      if (!ae && Math.abs(b.th) < 1e-4 && Math.abs(b.om) < 2e-3) b.th = b.om = 0;
+    }
+    function contacts() {
+      var H = geo.h, pitch = geo.d + 4;
+      for (var k = 0; k < bodies.length - 1; k++) {
+        var A = bodies[k], B = bodies[k + 1];
+        if (!A.th && !B.th) continue;
+        var gap = ((k + 1) * pitch + B.tr.x - half(B.phi.x)) - (k * pitch + A.tr.x + half(A.phi.x));
+        if (gap <= 0 || H * (Math.sin(A.th) - Math.sin(B.th)) < gap) continue; // apart, or still passing each other
+        var vr = H * (Math.cos(A.th) * A.om - Math.cos(B.th) * B.om); if (vr <= 0) continue;
+        var bA = 2 * half(A.phi.x), bB = 2 * half(B.phi.x), mA = (bA * bA + H * H) / (H * H), mB = (bB * bB + H * H) / (H * H);
+        var J = (1 + E_HIT) * vr / (1 / mA + 1 / mB);
+        A.om -= J / mA / H; B.om += J / mB / H;
+      }
+    }
+    function stepAll(h) {
+      for (var i = 0; i < queue.length; i++) if (queue[i].at <= simT + 1e-9) { var q = queue.splice(i--, 1)[0]; q.fn(); }
+      for (var k = 0; k < bodies.length; k++) { var b = bodies[k]; stepSp(b.phi, h); stepSp(b.z, h); stepSlide(b.tr); rock(b, h); }
+      contacts();
+    }
+    function still() {
+      if (queue.length) return false;
+      for (var k = 0; k < bodies.length; k++) { var b = bodies[k]; if (!restSp(b.phi) || !restSp(b.z) || b.tr.plan || b.th || b.om) return false; }
+      return true;
+    }
+    function render(all) {
+      for (var k = 0; k < bodies.length; k++) {
+        var b = bodies[k], deg = b.th * 180 / Math.PI, side = deg >= 0 ? 1 : -1;
+        var o = b.phi.x.toFixed(2) + "|" + b.z.x.toFixed(1) + "|" + b.tr.x.toFixed(1) + "|" + deg.toFixed(3);
+        if (!all && o === b.out) continue; b.out = o;
+        b.box.style.transform = "translateZ(" + b.z.x.toFixed(2) + "px) rotateY(" + b.phi.x.toFixed(2) + "deg)";
+        b.s.style.translate = b.tr.x.toFixed(2) + "px 0";
+        b.s.style.rotate = deg.toFixed(3) + "deg";
+        b.s.style.transformOrigin = "calc(50% + " + (side * half(b.phi.x)).toFixed(1) + "px) 100%";
+        if (b.foil) b.foil(b.phi.x);
+      }
+      if (LOG) LOG.push([+simT.toFixed(4)].concat(bodies.map(function (b) { return [+b.phi.x.toFixed(2), +b.tr.x.toFixed(2), +(b.th * 180 / Math.PI).toFixed(3)]; })));
+    }
+    function frame(now) {
+      mraf = 0;
+      var dt = lastT ? Math.min(.25, (now - lastT) / 1000) : 1 / 60; lastT = now; accT += dt; // the clock keeps up with the timers that set the classes
+      while (accT >= HS) { stepAll(HS); simT += HS; accT -= HS; }
+      if (still()) { bodies.forEach(function (b) { b.phi.x = b.phi.t; b.z.x = b.z.t; b.phi.v = b.z.v = 0; }); render(false); lastT = 0; return; }
+      render(false);
+      mraf = requestAnimationFrame(frame);
+    }
+    function wake() { if (!mraf && !RM) mraf = requestAnimationFrame(frame); }
+    if (!RM) {
+      snap(); stage.classList.add("phys");
+      bodies.forEach(function (b, k) {
+        b.s.addEventListener("pointerenter", function (e) { if (e.pointerType !== "mouse") return; b.hover = true; if (!b.s.classList.contains("open")) retarget(k, 0, -1, SP.hover); });
+        b.s.addEventListener("pointerleave", function () { if (!b.hover) return; b.hover = false; if (!b.s.classList.contains("open")) retarget(k, 0, -1, SP.hover); });
+      });
     }
     function holdFor(i) { return slots[i].classList.contains("reverse") ? CARD_HOLD : STEP; }
     function select(i, user) {
       i = (i + N) % N;
       if (i !== active) {
         cardTimers.forEach(clearTimeout); cardTimers = [];
-        var prev = slots[active];
+        var prev = slots[active], from = active;
         prev.classList.remove("open", "flip", "card-out", "flaps-open"); prev.setAttribute("aria-pressed", "false"); prev.tabIndex = -1;
         active = i;
         var s = slots[i];
         s.classList.add("open"); s.setAttribute("aria-pressed", "true"); s.tabIndex = 0;
         colours(i); layout();
+        if (!RM) choreograph(from, i);
         // the window box: its front, then it turns round, opens and the card slides up out of it, then back in
         if (s.classList.contains("reverse") && !RM) {
           if (!bagDone) { bagDone = true; stage.style.setProperty("--bag", "url(" + bagTex() + ")"); }
-          cardTimers.push(setTimeout(function () { s.classList.add("flip"); }, 2200));
-          cardTimers.push(setTimeout(function () { s.classList.add("flaps-open"); }, 3600));
-          cardTimers.push(setTimeout(function () { s.classList.add("card-out"); }, 4700));
-          cardTimers.push(setTimeout(function () { s.classList.remove("card-out"); }, CARD_HOLD - 2500));
-          cardTimers.push(setTimeout(function () { s.classList.remove("flaps-open"); }, CARD_HOLD - 1350));
+          cardTimers.push(setTimeout(function () { s.classList.add("flip"); retarget(i, 0, 0); }, AT_FLIP));
+          cardTimers.push(setTimeout(function () { s.classList.add("flaps-open"); }, AT_FLAPS));
+          cardTimers.push(setTimeout(function () { s.classList.add("card-out"); }, AT_CARD));
+          cardTimers.push(setTimeout(function () { s.classList.remove("card-out"); }, CARD_HOLD - IN_CARD));
+          cardTimers.push(setTimeout(function () { s.classList.remove("flaps-open"); }, CARD_HOLD - IN_FLAPS));
         }
       }
       if (user && live) live.textContent = slots[i].getAttribute("data-label") + ", " + (slots[i].getAttribute("data-title") || "");
@@ -153,7 +317,7 @@
     }
     // autoplay: one box after another; it waits while the pointer or the focus is on the shelf, the shelf is off
     // screen, the tab is hidden or the visitor pressed pause. Never under reduced motion.
-    function blocked() { return paused || hover || focusIn || !inView || D.hidden; }
+    function blocked() { return waiting || paused || hover || focusIn || !inView || D.hidden; }
     function schedule(ms) { if (RM) return; clearTimeout(timer); timer = setTimeout(tick, ms); }
     function tick() { if (blocked()) { timer = setTimeout(tick, 400); return; } select(active + 1, false); }
 
@@ -192,7 +356,7 @@
         if (!paused) schedule(600);
       });
     }
-    var rz = 0; addEventListener("resize", function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(layout); });
+    var rz = 0; addEventListener("resize", function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { layout(); if (!RM) snap(); }); });
 
     // the special edition's foil: the light bands slide across it while the box turns (only while it turns)
     var foil = row.querySelector(".slot.foil");
@@ -210,6 +374,13 @@
       var done = function (e) { if (e.target !== fbox) return; running = Math.max(0, running - 1); if (!running) requestAnimationFrame(follow); };
       fbox.addEventListener("transitionend", done); fbox.addEventListener("transitioncancel", done);
       follow();
+      // r549: the box's turn is the engine's now (no transitions): it hands the angle over every frame it moves
+      var fb = bodies[slots.indexOf(foil)], lastK = null;
+      if (fb && !RM) fb.foil = function (deg) {
+        var k = deg / 90; if (lastK !== null && Math.abs(k - lastK) < .002) return; lastK = k;
+        if (gF) gF.setAttribute("gradientTransform", "translate(" + (k * 9 - 1.5).toFixed(3) + " " + (k * 6 - 1).toFixed(3) + ")");
+        if (gS) gS.setAttribute("gradientTransform", "translate(" + (k * 2.4 - 2).toFixed(3) + " " + (k * 3 - 2.4).toFixed(3) + ")");
+      };
     }
 
     // the grain, the cards and the labels, once the page has painted
@@ -220,31 +391,116 @@
     });
     layout();
     schedule(STEP);
+    // ---- GENESIS PATCH (spec in animatie-geneza-logo/README.md, section 4): the shelf waits on a box with its card out
+    // for the genesis header's card to be put in, then goes on as if the card had just come out
+    window.TMShelf = {
+      wait: function (k) {
+        var i = slots.findIndex(function (s) { return s.getAttribute("data-k") === k; }); if (i < 0) return;
+        waiting = true; clearTimeout(timer); cardTimers.forEach(clearTimeout); cardTimers = [];
+        var prev = slots[active];
+        if (prev !== slots[i]) { prev.classList.remove("open", "flip", "card-out", "flaps-open"); prev.setAttribute("aria-pressed", "false"); prev.tabIndex = -1; }
+        active = i; var s = slots[i];
+        s.classList.add("tg-instant", "open", "flip", "flaps-open", "card-out"); s.setAttribute("aria-pressed", "true"); s.tabIndex = 0;
+        if (!bagDone) { bagDone = true; stage.style.setProperty("--bag", "url(" + bagTex() + ")"); }
+        colours(i); layout(); if (!RM) snap();
+        requestAnimationFrame(function () { requestAnimationFrame(function () { s.classList.remove("tg-instant"); }); });
+      },
+      align: function (x) { alignX = x; if (waiting) layout(); },
+      land: function () {
+        var s = slots[active]; waiting = false;
+        cardTimers.push(setTimeout(function () { s.classList.remove("card-out"); }, 1400));
+        cardTimers.push(setTimeout(function () { s.classList.remove("flaps-open"); }, 2550));
+        schedule(3900);
+      }
+    };
   })();
 
   // ---------- the chocolate box: flat dieline, folding into the box when it comes into view ----------
+  // r549c (Daniel, 15 Dec): it folds the moment its middle reaches the middle of the screen, and unfolds when it goes
+  // back below it (a scroll check against the centre line, both directions; a reload further down shows it folded).
+  // Once folded, a second, identical box, blue with the pink TWO MIN, comes out from behind it: the first steps aside to
+  // the left, the second slides out to the right and comes forward beside it, both on springs (the first 1.5 Hz /
+  // damping .78, the second sideways 1.25 Hz / .66, about 5 % past and back, forward 1 Hz / .9, so its path arcs out
+  // from behind before it comes level). Unfolding plays it back: the blue one goes behind first, then the sheet opens.
   var cs = D.querySelector("[data-tm-choc]");
   if (cs) (function () {
     var btn = D.querySelector("[data-tm-fold]"), lbl = btn && btn.querySelector("[data-tm-fl]");
     var lF = btn && btn.getAttribute("data-label"), lU = btn && btn.getAttribute("data-title");
-    var ry = 0, touched = false;
-    function size() { var r = cs.getBoundingClientRect(); cs.style.setProperty("--u", Math.max(1, Math.min(r.width / 236, r.height / 256)).toFixed(3) + "px"); }
+    var one = cs.querySelector(".cb-one"), two = cs.querySelector(".cb-two");
+    var ry = 0, touched = false, u = 3, pairT = 0, foldT = 0;
+    function size() { var r = cs.getBoundingClientRect(); u = Math.max(1, Math.min(r.width / 236, r.height / 256)); cs.style.setProperty("--u", u.toFixed(3) + "px"); place(); }
     function turn(deg) {
       ry = deg; cs.style.setProperty("--ry", ry.toFixed(1) + "deg");
       // the copper catches the light as the box turns
       cs.style.setProperty("--sh", (50 + Math.sin(ry * Math.PI / 180) * 45).toFixed(1) + "%");
     }
-    function fold(on) {
-      cs.classList.toggle("folded", on);
-      if (on && !touched) turn(-32); else if (!on && !touched) turn(0);
-      if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); if (lbl) lbl.textContent = on ? lU : lF; }
+    // the pair, in the box's millimetres: centres 88 mm apart (a box shows ~72 mm turned to the light, 16 mm of air)
+    var P = 44, BEHIND = -22, HS = 1 / 240, mr = 0, last = 0, acc = 0;
+    function spr(f, z) { return { x: 0, v: 0, t: 0, w: 2 * Math.PI * f, z: z }; }
+    var s1 = spr(1.5, .78), s2 = spr(1.25, .66), s2z = spr(1, .9); s2z.x = s2z.t = BEHIND;
+    function place() {
+      if (!two) return;
+      one.style.translate = (s1.x * u).toFixed(2) + "px 0";
+      two.style.translate = (s2.x * u).toFixed(2) + "px 0 " + (s2z.x * u).toFixed(2) + "px";
+    }
+    function settled() { return [s1, s2, s2z].every(function (q) { return Math.abs(q.x - q.t) < .01 && Math.abs(q.v) < .02; }); }
+    function loop(now) {
+      mr = 0; var dt = last ? Math.min(.25, (now - last) / 1000) : 1 / 60; last = now; acc += dt;
+      while (acc >= HS) { [s1, s2, s2z].forEach(function (q) { q.v += (-q.w * q.w * (q.x - q.t) - 2 * q.z * q.w * q.v) * HS; q.x += q.v * HS; }); acc -= HS; }
+      if (settled()) { [s1, s2, s2z].forEach(function (q) { q.x = q.t; q.v = 0; }); last = 0; if (!cs.classList.contains("pair")) cs.classList.remove("two-on"); place(); return; }
+      place(); mr = requestAnimationFrame(loop);
+    }
+    function pair(on, instant) {
+      if (!two || (on && cs.classList.contains("pair") && !instant)) return;
+      cs.classList.toggle("pair", on);
+      if (on) cs.classList.add("two-on");
+      s1.t = on ? -P : 0; s2.t = on ? P : 0; s2z.t = on ? 0 : BEHIND;
+      if (instant || RM) { [s1, s2, s2z].forEach(function (q) { q.x = q.t; q.v = 0; }); if (!on) cs.classList.remove("two-on"); place(); return; }
+      // the blue box follows a beat after the first one starts to step aside
+      if (on) { s2.t = 0; setTimeout(function () { if (cs.classList.contains("pair")) { s2.t = P; wake(); } }, 120); }
+      wake();
+    }
+    function wake() { if (!mr) mr = requestAnimationFrame(loop); }
+    function fold(on, instant) {
+      clearTimeout(pairT); clearTimeout(foldT);
+      var paired = cs.classList.contains("pair");
+      var go = function () {
+        if (instant) cs.classList.add("snap");
+        cs.classList.toggle("folded", on);
+        if (on && !touched) turn(-32); else if (!on && !touched) turn(0);
+        if (btn) { btn.setAttribute("aria-pressed", on ? "true" : "false"); if (lbl) lbl.textContent = on ? lU : lF; }
+        if (instant) requestAnimationFrame(function () { requestAnimationFrame(function () { cs.classList.remove("snap"); }); });
+      };
+      if (on) {
+        go();
+        // the sheet is a box after its tucks close (1.75 s); a breath, then the second one
+        if (instant || RM) pair(true, true); else pairT = setTimeout(function () { pair(true); }, 1900);
+      } else if (paired && !instant && !RM) {
+        // the blue box goes back behind first, then the sheet opens
+        pair(false); foldT = setTimeout(go, 650);
+      } else { pair(false, true); go(); }
     }
     size(); addEventListener("resize", size);
     if (btn) { btn.hidden = false; btn.addEventListener("click", function () { fold(!cs.classList.contains("folded")); }); }
-    if (RM || !("IntersectionObserver" in window)) fold(true);
+    if (RM) fold(true, true);
     else {
-      var io = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io.disconnect(); setTimeout(function () { fold(true); }, 250); } }, { threshold: .55 });
-      io.observe(cs);
+      // the centre line: folded while the box's middle is at or above the middle of the screen
+      var above = null, sraf = 0;
+      var check = function () {
+        sraf = 0; var r = cs.getBoundingClientRect(), now = r.top + r.height / 2 <= innerHeight / 2;
+        if (above === null) { above = now; if (now) fold(true, true); return; }
+        if (now !== above) { above = now; fold(now); }
+      };
+      var onScroll = function () { if (!sraf) sraf = requestAnimationFrame(check); };
+      var near = false, pre = false;
+      // the blue print is decoded before it is first shown, so its first frame is not a long one
+      var preload = function () { if (pre || !two) return; pre = true; var m = (two.getAttribute("style") || "").match(/url\(([^)]+)\)/); if (m) { var im = new Image(); im.src = m[1]; if (im.decode) im.decode().catch(function () {}); } };
+      if ("IntersectionObserver" in window) new IntersectionObserver(function (es) {
+        var n = es[0].isIntersecting; if (n === near) return; near = n;
+        if (n) { preload(); addEventListener("scroll", onScroll, { passive: true }); onScroll(); } else { removeEventListener("scroll", onScroll); check(); }
+      }, { rootMargin: "50% 0px" }).observe(cs);
+      else { addEventListener("scroll", onScroll, { passive: true }); }
+      check();
     }
     // drag (or the arrow keys) to turn it
     var dx0 = 0, ry0 = 0, drag = false, pid = 0;

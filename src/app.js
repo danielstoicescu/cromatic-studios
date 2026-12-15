@@ -34712,7 +34712,7 @@ void main(){
   function projectMedia(name) {
     const M = {
       "Slow Coffee Festival": { badge: bScf, img: sP25b, scf: true },
-      "Two Minutes": { badge: bTm, img: tmCover, tm: true },
+      "Two Minutes": { badge: bTm, img: "m:covers/two-minutes-domino", tm: true }, // tm-domino-card (Daniel, 15 Dec): the coffee domino, like the site's card
       "Yoshi Izakaya": { badge: bYoshi, vid: "m:covers/yoshi" }, // r474: its illustrated reel as the card's cover
       "K\u00f3mpus": { badge: bKompus },
       "Investimental": { badge: bInvestimental },
@@ -34973,7 +34973,7 @@ void main(){
     coffee.innerHTML = `
       <span class="eyebrow">COFFEE STREET · ARICESCU 50A</span>
       <h2 class="site-h2 pill-title drop"><span class="pill" style="background:#F65342;--rot:-2.5deg">The coffee</span><span class="pill" style="background:#FED012;--rot:1.5deg">stop</span></h2>
-      <p class="site-lead">Two Minutes has been our client and our neighbour for a decade.
+      <p class="site-lead">Two Minutes has been our client, friends and our neighbours for a decade.
       On the drive we always stop here. On the page, you can still order.</p>`;
     let shots = 0;
     const cup = el("div", "coffee-card serve site-cup");

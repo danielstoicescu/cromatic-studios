@@ -21,7 +21,7 @@ export const TM_BOXES = [
   { k: "forest", c: "#235633", t: "#efe6cf", n: "Shade Grown", ctx: "coffee grown under the canopy", fg: "#efe6cf", fgs: "#efe6cf" },
   { k: "orange", c: "#d44b12", t: "#f6dcc3", n: "First Crack", ctx: "the moment the roast pops", fg: "#f6dcc3", fgs: "#080401" },
   { k: "mosto", c: "#553d50", t: "#e3a6ec", n: "Mosto", ctx: "grape must, like the coffee inside", fg: "#e3a6ec", fgs: "#e3a6ec", kind: "win", card: "m:tm-case/card-mosto", label: "m:tm-case/label-mosto", cardName: "Mosto" },
-  { k: "blueprint", c: "#9fc0e3", t: "#f3ebd3", n: "Blueprint", ctx: "where it all began", fg: "#0d0c09", fgs: "#0d0c09", kind: "win", card: "m:tm-case/card-blueprint", label: "m:tm-case/label-blueprint", cardName: "The Blueprint" },
+  { k: "blueprint", c: "#9fc0e3", t: "#f3ebd3", n: "Blueprint", ctx: "where it all began", fg: "#0d0c09", fgs: "#0d0c09", kind: "win", card: "m:tm3/card-blueprint-genesis", label: "m:tm-case/label-blueprint", cardName: "The Blueprint" },
   { k: "red", c: "#b2191a", t: "#f2b8c6", n: "Ripe Cherry", ctx: "picked only when red", fg: "#f2b8c6", fgs: "#f5c8d3" },
   { k: "lime", c: "#d2cd52", t: "#262626", n: "Yellow Bourbon", ctx: "the variety that ripens yellow", fg: "#262626", fgs: "#262626" },
   { k: "burgundy", c: "#901b36", t: "#f1e6c8", n: "Carbonic", ctx: "the winey fermentation", fg: "#f1e6c8", fgs: "#f1e6c8" },
@@ -30,6 +30,15 @@ export const TM_BOXES = [
   { k: "special", c: "#4a2232", t: "#d8d4cf", n: "Special Edition", ctx: "holographic foil, one of a kind", fg: "#d8d4cf", fgs: "#d8d4cf", kind: "foil" }
 ];
 const START = 6; // the box open on arrival (Red, the brand's own red), as in Anne's file (the middle of the shelf)
+// tm-genesis (Daniel, 15 Dec, the logo genesis header, v7): the shelf's own order. Blueprint takes the red box's place,
+// right under the header's card, and red takes Blueprint's old slot. TM_BOXES keeps its order (the domino, the gallery).
+const SHELF = ["navy", "blush", "forest", "orange", "mosto", "red", "blueprint", "lime", "burgundy", "blue", "pink", "special"].map((k) => TM_BOXES.find((b) => b.k === k));
+const OPEN = "red"; // still the box open on arrival when the header does not run (reduced motion, no script)
+// every box carries a sticker: Blueprint and Mosto their own, the rest the Silent Punch one (no origin line: it states none)
+const SILENT_LABEL = "m:tm3/label-silent-punch";
+// r549 (Daniel, 15 Dec): every Silent Punch box turns, opens and gives its card too, as The Blueprint does. The card is
+// laid out like the Blueprint card from the label's own inks (build/tm-sp-card.py -> site/media/tm3/card-silent-punch)
+const SILENT_CARD = "m:tm3/card-silent-punch", SILENT_NAME = "Silent Punch";
 
 // "The product" (Daniel, 5 Dec): one gallery, by product line. A line shows only once it has pictures, so a line
 // with none leaves no trace on the page (no heading, no tab). Coffee pictures are grouped by box (TM_BOXES keys).
@@ -86,7 +95,11 @@ export const TM_STACK = { f: "lime-stack-wide-v2", w: [1600, 2400], h: 900, m: "
 // are gone). The flat print of its dieline (print + foil layers, the nutrition table, ingredients, weight and lot
 // covered: Daniel, no nutrition table) and the copper foil layer alone (the stamp), at 190 dpi. Hermanita, milk
 // chocolate with specialty coffee, 70 g, from 04_Livrabile-finale/BxCCRI_1X_Ciocolata_1TWOII_BTFS13122025A.pdf
-export const TM_CHOC = { n: "Hermanita", atlas: "m:tm-case/choc-atlas", stamp: "m:tm-case/choc-stamp" };
+export const TM_CHOC = { n: "Hermanita", atlas: "m:tm-case/choc-atlas", stamp: "m:tm-case/choc-stamp",
+  // r549c (Daniel, 15 Dec): once it has folded, a second, identical box comes out from behind it, in the blue of the Two Min
+  // box (#347ad9) with the pink print of that box (#f0a6d6) for the TWO MIN and the type; the copper stamp stays.
+  // The same print, unmixed and mixed again in those two colours (build/tm-choc-recolour.py); the board's grain kept
+  atlas2: "m:tm-case/choc-atlas-blue" };
 
 // The TWO MIN wordmark and the II' spine mark: vector paths from the print file (cutii_two_min.pdf, via Anne's file)
 const WORDMARK = `<path d="M 20.324 29.687 L 19.808 29.687 L 19.808 28.777 L 21.792 28.777 L 21.792 29.687 L 21.257 29.687 L 21.257 34.714 L 20.324 34.714 Z"/><path d="M 22.851 28.777 L 23.074 33.738 L 23.156 33.738 L 23.25 28.777 L 24.796 28.777 L 24.886 33.738 L 24.972 33.738 L 25.191 28.777 L 26.101 28.777 L 25.769 34.714 L 24.183 34.714 L 24.066 29.718 L 23.980 29.718 L 23.863 34.714 L 22.277 34.714 L 21.945 28.777 Z"/><path d="M 27.187 33.800 L 27.390 33.800 L 27.390 29.695 L 27.187 29.695 Z M 26.253 29.753 C 26.253 29.101 26.718 28.718 27.289 28.718 C 27.867 28.718 28.324 29.101 28.324 29.753 L 28.324 33.742 C 28.324 34.394 27.867 34.773 27.289 34.773 C 26.718 34.773 26.253 34.394 26.253 33.742 Z"/><path d="M 26.246 34.929 L 27.179 34.929 L 27.179 40.867 L 26.246 40.867 Z"/><path d="M 27.378 34.929 L 29.109 34.929 L 29.375 39.925 L 29.457 39.925 L 29.457 34.929 L 30.347 34.929 L 30.347 40.867 L 28.628 40.867 L 28.355 35.902 L 28.269 35.902 L 28.269 40.867 L 27.378 40.867 Z"/><path d="M 25.136 40.898 L 24.917 35.937 L 24.832 35.937 L 24.738 40.898 L 23.195 40.898 L 23.101 35.937 L 23.019 35.937 L 22.796 40.898 L 21.890 40.898 L 22.222 34.960 L 23.808 34.960 L 23.925 39.957 L 24.011 39.957 L 24.128 34.960 L 25.714 34.960 L 26.046 40.898 Z"/>`;
@@ -116,13 +129,14 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
 
   // one box of the shelf: a real button; the faces are spans (a button holds phrasing content only)
   function slot(b, i) {
-    const win = b.kind === "win", foil = b.kind === "foil";
+    // r549: every box is a window box with its card (Blueprint and Mosto their own, the rest Silent Punch)
+    const foil = b.kind === "foil", card = b.card || SILENT_CARD, win = !!A(card);
     const tex = `<i class="tex"></i>`;
-    const label = win ? `<span class="label"></span>` : "";
-    const name = win ? `${b.n} box, with ${b.cardName} card` : `${b.n} box`;
+    const lab = b.label || SILENT_LABEL, label = `<span class="label"></span>`;
+    const name = win ? `${b.n} box, with ${b.cardName || SILENT_NAME} card` : `${b.n} box`;
     const tx = Math.round(Math.sin(i * 12.9) * 110), ty = Math.round(Math.cos(i * 7.3) * 110); // Anne: no two boxes alike
-    const open = i === START;
-    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(b.card)}" data-lab="${url(b.label)}"` : ""} aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
+    const open = b.k === OPEN;
+    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(card)}"` : ""} data-lab="${url(lab)}" aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
       + (win ? `<span class="face inner"></span><span class="bag"></span><span class="card">${tex}</span>` : "")
       + `<span class="face front"><span class="crease"></span><span class="logo">${wordmark()}</span>${label}${tex}</span>`
       + `<span class="face back${win ? " window" : ""}">${tex}</span>`
@@ -132,20 +146,19 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
       + `<span class="face bottom">${label}</span></span></button>`;
   }
 
-  // the hero: the title over the shelf, the page in the open box's colours
+  // the hero: the shelf, the page in the open box's colours. tm-genesis (Daniel, 15 Dec): no eyebrow, no title here (the
+  // page's H1 is "Two Minutes" in the genesis header above); the old title is the line under the boxes
   function hero(d, defs = true) {
     const b0 = TM_BOXES[START];
-    return `${defs ? DEFS : ""}<section class="tm-hero" style="${vars(b0)}" aria-labelledby="tm-h1">
+    return `${defs ? DEFS : ""}<section class="tm-hero" style="${vars(b0)}" aria-label="The Two Min shelf">
     <div class="wrap tm-hero-in">
-      <p class="eyebrow mono tm-eb">${esc(d.eyebrow)}</p>
-      <h1 class="tm-title" id="tm-h1" data-i18n="block">${esc(d.title).split(/(?<=\.) /).map((x) => `<span class="tm-l">${x}</span>`).join(" ")}</h1>
     </div>
     <div class="tm-stage" data-tm-shelf>
-      <div class="tm-row" role="group" aria-label="The twelve Two Min boxes" aria-describedby="tm-keys">${TM_BOXES.map(slot).join("")}</div>
+      <div class="tm-row" role="group" aria-label="The twelve Two Min boxes" aria-describedby="tm-keys">${SHELF.map(slot).join("")}</div>
     </div>
     <p class="sr" id="tm-keys">Use the arrow keys to move along the shelf.</p>
     <div class="wrap tm-bar">
-      <p class="tm-now"><span class="tm-nl"><b class="mono tm-name" data-tm-name>${esc(b0.n)}</b> <span class="mono tm-count" data-tm-count>${String(START + 1).padStart(2, "0")} / ${TM_BOXES.length}</span></span> <span class="tm-ctx" data-tm-ctx>${esc(b0.ctx)}</span></p>
+      <p class="tm-line" data-i18n="block"><span class="tm-l">Two minutes to fall for it.</span> <span class="tm-l">A lifetime as a regular.</span></p>
       <p class="sr" aria-live="polite" data-tm-live></p>
       <div class="tm-ctl">
         <button class="tm-btn tm-pause" type="button" data-tm-pause aria-pressed="false" data-label="Pause the shelf" data-title="Play the shelf" hidden>${PAUSE}<span data-tm-pl>Pause the shelf</span></button>
@@ -246,16 +259,26 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     const v = TM_CHOC;
     if (!A(v.atlas) || !A(v.stamp)) return "";
     // [class, x, y, w, h] in mm on the sheet (216 × 237), nested as they hinge
-    const P = (cls, x, y, w, h, kids = "") => `<span class="cp ${cls}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><i class="cp-f"></i><i class="cp-b"></i>${kids}</span>`;
+    // the inside before the print: where a browser flattens the panel (WebKit here) it paints in this order, so the print
+    // stays on top; where it sorts in 3D the order does not matter (r549e)
+    const P = (cls, x, y, w, h, kids = "") => `<span class="cp ${cls}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><i class="cp-b"></i><i class="cp-f"></i>${kids}</span>`;
     const box = P("c-front", 47, 37.5, 76, 162,
       P("c-top", 47, 22, 76, 15.5, P("c-tuck t", 47, 2, 76, 20))
       + P("c-bot", 47, 199.5, 76, 15.5, P("c-tuck b", 47, 215, 76, 20))
       + P("c-spl", 32, 37.5, 15, 162, P("c-glue", 2, 37.5, 30, 162) + P("c-dust tl", 32, 23.6, 15, 13.9) + P("c-dust bl", 32, 199.5, 15, 13.9))
       + P("c-spr", 123, 37.5, 15, 162, P("c-back", 138, 37.5, 76, 162) + P("c-dust tr", 123, 23.6, 15, 13.9) + P("c-dust br", 123, 199.5, 15, 13.9))
       + `<i class="c-foil"></i>`);
+    // the second box stands behind the first (earlier in the markup: the two roots are painted in this order), always folded
+    // it never opens, so it is only the six outer panels, printed side only (half the layers of the folding one)
+    const Q = (cls, x, y, w, h, kids = "") => `<span class="cp ${cls}" style="--x:${x};--y:${y};--w:${w};--h:${h}"><i class="cp-f"></i>${kids}</span>`;
+    const shut = Q("c-front", 47, 37.5, 76, 162, Q("c-top", 47, 22, 76, 15.5) + Q("c-bot", 47, 199.5, 76, 15.5) + Q("c-spl", 32, 37.5, 15, 162)
+      + Q("c-spr", 123, 37.5, 15, 162, Q("c-back", 138, 37.5, 76, 162)) + `<i class="c-foil"></i>`);
+    const two = A(v.atlas2) ? `<div class="cb-root cb-two" aria-hidden="true" style="--atlas:url(${url(v.atlas2)})">${shut}</div>` : "";
+    const al = two ? "The Two Min chocolate box in 3D: the flat dieline folds into the orange box with the green TWO MIN wordmark and Răzvan Idicel's copper foil stamp, then a second one, blue with a pink TWO MIN, comes out from behind it. Drag or use the arrow keys to turn them."
+      : "The Two Min chocolate box in 3D: the flat dieline folds into the orange box with the green TWO MIN wordmark and Răzvan Idicel's copper foil stamp. Drag or use the arrow keys to turn it.";
     return `<div class="tm-cframe">
-      <div class="tm-cstage" data-tm-choc tabindex="0" role="img" aria-label="The Two Min chocolate box in 3D: the flat dieline folds into the orange box with the green TWO MIN wordmark and Răzvan Idicel's copper foil stamp. Drag or use the arrow keys to turn it." style="--atlas:url(${url(v.atlas)});--stamp:url(${url(v.stamp)})">
-        <div class="cb-root">${box}</div>
+      <div class="tm-cstage" data-tm-choc tabindex="0" role="img" aria-label="${esc(al)}" style="--atlas:url(${url(v.atlas)});--stamp:url(${url(v.stamp)})">
+        ${two}<div class="cb-root cb-one">${box}</div>
       </div>
       <div class="tm-cui"><button class="tm-btn" type="button" data-tm-fold aria-pressed="false" data-label="Fold the box" data-title="Unfold the box" hidden><span data-tm-fl>Fold the box</span></button><p class="mono tm-chint">Drag to turn it.</p></div>
       </div>`;
@@ -311,7 +334,8 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
   // the street rail; site/tm3/case.css + case.js, from site/cases' gen.mjs family) filled with Two Minutes, plus the
   // moments that are only this brand's: the shelf, the three labels, Luca's tower and domino line (site/tm3/tm-tower.*,
   // tm-domino.*), the chocolate box. Kept as approved: same markup, same words, same order (hero, problem, tower, the
-  // boxes, the labels, the domino line, inside, chocolate, tees, lab, ten, the film), only the paths are the site's.
+  // boxes, the labels, the domino line, chocolate, tees, lab and ten, the film), only the paths are the site's. r547 (Daniel,
+  // 15 Dec): "Inside the boxes" is gone; the Lab and the ten years are one chapter.
   // The new pictures are site/media/tm3 (m:tm3/<name>, each with its 1000 px copy as on the test page); they carry
   // data-full, so the site's WebP/AVIF pass and the lazy gate leave them as approved (the scenes swap their files).
   // The signs on the back seat keep their one file too: wrapped in a <picture>, tm-case.css's rule for the old Lab
@@ -335,18 +359,32 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
   // the twelve boxes for the domino line's list (read out, and on /ro/ the words its label shows: data-label / data-title)
   const dominoList = TM_BOXES.map((b) => `<li data-label="${esc(b.n)}" data-title="${esc(b.ctx)}">${esc(b.n)}, ${esc(b.ctx)}</li>`).join("\n    ");
 
+  // tm-genesis (Daniel, 15 Dec): the page's header, the Two Min mark drawn on a squared notebook page, 2016 to now; its
+  // card drops into the Blueprint box on the shelf below (site/tm3/tm-genesis.js). The first child of .page, outside
+  // the hero card (.page > .card clips, which would break the sticky stage)
+  const genesis = () => `<section class="tg" data-tg aria-labelledby="tg-h1">
+  <div class="tg-stage">
+    <h1 class="tg-title" id="tg-h1">Two Minutes</h1>
+    <canvas class="tg-cv" aria-hidden="true"></canvas>
+    <p class="tg-sr">The Two Min mark drawn on a squared notebook page: the first lockup of 2016, the three marks of 2020, the wordmark of 2025, which turns into the title of the Blueprint card.</p>
+  </div>
+</section>`;
+
   function page(d) {
     return `${DEFS}
 <div class="page">
+  ${genesis()}
+  <div class="tm-shpin" data-tm-shelf-pin>
   <header class="card hero hero--full tm-hcard">
   ${hero(d, false)}
   </header>
+  </div>
 
   <section class="card problem problem--raw" id="problem">
     <div class="inner oma-intro">
       <div class="oma-cols">
         <div>
-          <h2 class="oma-lede">Two Minutes has been our client and our neighbour for a <strong>decade</strong>.</h2>
+          <h2 class="oma-lede">Two Minutes has been our client, friends and our neighbours for a <strong>decade</strong>.</h2>
           <p class="oma-brief">Identity, packaging, editorial and film for a specialty coffee brand made to be loved fast and remembered for long. Poured daily at Aricescu 50A.</p>
         </div>
         <dl class="oma-facts">
@@ -366,7 +404,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     </div>
     <section class="tm-tower-scene" id="tm-tower-scene" aria-label="Six Two Min boxes stacked in a leaning tower">
 <div class="tmt" data-tmt>
-  ${nb("tower", 1598, 2000, "Six Two Min boxes stacked in a leaning tower on a navy ground: navy, burgundy, plum, red, orange and lime, each with its label printed", { sizes: "(max-width: 760px) 100vw, 50vw", cls: "tm-tower-fb tmt-still" })}
+  ${nb("tower-v2", 1598, 2000, "Six Two Min boxes stacked in a leaning tower on a navy ground: navy, burgundy, plum, red, orange and lime, each with its label printed", { sizes: "(max-width: 760px) 100vw, 50vw", cls: "tm-tower-fb tmt-still" })}
   <div class="tmt-cam" aria-hidden="true"></div>
 </div>
 </section>
@@ -410,7 +448,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     <section class="card tm-lc tm-lc--blue" style="--lc:#a2c0d7;--lf:#0d0c09;--lt:#0d0c09" aria-labelledby="tm-bp-h">
       ${nb("blueprint-card", 1598, 2000, "The Blueprint box open, its story card pulled up, the pouch seen through the window on the back", { sizes: "(max-width: 760px) 100vw, 45vw", cls: "tm-lc-bg tm-lc-side", extra: " data-px" })}
       <div class="tm-lc-t">
-        <h2 class="tm-lc-h" id="tm-bp-h">The<br>Blueprint</h2>
+        <h2 class="tm-lc-h" id="tm-bp-h" aria-label="The Blueprint">The<br>Blueprint</h2>
         <p class="tm-lc-lead">The exact intersection where coffee's history and human origin began.</p>
         <div class="tm-lc-b">
           <p>Ethiopia is the absolute biological blueprint from which all coffee on Earth descended.</p>
@@ -421,7 +459,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
       </div>
     </section>
     <section class="card tm-lc tm-lc--green" style="--lc:#2f472f;--lf:#efe6cf;--lt:#efe6cf" aria-labelledby="tm-sp-h">
-      ${nb("forest-hero", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
+      ${nb("forest-hero-v2", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
       <div class="tm-lc-t">
         <h2 class="tm-lc-h" id="tm-sp-h">Silent Punch</h2>
         <div class="tm-lc-b">
@@ -444,7 +482,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     <div class="tmd-frame">
       <img class="tmd-plate" src="${url("m:tm3/domino-plate")}" width="1754" height="3056" alt="" decoding="async" loading="lazy" data-full>
       <h2 class="tmd-title" id="tmd-title" data-i18n="block"><span class="tmd-ln tmd-ln-a">Twelve</span> <span class="tmd-ln tmd-ln-b">ways to</span> <span class="tmd-ln tmd-ln-c">fal<span class="tmd-tip">l</span> <span class="tmd-stop">f</span>or it.</span></h2>
-      <img class="tmd-line" src="${url("m:tm3/domino-line")}" width="2656" height="1078" alt="The twelve Two Min coffee boxes standing in a line like dominoes, the navy box leaning on the rest" decoding="async" loading="lazy" data-full>
+      <img class="tmd-line" src="${url("m:tm3/domino-line-v2")}" width="2656" height="1078" alt="The twelve Two Min coffee boxes standing in a line like dominoes, the navy box leaning on the rest" decoding="async" loading="lazy" data-full>
     </div>
     <div class="tmd-hud" aria-hidden="true">
       <div class="tmd-slab">
@@ -461,19 +499,6 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
 </section>
 
 <div class="page">
-  <section class="card chapter chapter--product" id="inside" aria-labelledby="tm-in-h">
-    <div class="chapter-side"><div>
-      ${pillTitle("tm-in-h", "Inside", "the boxes")}
-      <p class="chapter-text">Every box carries a card with the coffee's story: The Blueprint, Silent Punch, Mosto, set in a typewriter voice, with the recipe on the back. And a cube for the Roastery.</p>
-    </div></div>
-    <div class="chapter-media">${rail("Inside the boxes, scroll sideways", [
-      ["m:tm/card-blueprint", "The Blueprint story card from a Two Minutes coffee box"],
-      ["m:tm/card-silent", "The Silent Punch story card from a Two Minutes coffee box"],
-      ["m:tm/card-mosto", "The Mosto story card from a Two Minutes coffee box"],
-      ["m:tm/card-silent-photo", "The Silent Punch card next to its box"],
-      ["m:tm/cube-roastery", "The Two Minutes Roastery cube"]])}</div>
-  </section>
-
   <section class="card chapter chapter--product tm-choc" id="chocolate" aria-labelledby="tm-choc-h">
     <div class="chapter-side"><div>
       ${pillTitle("tm-choc-h", "Two Min", "chocolate")}
@@ -496,32 +521,20 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     </div>
   </section>
 
-  <section class="card chapter tm-lab3" id="lab" aria-labelledby="tm-lab-h">
+  <section class="card chapter tm-lab3 tm-labten" id="lab" aria-labelledby="tm-lab-h">
     <div class="chapter-side"><div>
       <h2 class="tm-lab3-h" id="tm-lab-h">${imgOf("labMarkWhite", "Two Min Lab")}</h2>
       <p class="chapter-text">Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.</p>
-    </div></div>
-    <div class="chapter-media">
-      <div class="tm-lab-g">
-        <figure class="tm-lab-a"><div class="frame" style="--r:3/4">${imgOf("labSketch", "Ion's first Two Min Lab logo sketches on grid paper")}</div><figcaption>Ion's first sketches, on grid paper.</figcaption></figure>
-        <div class="tm-lab-r">
-          <figure class="tm-lab-b"><div class="frame" style="--r:1600/529">${imgOf("m:tm/cubes-lab", "The Two Min Lab wordmark, in red")}</div><figcaption>The mark they became.</figcaption></figure>
-          <figure class="tm-lab-c"><div class="frame">${imgOf("labSigns", "The Two Min Lab acrylic signs, fresh from the maker", " data-full")}</div><figcaption>The signs, fresh from the maker, on the back seat.</figcaption></figure>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="card chapter chapter--brand tm-ten3" id="ten" aria-labelledby="tm-ten-h">
-    <div class="chapter-side"><div>
-      ${pillTitle("tm-ten-h", "Ten", "years", "brand")}
       <p class="chapter-text">Two Minutes turned ten: 10 YRS, 10 ANI, in the brand's red and green.</p>
+      <figure class="tm-lt-sk"><div class="frame" style="--r:3/4">${imgOf("labSketch", "Ion's first Two Min Lab logo sketches on grid paper")}</div><figcaption>Ion's first sketches, on grid paper.</figcaption></figure>
     </div></div>
     <div class="chapter-media">
-      <div class="tm-ten-g">
-        <figure class="tm-ten-0"><div class="frame" style="--r:1">${imgOf("m:tm/ten-years", "Two Minutes 10 YRS anniversary artwork in red")}</div></figure>
-        <figure class="tm-ten-1"><div class="frame" style="--r:1">${imgOf("m:tm/ten-ani", "Two Minutes 10 ANI anniversary artwork")}</div></figure>
-        <figure class="tm-ten-2"><div class="frame" style="--r:1">${imgOf("m:tm/ten-green", "Two Minutes ten years artwork in green")}</div></figure>
+      <div class="tm-lt-g">
+        <figure class="tm-lt-mk"><div class="frame" style="--r:1600/529">${imgOf("m:tm/cubes-lab", "The Two Min Lab wordmark, in red")}</div><figcaption>The mark they became.</figcaption></figure>
+        <figure class="tm-lt-sg"><div class="frame">${imgOf("labSigns", "The Two Min Lab acrylic signs, fresh from the maker", " data-full")}</div><figcaption>The signs, fresh from the maker, on the back seat.</figcaption></figure>
+        <figure class="tm-lt-10" id="ten"><div class="frame" style="--r:1">${imgOf("m:tm/ten-years", "Two Minutes 10 YRS anniversary artwork in red")}</div></figure>
+        <figure class="tm-lt-10"><div class="frame" style="--r:1">${imgOf("m:tm/ten-ani", "Two Minutes 10 ANI anniversary artwork")}</div></figure>
+        <figure class="tm-lt-10"><div class="frame" style="--r:1">${imgOf("m:tm/ten-green", "Two Minutes ten years artwork in green")}</div></figure>
       </div>
     </div>
   </section>

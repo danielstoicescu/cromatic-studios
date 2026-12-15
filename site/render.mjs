@@ -386,6 +386,10 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     // directions with the scroll, site.js), the covers /onboarding/ uses, every case page of PROJECTS once. The picture
     // alone at rest; the name comes up on hover or focus (a first tap shows it on a touch screen, the second opens it)
     const WALL_DIR = new URL("./onboarding/media/covers/", import.meta.url).pathname;
+    // tm-domino-card (Daniel, 15 Dec: the coffee domino on every Two Minutes card): a case may show another file from the
+    // covers folder than its own <slug>.webp (560 x 380 like the rest); the old file stays where it is, live serves it
+    const COVER_FILE = { "two-minutes": "two-minutes-domino" };
+    const coverFile = (pg) => COVER_FILE[pg] || pg;
     // r349: wall(true) is the first fold: the line over it (white on a soft dark scrim behind the words only), the
     // first covers load at once (they are the first paint now); the rows still only follow the normal scroll
     // r377 (Daniel, 29 Oct: out with Echo School, Printoteca and Sticker Republic; in with Craft Coffee, Two Minutes,
@@ -427,7 +431,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       // r454 (Daniel, 10 Nov: "la Steam aș vrea să scrie doar Steam și poate le mai scurtăm pe unde se poate, să fie pe un singur
       // rând"): the caption on a set is the brand as people say it, one line; the link still carries the full name (aria-label)
       const HEART_NAME = { steam: "Steam", "unchain-festival": "Unchain", "the-aesthetic-court": "Aesthetic Court", "arca-resort": "ARCA", "slow-coffee-festival": "Slow Coffee", "sip-coffee-wine": "Sip", "techventures-bank": "Techventures" };
-      const card = (x, hid, k = 99) => x.mural ? `<div class="pw-case pw-mural" data-k="${x.page}"${hid ? ' aria-hidden="true"' : ""}><img src="/onboarding/media/covers/${x.page}.webp" alt="${hid ? "" : "Mural at the Cromatic Studios studio"}" loading="${first && !hid && k < 5 ? "eager" : "lazy"}" decoding="async" width="560" height="380"></div>` : `<a class="pw-case" href="/work/${x.page}/" data-p="${x.page}" style="--bc:${x.c};--bt:${x.t}"${hid ? ' aria-hidden="true" tabindex="-1"' : ""}><img src="/onboarding/media/covers/${x.page}.webp" alt="" loading="${first && !hid && k < 5 ? "eager" : "lazy"}"${first && !hid && k < 3 ? ' fetchpriority="high"' : ""} decoding="async" width="560" height="380"><span class="pw-name"${hid ? ' aria-hidden="true"' : ""}>${esc(HEART_NAME[x.page] || x.name)}</span></a>`.replace('<a class="pw-case"', HEART_NAME[x.page] && !hid ? `<a class="pw-case" aria-label="${esc(x.name)}"` : '<a class="pw-case"'); // r387: the card's name names the link, the cover is alt="" (image-redundant-alt)
+      const card = (x, hid, k = 99) => x.mural ? `<div class="pw-case pw-mural" data-k="${x.page}"${hid ? ' aria-hidden="true"' : ""}><img src="/onboarding/media/covers/${x.page}.webp" alt="${hid ? "" : "Mural at the Cromatic Studios studio"}" loading="${first && !hid && k < 5 ? "eager" : "lazy"}" decoding="async" width="560" height="380"></div>` : `<a class="pw-case" href="/work/${x.page}/" data-p="${x.page}" style="--bc:${x.c};--bt:${x.t}"${hid ? ' aria-hidden="true" tabindex="-1"' : ""}><img src="/onboarding/media/covers/${coverFile(x.page)}.webp" alt="" loading="${first && !hid && k < 5 ? "eager" : "lazy"}"${first && !hid && k < 3 ? ' fetchpriority="high"' : ""} decoding="async" width="560" height="380"><span class="pw-name"${hid ? ' aria-hidden="true"' : ""}>${esc(HEART_NAME[x.page] || x.name)}</span></a>`.replace('<a class="pw-case"', HEART_NAME[x.page] && !hid ? `<a class="pw-case" aria-label="${esc(x.name)}"` : '<a class="pw-case"'); // r387: the card's name names the link, the cover is alt="" (image-redundant-alt)
       // r450 (Daniel, 10 Nov, on r449: "nu arata bine cu tv-urile de dimnesiuni diferite si nici textul pe negru mult. vreau alta
       // solutie, mult mai creativa si vizuala"). The first fold is a still composition: the title in ink on the paper, sets of one
       // size standing still. r452 (Daniel, 10 Nov: "Hai să renunțăm la sortarea pe servicii în hero"): no service keys here any more,
@@ -511,7 +515,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       const card = ([pg, x, y, z, r, , mx, my, mz, mr, mzi, wait, xr, yr, rr, zr, eye], i) => {
         const p = byPage.get(pg), ph = mx != null, v = VID[pg] && A(VID[pg]);
         const ld = ph && eager++ < 6 ? "eager" : "lazy";
-        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}${eye ? " hk-e" : ""}${FITW[pg] ? " hk-fw" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${FITW[pg] ? `;--fb:${FITW[pg]}` : ""}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${HK_IMG[pg] || pg}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
+        return `<a class="hk-c${ph ? "" : " hk-d"}${wait ? " hk-w" : ""}${eye ? " hk-e" : ""}${FITW[pg] ? " hk-fw" : ""}" href="/work/${pg}/" aria-label="${esc(p.name)}" data-i="${i}"${v ? ` data-v="${v.src}"${pg === "steam" ? " data-vm" : ""}` : ""} style="--x:${x};--y:${y};--z:${z};--r:${r}${FITW[pg] ? `;--fb:${FITW[pg]}` : ""}${xr != null ? `;--xr:${xr};--yr:${yr};--zr:${zr};--rr:${rr}` : ""}${ph ? `;--mx:${mx};--my:${my};--mz:${mz};--mr:${mr}${mzi ? `;--mzi:${mzi}` : ""}` : ""}"><span class="hk-in"><i class="hk-p hk-py"></i><i class="hk-p hk-pb"></i><img src="/onboarding/media/covers/${HK_IMG[pg] || coverFile(pg)}.webp" alt="" width="560" height="380" loading="${ld}" decoding="async" data-hk><span class="hk-n" aria-hidden="true">${esc(SHORT[pg] || p.name)}</span></span></a>`;
       };
       const layer = (l) => HKL.map((c, i) => (c[5] === l ? card(c, i) : "")).join("");
       const h1 = `<h1 class="hk-h" id="hk-h" data-i18n="block"><span class="hk-a">We’re here</span> <span class="hk-b">for the brand</span> <span class="hk-k">experiences</span></h1>`;
@@ -530,7 +534,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     // the TVs make way for the work itself, cards in the air around a bigger title, that gather into the heart on scroll.
     // The TVs stay one ?hero=tvs away (an inert <template> swapped in before the first paint, scripts and all) for the A/B.
     const hk = heroCards();
-    const wallPre = hk ? "" : (wall.lead || []).map((pg) => `<link rel="preload" as="image" href="/onboarding/media/covers/${pg}.webp" fetchpriority="high">`).join("\n");
+    const wallPre = hk ? "" : (wall.lead || []).map((pg) => `<link rel="preload" as="image" href="/onboarding/media/covers/${coverFile(pg)}.webp" fetchpriority="high">`).join("\n");
     const preload = wallPre || (false && hp.d ? `${hp.m ? `<link rel="preload" as="image" href="${hp.m.src}" media="(max-width: 700px)" fetchpriority="high">\n` : ""}<link rel="preload" as="image" href="${hp.d.src}"${hp.m ? ' media="(min-width: 701px)"' : ""} fetchpriority="high">` : "");
     return `${head({ title: SITE_TITLE, desc: HOME_DESC, path: "/site/", ld, preload, extra: hk && hkHref ? `<script src="${hkHref}" async></script>` : "" })}
 ${header(true)}
@@ -724,7 +728,7 @@ ${footer}`;
     const isTm = d.theme === "tm" && tmc; // tm-case: the Two Minutes page, its own hero, stylesheet and script
     const isLp = d.theme === "lp" && lpc; // lapterra-case: the Lapterra page, the same way
     const own = isTm ? tmc : isLp ? lpc : null;
-    const top = `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld, extra: own ? `${own.font ? `\n<link rel="preload" href="${own.font}" as="font" type="font/woff2" crossorigin>` : ""}\n<link rel="stylesheet" href="${own.css}">\n<script src="${own.js}" defer></script>` : "" })}
+    const top = `${head({ title: `${d.name} · Case study · Cromatic Studios`, desc: strip(d.lead), path: `/work/${slug}/`, image: cover?.src, ld, extra: own ? `${[own.font, ...(own.fonts || [])].filter(Boolean).map((f) => `\n<link rel="preload" href="${f}" as="font" type="font/woff2" crossorigin>`).join("")}\n<link rel="stylesheet" href="${own.css}">\n<script src="${own.js}" defer></script>` : "" })}
 ${header(false)}`;
     // tm3 (Daniel, 14 Dec): the Two Minutes page is the approved v3, the OMA case template filled with Two Minutes
     // (site/tm-case.mjs page); the build adds the shared ending in its frame, as on every case page

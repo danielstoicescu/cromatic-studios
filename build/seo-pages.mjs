@@ -14,7 +14,7 @@ export const VIDEO_SOUND = `<style>:where(figure,div):has(> video[muted]:not([co
 <script>/* films and reels play silently until you ask: a sound button on every film that has a soundtrack (beta 3.46 r215: "Sunet" on the Romanian pages) */(function(){var SND=(document.documentElement.lang||"").slice(0,2)==="ro"?"Sunet":"Sound";var ON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/><path d="M19 6a8.5 8.5 0 0 1 0 12"/></svg>',OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z"/><path d="m17 9 5 6M22 9l-5 6"/></svg>';var all=[];function hasAudio(v){return v.mozHasAudio||(v.webkitAudioDecodedByteCount||0)>0||(v.audioTracks&&v.audioTracks.length>0)}function add(v){if(v.dataset.vs||v.controls)return;var host=v.parentElement;if(!host)return;v.dataset.vs="1";var b=document.createElement("button");b.type="button";b.className="vs-btn";b.setAttribute("aria-pressed","false");b.innerHTML=OFF+"<span>"+SND+"</span>";b.hidden=true;if(getComputedStyle(host).position==="static")host.style.position="relative";host.appendChild(b);all.push([v,b]);var check=function(){if(hasAudio(v))b.hidden=false};v.addEventListener("playing",function(){setTimeout(check,900);setTimeout(check,2500)});b.addEventListener("click",function(e){e.preventDefault();e.stopPropagation();var on=v.muted;all.forEach(function(p){if(p[0]!==v){p[0].muted=true;p[1].setAttribute("aria-pressed","false");p[1].innerHTML=OFF+"<span>"+SND+"</span>"}});v.muted=!on;if(on){v.volume=1;v.play().catch(function(){})}b.setAttribute("aria-pressed",String(on));b.innerHTML=(on?ON:OFF)+"<span>"+SND+"</span>"})}function scan(){document.querySelectorAll("video[muted],video").forEach(function(v){if(v.muted||v.hasAttribute("muted"))add(v)})}if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",scan);else scan();new MutationObserver(scan).observe(document.documentElement,{childList:true,subtree:true})})();</script>`;
 
 export const WORK_TITLES = {
-  "two-minutes": "Two Minutes: coffee brand, packaging & film",
+  "two-minutes": "Two Minutes · coffee branding, Bucharest | Cromatic Studios", // r544b (proposal, not yet confirmed by Daniel): a title that carries its own " | Cromatic Studios" ending is used as it is
   "lapterra": "Lapterra: a patisserie's preorder digital experience",
   "oma-coffee": "OMA Coffee Brașov: specialty coffee branding",
   "venevo": "Venevo: fintech brand identity & digital experience",
@@ -244,7 +244,7 @@ export function seoPage(html, { path, SITE, project, media, lastmod, wp, dg }) {
 
   // titles: a search title for the work pages; one separator everywhere
   let title = decode(get(/<title>([^<]*)<\/title>/) || "");
-  if (work && WORK_TITLES[work]) title = `${WORK_TITLES[work]} · Cromatic Studios`;
+  if (work && WORK_TITLES[work]) title = / \| Cromatic Studios$/.test(WORK_TITLES[work]) ? WORK_TITLES[work] : `${WORK_TITLES[work]} · Cromatic Studios`;
   title = title.replace(/\s+—\s+Cromatic Studios$/, " · Cromatic Studios");
   head = head.replace(/<title>[^<]*<\/title>/, `<title>${esc(title)}</title>`);
   const fullDesc = decode((work && WORK_DESCS[work]) || get(/<meta name="description" content="([^"]*)"/) || project?.desc || STUDIO.description).replace(/\s+/g, " ").trim();
