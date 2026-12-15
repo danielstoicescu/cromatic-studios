@@ -193,7 +193,7 @@ index e961c832..727cdee9 100644
  
    // ---------- the chocolate box: flat dieline, folding into the box when it comes into view ----------
 diff --git a/site/tm-case.mjs b/site/tm-case.mjs
-index ec95aac8..c0dfa7df 100644
+index ec95aac8..ba275b4c 100644
 --- a/site/tm-case.mjs
 +++ b/site/tm-case.mjs
 @@ -21,7 +21,7 @@ export const TM_BOXES = [
@@ -290,6 +290,15 @@ index ec95aac8..c0dfa7df 100644
    <div class="tmt-cam" aria-hidden="true"></div>
  </div>
  </section>
+@@ -421,7 +438,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
+       </div>
+     </section>
+     <section class="card tm-lc tm-lc--green" style="--lc:#2f472f;--lf:#efe6cf;--lt:#efe6cf" aria-labelledby="tm-sp-h">
+-      ${nb("forest-hero", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
++      ${nb("forest-hero-v2", 1500, 2000, "The green box standing, Silent Punch label on the front", { sizes: "(max-width: 760px) 100vw, 40vw", cls: "tm-lc-bg", extra: " data-px" })}
+       <div class="tm-lc-t">
+         <h2 class="tm-lc-h" id="tm-sp-h">Silent Punch</h2>
+         <div class="tm-lc-b">
 diff --git a/site/tm3/tm-genesis-boot.js b/site/tm3/tm-genesis-boot.js
 new file mode 100644
 index 00000000..f5854c21
