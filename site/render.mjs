@@ -935,6 +935,8 @@ ${footer}`;
     const d = SERVICE_PAGES.find((x) => x.slug === slug) || SERVICE_SUB.find((x) => x.slug === slug);
     // r494 (Daniel 5 Dec: "paginile astea oricum vor fi doar pentru seo si indexare, nu le legam nicaieri din site"):
     // a secondary page links out to its parent and the other services; nothing on the site links in (sitemap, hreflang, llms.txt only)
+    // r547 (Daniel 15 Dec, "Da, fă-le"): Google left the four secondary pages "discovered, not indexed" with one link each, so every
+    // main service page now lists them in its "Other services" row (its own children first), as the street pages got links in r546
     const par = d.parent ? SERVICE_PAGES.find((x) => x.slug === d.parent) : null;
     const col = ({ "The Dream": "#28C840", "The Voice": "#B098C8", "The World": "#119BFE", "The Crowd": "#F65342" })[d.chapter] || "#FED012";
     const path = `/services/${slug}/`, title = `${d.title} · Cromatic Studios`;
@@ -956,7 +958,7 @@ ${header(false)}
     <h2 class="ptitle">${pill("The work", col, -1.5)}</h2>${hubCases(d.cases, covers, col)}</div></section>
   ${inds.length ? `<section class="sec sec-alt"><div class="wrap"><p class="eyebrow mono">Industries we know from the inside</p><div class="hub-links">${inds.map((x) => `<a href="/industries/${x.slug}/"><b>${esc(x.streetName)}</b><span>${esc(x.lead)}</span><i>→</i></a>`).join("")}</div></div></section>` : ""}
   ${hubFaq(d.faq)}
-  <section class="sec"><div class="wrap"><p class="eyebrow mono">Other services</p><div class="more">${[...(par ? [par] : []), ...SERVICE_PAGES.filter((x) => x.slug !== slug && x !== par), ...SERVICE_SUB.filter((x) => x.slug !== slug && x.parent === d.parent && par)].map((o) => `<a href="/services/${o.slug}/" style="--bc:#FED012;--bt:#111">${esc(o.name)} <i>→</i></a>`).join("")}</div></div></section>
+  <section class="sec"><div class="wrap"><p class="eyebrow mono">Other services</p><div class="more">${(par ? [par, ...SERVICE_PAGES.filter((x) => x.slug !== slug && x !== par), ...SERVICE_SUB.filter((x) => x.slug !== slug && x.parent === d.parent)] : [...SERVICE_SUB.filter((x) => x.parent === slug), ...SERVICE_PAGES.filter((x) => x.slug !== slug), ...SERVICE_SUB.filter((x) => x.parent !== slug)]).map((o) => `<a href="/services/${o.slug}/" style="--bc:#FED012;--bt:#111">${esc(o.name)} <i>→</i></a>`).join("")}</div></div></section>
   ${hubEnd}
 </main>
 ${footer}`;
