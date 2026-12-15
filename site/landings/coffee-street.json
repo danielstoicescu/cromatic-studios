@@ -4,12 +4,12 @@
   "lang": "both",
   "color": "#28C840",
   "title": {
-    "en": "Coffee Street: specialty coffee branding · Cromatic Studios",
-    "ro": "Branding pentru cafea de specialitate · Cromatic Studios"
+    "en": "Specialty coffee branding agency in Bucharest · Cromatic Studios",
+    "ro": "Branding pentru cafenele și cafea de specialitate · Cromatic Studios"
   },
   "desc": {
-    "en": "Specialty coffee branding from Bucharest: identity, packaging and content for coffee shops, roasters and festivals. Two Minutes, Steam, Slow Coffee Festival.",
-    "ro": "Branding pentru cafea de specialitate, din București: identitate, ambalaje și conținut pentru cafenele, prăjitorii și festivaluri. Two Minutes, Steam, SCF."
+    "en": "Specialty coffee branding agency in Bucharest: identity, packaging and content for coffee shops, roasters and festivals. Two Minutes, Steam, Slow Coffee Festival.",
+    "ro": "Branding pentru cafenele și cafea de specialitate, din București: identitate, ambalaje și conținut pentru cafenele, prăjitorii și festivaluri. Two Minutes, Steam, SCF."
   },
   "eyebrow": {
     "en": "Coffee Street · specialty coffee branding, Bucharest",
@@ -21,8 +21,8 @@
       "ro": "Am crescut printre cafenele."
     },
     "b": {
-      "en": "A brand as good as your coffee.",
-      "ro": "Un brand la fel de bun ca espresso-ul tău."
+      "en": "Specialty coffee branding, as good as the cup.",
+      "ro": "Branding pentru cafenele, la fel de bun ca espresso-ul tău."
     }
   },
   "lead": {
@@ -172,12 +172,12 @@
   },
   "introTitle": [
     {
-      "en": "Where we",
-      "ro": "Unde am"
+      "en": "Specialty coffee",
+      "ro": "Branding pentru"
     },
     {
-      "en": "grew up",
-      "ro": "crescut"
+      "en": "branding",
+      "ro": "cafenele"
     }
   ],
   "intro": [
@@ -246,6 +246,46 @@
       "a": {
         "en": "Yes. OMA Coffee is in Brașov and Kómpus is in Constanța. Slow Coffee Festival gathers coffee people from the whole country.",
         "ro": "Da. OMA Coffee e în Brașov, iar Kómpus în Constanța. Slow Coffee Festival adună oameni ai cafelei din toată țara."
+      }
+    },
+    {
+      "q": {
+        "en": "How long does a coffee branding project take?",
+        "ro": "Cât durează un proiect de branding pentru o cafenea?"
+      },
+      "a": {
+        "en": "It depends on how much we build. We work out the Core with you in two or three sessions of four hours each. A full identity with a brand book takes three weeks. A big project, with naming, packaging or a digital experience, takes about eight weeks.",
+        "ro": "Depinde cât construim. Core-ul îl facem împreună cu tine în 2–3 sesiuni de câte patru ore. O identitate completă, cu brand book, durează trei săptămâni. Un proiect mare, cu naming, ambalaje sau o experiență digitală, durează în jur de opt săptămâni."
+      }
+    },
+    {
+      "q": {
+        "en": "Do you work with roasters and coffee equipment brands?",
+        "ro": "Lucrați și cu prăjitorii și branduri de echipamente pentru cafea?"
+      },
+      "a": {
+        "en": "Yes. Craft Coffee, the official La Marzocco, Mazzer, PuQPress and Fellow distributor in Romania, got a badge system, packaging, uniforms, merch and craftcoffee.ro. Artisan Coffee Gear got a whole brand universe, from its letterform pattern to a digital experience that reads like an atelier.",
+        "ro": "Da. Craft Coffee, distribuitorul oficial La Marzocco, Mazzer, PuQPress și Fellow în România, a primit un sistem de insigne, ambalaje, uniforme, merch și craftcoffee.ro. Artisan Coffee Gear a primit o lume de brand întreagă, de la modelul desenat din litere până la o experiență digitală care se citește ca un atelier."
+      }
+    },
+    {
+      "q": {
+        "en": "Do you brand coffee festivals and events?",
+        "ro": "Faceți branding pentru festivaluri și evenimente de cafea?"
+      },
+      "a": {
+        "en": "Yes. Slow Coffee Festival has worn our posters, merch and digital since 2021, upgraded every edition so it feels familiar and brand new. In 2025 it went back to its essence, slow, in Sage Bean, Lavender Roast and Golden Crema.",
+        "ro": "Da. Slow Coffee Festival poartă posterele, merch-ul și partea digitală făcute de noi din 2021, reîmprospătate la fiecare ediție, ca să pară cunoscut și nou în același timp. În 2025 s-a întors la esența lui, slow, în Sage Bean, Lavender Roast și Golden Crema."
+      }
+    },
+    {
+      "q": {
+        "en": "Can you help a new café open with guests already waiting?",
+        "ro": "Ne puteți ajuta să deschidem o cafenea nouă cu oameni care o așteaptă deja?"
+      },
+      "a": {
+        "en": "Yes. Sip Coffee & Wine opened with a social media launch that brought in its first guests, and its two semicircles were drawn from the arches of the place.",
+        "ro": "Da. Sip Coffee & Wine s-a deschis cu o lansare pe social media care i-a adus primii clienți, iar cele două semicercuri ale lui sunt desenate din arcadele locului."
       }
     }
   ]

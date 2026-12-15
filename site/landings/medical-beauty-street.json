@@ -4,16 +4,16 @@
   "lang": "both",
   "color": "#F28BA8",
   "title": {
-    "en": "Beauty products & medical branding · Cromatic Studios",
-    "ro": "Branding pentru cosmetice, skincare și clinici · Cromatic Studios"
+    "en": "Medical & beauty branding agency in Bucharest · Cromatic Studios",
+    "ro": "Branding medical și beauty: clinici, cosmetice, skincare · Cromatic Studios"
   },
   "desc": {
-    "en": "Beauty products branding from Bucharest: strategy, identity and packaging for skincare and aesthetic medicine, and calm digital experiences for clinics.",
-    "ro": "Branding pentru cosmetice, din București: strategie, identitate și ambalaje pentru skincare și medicină estetică, plus experiențe digitale pentru clinici."
+    "en": "Medical and beauty branding agency in Bucharest: strategy, identity and packaging for skincare and aesthetic medicine, and calm digital experiences for clinics.",
+    "ro": "Branding medical și beauty, din București: strategie, identitate și ambalaje pentru skincare și medicină estetică, plus experiențe digitale calme pentru clinici."
   },
   "eyebrow": {
-    "en": "Medical & Beauty Street · beauty and medical branding, Bucharest",
-    "ro": "Medical & Beauty Street · branding pentru beauty și sănătate, București"
+    "en": "Medical & Beauty Street · medical and beauty branding, Bucharest",
+    "ro": "Medical & Beauty Street · branding medical și beauty, București"
   },
   "headline": {
     "a": {
@@ -21,8 +21,8 @@
       "ro": "Un brand de îngrijire în care ai încredere din prima privire."
     },
     "b": {
-      "en": "From formula to shelf.",
-      "ro": "De la formulă la raft."
+      "en": "Medical and beauty branding, from formula to shelf.",
+      "ro": "Branding medical și beauty, de la formulă la raft."
     }
   },
   "lead": {
@@ -171,12 +171,12 @@
   },
   "introTitle": [
     {
-      "en": "Skin, health",
-      "ro": "Piele, sănătate"
+      "en": "Medical and beauty",
+      "ro": "Branding medical"
     },
     {
-      "en": "side by side",
-      "ro": "una lângă alta"
+      "en": "branding",
+      "ro": "și beauty"
     }
   ],
   "intro": [
@@ -245,6 +245,46 @@
       "a": {
         "en": "Yes. Routine Paris has a Parisian address and Toskani MED works from Barcelona.",
         "ro": "Da. Routine Paris are o adresă pariziană, iar Toskani MED lucrează din Barcelona."
+      }
+    },
+    {
+      "q": {
+        "en": "How long does a medical or beauty branding project take?",
+        "ro": "Cât durează un proiect de branding medical sau beauty?"
+      },
+      "a": {
+        "en": "It depends on how much we build. We work out the Core with you in two or three sessions of four hours each. A full identity with a brand book takes three weeks. A big project, with naming, packaging or a digital experience, takes about eight weeks.",
+        "ro": "Depinde cât construim. Core-ul îl facem împreună cu tine în 2–3 sesiuni de câte patru ore. O identitate completă, cu brand book, durează trei săptămâni. Un proiect mare, cu naming, ambalaje sau o experiență digitală, durează în jur de opt săptămâni."
+      }
+    },
+    {
+      "q": {
+        "en": "Do you design digital experiences for clinics?",
+        "ro": "Faceți experiențe digitale pentru clinici?"
+      },
+      "a": {
+        "en": "Yes. Elithia got a wordmark, a flowing symbol, a palette of peach, teal and lilac and elithia.ro, which introduces the doctors first and keeps an appointment one tap away.",
+        "ro": "Da. Elithia a primit un wordmark, un simbol fluid, o paletă de piersică, teal și lila și elithia.ro, care îi prezintă întâi pe medici și ține programarea la o atingere distanță."
+      }
+    },
+    {
+      "q": {
+        "en": "Can you make a TV ad for a clinic or laboratory?",
+        "ro": "Puteți face o reclamă TV pentru o clinică sau un laborator?"
+      },
+      "a": {
+        "en": "Yes. For Clinica Sante we made a TV spot that opens on a question, who tests the people who run the tests, and closes on the line “Recomandată de medici, parafată de pacienți”. Recommended by doctors, stamped by patients.",
+        "ro": "Da. Pentru Clinica Sante am făcut un spot TV care pornește de la o întrebare, cine îi testează pe cei care fac testele, și se încheie cu replica „Recomandată de medici, parafată de pacienți”."
+      }
+    },
+    {
+      "q": {
+        "en": "Do you work with pharma and veterinary companies?",
+        "ro": "Lucrați cu companii de farma și veterinare?"
+      },
+      "a": {
+        "en": "Yes. Help4Brain, a nootropic produced by Zdrovit, got a brand and content strategy, a social media launch, a TV commercial and a digital experience. ALTIUS, a leader in veterinary pharmaceutical distribution, got a repositioning, a refreshed identity, a digital experience and long-term video work.",
+        "ro": "Da. Help4Brain, un nootropic produs de Zdrovit, a primit o strategie de brand și de conținut, o lansare pe social media, o reclamă TV și o experiență digitală. ALTIUS, lider în distribuția de produse farmaceutice veterinare, a primit o repoziționare, o identitate reîmprospătată, o experiență digitală și video pe termen lung."
       }
     }
   ]

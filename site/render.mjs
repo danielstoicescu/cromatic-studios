@@ -119,7 +119,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     </address>
     <div class="ftr-links">
       <a href="/site/#work">Work</a><a href="/site/#services">Services</a><a href="/site/#contact">Start a project</a>
-      <a href="/branding-bucharest/">Branding in Bucharest</a><a href="/">Drive in the Cromatic City</a><a href="${STUDIO.legalUrl}">cromaticstudios.com</a>
+      <a href="/branding-bucharest/">Branding in Bucharest</a><a href="/coffee-branding/">Specialty coffee branding</a><a href="/beauty-medical-branding/">Medical and beauty branding</a><a href="/">Drive in the Cromatic City</a><a href="${STUDIO.legalUrl}">cromaticstudios.com</a>
     </div>
   </div>
   ${/* r139c: the last line is the strip every page ends with (build/footer.mjs fills it in, in the page's language) */ ""}<div class="cz-foot" data-czf></div>
@@ -859,6 +859,9 @@ ${footer}`;
     </div></section>`;
   const cards = (items, col) => `<div class="hub-cards">${items.map((x, i) => `<article class="hub-card" style="--sc:${col}"><span class="mono">${String(i + 1).padStart(2, "0")}</span><h3>${esc(x.t)}</h3><p>${x.p}</p></article>`).join("")}</div>`;
 
+  // r546 (Daniel 15 Dec, "Da, fă-le"): the coffee and medical street pages had no link from the site (only the sitemap);
+  // their industry pages now point to them, and so does the footer
+  const STREET_LP = { "coffee-food-drink": ["/coffee-branding/", "Specialty coffee branding: coffee shops, roasters and festivals →"], healthcare: ["/beauty-medical-branding/", "Medical and beauty branding: clinics, skincare and aesthetic medicine →"] };
   function industryPage(slug, covers = {}) {
     const d = INDUSTRIES.find((x) => x.slug === slug);
     const [street, col] = STREETS[d.street];
@@ -872,7 +875,7 @@ ${footer}`;
 ${header(false)}
 <main id="main" class="case hub" style="--bc:${col};--bt:#111">
   ${hubHero(d.eyebrow, d.h1, d.lead, col)}
-  <section class="wrap c2-lead hub-intro">${d.intro.map((x) => `<p>${x}</p>`).join("")}</section>
+  <section class="wrap c2-lead hub-intro">${d.intro.map((x) => `<p>${x}</p>`).join("")}${STREET_LP[slug] ? `<p><a href="${STREET_LP[slug][0]}">${esc(STREET_LP[slug][1])}</a></p>` : ""}</section>
   <section class="sec"><div class="wrap"><h2 class="eyebrow mono">What we do on ${esc(street)}</h2>${cards(d.offer, col)}</div></section>
   <section class="sec sec-alt" id="work"><div class="wrap"><p class="eyebrow mono">${esc(street)}</p>
     <h2 class="ptitle">${pill("The work", col, -1.5)}</h2>${hubCases(d.cases, covers, col)}
