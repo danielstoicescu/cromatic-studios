@@ -39,7 +39,7 @@ window.CFG = {
   blueprint: { board: '#9fc0e3', logo: '#f3ebd3', paper: '#f7f5f0', print: '#141414', text: '#121212' },
   cardFonts: { title: 'Round8One', body: 'MomsTypewriter' },
   foil: ['#bf9842', '#c9a24a', '#ecd189', '#c9a24a', '#bf9842'],
-  duration: 40.75,
+  duration: 39.35,   // v8.7: 40.75 less the 1.4 s of box colours
   fps: 60
 };
 
@@ -428,8 +428,11 @@ window.CFG = {
     card: { rule: 36.95, flood: [37.07, 37.57], fold: [37.25, 38.0] }
   };
   T.endT = T.card.fold[1];                         // the card is complete
-  if (PAGE) T.mark.moves = [[6.4, 7.0], [14.2, 14.8], [T.now.move, T.now.move + .55]];
-  else T.mark.moves.push([T.now.move, T.now.move + .55]);
+  // v8.7: the film skips the 1.4 s the box colours took. 27.98 and 29.38 are the same frame without them (TWO MIN
+  // black on the notebook, back on the wordmark hold), so the film plays t up to 27.98 and t + 1.4 after it
+  const FWARP = { at: 27.98, d: 1.4 };
+  const filmT = t => t < FWARP.at ? t : t + FWARP.d;
+  T.mark.moves.push([T.now.move, T.now.move + .55]);
   // the page cut: page time -> film time, piecewise linear. Holds and notes run fast, the physical moments
   // (bars, squash, pop, snap, stems) close to real time; LAB and the box colours are left out (one cut, at 23.15,
   // where the frame is the same: the black wordmark on the end camera hold, the 2025 pencil already gone).
@@ -438,10 +441,14 @@ window.CFG = {
   // the snap-back hold -.15 s, the hold on the inked wordmark .64 s (was 1.14; its notes fade at 21.3 on the page and
   // the widths are not written, so the cut from 21.8 to 23.15 is the same frame), the box colours at 1.17x, the
   // morph at 1.79x (was 1.6x), the settle .45 s. The cut is 15.97 s (v7: 15.83)
+  // v8.7: LAB is in (Daniel): from the inked wordmark (23.15, the same frame as 21.8 on the page) the marker moves to
+  // 2026, TWO MIN turns red and LAB grows (1.2x), the short hold on TWO MIN LAB (2x), it goes back to black (1.2x), a
+  // breath, then the cut over the box colours (27.98 to 29.38, the same frame without them) into the clean beat.
+  // The cut is 18.0 s (v8.6: 15.97)
   const PAGE_MAP = [[0, 0], [.7, 2.15], [1.6, 4.3], [2.1, 6.4], [2.6, 7.15], [3.05, 8.1], [3.65, 8.85], [3.95, 9.6],
     [4.3, 10.46], [5.15, 11.6], [5.5, 12.95], [6.0, 13.6], [6.35, 14.95], [8.71, 20.42], [9.05, 21.3], [9.35, 21.8],
-    [9.35, 23.15], [9.35, 27.7], [10.85, 29.45], [11.3, 30.08], [12.15, 31.1], [12.65, 31.85], [14.3, 34.8], [14.75, 35.5],
-    [15.27, 36.95], [15.97, T.endT]];
+    [9.35, 23.15], [9.8, 23.7], [11.7, 26.0], [12.1, 26.8], [12.8, 27.65], [12.98, 27.98], [12.98, 29.38],
+    [13.43, 30.08], [14.28, 31.1], [14.78, 31.85], [16.43, 34.8], [16.88, 35.5], [17.4, 36.95], [18.1, T.endT]];
   const PAGE_END = PAGE_MAP[PAGE_MAP.length - 1][0];
   function pageTime(tau) {
     if (tau <= 0) return 0;
@@ -463,9 +470,9 @@ window.CFG = {
   // page: what has to fit in each hold (world), around its centre, clear of the margin column
   const BOXW = {
     h16: [-46.5, -27, 11, 39], trio: [-81, 7, 9, 41], trioP: [-62, -12.5, 9, 37], snap: [-41, -30, 14, 29],
-    gen: [-56, -16, -3, 42], title: [-78, 6.5, -1.5, 20.7]
+    gen: [-56, -16, -3, 42], title: [-78, 6.5, -1.5, 20.7], lab: [-54, 2, -2, 49]
   };
-  const SMAX = { h16: 20, trio: 20, gen: 11.5, title: 18 }, WGT = { h16: 1.5, trio: 2, gen: 5, title: 1 }, PADF = { h16: .07, trio: .05, gen: .07, title: .05 };
+  const SMAX = { h16: 20, trio: 20, gen: 11.5, lab: 11.5, title: 18 }, WGT = { h16: 1.5, trio: 2, gen: 5, title: 1 }, PADF = { h16: .07, trio: .05, gen: .07, lab: .04, title: .05 };
   function column(L, Sl, cw, k) {
     // the margin column on the lattice of square L through the grid origin gx: labels | red line | rule, one square apart
     const pad = Math.min(28, Math.max(8, cw * .016));
@@ -501,10 +508,13 @@ window.CFG = {
         return (L / 2 ** q) % 1 ? 99 : q;                                     // every hold's square a whole device px
       };
       const ks = { h16: kk(BOXW.h16, 'h16'), gen: kk(BOXW.gen, 'gen'), title: kk(BOXW.title, 'title') };
-      const kl = kk(BOXW.trio, 'trio'), kp = kk(BOXW.trioP, 'trio');
-      const portrait = narrow ? kp <= kl : kp < kl; ks.trio = portrait ? kp : kl;
+      // v8.7: the trio keeps one arrangement everywhere, fixed in squares (houses 5 squares off the black mark), so on
+      // wide screens it stays grouped round the centre
+      const portrait = true; ks.trio = kk(BOXW.trioP, 'trio');
       // the 2020 snap (the black mark alone) comes in as close as the wordmark that follows it, never wider than the trio
       ks.snap = Math.min(ks.trio, Math.max(ks.gen, kk(BOXW.snap, 'trio')));
+      // v8.7: TWO MIN LAB (on the page again) as close as the wordmark, or a step back where it is wider than the stage
+      ks.lab = Math.max(ks.gen, kk(BOXW.lab, 'lab'));
       const S = h => ks[h] > 50 ? 0 : L / 2 ** ks[h];
       // scored: log size, the wordmark, box and card weigh most (5), then the trio (2), the 2016 lockup (1.5), the title (1)
       const bad = col.Y < 2 || Object.values(ks).some(q => q > 50);
@@ -514,7 +524,7 @@ window.CFG = {
       return { L, col, ks, key, portrait, Xc };
     };
     const better = (a, b) => a[0] > b[0] + 1e-9 || (Math.abs(a[0] - b[0]) <= 1e-9 && (a[1] || 0) > (b[1] || 0));
-    if (!PAGE) best = Object.assign(trial(18 * k), { ks: { h16: 0, trio: 0, snap: 0, gen: 0, title: 0 }, portrait: false });
+    if (!PAGE) best = Object.assign(trial(18 * k), { ks: { h16: 0, trio: 0, snap: 0, gen: 0, lab: 0, title: 0 }, portrait: true });
     else for (let L = 8 * k; L <= 30 * k; L++) {
       const r = trial(L, 0); if (!best || better(r.key, best.key)) best = r;
     }
@@ -525,7 +535,7 @@ window.CFG = {
     LAY.portrait = PAGE && best.portrait;
     const Sh = h => G.L / 2 ** (G.k[h] || 0);
     ['h16', 'trio', 'snap', 'gen', 'lab', 'box', 'end', 'title'].forEach(h => {
-      const kh = (h === 'lab' || h === 'box' || h === 'end') ? 'gen' : h;
+      const kh = (h === 'box' || h === 'end') ? 'gen' : h;
       HOLD[h] = { c: HC[h], S: Sh(kh) };
     });
   }
@@ -814,10 +824,10 @@ window.CFG = {
   const TR = T.trio;
   const ATR = [
     anno('2020 · two by two', -35, 9, T.trioNotes, { align: 'center', size: XT, g: GT, dur: .7 }),
-    anno('espresso bar · orange', -71.5, 40, T.trioNotes + .25, { align: 'center', size: XT * .85, g: GT, dur: .75 }),
-    anno('coffee and vintage · sage', -2.5, 40, T.trioNotes + .45, { align: 'center', size: XT * .85, g: GT, dur: .8 }),
-    anno('same mark, new houses', -35, 34, T.trioNotes + .7, { align: 'center', size: XT, g: GT, dur: .75 }),
-    anno('same bars, same height', -35, 37, T.trioNotes + .95, { align: 'center', size: XT * .85, g: GT, dur: .75 })
+    anno('espresso bar · orange', -53, 39, T.trioNotes + .25, { align: 'center', size: XT * .85, g: GT, dur: .75 }),
+    anno('coffee and vintage · sage', -22, 39, T.trioNotes + .45, { align: 'center', size: XT * .85, g: GT, dur: .8 }),
+    anno('same mark, new houses', -35.5, 43, T.trioNotes + .7, { align: 'center', size: XT, g: GT, dur: .75 }),
+    anno('same bars, same height', -35.5, 45.5, T.trioNotes + .95, { align: 'center', size: XT * .85, g: GT, dur: .75 })
   ];
   const GN = T.gen;
   const AGEN = {
@@ -858,7 +868,7 @@ window.CFG = {
   // timeline (v6: vertical, in the margin): 8 units a year, top to bottom, 2016 down to now. Year labels are laid out
   // at their own origin (x-height 1, right-aligned) and drawn at LAY.Sl px per unit next to their tick.
   const YEARS = [['2016', 1, T.years[0]], ['2020', 33, T.years[1]], ['2025', 73, T.years[2]]]
-    .concat(PAGE ? [] : [['2026', 81, T.y2026[0]]]).concat([[NOW, 89, T.now.label]])
+    .concat([['2026', 81, T.y2026[0]]]).concat([[NOW, 89, T.now.label]])
     .map(([s, y, t0]) => ({ s, y, A: anno(s, 0, 0, t0, { align: 'right', size: 1, g: 'tl', keep: true, dur: s === '2026' ? T.y2026[1] : undefined }) }));
 
 
@@ -1139,8 +1149,8 @@ window.CFG = {
     // 2020: two by two, same mark
     GA = groupAlpha(GT, t);
     if (GA > 0 && t > T.trioNotes) {
-      rule(-90, 14, 20, 14, E.reach(prog(t, T.trioNotes + 1.3, T.trioNotes + 1.8)), { a: .45, seed: 301 });
-      rule(-90, 29, 20, 29, E.reach(prog(t, T.trioNotes + 1.4, T.trioNotes + 1.9)), { a: .45, seed: 302 });
+      rule(-66, 14, -5, 14, E.reach(prog(t, T.trioNotes + 1.3, T.trioNotes + 1.8)), { a: .45, seed: 301 });
+      rule(-66, 29, -5, 29, E.reach(prog(t, T.trioNotes + 1.4, T.trioNotes + 1.9)), { a: .45, seed: 302 });
       (PAGE ? ATR.slice(0, 1) : ATR).forEach(a => drawAnno(pc, a, t, GA));
     }
     // the shock waves of the 2020 beat: square rings stepping out over the grid, a tremor that settles onto the lines
@@ -1292,7 +1302,7 @@ window.CFG = {
   const MARKBOX = [-41, 14, -30, 29];
   // symmetric about the mark (-35). Page in portrait: they land closer (gap 4 squares) so the three fit the width
   const SIDES = [{ kind: 'espresso', ax: -75, dir: -1 }, { kind: 'vintage', ax: -6, dir: 1 }];
-  function sidesFor() { SIDES[0].ax = PAGE && LAY.portrait ? -56 : -75; SIDES[1].ax = PAGE && LAY.portrait ? -25 : -6; }
+  function sidesFor() { SIDES[0].ax = -56; SIDES[1].ax = -25; }   // v8.7: film and page, every width: 5 squares apart
   const POPF = 2.1, POPZ = .58; // launch: an underdamped spring, about 10 % overshoot
   const SIDE_LAND = (() => { for (let u = 0; u < 1; u += 1 / 960) if (spring(u, POPF, POPZ) >= 1) return u; return .2; })();
   const SNAP = { t0: TR.snap, impact: TR.snap + TR.pull + TR.fall };
@@ -1375,7 +1385,9 @@ window.CFG = {
     let j = 0; T.box.hits.forEach((h, i) => { const u = t - h; if (u > 0 && u < .5) j += -BDIR[i] * .32 * Math.exp(-u * 15) * Math.sin(u * 2 * Math.PI * 6.5); });
     return j;
   }
-  function boxActive(t) { return t > T.box.hits[0] - T.box.travel && t < T.box.out[1]; }
+  // v8.7: the box colours are out (Daniel): TWO MIN, TWO MIN LAB, back to TWO MIN black, the clean beat, the Blueprint
+  const BOX_BEAT = false;
+  function boxActive(t) { return BOX_BEAT && t > T.box.hits[0] - T.box.travel && t < T.box.out[1]; }
 
   // ---------- ink
   function drawInk(t) {
@@ -1921,7 +1933,7 @@ window.CFG = {
   return loadFonts().then(() => {
     cardMetrics();
     return {
-      renderFrame, resize, camAt, T, BOXES,
+      renderFrame: PAGE ? renderFrame : (t, o) => renderFrame(filmT(t), o), resize, camAt: PAGE ? camAt : t => camAt(filmT(t)), T, BOXES, filmT, FWARP,
       // top: the title's space now (moves the centre), bottom: the part of the canvas under the phone's toolbar,
       // reserve: the space kept for the title when fitting the holds (so the card fits under the title too)
       setInsets(o) { if (o.top != null) INSET = o.top; if (o.topMax != null && o.topMax !== TOPMAX) { TOPMAX = o.topMax; layout(); sidesFor(); } if (o.dyn != null) DYNB = o.dyn; let re = false; if (o.bottom != null && o.bottom !== BINS) { BINS = o.bottom; re = true; } if (o.reserve != null && o.reserve !== RESERVE) { RESERVE = o.reserve; re = true; } if (re) { layout(); sidesFor(); } },
@@ -1970,7 +1982,10 @@ window.CFG = {
     var E = null, dpr = 1, cssW = 0, cssH = 0, botIn = 0, titleH = 0;
     var tau = 0, lastT = 0, raf = 0, inView = true, dirty = true, insetNow = 0, insetV = 0;
     var landed = false, S = null, F = null, flyOn = false, flyW = 0, card = null;
-    var m = { pinEnd: 1, r1: 1, ffEnd: 1, dropLen: 1 };
+    var m = { pinEnd: 1, r1: 1, ffEnd: 1, dropLen: 1, pin0: 1 };
+    // v8.7: once the card is finished, the stage lets go a short scroll later (pinCut, px), not at the end of the full
+    // pin: the section is shortened below the screen, so nothing that is seen moves. Put back when a replay is at the top
+    var pinCut = 0;
     var LOG = W.__tgLog = { frames: [], stages: {} };
     // v8: replay. A pencil turn drawn like the timeline (open circle, the same filled head as the "now" marker) and a word
     var rewind = 0, shelfBack = false;
@@ -2012,14 +2027,20 @@ window.CFG = {
       botIn = Math.max(0, Math.round(lv - sv)) && cssH > sv ? Math.round(lv - sv) : 0;
       titleH = title ? Math.round(title.offsetTop + title.offsetHeight + parseFloat(getComputedStyle(title).marginBottom || 0)) : 0;
       var top = root.getBoundingClientRect().top + W.scrollY;
-      m.pinEnd = Math.max(1, root.offsetHeight - stage.offsetHeight);        // the stage is released after this
-      m.r1 = Math.min(m.pinEnd * .2, Math.max(60, sv * .16));                  // the title goes, the stage settles
-      m.ffEnd = m.pinEnd * .82;                                                 // the card is complete by here
+      // the stage is released after this. v8.8: the sticky stage lets go when its margin box (its top offset above, its
+      // margin below) reaches the section's end, so both come off the free height; 0 when the page sets neither
+      var scs = getComputedStyle(stage);
+      m.stk = (parseFloat(scs.top) || 0) + (parseFloat(scs.marginBottom) || 0);
+      m.pinEnd = Math.max(1, root.offsetHeight - stage.offsetHeight - m.stk);
+      if (!pinCut) m.pin0 = m.pinEnd;                                           // the full pin: it sets the fast-forward
+      m.r1 = Math.min(m.pin0 * .2, Math.max(60, sv * .16));                    // the title goes, the stage settles
+      m.ffEnd = m.pin0 * .82;                                                   // the card is complete by here
+      m.rel = Math.round(clamp(sv * .2, 150, 220));                             // v8.7: from the finished card to the release
       // the drop: until the shelf's card sits where it waits, at the middle of the screen
       var c = shelfCard(), cy = c ? c.getBoundingClientRect().top + W.scrollY + c.getBoundingClientRect().height / 2 : top + root.offsetHeight + sv * .5;
       m.dropLen = Math.max(sv * .35, cy - sv * .5 - (top + m.pinEnd));
       m.top = top; m.over0 = Math.max(0, Math.round(top + stage.offsetHeight - W.innerHeight - botIn));
-      LOG.stages = { stagePinned: Math.round(top - (parseFloat(getComputedStyle(stage).top) || 0)), sectionTop: Math.round(top), titleGone: Math.round(top + m.r1), cardDoneBy: Math.round(top + m.ffEnd), pinEnd: Math.round(top + m.pinEnd), handoff: Math.round(top + m.pinEnd + m.dropLen) };
+      LOG.stages = { pinCut: pinCut ? Math.round(top + pinCut) : null, stagePinned: Math.round(top - (parseFloat(scs.top) || 0)), sectionTop: Math.round(top), titleGone: Math.round(top + m.r1), cardDoneBy: Math.round(top + m.ffEnd), pinEnd: Math.round(top + m.pinEnd), handoff: Math.round(top + m.pinEnd + m.dropLen) };
     }
     function size() {
       measure();
@@ -2030,6 +2051,16 @@ window.CFG = {
       dirty = true; S = null;
     }
     function scrollPos() { return -root.getBoundingClientRect().top; }
+    // v8.7: the card is finished and the stage still holds it: the release comes m.rel px of scroll from here. The pin
+    // is shortened to that (the content below the section moves up off screen; the stage, sticky, does not move)
+    function cutPin(y) {
+      var px = Math.round(Math.max(y + m.rel, m.r1));                         // never before the title has gone
+      if (px >= m.pinEnd - 2) return;
+      // v8.8: the section's own pin (its height less the stage's) is set so the stage lets go at px, its top offset and
+      // margin included (the same as px + top + margin-bottom while the section is the stage plus the pin)
+      pinCut = px; root.style.setProperty('--tg-pin', Math.round(root.offsetHeight - stage.offsetHeight + px - m.pinEnd) + 'px'); measure(); LOG.cutAt = Math.round(W.scrollY);
+    }
+    function uncutPin() { if (!pinCut) return; pinCut = 0; root.style.removeProperty('--tg-pin'); measure(); }
 
     // ---------- the card overlay: painted once from the engine (the same drawing as the canvas card)
     function paintFly(wcss) {
@@ -2100,7 +2131,7 @@ window.CFG = {
       // v8: on the way back up after a replay the clock waits at zero; the shelf is put back once it is off the screen
       if (rewind) {
         if (shelfBack) { var sc0 = shelfCard(), sr0 = sc0 && sc0.closest('.slot').getBoundingClientRect(); if (!sr0 || sr0.top > W.innerHeight || y + m.top < 2) putShelfBack(); }
-        if (y + m.top < 2 || now - rewind > 2500) { if (shelfBack) putShelfBack(); rewind = 0; lastT = 0; dt = 1 / 60; }
+        if (y + m.top < 2 || now - rewind > 2500) { if (shelfBack) putShelfBack(); if (y < m.pinEnd) uncutPin(); rewind = 0; lastT = 0; dt = 1 / 60; }
       }
       // title out, stage centred (a spring follows the scroll so the settle has weight, never a jump)
       // the part of the stage still below the screen (before it has reached its sticky place): the centre is kept in what is seen
@@ -2138,6 +2169,11 @@ window.CFG = {
         if (!R || R.bottom < -50) { land(); }
         else {
           var gx = lerp(S.x, R.left, dropX(p)), gy = lerp(S.y, R.top, dropY(p)), gw = lerp(S.w, R.width, dropY(p));
+          // v8.7: once it is placed (p = 1) the card rides with its box: the page's own movement is carried straight
+          // over, so it settles in while the page still scrolls (before, the spring trailed a moving box and the
+          // hand-off waited for the scroll to stop)
+          if (p >= 1 && F.R) { F.x += R.left - F.R[0]; F.y += R.top - F.R[1]; }
+          F.R = [R.left, R.top];
           // the overlay follows its scroll-given place on a stiff spring: wheel steps become motion with mass
           var ks = 520, cs = 2 * Math.sqrt(ks) * .95, sub = Math.ceil(dt / (1 / 240));
           for (var i = 0; i < sub; i++) {
@@ -2174,7 +2210,7 @@ window.CFG = {
       }
       if (tau >= end && o.card && !root.classList.contains('tg-done')) {
         root.classList.add('tg-done'); showReplay(true);
-        if (y < m.pinEnd - 40) showHint(); else hintState = 2;
+        if (y < m.pinEnd - 40) { showHint(); cutPin(y); } else hintState = 2;
         // paint the overlay card now, while nothing moves, so the drop starts without a long frame
         var c1 = shelfCard(), r1 = E.cardRect(); paintFly(Math.max(r1.w / dpr, c1 ? c1.getBoundingClientRect().width : 0));
       }

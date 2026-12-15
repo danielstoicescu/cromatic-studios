@@ -142,7 +142,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     const name = win ? `${b.n} box, with ${b.cardName || SILENT_NAME} card` : `${b.n} box`;
     const tx = Math.round(Math.sin(i * 12.9) * 110), ty = Math.round(Math.cos(i * 7.3) * 110); // Anne: no two boxes alike
     const open = b.k === OPEN;
-    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(card)}"` : ""} data-lab="${url(lab)}" aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box">`
+    return `<button class="slot${win ? " reverse" : ""}${foil ? " foil" : ""}${open ? " open" : ""}" type="button" style="--c:${b.c};--t:${b.t};--tx:${tx}px;--ty:${ty}px" data-i="${i}" data-k="${b.k}" data-c="${b.c}" data-t="${b.t}" data-label="${esc(b.n)}" data-title="${esc(b.ctx)}"${win ? ` data-card="${url(card)}"` : ""} data-lab="${url(lab)}" aria-pressed="${open}" aria-label="${esc(name)}" tabindex="${open ? 0 : -1}"><span class="box"><span class="shd"></span>`
       // fb3: the inside of the side walls and of the floor. Seen through the window or the open top at an angle, the
       // walls' outer faces are turned away (backface hidden), so without these the shelf showed through the box
       + (win ? `<span class="face inner"></span><span class="face inl"></span><span class="face inr"></span><span class="face inb"></span><span class="bag"></span><span class="card">${tex}</span>` : "")

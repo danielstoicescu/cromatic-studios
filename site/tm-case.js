@@ -188,7 +188,7 @@
       m.a = (P.a0 * T * T + 6 * P.c3 * u + 12 * P.c4 * u2 + 20 * P.c5 * u3) / (T * T);
     }
     var bodies = slots.map(function (s) {
-      return { s: s, box: s.querySelector(".box"), phi: sp(90, SP.close), z: sp(0, SP.close), tr: { x: 0, v: 0, a: 0, t: 0, plan: null }, th: 0, om: 0, out: "" };
+      return { s: s, box: s.querySelector(".box"), shd: s.querySelector(".shd"), phi: sp(90, SP.close), z: sp(0, SP.close), tr: { x: 0, v: 0, a: 0, t: 0, plan: null }, th: 0, om: 0, out: "" };
     });
     function measureGeo() {
       var cs = getComputedStyle(bodies[0].box), w = parseFloat(cs.width) || 160, h = parseFloat(cs.height) || w;
@@ -271,6 +271,14 @@
         b.s.style.rotate = deg.toFixed(3) + "deg";
         b.s.style.transformOrigin = "calc(50% + " + (side * half(b.phi.x)).toFixed(1) + "px) 100%";
         if (b.foil) b.foil(b.phi.x);
+        // fb3: the contact shadow's penumbra keeps to the one light as the box turns (world offset right .03 w, back
+        // .04 w, into the box's own turn); a box rocked up on one edge lifts off its shadow, which pales a little
+        if (b.shd) {
+          var r = b.phi.x * Math.PI / 180, cs = Math.cos(r), sn = Math.sin(r), WX = .03 * geo.w, WZ = -.04 * geo.w;
+          b.shd.style.setProperty("--lx", (cs * WX - sn * WZ).toFixed(1) + "px");
+          b.shd.style.setProperty("--lz", (sn * WX + cs * WZ).toFixed(1) + "px");
+          b.shd.style.opacity = Math.max(.55, 1 - Math.abs(deg) * .09).toFixed(3);
+        }
       }
       if (LOG) LOG.push([+simT.toFixed(4)].concat(bodies.map(function (b) { return [+b.phi.x.toFixed(2), +b.tr.x.toFixed(2), +(b.th * 180 / Math.PI).toFixed(3)]; })));
     }
