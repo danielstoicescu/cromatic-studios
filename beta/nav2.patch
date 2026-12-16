@@ -1,13 +1,13 @@
 diff --git a/build/build.mjs b/build/build.mjs
-index c2f432de..56335f1c 100644
+index 749ba5ee..d83cef44 100644
 --- a/build/build.mjs
 +++ b/build/build.mjs
-@@ -614,7 +614,7 @@ const DG = {};
+@@ -616,7 +616,7 @@ const DG = {};
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
  // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
--const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.08"; // live 5.08 (r557, Daniel 16 Dec: "live, deploy") = live 5.07 + Two Minutes genesis v9.1: on desktop a thin timeline with the years to its right, on phone no timeline and the logo centred 1.4x; the scroll prompt breaks in two balanced phrases; the arrow shaft stays hidden until it draws
-+const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.08 β"; // live 5.08 (r557, Daniel 16 Dec: "live, deploy") = live 5.07 + Two Minutes genesis v9.1: on desktop a thin timeline with the years to its right, on phone no timeline and the logo centred 1.4x; the scroll prompt breaks in two balanced phrases; the arrow shaft stays hidden until it draws
+-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.09"; // live 5.09 (r559, Daniel 16 Dec: "apoi pune direct pe live") = live 5.08 + Steam case v2: "Ne știm de la Steam" moves up to second place around the sticker reel (camera photo beside it, the line explained by what guests told us), Daniel's two photos open the page, Vlad Buda on film beside his quote, sharper photos
++const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.09 β"; // live 5.09 (r559, Daniel 16 Dec: "apoi pune direct pe live") = live 5.08 + Steam case v2: "Ne știm de la Steam" moves up to second place around the sticker reel (camera photo beside it, the line explained by what guests told us), Daniel's two photos open the page, Vlad Buda on film beside his quote, sharper photos
  const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
  const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
  const GS = {};

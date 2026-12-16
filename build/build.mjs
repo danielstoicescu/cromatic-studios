@@ -239,9 +239,11 @@ const steamM = new Map();
   const d = join(root, "site", "media", "steam");
   let fs = [];
   try { fs = readdirSync(d); } catch {}
+  // r558: + the sticker reel's twins (.webm and .mp4 share a base name), by full name: "m:steam/ne-stim-reel.webm"
   for (const f of fs) if (/\.(jpe?g|png|webp)$/i.test(f)) { const k = f.replace(/\.[^.]+$/, ""); steamM.set(k, `/assets/m/steam-${k}-${hash(readFileSync(join(d, f))).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`); }
+  else if (/\.(mp4|webm)$/i.test(f)) steamM.set(f, `/assets/m/steam-${f.replace(/\.[^.]+$/, "")}-${hash(readFileSync(join(d, f))).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`);
 }
-const steamMedia = (t) => t.replace(/m:steam\/([\w-]+)/g, (x, k) => steamM.get(k) || (console.warn(`[build] steam: missing media m:steam/${k}`), x));
+const steamMedia = (t) => t.replace(/m:steam\/([\w-]+(?:\.(?:mp4|webm))?)/g, (x, k) => steamM.get(k) || (console.warn(`[build] steam: missing media m:steam/${k}`), x));
 jsOut = steamMedia(jsOut);
 // r474: the map's cards may name a video cover as "m:covers/<name>" (site/media/covers/<name>.mp4): the same hashed name
 // the media loop below gives the file
@@ -614,7 +616,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.08"; // live 5.08 (r557, Daniel 16 Dec: "live, deploy") = live 5.07 + Two Minutes genesis v9.1: on desktop a thin timeline with the years to its right, on phone no timeline and the logo centred 1.4x; the scroll prompt breaks in two balanced phrases; the arrow shaft stays hidden until it draws
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.09"; // live 5.09 (r559, Daniel 16 Dec: "apoi pune direct pe live") = live 5.08 + Steam case v2: "Ne știm de la Steam" moves up to second place around the sticker reel (camera photo beside it, the line explained by what guests told us), Daniel's two photos open the page, Vlad Buda on film beside his quote, sharper photos
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};
