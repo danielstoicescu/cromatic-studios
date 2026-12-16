@@ -296,6 +296,9 @@ window.CFG = {
  function create(opts) {
   const CFG = window.CFG, LOGO = window.LOGO, HAND = window.HAND;
   const MODE = opts.mode || 'film', PAGE = MODE === 'page';
+  // v8.9: the 4:5 film (Instagram) is laid out as the page is on a phone (one lattice, a square per hold fitted to the
+  // frame, notes left out where they do not fit or read), on the film's own timing
+  const FIT = PAGE || !!opts.fit, SOC = FIT && !PAGE;
   let W = Math.round(opts.width || 1920), H = Math.round(opts.height || 1080), DPR = opts.dpr || 1, INSET = 0, BINS = 0, DYNB = 0, RESERVE = 0, TOPMAX = 0;   // device px: top inset now, bottom inset, top reserve for fitting
   const COL = CFG.colors, GR = COL.graphite, INK = COL.ink;
   const FONT = CFG.font.family, CAPH = CFG.font.capHeight;
@@ -472,20 +475,52 @@ window.CFG = {
     h16: [-46.5, -27, 11, 39], trio: [-81, 7, 9, 41], trioP: [-62, -12.5, 9, 37], snap: [-41, -30, 14, 29],
     gen: [-56, -16, -3, 42], title: [-78, 6.5, -1.5, 20.7], lab: [-54, 2, -2, 49]
   };
-  const SMAX = { h16: 20, trio: 20, gen: 11.5, lab: 11.5, title: 18 }, WGT = { h16: 1.5, trio: 2, gen: 5, title: 1 }, PADF = { h16: .07, trio: .05, gen: .07, lab: .04, title: .05 };
+  const SMAX = { h16: 20, trio: 20, gen: 11.5, lab: 11.5, title: 18 }, WGT = { h16: 1.5, trio: 2, gen: 5, title: 1 }, WSOC = { h16: 1.5, trio: 3, gen: 4, lab: 3, title: 1 }, PADF = { h16: .07, trio: .05, gen: .07, lab: .04, title: .05 };
+  // v9.0: the timeline has a mode per format. col: the film's margin column (labels | red line | rule), unchanged.
+  // small: the page on wide screens, a short quiet axis in the margin, the marker left of it, the years typed right of it.
+  // none: the page on phones, no timeline (the red margin line stays, nothing is fitted round it). bottom: the 4:5, a
+  // ruler along the foot of the frame, the years under it, the marker above, the content centred over it.
+  let TLM = 'col';
   function column(L, Sl, cw, k) {
-    // the margin column on the lattice of square L through the grid origin gx: labels | red line | rule, one square apart
     const pad = Math.min(28, Math.max(8, cw * .016));
+    const chh = (H - BINS - RESERVE) / k;
+    const xmAt = x => LAY.gx - Math.floor((LAY.gx - x) / L) * L;            // the first lattice line at or right of x
+    if (TLM === 'small') {
+      // the axis about 40% of the stage height (v8.8: 88%), one tick a grid line, the years at 11.5 to 13 css px
+      // the red line a square further out, the axis two squares in: the marker rides between them, clear of both
+      const xm = xmAt(Math.max(8 * k, pad * k - L)), xr = xm + 2 * L, U = 4 * k, px = Math.max(11.5, Math.min(13, cw * .0085)) * k;
+      const wm = TW.on ? Math.max(...['2016', '2020', '2025', '2026', NOW].map(twW)) * px : 3.5 * px;
+      const Y = Math.max(1, Math.min(4, Math.floor(chh * .4 * k / L / 11))), St = Y * L / 8;
+      const xLab = Math.round(xr + 1.15 * U + 5 * k);
+      return { xm, xr, xLab, Y, St, U, px, m: 7 * k, colR: Math.round(xLab + wm * 1.14 + 4 * k) };
+    }
+    if (TLM === 'none') { const xm = xmAt(pad * k); return { xm, xr: 0, xLab: 0, Y: 1, St: L / 8, U: 4 * k, px: 0, colR: xm }; }
+    if (TLM === 'bottom') {
+      // squares a year: as many as fit the frame's width with a label's half and a square to spare each side
+      // (11 years and a square for the arrow, 12k px to spare each side: 3 at 1080). The years at 31 px (11.5 css px
+      // when the frame is seen 400 px wide), so 2025 and 2026, a year apart, keep a clear gap
+      const px = 31 / 3 * k, X = Math.max(1, Math.floor((W - 24 * k) / (12 * L))), St = X * L / 8;
+      const U = 5 * k, m = 9 * k;
+      // the content centre: the middle of the band between the top reserve and the strip (whole squares under the title)
+      const dq = TOPMAX > 0 ? Math.round(TOPMAX / 2 / L) * L : 0;
+      const stripH = 2 * L + 8 * k + .35 * U + 1.6 * m + 6 * k;                 // underline to marker top, about
+      const cy0 = Math.round((RESERVE + (H - BINS - stripH)) / 2);
+      const gy = cy0 - dq, yc0 = gy + dq;
+      const R = yc0 + Math.floor((H - BINS - 2 * L - 8 * k - yc0) / L) * L;   // the rule on a lattice line, the baseline two under
+      const top = Math.round(R - .35 * U - 1.6 * m - 6 * k);
+      return { xm: xmAt(pad * k), xr: 0, xLab: 0, Y: X, St, U, px, m, colR: 0, gy, R, top, bot: top };
+    }
+    // col (the film): labels | red line | rule, one square apart
     const wm = TW.on ? Math.max(...['2016', '2020', '2025', NOW].map(twW)) * twPx(Sl, 1) : 3.5 * Sl;
     const gap = Math.round(Math.max(4.5, .5 * Sl) * k), xLabMin = (pad + wm * 1.08) * k;
     const xm = LAY.gx - Math.floor((LAY.gx - xLabMin - gap) / L) * L;
-    const chh = (H - BINS - RESERVE) / k;
     const Y = Math.max(1, Math.min(8, Math.floor((chh * .88 * k / L - 2) / 11)));
     const St = Y * L / 8;
-    return { xm, xr: xm + L, xLab: xm - gap, Y, St, colR: Math.round(xm + L + 3.4 * St) };
+    return { xm, xr: xm + L, xLab: xm - gap, Y, St, U: St, px: twPx(Sl, k), m: 9 * k, colR: Math.round(xm + L + 3.4 * St) };
   }
   function fitS(b, c, col, L, Xc, padF) {
-    const pf = padF * Math.min(W, H), gx = 6 * DPR + pf, top = RESERVE + 6 * DPR + pf, bot = H - BINS - 6 * DPR - pf, cy = LAY.gy + (TOPMAX > 0 ? Math.round(TOPMAX / 2 / L) * L : 0);
+    const pf = padF * Math.min(W, H), gx = 6 * DPR + pf, top = RESERVE + 6 * DPR + pf, bot = (col.bot != null ? col.bot : H - BINS) - 6 * DPR - pf;
+    const cy = (col.gy != null ? col.gy : LAY.gy) + (TOPMAX > 0 ? Math.round(TOPMAX / 2 / L) * L : 0);
     const sx = Math.min((Xc - col.colR - gx) / Math.max(1e-6, c[0] - b[0]), (W - gx - Xc) / Math.max(1e-6, b[1] - c[0]));
     const sy = Math.min((cy - top) / Math.max(1e-6, c[1] - b[2]), (bot - cy) / Math.max(1e-6, b[3] - c[1]));
     return Math.min(sx, sy);
@@ -495,13 +530,15 @@ window.CFG = {
     const Sl = Math.min(15, Math.max(9, cw * .011));                         // year label: px per x-height
     LAY.Sl = Sl * k;
     LAY.gx = Math.round(W / 2); LAY.gy = Math.round((H - BINS) / 2);          // the grid's origin: the stage centre
-    const narrow = PAGE && cw < 700;
+    const narrow = FIT && cw < 700;
+    TLM = !FIT ? 'col' : SOC ? 'bottom' : narrow ? 'none' : 'small';
     let best = null;
     const trial = L => {
       const col = column(L, Sl, cw, k);
       // the content centre: the stage centre; on narrow screens a lattice line near the middle of the area right of the
       // margin column (the column takes a fifth of a phone's width), with tighter padding
-      const Xc = narrow ? LAY.gx + Math.round(((col.colR + W) / 2 - LAY.gx) / L) * L : LAY.gx;
+      // v9.0: no column on phones or in the 4:5, so the content centre is the stage centre everywhere
+      const Xc = LAY.gx;
       const kk = (b, h) => {
         const sf = Math.min(fitS(b, HC[h], col, L, Xc, PADF[h] * (narrow ? .6 : 1)) * 1.04, SMAX[h] * k);
         let q = 0; while ((L / 2 ** q > sf || (L / 2 ** q) % 1) && q < 5) q++;
@@ -517,22 +554,31 @@ window.CFG = {
       ks.lab = Math.max(ks.gen, kk(BOXW.lab, 'lab'));
       const S = h => ks[h] > 50 ? 0 : L / 2 ** ks[h];
       // scored: log size, the wordmark, box and card weigh most (5), then the trio (2), the 2016 lockup (1.5), the title (1)
-      const bad = col.Y < 2 || Object.values(ks).some(q => q > 50);
+      const bad = (TLM === 'col' && col.Y < 2) || Object.values(ks).some(q => q > 50);
       // and each extra square size (a zoom between holds) costs .6: one grid throughout wins when it costs little
-      const nS = new Set(['gen', 'trio', 'h16', 'title'].map(S)).size;
-      const key = bad ? [-1e9] : [['gen', 'trio', 'h16', 'title'].reduce((a, h) => a + WGT[h] * Math.log2(S(h)), 0) - .6 * (nS - 1), -L];
+      // v8.9, the 4:5: TWO MIN LAB is scored too, and the trio and LAB weigh nearly as much as the wordmark, so they are not
+      // left a zoom level smaller than it (the brief: fitted to the width, not tiny)
+      const HS = SOC ? ['gen', 'trio', 'h16', 'title', 'lab'] : ['gen', 'trio', 'h16', 'title'], WG = SOC ? WSOC : WGT;
+      const nS = new Set(HS.map(S)).size;
+      // v9.0: the page's smaller axis frees about 16 css px, which tipped 1440 and 1536 into a two-grid layout by .3;
+      // on wide screens a second square size now has to buy a full point (the v8.8 composition stays)
+      const key = bad ? [-1e9] : [HS.reduce((a, h) => a + WG[h] * Math.log2(S(h)), 0) - (TLM === 'small' ? 1 : .6) * (nS - 1), -L];
       return { L, col, ks, key, portrait, Xc };
     };
     const better = (a, b) => a[0] > b[0] + 1e-9 || (Math.abs(a[0] - b[0]) <= 1e-9 && (a[1] || 0) > (b[1] || 0));
-    if (!PAGE) best = Object.assign(trial(18 * k), { ks: { h16: 0, trio: 0, snap: 0, gen: 0, lab: 0, title: 0 }, portrait: true });
+    if (!FIT) best = Object.assign(trial(18 * k), { ks: { h16: 0, trio: 0, snap: 0, gen: 0, lab: 0, title: 0 }, portrait: true });
+    // v9.0: the 4:5 keeps its 28/14/7 grid (v8.9); without the column the score alone would take 32 (16 px squares), off the brief's grid
+    else if (SOC && W === 1080) best = trial(28);
     else for (let L = 8 * k; L <= 30 * k; L++) {
-      const r = trial(L, 0); if (!best || better(r.key, best.key)) best = r;
+      const r = trial(L, 0); if (opts.trials) opts.trials.push([L, r.key[0], JSON.stringify(r.ks)]); if (!best || better(r.key, best.key)) best = r;
     }
     G.L = best.L; G.k = best.ks; const C = best.col;
     G.Y = C.Y; LAY.St = C.St; LAY.xm = C.xm; LAY.xr = C.xr; LAY.xLab = C.xLab; LAY.colR = C.colR; LAY.Xc = best.Xc;
+    LAY.tlm = TLM; LAY.U = C.U; LAY.px = C.px; LAY.m = C.m; LAY.R = C.R; LAY.top = C.top;
+    if (C.gy != null) LAY.gy = C.gy;
     LAY.n0 = -Math.round(11 * C.Y / 2);                                       // the 2016 line, in squares from gy
     LAY.lite = narrow;                                                      // phones: a lighter grid
-    LAY.portrait = PAGE && best.portrait;
+    LAY.portrait = FIT && best.portrait;
     const Sh = h => G.L / 2 ** (G.k[h] || 0);
     ['h16', 'trio', 'snap', 'gen', 'lab', 'box', 'end', 'title'].forEach(h => {
       const kh = (h === 'box' || h === 'end') ? 'gen' : h;
@@ -547,13 +593,19 @@ window.CFG = {
 
   // ---------- camera (S = px per square, c = world point at the stage centre). Holds land on whole squares.
   const CK = (t, h) => ({ t, h });
-  const CAM = [
+  const camKeys = early => [
     CK(0, 'h16'), CK(T.cam1[0], 'h16'), CK(T.cam1[1], 'trio'), CK(12.72, 'trio'), CK(13.2, 'snap'), CK(T.cam2[0], 'snap'), CK(T.cam2[1], 'gen'),
     CK(T.camLab[0], 'gen'), CK(T.camLab[1], 'lab'), CK(T.camBox[0], 'lab'), CK(T.camBox[1], 'box'),
-    CK(T.cam3[0], 'box'), CK(T.cam3[1], 'end'), CK(T.mt.cam[0], 'end'), CK(T.mt.cam[1], 'title'),
+    CK(T.cam3[0], 'box'), CK(T.cam3[1], 'end'),
+    // v8.9, the 4:5: the title is twice as wide as the frame holds at the wordmark's square, so the camera steps back
+    // while TWO MIN rewinds to its stems, and the stems lay the title columns inside the frame
+    ...(early ? [CK(T.mt.u[0], 'end'), CK(T.mt.u[0] + .8, 'title')] : [CK(T.mt.cam[0], 'end'), CK(T.mt.cam[1], 'title')]),
     CK(T.mt.settle[0], 'title'), CK(T.mt.settle[1], 'end')
   ];
+  // v9.0: the page on phones (no column now, so the title morph ran past both edges) steps back early too, like the 4:5
+  const CAM_A = camKeys(SOC), CAM_B = camKeys(true);
   function camAt(t) {
+    const CAM = TLM === 'none' ? CAM_B : CAM_A;
     for (let i = 0; i < CAM.length - 1; i++) {
       const a = HOLD[CAM[i].h], b = HOLD[CAM[i + 1].h], ta = CAM[i].t, tb = CAM[i + 1].t;
       if (t <= tb) {
@@ -712,12 +764,14 @@ window.CFG = {
     A.hid = false;
     const p = prog(t, A.t0, A.t0 + A.dur); if (p <= 0 || alpha <= 0) return;
     // page: a note too small to read on this screen is left out (x-height under 6 css px); the timeline keeps its own scale
-    if (PAGE && !A.keep && A.size * CUR.S < 6 * DPR) { A.hid = true; return; }
+    if (FIT && !A.keep && A.size * CUR.S < 6 * DPR) { A.hid = true; return; }
     // page: a note is only written where it fits on the stage, right of the timeline column (narrow screens)
-    if (PAGE && !A.keep) {
-      if (!A.bb) { let x0 = 1e9, x1 = -1e9; A.lay.strokes.forEach(st => st.p.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); })); A.bb = [x0, x1]; }
+    if (FIT && !A.keep) {
+      if (!A.bb) { let x0 = 1e9, x1 = -1e9, y1 = -1e9; A.lay.strokes.forEach(st => st.p.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); })); A.bb = [x0, x1, y1]; }
       const tf = TF(), sx0 = A.bb[0] * tf.S + tf.ox, sx1 = A.bb[1] * tf.S + tf.ox, m = 6 * DPR;
       if (sx0 < LAY.colR + m || sx1 > W - m) { A.hid = true; return; }
+      // v9.0, the 4:5: nor over the timeline strip at the foot of the frame
+      if (TLM === 'bottom' && A.bb[2] * tf.S + tf.oy > LAY.top - m) { A.hid = true; return; }
     }
     g.strokeStyle = A.color || GR; g.lineWidth = A.w; g.lineCap = 'round'; g.lineJoin = 'round'; g.globalAlpha = A.a * alpha;
     A.lay.strokes.forEach((s, i) => { const [a0, a1] = A.alloc[i]; const q = (p - a0) / (a1 - a0); if (q > 0) partialPoly(g, s.p, handEase(q)); });
@@ -727,7 +781,7 @@ window.CFG = {
   // a leader is drawn only with its note: the note whose first stroke starts nearest the leader's start
   function noteHid(list, x, y) {
     let best = null, d = 1e9; list.forEach(a => { const q = a.lay.strokes[0].p[0], dd = Math.hypot(q[0] - x, q[1] - y); if (dd < d) { d = dd; best = a; } });
-    return PAGE && best && best.hid;
+    return FIT && best && best.hid;
   }
   // ---------- geometry
   const L_ = LOGO.letters, O16 = LOGO.old;
@@ -1030,11 +1084,12 @@ window.CFG = {
   // a year typed in the margin: struck left to right at the card's cadence (each strike lands at .55 and inks in over the
   // next one). The current year: a size up (scaled about its centre), full ink, a second strike a hair to the right
   // (the typist's bold) and an underline typed under it, one underscore per letter; it lifts when the marker leaves.
-  function typedYear(Y, t, Sl, ys, s0, alpha, wgt, up, ua) {
+  function typedYear(Y, t, px, xa, al, ys, s0, alpha, wgt, up, ua) {
     const A = Y.A, str = [...twStr(Y.s)], n = str.length, p = prog(t, A.t0, A.t0 + A.dur);
     if (p <= 0 || alpha <= 0) return;
-    const px = twPx(Sl, DPR), base = ys;                                                    // v8.5: the baseline on the year's line
-    const w = twW(Y.s) * px, x0 = LAY.xLab - w, cx = LAY.xLab - w / 2, cy = ys - .4 * px;
+    const base = ys;                                                                         // v8.5: the baseline on the year's line
+    // v9.0: anchored at xa, right-aligned (film), left-aligned (page, right of the axis) or centred (4:5, under its tick)
+    const w = twW(Y.s) * px, x0 = al < 0 ? xa - w : al > 0 ? xa : xa - w / 2, cx = x0 + w / 2, cy = ys - .4 * px;
     if (!TW.wordBold && !/\d/.test(Y.s)) wgt = 0;                                           // words: size, ink and underline only
     const xs = []; str.reduce((x, c) => { xs.push(x); return x + twAdv(c) * px; }, x0);
     pc.save(); pc.setTransform(s0, 0, 0, s0, cx * (1 - s0), cy * (1 - s0));
@@ -1067,43 +1122,53 @@ window.CFG = {
     // timeline, vertical in the margin: the rule, the ticks ruled on, time already passed inked heavier, the marker.
     // Screen-anchored (it is the page's margin column): drawn in timeline units of LAY.St px, rule at x = 0.
     GA = groupAlpha('tl', t);
-    if (GA > 0) {
+    if (GA > 0 && TLM !== 'none') {
       // v8.5: on the lattice. 8 units a year, Y squares a year: a tick on every grid line, 2016 to now, the rule from
       // a square above 2016 to a square below now (the arrow's tip on that line)
-      const St = LAY.St, u = 1 / St, Yq = G.Y, du = 8 / Yq, nT = 11 * Yq;
-      pc.setTransform(St, 0, 0, St, LAY.xr, tlY0());
+      // v9.0: drawn in units of U px across the axis; time runs along it at f = St / U drawing units per timeline unit
+      // (the film: U = St, f = 1, as before). The 4:5 lays the same drawing on its side (x and y swapped): time runs left
+      // to right, the ticks hang down, the marker rides above. The page's small axis keeps the marker left of the rule.
+      const St = LAY.St, U = LAY.U, f = St / U, u = 1 / U, Yq = G.Y, du = 8 / Yq, nT = 11 * Yq, HZ = TLM === 'bottom', COLM = TLM === 'col';
+      const sd = COLM ? 1 : -1, wk = TLM === 'small' ? .72 : 1;
+      // 4:5: the rule from 2016 to the arrow's tip, centred on the frame, or a square right where 2016 would touch the red line
+      let x16 = HZ ? LAY.gx - Math.round((11 * Yq + 1) / 2) * G.L : 0;
+      if (HZ && x16 - twW('2016') * LAY.px / 2 < LAY.xm + 8 * DPR) x16 += G.L;
+      if (HZ) pc.setTransform(0, U, U, 0, x16 - St, LAY.R); else pc.setTransform(U, 0, 0, U, LAY.xr, tlY0());
       const rp = E.reach(prog(t, T.tl[0], T.tl[1])), yEnd = 89 + du;
-      rule(0, 1 - du, 0, yEnd, rp, { a: .9, w: 1.7 * DPR * u, seed: 5 });
+      rule(0, (HZ ? 1 : 1 - du) * f, 0, yEnd * f, rp, { a: .9, w: 1.7 * wk * DPR * u, seed: 5 });
       const tp = prog(t, T.tlTicks[0], T.tlTicks[1]);
       for (let j = 0; j <= nT; j++) {
         const y = 1 + j * du, q = clamp(tp * (nT + 7) - j, 0, 1); if (q <= 0) break;
         const yr = j % Yq === 0, half = Yq % 2 === 0 && j % (Yq / 2) === 0;
-        const h = yr ? 1.15 : half ? .65 : .38;
-        rule(0, y, h * E.reach(q), y, 1, { a: yr ? .9 : .6, w: (yr ? 1.5 : 1.1) * DPR * u, seed: 40 + j });
+        const h = yr ? 1.15 : half ? .65 : HZ ? .55 : .38;
+        rule(0, y * f, h * E.reach(q), y * f, 1, { a: yr ? .9 : .6, w: (yr ? 1.5 : 1.1) * wk * DPR * u, seed: 40 + j });
       }
-      if (rp >= 1) arrowHead(0, yEnd, Math.PI / 2, .9, 4.2 * DPR * u);
+      if (rp >= 1) arrowHead(0, yEnd * f, Math.PI / 2, .9, 4.2 * (TLM === 'small' ? .8 : 1) * DPR * u);
       const mk = markerState(t);
       if (mk) {
         // time passed: inked down the rule behind the marker
-        if (mk.x > 1) rule(0, 1, 0, mk.x, 1, { a: .85, w: 3.2 * DPR * u, seed: 7 });
-        const k = mj(prog(t, T.mark.show, T.mark.show + .25)), m = 9 * DPR * u;   // the marker: a 9 px triangle pointing at the rule
-        pc.save(); pc.translate(.35 + 1.15, mk.x); pc.rotate(clamp(-mk.v * .012, -.35, .35)); pc.translate(-1.15, 0); // leans into the move
-        pc.globalAlpha = .95 * GA * k; pc.fillStyle = GR; pc.beginPath(); pc.moveTo(0, 0); pc.lineTo(m * 1.6 - (1 - k) * m * .5, -m * .78); pc.lineTo(m * 1.6 - (1 - k) * m * .5, m * .78); pc.closePath(); pc.fill(); pc.restore();
+        if (mk.x > 1) rule(0, f, 0, mk.x * f, 1, { a: .85, w: 3.2 * (TLM === 'small' ? .75 : HZ ? .7 : 1) * DPR * u, seed: 7 });
+        const k = mj(prog(t, T.mark.show, T.mark.show + .25)), m = LAY.m * u;   // the marker: a triangle pointing at the rule
+        pc.save(); pc.translate(sd * (.35 + 1.15), mk.x * f); pc.rotate(sd * clamp(-mk.v * f * .012, -.35, .35)); pc.translate(-sd * 1.15, 0); // leans into the move
+        const mx = sd * (m * 1.6 - (1 - k) * m * .5);
+        pc.globalAlpha = .95 * GA * k; pc.fillStyle = GR; pc.beginPath(); pc.moveTo(0, 0); pc.lineTo(mx, -m * .78); pc.lineTo(mx, m * .78); pc.closePath(); pc.fill(); pc.restore();
         pc.globalAlpha = 1;
-        mk.arrivals.forEach((ta, i) => ripple(t, ta, [-.6, YEARS[i + 1].y - 1.2, 2.6, YEARS[i + 1].y + 1.2], 2, .75 * GA, 20 + i, St));
+        mk.arrivals.forEach((ta, i) => ripple(t, ta, [-.6, YEARS[i + 1].y * f - 1.2, 2.6, YEARS[i + 1].y * f + 1.2], 2, .75 * GA, 20 + i, U));
       }
-      // the years, written in the margin left of the red line. No ovals: the current one is marked by ink weight,
-      // a size up, the marker and a short hand-ruled underline; the others step back to .78
-      const cur = mk ? mk.idx : -1, Sl = LAY.Sl;
+      // the years: film, typed in the margin left of the red line; page, right of the axis; 4:5, under their ticks.
+      // No ovals: the current one is marked by ink weight, a size up, the marker and a short typed underline; the others
+      // step back to .9
+      const cur = mk ? mk.idx : -1, Sl = LAY.Sl, px = COLM ? twPx(Sl, DPR) : LAY.px, up1 = HZ ? .08 : .14;
       const yOn = i => i === 0 ? T.mark.show : T.mark.moves[i - 1][0] + SPR_CROSS;            // when each year becomes current
       const yOff = i => i < T.mark.moves.length ? T.mark.moves[i][0] + SPR_CROSS : 1e6;         // when the marker lands on the next
       YEARS.forEach((Y, i) => {
         const a = Y.A, wgt = mk ? mj(prog(t, yOn(i), yOn(i) + .22)) * (1 - mj(prog(t, yOff(i), yOff(i) + .22))) : 0;
-        const s0 = 1 + .14 * (mk && i === cur ? spring(t - mk.since, 2.6, .5) : wgt);
+        const s0 = 1 + up1 * (mk && i === cur ? spring(t - mk.since, 2.6, .5) : wgt);
         const lo = TW.on ? .9 : .78, alpha = GA * (cur >= 0 ? lo + (1 - lo) * wgt : 1);    // typed: .9 keeps AA on the blue board at 10 px digits
-        const ys = tlY0() + Y.y * St, base = ys + .68 * Sl;                 // v8.5: the year's line (typed: the baseline on it)
+        const ys = HZ ? LAY.R + 2 * G.L : tlY0() + Y.y * St, base = ys + .68 * Sl;      // v8.5: the year's line (typed: the baseline on it)
         const t0 = yOn(i) + .05, ua = 1 - mj(prog(t, yOff(i), yOff(i) + .2));
-        if (TW.on) { typedYear(Y, t, Sl, ys, s0, alpha, wgt, mk && ua > 0 ? prog(t, t0, t0 + .26) : 0, ua); return; }
+        const xa = HZ ? x16 + (Y.y - 1) * St : LAY.xLab, al = COLM ? -1 : HZ ? 0 : 1;
+        if (TW.on || !COLM) { typedYear(Y, t, px, xa, al, ys, s0, alpha, wgt, mk && ua > 0 ? prog(t, t0, t0 + .26) : 0, ua); return; }
         const half = a.lay.width / 2;
         pc.setTransform(Sl * s0, 0, 0, Sl * s0, LAY.xLab + half * Sl * (s0 - 1), base + .675 * Sl * (s0 - 1));
         drawAnno(pc, Object.assign({}, a, { w: 1.5 * DPR / Sl * (1 + .6 * wgt), a: 1 }), t, alpha);
@@ -1182,9 +1247,9 @@ window.CFG = {
       trav(-31.5, -27.3, 12.5, 'Or', 441); trav(-35.5, -30.8, 12.5, 'Ol', 442); trav(-39.5, -49.2, 12.5, 'T', 443);
       trav(-39.5, -30.8, 30.5, 'I', 444); trav(-35.5, -27.3, 31.5, 'Nl', 445); trav(-27, -20.8, 31.5, 'Nr', 446);
       drawAnno(pc, AGEN.sqo, t, GA);
-      const lq = PAGE && AGEN.sqo.hid ? 0 : mj(prog(t, AGEN.sqo.t0 + .42, AGEN.sqo.t0 + .7)); freehand([[-14.4, 13.6], [-20, 13.7], [-24.9, 15.4]], lq, { a: .55 }); if (lq >= 1) arrowHead(-25, 15.45, Math.atan2(15.45 - 13.7, -25 + 20), .7);
+      const lq = FIT && AGEN.sqo.hid ? 0 : mj(prog(t, AGEN.sqo.t0 + .42, AGEN.sqo.t0 + .7)); freehand([[-14.4, 13.6], [-20, 13.7], [-24.9, 15.4]], lq, { a: .55 }); if (lq >= 1) arrowHead(-25, 15.45, Math.atan2(15.45 - 13.7, -25 + 20), .7);
       drawAnno(pc, AGEN.nn, t, GA);
-      const ln = PAGE && AGEN.nn.hid ? 0 : mj(prog(t, AGEN.nn.t0 + .55, AGEN.nn.t0 + .8)); freehand([[-14.4, 16.5], [-17.2, 17.4], [-19.3, 20.0]], ln, { a: .55 }); if (ln >= 1) arrowHead(-19.35, 20.05, Math.atan2(20.05 - 17.4, -19.35 + 17.2), .7);
+      const ln = FIT && AGEN.nn.hid ? 0 : mj(prog(t, AGEN.nn.t0 + .55, AGEN.nn.t0 + .8)); freehand([[-14.4, 16.5], [-17.2, 17.4], [-19.3, 20.0]], ln, { a: .55 }); if (ln >= 1) arrowHead(-19.35, 20.05, Math.atan2(20.05 - 17.4, -19.35 + 17.2), .7);
       // the stems measured: the same 3 as the bar. These give way to the letter widths.
       { const ga = GA; GA = ga * (1 - mj(prog(t, GN.inkEnd - .27, GN.inkEnd + .18)));
         dimH(-51, -48, -2, t - (GN.grow.T + .62), { e0: -.4 }); dimH(-32, -29, -2, t - (GN.grow.Ol + .68), { e0: -.4 }); dimH(-32, -29, 40, t - (GN.grow.I + .7), { e0: 38.9 });
@@ -1210,7 +1275,7 @@ window.CFG = {
       });
       drawAnno(pc, AGEN.r, t, GA);
       const rx = O.arcTop.c[0] + O.arcTop.r * Math.SQRT1_2, ry = O.arcTop.c[1] - O.arcTop.r * Math.SQRT1_2;
-      const rl = PAGE && AGEN.r.hid ? 0 : mj(prog(t, AGEN.r.t0 + .4, AGEN.r.t0 + .6)); freehand([[-22.2, 2.6], [-24, 1.6], [rx + .12, ry + .05]], rl, { a: .6 }); if (rl >= 1) arrowHead(rx + .08, ry + .04, Math.atan2(ry - 1.6, rx + 24), .7);
+      const rl = FIT && AGEN.r.hid ? 0 : mj(prog(t, AGEN.r.t0 + .4, AGEN.r.t0 + .6)); freehand([[-22.2, 2.6], [-24, 1.6], [rx + .12, ry + .05]], rl, { a: .6 }); if (rl >= 1) arrowHead(rx + .08, ry + .04, Math.atan2(ry - 1.6, rx + 24), .7);
       // angle marks on the W and M diagonals (3.2 deg off vertical)
       const ea = Math.atan2(19, 5.138 * LOGO.K) * 180 / Math.PI; // edge direction, degrees from +x (down is 90)
       const ap = mj(prog(t, c0 + .5, c0 + .85));
@@ -1232,9 +1297,12 @@ window.CFG = {
       rule(-20, 29, 4, 29, E.reach(prog(t, g0, g0 + .4)), { a: .55, seed: 801 });
       rule(-20, 48, 4, 48, E.reach(prog(t, g0 + .08, g0 + .48)), { a: .55, seed: 802 });
       rule(-18.5, 28, -18.5, 49, E.reach(prog(t, g0 + .12, g0 + .45)), { a: .4, seed: 803 });
-      dimV(3, 19.5, 29, t - (g0 + .2), { e0: -18.6, e1: 1.6 });
-      dimV(5, 29, 48, t - (g0 + .35), { e0: 1.8 });
-      ALAB.forEach(a => drawAnno(pc, a, t, GA));
+      // v8.9: in the 4:5 the notes go first, so a dimension is left out with its note when the note does not fit the
+      // frame (the 16:9 film and the page draw as before)
+      if (SOC) ALAB.forEach(a => drawAnno(pc, a, t, GA));
+      if (!(SOC && ALAB[0].hid)) dimV(3, 19.5, 29, t - (g0 + .2), { e0: -18.6, e1: 1.6 });
+      if (!(SOC && ALAB[1].hid)) dimV(5, 29, 48, t - (g0 + .35), { e0: 1.8 });
+      if (!SOC) ALAB.forEach(a => drawAnno(pc, a, t, GA));
       const lq = mj(prog(t, ALAB[2].t0 + .35, ALAB[2].t0 + .6)); freehand([[6.6, 32.6], [-6, 31], [-18.6, 30.2]], lq, { a: .5 }); if (lq >= 1) arrowHead(-18.7, 30.2, Math.atan2(30.2 - 31, -18.7 + 6), .7);
       check(ALAB[3].right + .55, 46, prog(t, ALAB[3].t0 + ALAB[3].dur + .1, ALAB[3].t0 + ALAB[3].dur + .35));
     }
@@ -1990,7 +2058,7 @@ window.CFG = {
     // v8: replay. A pencil turn drawn like the timeline (open circle, the same filled head as the "now" marker) and a word
     var rewind = 0, shelfBack = false;
     var lang = (o.lang || D.documentElement.lang || 'en').slice(0, 2).toLowerCase();
-    var RL = lang === 'ro' ? { t: 'Din nou', a: 'Reia animația de la început', h: 'Dă scroll ca să pui cardul înapoi în cutie' } : { t: 'Replay', a: 'Play the animation again from the start', h: 'Scroll to put the card back in the box' };
+    var RL = lang === 'ro' ? { t: 'Din nou', a: 'Reia animația de la început', h: ['Dă scroll ca să pui cardul', 'înapoi în\u00a0cutie'] } : { t: 'Replay', a: 'Play the animation again from the start', h: ['Scroll to put the card', 'back in the\u00a0box'] };
     var rb = D.createElement('button'); rb.type = 'button'; rb.className = 'tg-replay'; rb.setAttribute('aria-label', RL.a); rb.tabIndex = -1;
     rb.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M15.6 6.1C14.2 3.9 11.9 2.7 9.5 2.9 5.6 3.2 2.8 6.6 3.1 10.4c.3 3.8 3.7 6.7 7.5 6.4 3-.2 5.3-2.3 6.1-5"/>' +
       '<path d="M17.2 2.3 16.6 7.4 11.9 6.2Z" style="fill:currentColor;stroke-width:.9"/></svg><span>' + RL.t + '</span>';
@@ -2006,7 +2074,9 @@ window.CFG = {
       if (hintState || landed) return;
       hintState = 1; hintY = W.scrollY; clearTimeout(hintTm);
       var cr = E.cardRect(); root.style.setProperty('--tg-cb', ((cr.y + cr.h) / dpr).toFixed(1) + 'px');
-      hintT.textContent = RL.h; root.classList.add('tg-hint-on');
+      // v9.1: two phrases, each kept whole, so a narrow stage breaks between them and nowhere else
+      hintT.textContent = ''; RL.h.forEach(function (s, i) { if (i) hintT.appendChild(D.createTextNode(' ')); var e = D.createElement('span'); e.className = 'tg-hp'; e.textContent = s; hintT.appendChild(e); });
+      root.classList.add('tg-hint-on');
     }
     function hideHint(now) {
       if (hintState === 1) hintState = 2;
