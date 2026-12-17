@@ -25,6 +25,7 @@
       "ro": "Branding medical și beauty, de la formulă la raft."
     }
   },
+  "h1mark": [["formula", "formulă"]],
   "lead": {
     "en": "Skincare from Paris and Barcelona, a women's health clinic, a clinic doctors recommend. We find the core of the brand first, then give it a face, a pack and a voice.",
     "ro": "Skincare din Paris și Barcelona, o clinică pentru sănătatea femeii, o clinică pe care o recomandă medicii. Găsim mai întâi miezul brandului, apoi îi dăm un chip, un ambalaj și o voce."
@@ -49,34 +50,21 @@
   ],
   "benefits": [
     {
-      "t": {
-        "en": "The Core of your brand",
-        "ro": "The Core, miezul brandului tău"
-      },
-      "p": {
-        "en": "Your archetype, your customer and your value proposition, in one sentence you can build on. Darya Hope, Tracy J and Toskani MED started here.",
-        "ro": "Arhetipul, clientul și propunerea de valoare, într-o singură frază pe care poți construi. Darya Hope, Tracy J și Toskani MED au pornit de aici."
-      }
+      "t": { "en": "The Core of your brand", "ro": "The Core, miezul brandului tău" },
+      "p": { "en": "Your archetype, your customer and your value proposition, in one sentence you can build on. Darya Hope, Tracy J and Toskani MED started here.", "ro": "Arhetipul, clientul și propunerea de valoare, într-o singură frază pe care poți construi. Darya Hope, Tracy J și Toskani MED au pornit de aici." }
     },
     {
-      "t": {
-        "en": "Packaging that reads at arm's length",
-        "ro": "Ambalaje care se citesc de la un braț distanță"
-      },
-      "p": {
-        "en": "Ranges, colourways and dielines that keep a line coherent on the shelf and honest on the label.",
-        "ro": "Game, variante de culoare și machete care țin o linie unitară pe raft și sinceră pe etichetă."
-      }
+      "t": { "en": "Packaging that reads at arm's length", "ro": "Ambalaje care se citesc de la un braț distanță" },
+      "p": { "en": "Ranges, colourways and dielines that keep a line coherent on the shelf and honest on the label.", "ro": "Game, variante de culoare și machete care țin o linie unitară pe raft și sinceră pe etichetă." },
+      "_img": "r561b: a close-up of a real label, the front of the Pure Radiance box beside its ingredients panel. The crop (pos, zoom, a strip of 343 x 120: 18 to 68% of the picture's width, 30 to 59% of its height) stops above the mock-up's placeholder caution line: check it again if any of the three changes.",
+      "img": "m:tracy-j/box-radiance",
+      "alt": { "en": "Two Tracy J Pure Radiance boxes: the front and the ingredients panel", "ro": "Două cutii Tracy J Pure Radiance: fața și lista de ingrediente" },
+      "pos": "36% 42%",
+      "zoom": 2
     },
     {
-      "t": {
-        "en": "Calm for clinics",
-        "ro": "Liniște pentru clinici"
-      },
-      "p": {
-        "en": "Digital experiences, films and content that explain the medicine plainly and make the visit feel safe, for patients and for doctors.",
-        "ro": "Experiențe digitale, filme și conținut care explică medicina pe înțeles și fac vizita să pară sigură, pentru pacienți și pentru medici."
-      }
+      "t": { "en": "Calm for clinics", "ro": "Liniște pentru clinici" },
+      "p": { "en": "Digital experiences, films and content that explain the medicine plainly and make the visit feel safe, for patients and for doctors.", "ro": "Experiențe digitale, filme și conținut care explică medicina pe înțeles și fac vizita să pară sigură, pentru pacienți și pentru medici." }
     }
   ],
   "casesEyebrow": {
@@ -120,36 +108,24 @@
   "proof": [
     {
       "case": "tracy-j",
-      "q": {
-        "en": "“Tracy J. Skincare provides skincare products to positive customers in a loving environment with a joyous voice. Helping them gain a healthy glow and feel inspired.”",
-        "ro": "„Tracy J. Skincare oferă produse de skincare clienților pozitivi, într-un mediu plin de iubire, cu o voce veselă. Îi ajută să capete o strălucire sănătoasă și să se simtă inspirați.”"
-      },
-      "by": {
-        "en": "Tracy J · The Core, the value proposition",
-        "ro": "Tracy J · The Core, propunerea de valoare"
-      }
+      "q": { "en": "“Tracy J. Skincare provides skincare products to positive customers in a loving environment with a joyous voice. Helping them gain a healthy glow and feel inspired.”", "ro": "„Tracy J. Skincare oferă produse de skincare clienților pozitivi, într-un mediu plin de iubire, cu o voce veselă. Îi ajută să capete o strălucire sănătoasă și să se simtă inspirați.”" },
+      "by": { "en": "Tracy J · The Core, the value proposition", "ro": "Tracy J · The Core, propunerea de valoare" },
+      "mark": [["joyous", "veselă"]],
+      "img": "m:tracy-j/range"
     },
     {
       "case": "toskani-med",
-      "q": {
-        "en": "“Toskani MED offers aesthetic non-invasive solutions to caring doctors in a family environment with an expert voice. Giving them efficacy and making them feel close to us.”",
-        "ro": "„Toskani MED oferă soluții estetice non-invazive medicilor care pun suflet în ce fac, într-un mediu de familie, cu o voce de expert. Le dă eficacitate și îi face să se simtă aproape de noi.”"
-      },
-      "by": {
-        "en": "Toskani MED · The Core, the unique value proposition",
-        "ro": "Toskani MED · The Core, propunerea unică de valoare"
-      }
+      "q": { "en": "“Toskani MED offers aesthetic non-invasive solutions to caring doctors in a family environment with an expert voice. Giving them efficacy and making them feel close to us.”", "ro": "„Toskani MED oferă soluții estetice non-invazive medicilor care pun suflet în ce fac, într-un mediu de familie, cu o voce de expert. Le dă eficacitate și îi face să se simtă aproape de noi.”" },
+      "by": { "en": "Toskani MED · The Core, the unique value proposition", "ro": "Toskani MED · The Core, propunerea unică de valoare" },
+      "mark": [["expert", "de expert"]],
+      "img": "m:toskani/pack-v1-trio"
     },
     {
       "case": "darya-hope",
-      "q": {
-        "en": "“Darya Hope provides skincare products to conscious customers in a science based environment with a knowledgeable & transparent voice. Helping them transform their skin and feel confident.”",
-        "ro": "„Darya Hope oferă produse de skincare clienților conștienți, într-un mediu bazat pe știință, cu o voce informată și transparentă. Îi ajută să își transforme pielea și să se simtă încrezători.”"
-      },
-      "by": {
-        "en": "Darya Hope · The Core, the value proposition",
-        "ro": "Darya Hope · The Core, propunerea de valoare"
-      }
+      "q": { "en": "“Darya Hope provides skincare products to conscious customers in a science based environment with a knowledgeable & transparent voice. Helping them transform their skin and feel confident.”", "ro": "„Darya Hope oferă produse de skincare clienților conștienți, într-un mediu bazat pe știință, cu o voce informată și transparentă. Îi ajută să își transforme pielea și să se simtă încrezători.”" },
+      "by": { "en": "Darya Hope · The Core, the value proposition", "ro": "Darya Hope · The Core, propunerea de valoare" },
+      "mark": [["knowledgeable & transparent", "informată și transparentă"]],
+      "img": "m:darya-hope/rescue-range"
     }
   ],
   "drive": {
@@ -165,6 +141,43 @@
     "ro": "/ro/branding-beauty-medical/"
   },
   "streetName": "Medical & Beauty Street",
+ "_shots": "r561: the hero's three pictures, a case and one of its pictures each",
+ "shots": [
+  { "case": "tracy-j", "img": "m:tracy-j/boxes-open" },
+  { "case": "darya-hope", "img": "m:darya-hope/rescue-plinth" },
+  { "case": "elithia", "img": "m:elithia/team" }
+ ],
+ "story": {
+  "img": "m:tracy-j/box-arch",
+  "alt": { "en": "Tracy J skincare packaging, designed by Cromatic Studios", "ro": "Ambalaj Tracy J, desenat de Cromatic Studios" },
+  "cap": { "en": "Tracy J, the pack", "ro": "Tracy J, ambalajul" }
+ },
+  "pub": {
+    "reassure": { "en": "We answer within one working day. We listen first, then we design.", "ro": "Răspundem într-o zi lucrătoare. Întâi ascultăm, apoi desenăm." },
+    "workLine": {
+      "t": { "en": "Is the next brand on the street yours?", "ro": "Următorul brand de pe stradă e al tău?" },
+      "go": { "en": "Tell us who you care for", "ro": "Spune-ne pe cine ai în grijă" }
+    },
+    "visit": "row",
+    "band": "medical-avenue"
+  },
+  "beats": [
+    { "k": "big", "p": 0, "s": [0, 0] },
+    { "k": "row", "p": 0, "s": [1, 1], "cases": ["routine-paris"] },
+    { "k": "row", "p": 0, "s": [2, 2], "cases": ["darya-hope"] },
+    { "k": "row", "p": 0, "s": [3, 3], "cases": ["tracy-j"] },
+    { "k": "row", "p": 0, "s": [4, 4], "cases": ["toskani-med"] },
+    { "k": "row", "p": 0, "s": [5, 5], "cases": ["elithia", "clinica-sante"] },
+    { "k": "card", "p": 1, "s": [0, 0] },
+    { "k": "card", "p": 1, "s": [1, 1] },
+    { "k": "hot", "p": 1, "s": [2, 2] },
+    { "k": "p", "p": 1, "s": [3, -1] }
+  ],
+  "toy": {
+    "_about": "r561b: the proof toy. The Core sentence of three brands, one at a time, each with its voice word marked ('mark' on the proof, [en, ro]) and a picture of the range.",
+    "kind": "core",
+    "label": { "en": "The Core, one sentence per brand", "ro": "The Core, câte o frază pentru fiecare brand" }
+  },
   "introEyebrow": {
     "en": "Medical & Beauty Street",
     "ro": "Medical & Beauty Street"
@@ -209,26 +222,6 @@
     },
     {
       "q": {
-        "en": "What does a beauty products branding project include?",
-        "ro": "Ce include un proiect de branding pentru cosmetice?"
-      },
-      "a": {
-        "en": "The Core first: your archetype, your customer and your value proposition, in one sentence. Then the identity, the range, packaging and labels, and the content that launches it. Tracy J got its Core, a visual identity, packaging and a brand universe.",
-        "ro": "Întâi Core-ul: arhetipul, clientul și propunerea de valoare, într-o singură frază. Apoi identitatea, gama, ambalajele și etichetele, plus conținutul cu care se lansează. Tracy J a primit Core-ul, o identitate vizuală, ambalaje și un univers de brand."
-      }
-    },
-    {
-      "q": {
-        "en": "Do you design skincare packaging?",
-        "ro": "Faceți ambalaje pentru skincare?"
-      },
-      "a": {
-        "en": "Yes. The Rescue Drops packaging for Darya Hope, the jars and the range for Tracy J, and packaging for new ranges at Toskani MED.",
-        "ro": "Da. Ambalajul Rescue Drops pentru Darya Hope, borcanele și gama pentru Tracy J și ambalaje pentru gamele noi Toskani MED."
-      }
-    },
-    {
-      "q": {
         "en": "Do you work with clinics and aesthetic medicine?",
         "ro": "Lucrați cu clinici și medicină estetică?"
       },
@@ -239,12 +232,12 @@
     },
     {
       "q": {
-        "en": "Do you work with beauty brands outside Romania?",
-        "ro": "Lucrați cu branduri de beauty din afara României?"
+        "en": "Do you design digital experiences for clinics?",
+        "ro": "Faceți experiențe digitale pentru clinici?"
       },
       "a": {
-        "en": "Yes. Routine Paris has a Parisian address and Toskani MED works from Barcelona.",
-        "ro": "Da. Routine Paris are o adresă pariziană, iar Toskani MED lucrează din Barcelona."
+        "en": "Yes. Elithia got a wordmark, a flowing symbol, a palette of peach, teal and lilac and elithia.ro, which introduces the doctors first and keeps an appointment one tap away.",
+        "ro": "Da. Elithia a primit un wordmark, un simbol fluid, o paletă de piersică, teal și lila și elithia.ro, care îi prezintă întâi pe medici și ține programarea la o atingere distanță."
       }
     },
     {
@@ -259,12 +252,32 @@
     },
     {
       "q": {
-        "en": "Do you design digital experiences for clinics?",
-        "ro": "Faceți experiențe digitale pentru clinici?"
+        "en": "Do you design skincare packaging?",
+        "ro": "Faceți ambalaje pentru skincare?"
       },
       "a": {
-        "en": "Yes. Elithia got a wordmark, a flowing symbol, a palette of peach, teal and lilac and elithia.ro, which introduces the doctors first and keeps an appointment one tap away.",
-        "ro": "Da. Elithia a primit un wordmark, un simbol fluid, o paletă de piersică, teal și lila și elithia.ro, care îi prezintă întâi pe medici și ține programarea la o atingere distanță."
+        "en": "Yes. The Rescue Drops packaging for Darya Hope, the jars and the range for Tracy J, and packaging for new ranges at Toskani MED.",
+        "ro": "Da. Ambalajul Rescue Drops pentru Darya Hope, borcanele și gama pentru Tracy J și ambalaje pentru gamele noi Toskani MED."
+      }
+    },
+    {
+      "q": {
+        "en": "What does a beauty products branding project include?",
+        "ro": "Ce include un proiect de branding pentru cosmetice?"
+      },
+      "a": {
+        "en": "The Core first: your archetype, your customer and your value proposition, in one sentence. Then the identity, the range, packaging and labels, and the content that launches it. Tracy J got its Core, a visual identity, packaging and a brand universe.",
+        "ro": "Întâi Core-ul: arhetipul, clientul și propunerea de valoare, într-o singură frază. Apoi identitatea, gama, ambalajele și etichetele, plus conținutul cu care se lansează. Tracy J a primit Core-ul, o identitate vizuală, ambalaje și un univers de brand."
+      }
+    },
+    {
+      "q": {
+        "en": "Do you work with beauty brands outside Romania?",
+        "ro": "Lucrați cu branduri de beauty din afara României?"
+      },
+      "a": {
+        "en": "Yes. Routine Paris has a Parisian address and Toskani MED works from Barcelona.",
+        "ro": "Da. Routine Paris are o adresă pariziană, iar Toskani MED lucrează din Barcelona."
       }
     },
     {

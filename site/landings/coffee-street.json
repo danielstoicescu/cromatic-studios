@@ -25,6 +25,8 @@
       "ro": "Branding pentru cafenele, la fel de bun ca espresso-ul tău."
     }
   },
+  "_h1mark": "r561b: the emphasised word of the headline's second line, [en, ro]",
+  "h1mark": [["cup", "espresso-ul"]],
   "lead": {
     "en": "Two Minutes, Steam, Slow Coffee Festival, Craft Coffee. Cups, boxes, shops and festivals, designed a few streets away from where the coffee is poured.",
     "ro": "Two Minutes, Steam, Slow Coffee Festival, Craft Coffee. Pahare, cutii, cafenele și festivaluri, desenate la câteva străzi de locul unde se toarnă cafeaua."
@@ -166,6 +168,59 @@
     "ro": "/ro/branding-cafea/"
   },
   "streetName": "Coffee Street",
+ "_shots": "r561: the hero's three pictures, a case and one of its pictures each",
+ "shots": [
+  { "case": "steam", "img": "m:steam/cups-sun" },
+  { "case": "slow-coffee-festival", "img": "m:scf/p24-slow", "pos": "50% 18%" },
+  { "case": "artisan-coffee-gear", "img": "m:artisan-coffee-gear/sacks" }
+ ],
+ "story": {
+  "img": "m:vibe/infinite-coffee",
+  "alt": { "en": "A coffee in a Cromatic Studios cup, at the studio", "ro": "O cafea într-un pahar Cromatic Studios, la studio" },
+  "cap": { "en": "Our own cup, at the studio", "ro": "Paharul nostru, la studio" }
+ },
+  "pub": {
+    "reassure": { "en": "We answer within one working day. The first meeting is over a coffee, naturally.", "ro": "Răspundem într-o zi lucrătoare. Prima întâlnire e la o cafea, firește." },
+    "heroFacts": [
+      { "n": { "en": "10 years", "ro": "10 ani" }, "t": { "en": "with Two Minutes", "ro": "alături de Two Minutes" } },
+      { "n": { "en": "Since 2021", "ro": "Din 2021" }, "t": { "en": "Slow Coffee Festival", "ro": "Slow Coffee Festival" } },
+      { "n": "15", "t": { "en": "case studies on Coffee Street", "ro": "studii de caz pe Coffee Street" } }
+    ],
+    "workLine": {
+      "t": { "en": "Is the next shop on Coffee Street yours?", "ro": "Următoarea cafenea de pe Coffee Street e a ta?" },
+      "go": { "en": "Tell us over an espresso", "ro": "Povestește-ne la un espresso" }
+    },
+    "_workOrder": "the order of the work cards on this page, when it differs from cases[] (which the page's JSON-LD list keeps). r599 gave the Craft and Artisan cards 4:3 films and made the Slow Coffee picture the one for a whole row, so the two films take the pair of equal cards and the festival the wide one. Delete the key to go back to the order of cases[]",
+    "workOrder": ["two-minutes", "steam", "craft-coffee", "artisan-coffee-gear", "slow-coffee-festival", "kompus"],
+    "visit": "row",
+    "band": "coffee-street",
+    "_bandPos": "Where the phone cut of the street's film is cropped on a phone (object-position): low enough to keep the Berero house, the tree and the road in the 16:9 band.",
+    "bandPos": "50% 66%"
+  },
+  "_beats": "r561b: the story in beats, each a run of sentences of 'intro' (p: paragraph, s: [first, last]; -1 = to the end). k: big (large), stop / row (a row with the cases' marks), hot (the line that stands out), p (body), lead, card, reach.",
+  "beats": [
+    { "k": "big", "p": 0, "s": [0, 0] },
+    { "k": "stop", "p": 0, "s": [1, 1], "cases": ["two-minutes"] },
+    { "k": "stop", "p": 0, "s": [2, 2], "cases": ["steam", "sip-coffee-wine", "kompus", "oma-coffee"] },
+    { "k": "stop", "p": 0, "s": [3, 3], "cases": ["craft-coffee", "artisan-coffee-gear"] },
+    { "k": "stop", "p": 0, "s": [4, 4], "cases": ["slow-coffee-festival"] },
+    { "k": "hot", "p": 1, "s": [0, 0] },
+    { "k": "p", "p": 1, "s": [1, -1] }
+  ],
+  "toy": {
+    "_about": "r561b: the proof toy. Slow Coffee Festival's posters, a year at a time; the newest shows first.",
+    "kind": "editions",
+    "case": "slow-coffee-festival",
+    "proof": 1,
+    "label": { "en": "Slow Coffee Festival, year by year", "ro": "Slow Coffee Festival, an de an" },
+    "items": [
+      { "y": "2021", "img": "m:scf/p21-slow", "alt": { "en": "Slow Coffee Festival poster, 2021", "ro": "Afiș Slow Coffee Festival, 2021" } },
+      { "y": "2022", "img": "m:scf/p22-slow", "alt": { "en": "Slow Coffee Festival poster, 2022", "ro": "Afiș Slow Coffee Festival, 2022" } },
+      { "y": "2023", "img": "m:scf/p23-seven", "alt": { "en": "Slow Coffee Festival poster with the seven, 2023", "ro": "Afiș Slow Coffee Festival cu cifra șapte, 2023" } },
+      { "y": "2024", "img": "m:scf/p24-slow", "alt": { "en": "Slow Coffee Festival poster, 2024", "ro": "Afiș Slow Coffee Festival, 2024" } },
+      { "y": "2025", "img": "m:scf/ph-25-posters", "alt": { "en": "2025 posters pasted on a wall", "ro": "Afișe din 2025 lipite pe un zid" }, "wide": true }
+    ]
+  },
   "introEyebrow": {
     "en": "Coffee Street",
     "ro": "Coffee Street"
@@ -230,6 +285,16 @@
     },
     {
       "q": {
+        "en": "Do you work with roasters and coffee equipment brands?",
+        "ro": "Lucrați și cu prăjitorii și branduri de echipamente pentru cafea?"
+      },
+      "a": {
+        "en": "Yes. Craft Coffee, the official La Marzocco, Mazzer, PuQPress and Fellow distributor in Romania, got a badge system, packaging, uniforms, merch and craftcoffee.ro. Artisan Coffee Gear got a whole brand universe, from its letterform pattern to a digital experience that reads like an atelier.",
+        "ro": "Da. Craft Coffee, distribuitorul oficial La Marzocco, Mazzer, PuQPress și Fellow în România, a primit un sistem de insigne, ambalaje, uniforme, merch și craftcoffee.ro. Artisan Coffee Gear a primit o lume de brand întreagă, de la modelul desenat din litere până la o experiență digitală care se citește ca un atelier."
+      }
+    },
+    {
+      "q": {
         "en": "Can you refresh a café brand without losing the regulars?",
         "ro": "Puteți schimba brandul unei cafenele fără să pierdeți clienții fideli?"
       },
@@ -256,16 +321,6 @@
       "a": {
         "en": "It depends on how much we build. We work out the Core with you in two or three sessions of four hours each. A full identity with a brand book takes three weeks. A big project, with naming, packaging or a digital experience, takes about eight weeks.",
         "ro": "Depinde cât construim. Core-ul îl facem împreună cu tine în 2–3 sesiuni de câte patru ore. O identitate completă, cu brand book, durează trei săptămâni. Un proiect mare, cu naming, ambalaje sau o experiență digitală, durează în jur de opt săptămâni."
-      }
-    },
-    {
-      "q": {
-        "en": "Do you work with roasters and coffee equipment brands?",
-        "ro": "Lucrați și cu prăjitorii și branduri de echipamente pentru cafea?"
-      },
-      "a": {
-        "en": "Yes. Craft Coffee, the official La Marzocco, Mazzer, PuQPress and Fellow distributor in Romania, got a badge system, packaging, uniforms, merch and craftcoffee.ro. Artisan Coffee Gear got a whole brand universe, from its letterform pattern to a digital experience that reads like an atelier.",
-        "ro": "Da. Craft Coffee, distribuitorul oficial La Marzocco, Mazzer, PuQPress și Fellow în România, a primit un sistem de insigne, ambalaje, uniforme, merch și craftcoffee.ro. Artisan Coffee Gear a primit o lume de brand întreagă, de la modelul desenat din litere până la o experiență digitală care se citește ca un atelier."
       }
     },
     {

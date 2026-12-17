@@ -1358,6 +1358,7 @@ ${footer}`;
     <div class="hub-intro" style="gap:14px;margin-top:28px">${L.intro.map((x) => `<p>${esc(x)}</p>`).join("")}${L.hub ? `<p><a href="${esc(L.hub.href)}">${esc(L.hub.t)}</a></p>` : ""}</div></div></section>` : "";
     // ?v=b swaps the headline before the first paint; lp-js arms the reveal (no script: everything shows)
     const vScript = `<script>(function(){var c=document.documentElement.classList;c.add("lp-js");setTimeout(function(){if(!window.__lpOk)c.remove("lp-js")},3000);try{if(/[?&]v=b\\b/.test(location.search))c.add("lp-b")}catch(e){}})();</script>`;
+    if (PUB) return landingPublic(L, covers, { col, title2, words, logoCard, projects, svcs, form, faq, ld, drive, TK, story });
     let h = head({ title: L.title, desc: L.desc, path: L.path, ld, preload: `${vScript}\n<style id="lp-css">${L.assets?.css || ""}</style>` });
     if (!PUB) h = h.replace(/<meta name="robots"[^>]*>/, robots);
     return `${h}
@@ -1434,6 +1435,368 @@ ${PUB ? "" : `<div class="lp-sticky" aria-hidden="true"><span class="lp-orb" ari
 <footer class="ftr lp-ftr"><div class="cz-foot" data-czf></div></footer>
 <script>${L.assets?.js || ""}</script>
 </body></html>`;
+  }
+  // r561 (Daniel 17 Dec: "vreau să fie și niște landing page-uri de vânzare... 10 clase peste astea"): the public street
+  // pages (branding in Bucharest, Coffee Street, Medical & Beauty Street) are pages of the website now, not ads
+  // landings: the site's own header (megamenu, language, the drive) and footer.
+  // r561b (the landing blueprint, cromatic-ops/seo/landing-ux-blueprint.md): the final pass. The order is the one a
+  // visitor asks in (right place, good taste, done it for someone like me, what I get, are they real, how do I start):
+  // hero (the H1's two lines both in view, painted at once), the work, what you get, proof (one toy per page), the story
+  // told in beats (every sentence of the config once, in order), the visit, how we work with the services and the
+  // take-off stub, the drive as a band, the FAQ, the pass. Eight asks, each a different form, each a real link to
+  // #contact that the page's script (site/landings/lpx.js) opens in place as a sheet; every one tagged data-lp-cta.
+  // Every SEO text is the config's, moved, never rewritten. Its styles are site/landings/lpx.css (inlined). Nothing
+  // waits for a reveal, and the page is whole without a script.
+  const LPX_STAR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.6l2.8 6.1 6.6.7-5 4.5 1.4 6.6L12 17.2l-5.8 3.3 1.4-6.6-5-4.5 6.6-.7z" fill="#FED012" stroke="#0d0c09" stroke-width="1.4" stroke-linejoin="round"/></svg>';
+  const LPX_ARROW = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg>';
+  const LPX_OUT = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h7v7M13 3 4 12"/></svg>';
+  const LPX_X = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9"/></svg>';
+  const LPX_COPY = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="2"/><path d="M10.5 5.5v-1a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h1"/></svg>';
+  const LPX_PHONE = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.3 2.3h2.2l1.1 2.8-1.5 1a7.4 7.4 0 0 0 3.8 3.8l1-1.5 2.8 1.1v2.2a1.3 1.3 0 0 1-1.4 1.3A10.6 10.6 0 0 1 2 3.7a1.3 1.3 0 0 1 1.3-1.4z"/></svg>';
+  const LPX_MAIL = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="1.8" y="3.2" width="12.4" height="9.6" rx="2"/><path d="M2.3 4.8 8 8.9l5.7-4.1"/></svg>';
+  const LPX_PAUSE = '<svg viewBox="0 0 16 16" aria-hidden="true"><path class="lpx-i-pause" d="M4.3 3h2.5v10H4.3zM9.2 3h2.5v10H9.2z" fill="currentColor"/><path class="lpx-i-play" d="M5 2.8v10.4L13.2 8z" fill="currentColor"/></svg>';
+  // the plane of the boarding pass itself (build/boarding.mjs, .czp-plane), so the dock's route and the pass's are one
+  const LPX_PLANE = '<svg class="lpx-plane" viewBox="-20 -20 40 40" aria-hidden="true"><path d="M1-4-7-19h5L10-4zM1 4l-8 15h5L10 4zM-13-4l-5-7h4l6 7zM-13 4l-5 7h4l6-7z" fill="#2840F0" stroke="#0d0c09" stroke-width="1.6" stroke-linejoin="round"/><path d="M-17 0c0-3 3-4 7-4h23c5 0 8 2 9 4-1 2-4 4-9 4h-23c-4 0-7-1-7-4z" fill="#fff" stroke="#0d0c09" stroke-width="1.8"/></svg>';
+  const SVC_COL = { "The Dream": "#28C840", "The Voice": "#B098C8", "The World": "#119BFE", "The Crowd": "#F65342" };
+  // r561b (blueprint 6.5, the door into each case): what build/tm-next.mjs VT_HAND does for the Two Minutes cover, for
+  // every case card of a street page: a plain click on a cover in the hero's stack or the bento names the case in
+  // sessionStorage "si-vt", opts this page in (@view-transition) and names the cover "case-hero"; every case page already
+  // carries the dormant other half (build/streetindex.mjs). Desktop pointers only (the Street Index skips phones too),
+  // never with reduced motion, never in a browser without cross-document View Transitions. It listens on window, after
+  // VT_HAND on document, and leaves alone a cover that one has already named.
+  const LPX_VT = `<script>/* r561b-vt */(function(){if(!("onpagereveal" in window))return;var D=document,RM=matchMedia("(prefers-reduced-motion: reduce)"),FINE=matchMedia("(hover: hover) and (pointer: fine) and (min-width: 761px)"),C=/^\\/(?:work|ro\\/proiecte)\\/[a-z0-9-]+\\/$/,st=null,
+CSS="@view-transition{navigation:auto}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.2s}";
+function ss(k,v){try{if(v===undefined)return sessionStorage.getItem(k);sessionStorage.setItem(k,v)}catch(x){return null}}
+function on(){if(!st){st=D.createElement("style");st.textContent=CSS;D.head.appendChild(st)}}
+function off(){if(st){st.remove();st=null}[].forEach.call(D.querySelectorAll("[data-vt-on]"),function(i){i.style.viewTransitionName="";i.removeAttribute("data-vt-on")})}
+function q(v){v.ready.catch(function(){});v.updateCallbackDone.catch(function(){});v.finished.catch(function(){})}
+var nt=(performance.getEntriesByType&&(performance.getEntriesByType("navigation")[0]||{}).type)||"";
+if(nt==="back_forward"&&FINE.matches&&!RM.matches&&ss("si-vt-from")===location.pathname&&C.test(ss("si-vt")||""))on();
+addEventListener("pageswap",function(e){var v=e.viewTransition,t=null;if(!v)return;q(v);try{t=new URL(e.activation.entry.url).pathname}catch(x){}if(D.querySelector("[data-vt-on]")&&t!==ss("si-vt"))v.skipTransition()});
+addEventListener("pagereveal",function(e){var v=e.viewTransition;if(v){q(v);v.finished.then(off,off)}else off()});
+addEventListener("click",function(e){if(e.defaultPrevented||e.button||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||RM.matches||!FINE.matches)return;
+var a=e.target.closest&&e.target.closest(".lpx a.lpx-card-a,.lpx a.bcard");if(!a||(a.target&&a.target!=="_self"))return;var u;try{u=new URL(a.href,location.href)}catch(x){return}
+if(u.origin!==location.origin||!C.test(u.pathname))return;var i=a.querySelector("img");if(!i||!i.getBoundingClientRect().width||i.hasAttribute("data-vt-on"))return;off();
+ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pathname)return;on();i.style.viewTransitionName="case-hero";i.setAttribute("data-vt-on","")})})();</script>`;
+  function landingPublic(L, covers, { col, projects, svcs, faq, ld, TK }) {
+    const P = L.pub || {}, FX = P.facts || {}, FL = P.flags || {}, G = P.google || {}, S = L.story || {}, D = L.drive || {}, OP = P.open || {}, ST = P.stub || {}, NX = P.next || {}, SH = P.sheet || {}, T = L.toy || {};
+    const YEL = "#FED012", col2 = col.toUpperCase() === YEL ? "#119BFE" : YEL; // the second pill of a title: yellow, or blue on the yellow page
+    const plate = P.plate || col;
+    const sent = esc(P.sent);
+    const dim = (a) => (a && a.w ? ` width="${a.w}" height="${a.h}"` : "");
+    const pic = (name, p) => { const a = name && A(name); if (a) return a; const u = p && coverFor(p, covers); return u ? { src: u } : null; };
+    const t2 = (t, tag = "h2") => `<${tag} class="ptitle">${pill(esc(t[0]), col, -1.5)}${t[1] ? ` ${pill(esc(t[1]), col2, 1)}` : ""}</${tag}>`;
+    const head2 = (eyebrow, t) => `<div class="lpx-head"><p class="eyebrow mono">${esc(eyebrow)}</p>${t2(t)}</div>`;
+    // an ask: a real link to the form (it gets there at once without a script; lpx.js opens the pass in place instead).
+    // data-label is the quiet line it turns into for the rest of the session once a pass is sent
+    const ask = (pos, label, { cls = "btn btn-y", ctx = "", v = "" } = {}) => `<a class="${cls}" href="#contact" data-lp-cta="${pos}"${ctx ? ` data-ctx="${ctx}"` : ""}${v ? ` data-v="${esc(v)}"` : ""} data-label="${sent}"><span>${esc(label)}</span></a>`;
+    const stars = `<i class="lpx-stars" aria-hidden="true">${LPX_STAR.repeat(5)}</i>`;
+    // a way into a case from a line of proof ("+ case study"; the case's name for a screen reader). Its parent is a span,
+    // so build/projlinks.mjs still links the first mention of the name in the text
+    const more = (slug) => { const p = slug && byPage(slug); return p ? `<span class="lpx-more-w"><a class="lpx-more" href="/work/${p.page}/" data-lp-cta="case-proof"><span>${esc(P.caseGo)}</span> <span class="lpx-sr">${esc(p.name)}</span></a></span>` : ""; };
+
+    // ---- 1. hero: the stack (three pictures from the work, one pile on a phone, a fan on a desktop), the clients' rail
+    const shots = (L.shots || L.cases.slice(0, 3).map((c) => ({ case: c }))).slice(0, 3).map((s) => ({ s, p: byPage(s.case) })).filter((x) => x.p).map((x) => ({ ...x, a: pic(x.s.img || x.p.img, x.p) })).filter((x) => x.a);
+    const stack = shots.map(({ s, p, a }, i) => {
+      // on a phone a card is never asked for wider than 320px (the 960 copy on a dense screen, not the 1600 one), and
+      // the two pictures behind are only an edge under the first: they load small (150px: the 480 copy on any phone,
+      // enough for the half-width they have without a script) and lpx.js asks for the sharp copy when the pile is
+      // first touched
+      const sizes = i === 0 ? "(max-width: 380px) calc(100vw - 60px), (max-width: 759px) 320px, (max-width: 1099px) 34vw, 420px" : "(max-width: 759px) 150px, (max-width: 1099px) 24vw, 300px";
+      const st = `--sc:${p.c || col};${s.pos ? `--op:${esc(s.pos)};` : ""}${s.zoom ? `--oz:${+s.zoom || 1};` : ""}${s.posD ? `--opd:${esc(s.posD)};` : ""}${s.zoomD ? `--ozd:${+s.zoomD || 1};` : ""}`; // posD, zoomD: the crop in the desktop fan, when its 4:3 frame needs another one
+      return `<li class="lpx-card" data-p="${i}" style="${st}"><div class="lpx-card-in"><a class="lpx-card-a" href="/work/${p.page}/" data-lp-cta="case-hero-${i + 1}"><img src="${a.src}"${dim(a)} alt="" sizes="${sizes}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"><span class="lpx-card-n"><span>${esc(p.name)}</span>${LPX_ARROW}</span></a></div></li>`;
+    }).join("");
+    const art = shots.length ? `<div class="lpx-art">
+          <ol class="lpx-stack">${stack}</ol>
+          ${shots.length > 1 ? `<button type="button" class="lpx-flip" aria-label="${esc(P.stack?.next)}"><span class="mono" aria-hidden="true">1/${shots.length}</span>${LPX_ARROW}</button>
+          <p class="lpx-sr lpx-live" aria-live="polite"></p>` : ""}
+        </div>` : "";
+    // the clients' rail: their marks when every client of the page has one, their names otherwise (never a mix). A
+    // name carries its brand's colour, the one its building has in the Cromatic City
+    const logos = L.logos.map((name) => { const p = PROJECTS.find((x) => x.name === name); return { name, p, a: p?.badge && A(p.badge) }; });
+    const marks = logos.length > 0 && logos.every((x) => x.a);
+    const mark = (x) => marks
+      ? `<li><img src="${x.a.src}"${dim(x.a)} alt="${esc(x.name)}" loading="lazy" decoding="async"></li>`
+      : `<li${x.p?.c ? ` style="--mc:${x.p.c}"` : ""}><i aria-hidden="true"></i><b>${esc(x.name)}</b></li>`;
+    const hf = P.heroFacts || [{ n: FX.since, t: FX.sinceT }, { n: FX.place, t: FX.placeT }, { n: FX.cases, t: FX.casesT }];
+    const hero = `<section class="lpx-hero" data-sec="hero">
+    <div class="wrap lpx-hero-in">
+      <div class="lpx-hero-txt">
+        <p class="eyebrow mono lpx-eye">${esc(L.eyebrow)}</p>
+        <h1 class="lpx-h1${L.h1Long ? " is-long" : ""}"><span class="lpx-a">${esc(L.headA)}</span> <span class="lpx-b">${L.headBHtml || esc(L.headB)}</span></h1>
+        <p class="lpx-lead">${esc(L.lead)}</p>
+        <div class="lpx-asks">${ask("contact-hero", L.ctaPublic)}<a class="btn" href="#work" data-lp-cta="work-hero"><span>${esc(P.work)}</span></a></div>
+        <p class="lpx-reassure">${esc(P.reassure || P.sticky)}</p>
+        <a class="lpx-rate" href="#proof" data-lp-cta="google-hero"><b>${esc(G.score || "5.0")}</b>${stars}<span>${esc(FX.rating)}</span></a>
+        <ul class="lpx-facts">${hf.map((x) => `<li><b>${esc(x.n)}</b><span>${esc(x.t)}</span></li>`).join("")}</ul>
+      </div>
+      ${art}
+      <div class="lpx-brands">
+        <p class="eyebrow mono" id="lpx-brands-h">${esc(L.logosLabel)}</p>
+        <ul class="lpx-rail lpx-logos ${marks ? "is-marks" : "is-names"}" style="--n:${logos.length};--nc:${Math.ceil(logos.length / 2)}" aria-labelledby="lpx-brands-h">${logos.map(mark).join("")}</ul>
+      </div>
+    </div>
+  </section>`;
+
+    // ---- 2. the work: the site's own bento, closed by a ticket stub with one question. A film cover's still that is
+    // a .webp (the image pass leaves those as they are) would be fetched with the first paint, for a card two screens
+    // down: it waits for the page to load (the site's own poster swap, r139a in build/images.mjs) and the card's colour
+    // shows meanwhile; without a script the still is there as a picture, first in the card's media box so it fills it
+    // (data-full: the image pass keeps that one file as it is, so no new copy is made)
+    const WL = P.workLine;
+    // the cards may take their own order on a page (pub.workOrder, case slugs), when a card's film or picture is made
+    // for another slot of the bento (a 4:3 film cut to the whole-row slot loses half of itself). Cases it does not name
+    // follow in the order of cases[]; the list in the page's JSON-LD keeps the order of cases[]
+    const WO = Array.isArray(P.workOrder) ? P.workOrder : [];
+    const cards = WO.length ? [...WO.map((sl) => projects.find((p) => p.page === sl)).filter(Boolean), ...projects.filter((p) => !WO.includes(p.page))] : projects;
+    const grid = bentoGrid(cards, covers, ` style="--dc:${col}"`).replace(/(<video class="lv [^>]*?)\sposter="(\/assets\/[^"]+\.webp)"([^>]*><\/video>)/g, (m, v, src, rest) => `<noscript><img src="${src}" alt="" loading="lazy" decoding="async" data-full></noscript>${v} poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-poster="${src}"${rest}`);
+    const work = `<section class="lpx-sec lpx-work" id="work"><div class="wrap">
+    ${head2(L.casesEyebrow, L.casesTitle)}
+    ${grid}
+    ${WL ? `<div class="lpx-tk"><p class="lpx-tk-q">${esc(WL.t)}</p><i class="lpx-tk-cut" aria-hidden="true"></i><div class="lpx-tk-go">${ask("contact-cases", WL.go)}</div></div>` : ""}
+  </div></section>`;
+
+    // ---- 3. what you get (no ask: the dock is there)
+    const gets = `<section class="lpx-sec lpx-gets" id="gets"><div class="wrap lpx-split">
+    <div class="lpx-side">${head2(L.benefitsEyebrow, L.benefitsTitle)}</div>
+    <ul class="lpx-gets-l">${L.benefits.map((x, i) => {
+      const a = x.img && A(x.img);
+      return `<li><i class="lpx-shape lpx-shape-${i % 3}" aria-hidden="true"></i><div class="lpx-gets-t"><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div>${a ? `<figure class="lpx-gets-ph"${x.pos || x.zoom ? ` style="${x.pos ? `--op:${esc(x.pos)};` : ""}${x.zoom ? `--oz:${+x.zoom || 1}` : ""}"` : ""}><img src="${a.src}"${dim(a)} alt="${esc(x.alt || "")}" sizes="${+x.zoom > 1 ? `(max-width: 759px) calc((100vw - 32px) * ${+x.zoom}), ${Math.round(420 * x.zoom)}px` : "(max-width: 759px) calc(100vw - 32px), 420px"}" loading="lazy" decoding="async"></figure>` : ""}</li>`;
+    }).join("")}</ul>
+  </div></section>`;
+
+    // ---- 4. proof: the page's own toy (the festival's posters year by year, or the Core sentence of three brands),
+    // the figures as slim rows, the Google score with a link to the studio's profile (never its "write a review" box).
+    // No AggregateRating or Review markup: Google shows no stars for a business's own reviews
+    let figs = L.proof || [], toy = "";
+    if (T.kind === "editions") {
+      const items = (T.items || []).map((x) => ({ ...x, a: A(x.img) })).filter((x) => x.a), last = items.length - 1;
+      if (items.length) {
+        toy = `<div class="lpx-toy lpx-ed" data-toy="editions">
+        <div class="lpx-ed-chips" role="group" aria-label="${esc(T.label)}">${items.map((x, i) => `<button type="button" class="lpx-chip" aria-pressed="${i === last}" data-i="${i}"><span>${esc(x.y)}</span></button>`).join("")}</div>
+        <div class="lpx-ed-stage">${items.map((x, i) => `<figure class="lpx-ed-p${i === last ? " is-on" : ""}${x.wide ? " is-wide" : ""}" data-i="${i}"${x.a.w && x.a.h ? ` style="--r:${(x.a.w / x.a.h).toFixed(3)}"` : ""}><img src="${x.a.src}"${dim(x.a)} alt="${esc(x.alt || "")}" sizes="${x.wide ? "(max-width: 759px) calc(100vw - 32px), 420px" : "200px"}" loading="lazy" decoding="async"><figcaption class="mono">${esc(x.y)}</figcaption></figure>`).join("")}</div>
+      </div>`;
+        // the festival's own figure sits first, right under its posters
+        if (figs[T.proof]) figs = [figs[T.proof], ...figs.filter((_, i) => i !== T.proof)];
+      }
+    } else if (T.kind === "core") {
+      const qs = figs.map((x) => ({ x, p: byPage(x.case) })).filter((o) => o.x.q && o.p);
+      if (qs.length) {
+        toy = `<div class="lpx-toy lpx-core" data-toy="core">
+        <div class="lpx-core-tabs" data-label="${esc(T.label)}">${qs.map((o, k) => `<button type="button" class="lpx-chip${k === 0 ? " is-on" : ""}" id="lpx-ct-${k}" data-i="${k}"><span>${esc(o.p.name)}</span></button>`).join("")}</div>
+        <div class="lpx-core-stage">${qs.map((o, k) => {
+          const a = o.x.img && A(o.x.img);
+          return `<div class="lpx-core-p${k === 0 ? " is-on" : ""}" id="lpx-cp-${k}" data-i="${k}">
+          <div class="lpx-core-q"><blockquote><p>${o.x.qHtml || esc(o.x.q)}</p></blockquote><p class="lpx-core-by mono">${esc(o.x.by)}</p>${more(o.x.case)}</div>
+          ${a ? `<figure class="lpx-core-ph"><img src="${a.src}"${dim(a)} alt="${esc(o.p.name)}" sizes="(max-width: 759px) calc(100vw - 32px), 520px" loading="lazy" decoding="async"></figure>` : ""}
+        </div>`;
+        }).join("")}</div>
+      </div>`;
+        figs = figs.filter((x) => !x.q);
+      }
+    }
+    const fig = (x) => x.q
+      ? `<li class="lpx-fig lpx-fig-q"><blockquote><p>${x.qHtml || esc(x.q)}</p></blockquote><p class="mono">${esc(x.by)}</p></li>`
+      : `<li class="lpx-fig"><b>${esc(x.n)}</b><p><span>${esc(x.t)}</span> ${more(x.case)}</p></li>`;
+    const quotes = (G.quotes || []).length ? `<ul class="lpx-quotes">${G.quotes.map((x) => `<li><blockquote><p>${esc(x.q)}</p></blockquote><p class="mono">${esc(x.by)}</p></li>`).join("")}</ul>` : "";
+    const proof = `<section class="lpx-proof${toy ? ` is-${esc(T.kind)}` : ""}" id="proof"><div class="wrap">
+    ${head2(L.proofEyebrow, L.proofTitle)}
+    <div class="lpx-proof-in${toy ? ` has-toy is-${esc(T.kind)}` : ""}">
+      ${toy}
+      <div class="lpx-proof-side">
+        ${figs.length ? `<ul class="lpx-figs">${figs.map(fig).join("")}</ul>` : ""}
+        <a class="lpx-g" href="${esc(G.url)}" target="_blank" rel="noopener" data-lp-cta="google-proof"><span class="lpx-g-s"><b>${esc(G.score || "5.0")}</b>${stars}</span><span class="lpx-g-t">${esc(FX.rating)}</span><span class="lpx-g-go"><span>${esc(P.googleGo)}</span>${LPX_OUT}</span></a>
+      </div>
+    </div>
+    ${quotes}
+  </div></section>`;
+
+    // ---- 5. the story, in beats (build/landings.mjs cuts "intro" by sentence; nothing is typed twice): a stop or a
+    // row carries the cases' covers as small links, cards face each other, the line that stands out is set in place
+    const thumbs = (list) => list.map((sl) => byPage(sl)).filter(Boolean).map((p) => { const a = pic(p.img, p); return `<a href="/work/${p.page}/" data-lp-cta="case-street">${a ? `<img src="${a.src}"${dim(a)} alt="${esc(p.name)}" sizes="64px" loading="lazy" decoding="async">` : `<b>${esc(p.name)}</b>`}</a>`; }).join("");
+    const beats = (() => {
+      if (!L.beats) return (L.intro || []).map((x) => `<p class="lpx-beat lpx-beat-p">${esc(x)}</p>`).join("");
+      const out = [];
+      let no = 0;
+      for (let i = 0; i < L.beats.length; i++) {
+        const k = L.beats[i].k;
+        if (k === "stop" || k === "row" || k === "card") {
+          const run = [];
+          while (i < L.beats.length && L.beats[i].k === k) run.push(L.beats[i++]);
+          i--;
+          if (k === "card") out.push(`<div class="lpx-duo">${run.map((r) => `<p>${r.html}</p>`).join("")}</div>`);
+          else {
+            const li = run.map((r) => `<li${r.cases.length ? ` class="has-m${r.cases.length > 1 ? " has-mm" : ""}"` : ""}>${k === "stop" ? `<span class="lpx-no" aria-hidden="true">${++no}</span>` : ""}${r.cases.length ? `<span class="lpx-marks">${thumbs(r.cases)}</span>` : ""}<p>${r.html}</p></li>`).join("");
+            out.push(k === "stop" ? `<ol class="lpx-stops">${li}</ol>` : `<ul class="lpx-rows">${li}</ul>`);
+          }
+        } else out.push(`<p class="lpx-beat lpx-beat-${esc(k)}">${L.beats[i].html}</p>`);
+      }
+      return out.join("\n      ");
+    })();
+    // ---- 6. the visit: a row at the end of the story, or the full card (Bucharest). The live "open now" line is behind
+    // flags.liveOpen; the hours line is always there and always true
+    const openLine = FL.liveOpen ? `<p class="lpx-open" hidden><i aria-hidden="true"></i>${["now", "today", "tomorrow"].map((k) => `<span data-k="${k}">${esc(OP[k])}</span>`).join("")}${(OP.day || []).map((t, i) => `<span data-k="d${i + 1}">${esc(t)}</span>`).join("")}</p>` : "";
+    const acts = `<div class="lpx-visit-acts">
+          ${ask("contact-visit", P.visitGo, { ctx: "visit" })}
+          <a class="btn lpx-ib" href="${DIR_URL}" target="_blank" rel="noopener" data-lp-cta="directions-visit">${PIN}<span>${esc(P.visitDir)}</span></a>
+          <button type="button" class="btn lpx-ib lpx-copy" data-lp-cta="copy-visit" data-copy="${esc(`${STUDIO.street}, ${STUDIO.city}`)}">${LPX_COPY}<span>${esc(P.visitCopy)}</span></button>
+        </div>`;
+    const place = `<p class="lpx-visit-a">${PIN}<b>${esc(P.visitEyebrow)}</b></p>
+          ${openLine}<div class="lpx-visit-hw"><p class="lpx-visit-h">${esc(P.visitHours)}</p><p class="lpx-visit-s" role="status" data-label="${esc(P.visitCopied)}"></p></div>`;
+    const visitRow = P.visit === "row" ? `<div class="lpx-visit lpx-visit-row" id="visit">
+        <div class="lpx-visit-t">
+          ${place}
+        </div>
+        ${acts}
+      </div>` : "";
+    const vph = (P.visitPh || []).map((x) => ({ ...x, a: A(x.img) })).filter((x) => x.a);
+    const visitCard = P.visit === "card" ? `<section class="lpx-sec lpx-visit-sec" id="visit"><div class="wrap">
+    <div class="lpx-visit lpx-visit-card">
+      ${vph.length ? `<div class="lpx-visit-ph">${vph.map((x) => `<figure><img src="${x.a.src}"${dim(x.a)} alt="${esc(x.alt || "")}" sizes="(max-width: 759px) 50vw, 320px" loading="lazy" decoding="async"></figure>`).join("")}</div>` : ""}
+      <div class="lpx-visit-txt">
+        <h2 class="ptitle">${pill(esc(P.visitTitle[0]), "#28C840", -1.5)} ${pill(esc(P.visitTitle[1]), YEL, 1)}</h2>
+        <div class="lpx-visit-t">
+          ${place}
+        </div>
+        <p class="lpx-visit-p">${esc(P.visitP)}</p>
+        ${acts}
+      </div>
+    </div>
+  </div></section>` : "";
+    const sImg = S.img && A(S.img);
+    const story = (L.intro || []).length ? `<section class="lpx-sec lpx-story" id="street"><div class="wrap lpx-split">
+    <div class="lpx-side">
+      <div class="lpx-head"><p class="eyebrow mono">${esc(L.introEyebrow || L.streetName || "")}</p>${L.introTitle ? t2(L.introTitle) : ""}</div>
+      ${sImg ? `<figure class="lpx-story-ph"><img src="${sImg.src}"${dim(sImg)} alt="${esc(S.alt || "")}" sizes="(max-width: 899px) calc(100vw - 32px), 440px" loading="lazy" decoding="async">${S.cap ? `<figcaption class="mono">${esc(S.cap)}</figcaption>` : ""}</figure>` : ""}
+    </div>
+    <div class="lpx-beats">
+      ${beats}
+      ${L.hub ? `<p class="lpx-hub"><a href="${esc(L.hub.href)}" data-lp-cta="hub-street">${esc(L.hub.t)}</a></p>` : ""}
+      ${visitRow}
+    </div>
+  </div></section>` : "";
+
+    // ---- 7. how we work: four steps, the four services as link rows, the take-off stub (the pass's own third question:
+    // two chips open the pass with the answer ticked, the third offers the drive and the work)
+    const CC = ["#28C840", "#B098C8", "#119BFE", "#F65342"];
+    const chips = (ST.chips || []).map((c) => c.later
+      ? `<a class="lpx-chip" href="#drive" data-lp-cta="later-steps" data-v="${esc(c.v)}"><span>${esc(c.t)}</span></a>`
+      : `<a class="lpx-chip" href="#contact" data-lp-cta="contact-steps" data-v="${esc(c.v)}" data-ctx="steps"><span>${esc(c.t)}</span></a>`).join("");
+    const steps = `<section class="lpx-sec lpx-steps" id="steps"><div class="wrap">
+    ${head2(L.stepsEyebrow, L.stepsTitle)}
+    <ol class="lpx-steps-l">${L.steps.map((x, i) => `<li style="--cc:${CC[i % 4]}"><span class="lpx-step-k mono" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div></li>`).join("")}</ol>
+    <div class="lpx-svcs">
+      <div class="lpx-head lpx-head-s"><p class="eyebrow mono">${esc(L.servicesEyebrow)}</p>${t2(L.servicesTitle, "h3")}</div>
+      <ul class="lpx-svc-l">${svcs.map((s) => `<li><a class="lpx-svc" href="/services/${s.slug}/" data-lp-cta="service-steps" style="--sc:${SVC_COL[s.chapter] || YEL}"><b>${esc(s.name)}</b><span class="lpx-svc-i">${s.includes.slice(0, 4).map((x) => `<span>${esc(x.t)}</span>`).join("")}</span>${LPX_ARROW}</a></li>`).join("")}</ul>
+    </div>
+    ${(ST.chips || []).length ? `<div class="lpx-tk lpx-stub">
+      <div class="lpx-tk-a">${P.stepsLine ? `<p class="lpx-tk-pre">${esc(P.stepsLine.t)}</p>` : ""}<p class="lpx-tk-q" id="lpx-stub-q">${esc(ST.q)}</p></div>
+      <i class="lpx-tk-cut" aria-hidden="true"></i>
+      <div class="lpx-tk-go">
+        <div class="lpx-chips" role="group" aria-labelledby="lpx-stub-q" data-label="${sent}">${chips}</div>
+        <p class="lpx-later" id="lpx-later" hidden><span>${esc(ST.later)}</span> <span class="lpx-later-l"><a href="${esc(D.href || "/?map")}" target="_blank" rel="noopener" data-lp-drive="later"><span>${esc(D.cta)}</span></a><a href="/work/" data-lp-cta="hub-later"><span>${esc(ST.laterWork)}</span></a></span></p>
+      </div>
+    </div>` : ""}
+  </div></section>`;
+
+    // ---- 8. the drive: the street in miniature. A street's own diorama loop full width (the files of the hubs'
+    // streetBand; lpx.js gives it its sources only after load and half in view, never with reduced motion, Save-Data
+    // or 2g, and stops it off screen), or one still of the city. An invitation, never a gate
+    const bandV = P.band && P.band !== "still";
+    const band = (() => {
+      if (!bandV) { const n = P.bandStill || (D.stills || [])[0]; return n ? `<figure class="lpx-band lpx-band-still"><img src="/onboarding/media/${esc(n)}.webp" width="1280" height="800" alt="${esc(P.bandAlt || "")}" loading="lazy" decoding="async"></figure>` : ""; }
+      const m = (f) => A(`m:streets/${P.band}/${f}`);
+      const pd = m("poster.jpg"), pm = m("poster-m.jpg"), dm = m(`${P.band}.mp4`), dw = m(`${P.band}-d2-av1.webm`) || m(`${P.band}.webm`), mm = m(`${P.band}-m2.mp4`) || m(`${P.band}-m.mp4`), mw = m(`${P.band}-m2-av1.webm`);
+      if (!pd) return "";
+      return `<div class="lpx-band lpx-band-vid"${P.bandPos ? ` style="--bp:${esc(P.bandPos)}"` : ""}><picture>${pm ? `<source media="(max-width: 700px)" srcset="${pm.src}" width="${pm.w}" height="${pm.h}">` : ""}<img src="${pd.src}"${dim(pd)} alt="" loading="lazy" decoding="async"></picture>${dm || dw ? `<video class="lpx-vid" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"${dm ? ` data-d="${dm.src}"` : ""}${dw ? ` data-dw="${dw.src}"` : ""}${mm ? ` data-m="${mm.src}"` : ""}${mw ? ` data-mw="${mw.src}"` : ""}></video><button type="button" class="lpx-pp" aria-pressed="false" hidden>${LPX_PAUSE}<span class="lpx-sr">${esc(P.pause)}</span></button>` : ""}</div>`;
+    })();
+    const drive = D.title ? `<section class="lpx-drive${bandV && band ? " is-bleed" : ""}" id="drive">
+    ${bandV ? band : ""}
+    <div class="wrap lpx-drive-in">
+      ${bandV ? "" : band}
+      <div class="lpx-drive-t">
+        <div class="lpx-drive-h"><p class="eyebrow mono">${esc(D.eyebrow)}</p>
+        <h2 class="ptitle">${pill(esc(D.title[0]), YEL, -1.5)} ${pill(esc(D.title[1]), col2 === YEL ? col : col2, 1)}</h2></div>
+        <div class="lpx-drive-b"><p class="lpx-drive-p">${esc(D.p)}</p>
+        <div class="lpx-drive-go"><a class="btn btn-y" href="${esc(D.href || "/?map")}" target="_blank" rel="noopener" data-lp-drive="banner"><span>${esc(D.cta)}</span>${LPX_OUT}</a></div>
+        <p class="lpx-drive-n">${esc(D.note)}</p></div>
+      </div>
+    </div>
+  </section>` : "";
+
+    // ---- 9. the FAQ: the site's own words for the title, slim rows (answers in <details>, the first open), and two
+    // wide rows for those who would rather call or write
+    const tel = `tel:${STUDIO.phone.replace(/\s+/g, "")}`;
+    const faqSec = faq.length ? `<section class="lpx-sec lpx-faq" id="faq"><div class="wrap lpx-split">
+    <div class="lpx-side"><div class="lpx-head"><p class="eyebrow mono">${esc(P.faqEyebrow || "Good questions")}</p><h2 class="ptitle">${pill("Before", YEL, -1.5)} ${pill("the coffee", "#F65342", 1)}</h2></div></div>
+    <div class="lpx-qa-w">
+      <div class="lpx-qa">${faq.map(([q, a], i) => `<details data-q="${i}"${i === 0 ? " open" : ""}><summary>${q}</summary><p>${a}</p></details>`).join("")}</div>
+      <div class="lpx-ask">
+        <h3>${esc(P.faqAsk)}</h3>
+        <a class="lpx-ask-r" href="${tel}" data-lp-cta="call-faq">${LPX_PHONE}<span>${esc(P.call)}</span><b>${esc(STUDIO.phone)}</b></a>
+        <a class="lpx-ask-r" href="mailto:${STUDIO.email}" data-lp-cta="mail-faq">${LPX_MAIL}<span>${esc(P.mail)}</span><b>${STUDIO.email}</b></a>
+        <p class="lpx-ask-n">${esc(P.callNote)}</p>
+      </div>
+    </div>
+  </div></section>` : "";
+
+    // ---- 10. the pass: the boarding pass as built (build/boarding.mjs fills the slot), with what happens next. The
+    // hidden fields are the ads landings' own (lp, lp_v, utm_*) plus the ask that opened the pass (lp_pos, lp_first_pos;
+    // empty, so not sent, when the form was reached by scrolling) and, behind flags.prefill, dreams_prefilled
+    const hidden = ["lp", "lp_v", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "lp_pos", "lp_first_pos", ...(FL.prefill ? ["dreams_prefilled"] : [])].map((n) => `<input type="hidden" name="${n}" data-lead${n === "lp" ? ` value="${esc(L.slug)}"` : ""}>`).join("");
+    const pass = `<section class="lpx-sec lpx-pass" id="contact"><div class="wrap lpx-pass-in">
+    <div class="lpx-pass-t">
+      <p class="eyebrow mono">${esc(TK.eyebrow)}</p>
+      <h2 class="ptitle">${pill(esc(TK.title[0]), "#119BFE", -2)} ${pill(esc(TK.title[1]), "#F65342", 1.5)}</h2>
+      <p class="lpx-pass-lead">${esc(TK.lead)}</p>
+      <p class="lpx-back" hidden><a href="#main"><span>${esc(P.back)}</span></a></p>
+    </div>
+    <div class="lpx-pass-home" id="lpx-pass-home">${contactForm(hidden)}</div>
+    <div class="lpx-next-home" id="lpx-next-home"><div class="lpx-next"><h3 class="mono">${esc(NX.h)}</h3><ol>${(NX.steps || []).map((t) => `<li><p>${esc(t)}</p></li>`).join("")}</ol></div></div>
+    <p class="lpx-phone-n" id="lpx-phone-n" hidden>${esc(P.phoneNote)}</p>
+  </div></section>`;
+
+    // outside <main>: the sheet the pass opens in (a native dialog; the one form node moves into it and back), and the
+    // dock (a bar on phones whose top edge is the pass's route, a ticket button on a desktop)
+    const sheet = `<dialog class="lpx-sheet" id="lpx-sheet" aria-labelledby="lpx-sheet-h">
+  <div class="lpx-sheet-in">
+    <div class="lpx-sheet-top"><h2 id="lpx-sheet-h" tabindex="-1">${esc(L.ctaPublic)}</h2><button type="button" class="lpx-sheet-x" aria-label="${esc(SH.close)}">${LPX_X}</button></div>
+    <div class="lpx-sheet-body">
+      <p class="lpx-sheet-ctx" data-ctx="steps" hidden>${esc(SH.ctxSteps)}</p>
+      <p class="lpx-sheet-ctx" data-ctx="visit" hidden>${esc(SH.ctxVisit)}</p>
+      <div class="lpx-sheet-slot"></div>
+    </div>
+    <div class="lpx-sheet-foot"><button type="submit" form="czp-form" class="btn btn-y"><span>${esc(L.ctaPublic)}</span></button></div>
+  </div>
+</dialog>`;
+    const dock = `<div class="lpx-dock" id="lpx-dock" style="--lc:${col}">
+  ${L.flyHtml ? `<span class="lpx-fly" aria-hidden="true"><span class="lpx-fly-t" data-i18n="block">${L.flyHtml}</span>${LPX_PLANE}</span>` : ""}
+  <p class="lpx-dock-t" data-label="${sent}">${L.dockHtml ? `<span data-i18n="block">${L.dockHtml}</span>` : `<span>${esc(P.sticky)}</span>`}</p>
+  ${FL.callDock ? `<a class="lpx-dock-call" href="${tel}" data-lp-cta="call-sticky" aria-label="${esc(P.call)}" hidden>${LPX_PHONE}</a>` : ""}
+  <a class="btn btn-y lpx-dock-go" href="#contact" data-lp-cta="contact-sticky"><span>${esc(L.ctaPublic)}</span><i class="lpx-dock-pl" aria-hidden="true">${LPX_PLANE}</i></a>
+</div>`;
+    // lpx-js arms the script-only layouts (the pile, the toys) before the first paint and stands down if the script
+    // never ran; lpx-sent keeps the asks quiet on the session's later pages
+    const boot = `<script>(function(){var c=document.documentElement.classList;c.add("lpx-js");setTimeout(function(){if(!window.__lpxOk)c.remove("lpx-js")},4000);try{if(sessionStorage.getItem("lpx-sent"))c.add("lpx-sent")}catch(e){}})();</script>`;
+    const h = head({ title: L.title, desc: L.desc, path: L.path, ld, preload: `${boot}\n${LPX_VT}\n<style id="lpx-css">${L.assets?.css || ""}</style>` });
+    const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+    return `${h}
+${header(false)}
+<main id="main" class="lpx" style="--lc:${col};--lp:${plate}" data-lp="${esc(L.slug)}" data-hours="${STUDIO.hours.opens}-${STUDIO.hours.closes}" data-days="${STUDIO.hours.days.map((x) => WD.indexOf(x)).join("")}" data-closed="${esc((OP.closed || []).join(","))}"${FL.prefill ? ' data-prefill="1"' : ""}${FL.liveOpen ? ' data-open="1"' : ""}>
+  ${hero}
+  ${work}
+  ${gets}
+  ${proof}
+  ${story}
+  ${visitCard}
+  ${steps}
+  ${drive}
+  ${faqSec}
+  ${pass}
+</main>
+${sheet}
+${dock}
+${footer.replace(/<\/body><\/html>\s*$/, () => `<script>${L.assets?.js || ""}</script>\n</body></html>`)}`;
   }
   return { footerBlock: footer.replace(/<\/body><\/html>\s*$/, ""), workStreets, home, casePage, canvasPage, industryPage, workPage, servicePage, teamPage, privacyPage, journalArticle, journalIndex, landingPage, industrySlugs: INDUSTRIES.map((x) => x.slug), serviceSlugs: [...SERVICE_PAGES, ...SERVICE_SUB].map((x) => x.slug), slugs: Object.keys(CASES), canvasSlugs: Object.keys(CANVASES).filter((k) => canvases[k]) };
 }

@@ -1,0 +1,568 @@
+/* r561b (the landing blueprint, cromatic-ops/seo/landing-ux-blueprint.md): the public street pages, site/render.mjs
+   landingPublic. The build inlines this file, minified, on those pages only (build/build.mjs LPX_ASSETS); the ads
+   landings under /lp/ keep lp.css. Mobile first: 16 px margins, one column, flat colour, a 2 px ink outline on cards,
+   no new shadow. Two breakpoints, 760 and 900. Nothing moves on load, every move is 200 ms or less and none of them
+   runs with reduced motion. The page colour is --lc (the config's "color"), the stack's plate --lp.
+   Text sizes: the site's text face is set at 88% (site.css, size-adjust), so 18 px here reads as 16. */
+html { scroll-behavior: auto; scrollbar-gutter: stable; }
+html.lpx-lock { overflow: hidden; }
+.lpx, .lpx-dock, .lpx-sheet { --o: 2px solid var(--ink); --hair: 1px solid rgba(13, 12, 9, .18); --body: #2e2c27; }
+.lpx { --sbg: var(--paper); overflow-x: clip; }
+/* running text does not end on a word left alone (the weakest rule there is: whatever sets its own wrap wins; the
+   site's cards and the boarding pass are left as they are) */
+:where(.lpx) :where(p, li, dd, figcaption):where(:not(.bcard *, .czp *)) { text-wrap: pretty; }
+.lpx-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.lpx :focus-visible, .lpx-dock :focus-visible, .lpx-sheet :focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+.lpx .lpx-proof :focus-visible { outline-color: var(--paper); }
+.lpx .btn, .lpx-dock .btn, .lpx-sheet .btn { min-height: 48px; transition-duration: .2s; }
+.lpx .btn svg, .lpx-dock .btn svg { flex: 0 0 auto; transition: none; }
+.lpx .btn:hover svg, .lpx-dock .btn:hover svg { transform: none; }
+.lpx .pj-link { text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.lpx [hidden], .lpx-sheet [hidden], .lpx-dock [hidden] { display: none !important; }
+
+/* sections and their titles (the site's pill titles) */
+.lpx-sec { padding: clamp(40px, 7.4vw, 108px) 0; }
+.lpx-work, .lpx-steps, .lpx-pass { --sbg: var(--alt); background: var(--alt); }
+.lpx-head { margin-bottom: clamp(20px, 3.2vw, 40px); }
+.lpx .eyebrow { line-height: 1.6; }
+.lpx-head .eyebrow { margin-bottom: 12px; }
+.lpx .ptitle { margin: 0; font-size: clamp(27px, 8vw, 30px); }
+.lpx-split { display: grid; }
+
+/* ---- 1. hero. One column on a phone, in this order: label, H1 (both lines), the two asks, the reassurance, the
+   rating, the stack, the lead, the facts, the clients. The text column is display:contents there, so the lead can sit
+   under the picture while it stays second in the document. */
+.lpx-hero { padding: 16px 0 32px; }
+.lpx-hero-in { display: flex; flex-direction: column; }
+.lpx-hero-txt { display: contents; }
+.lpx .lpx-eye { order: 1; margin: 0 0 12px; }
+.lpx-h1 { order: 2; margin: 0; }
+.lpx-a { display: block; font-size: clamp(34px, 11.2vw, 56px); line-height: .98; letter-spacing: -.035em; text-wrap: balance; }
+.lpx-b { display: block; margin-top: 10px; font-size: clamp(18px, 5.87vw, 28px); line-height: 1.26; letter-spacing: -.015em; text-wrap: balance; }
+.lpx-b em { display: inline-block; font-style: normal; line-height: 1.12; padding: .03em .4em .09em; margin: 0 .02em; border: 1.5px solid var(--ink); border-radius: 999px; background: var(--lc); white-space: nowrap; rotate: -1.5deg; }
+.lpx-h1.is-long .lpx-a { font-size: clamp(30px, 9.6vw, 48px); }
+.lpx-h1.is-long .lpx-b { font-size: clamp(17px, 5.33vw, 26px); }
+.lpx-asks { order: 3; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.lpx .lpx-asks .btn { justify-content: center; min-height: 56px; padding: 10px 12px; text-align: center; }
+.lpx-reassure { order: 4; margin: 12px 0 0; font-size: var(--fs-3); line-height: 1.4; color: var(--muted); }
+.lpx-rate { order: 5; display: inline-flex; align-self: flex-start; align-items: center; gap: 8px; min-height: 48px; text-decoration: none; font-size: var(--fs-3); }
+.lpx-rate b { font-size: 17px; }
+.lpx-rate > span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.lpx-stars { display: inline-flex; gap: 1px; }
+.lpx-stars svg { display: block; width: 15px; height: 15px; }
+.lpx-art { order: 6; position: relative; margin-top: 8px; }
+.lpx-lead { order: 7; margin: 16px 0 0; max-width: 34em; font-size: var(--fs-4); line-height: 1.5; color: var(--body); }
+.lpx-facts { order: 8; list-style: none; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 16px 0 0; padding: 0; }
+.lpx-facts li { padding-left: 10px; border-left: var(--o); }
+.lpx-facts b { display: block; font-size: 17px; line-height: 1.15; letter-spacing: -.01em; }
+.lpx-facts li > span { display: block; margin-top: 3px; font-size: var(--fs-2); line-height: 1.25; color: var(--muted); text-wrap: balance; }
+.lpx-brands { order: 9; margin-top: 22px; padding-top: 14px; border-top: var(--hair); }
+.lpx .lpx-brands .eyebrow { margin: 0 0 4px; }
+/* the clients: their marks (the middle band of each square badge, where the mark sits) when every one of them has
+   a mark, their names otherwise, each beside its brand's own colour */
+.lpx-rail { list-style: none; margin: 0; padding: 0; }
+.lpx-rail.is-marks { display: grid; grid-template-columns: repeat(var(--nc, 2), minmax(0, 1fr)); gap: 0 8px; }
+.lpx-rail.is-marks li { display: flex; align-items: center; justify-content: center; height: 56px; overflow: hidden; }
+.lpx-rail.is-marks img { flex: 0 0 auto; width: 112px; height: 112px; max-width: none; }
+.lpx-rail.is-names { display: flex; flex-wrap: wrap; gap: 2px 18px; padding-top: 4px; }
+.lpx-rail.is-names li { display: inline-flex; align-items: center; gap: 8px; min-height: 30px; }
+.lpx-rail.is-names i { flex: 0 0 auto; width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 3px; background: var(--mc, var(--lc)); }
+.lpx-rail.is-names b { font-size: 16px; line-height: 1.15; letter-spacing: -.01em; white-space: nowrap; }
+
+/* the stack. Without a script: one picture and two under it. With it, on a phone: one pile on a plate in the page
+   colour, the top picture in view, the edges of two behind it, a button that sends the top one to the back */
+.lpx-stack { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; padding: 0; }
+.lpx-card:first-child { grid-column: 1 / -1; }
+.lpx-card-in { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border: var(--o); border-radius: 18px; background: var(--sc, var(--alt)); }
+.lpx-card:first-child .lpx-card-in { aspect-ratio: 16 / 10; }
+.lpx-card-a { display: block; height: 100%; color: var(--ink); }
+.lpx-card img { width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); transform: scale(var(--oz, 1)); transform-origin: var(--op, 50% 50%); }
+.lpx-card-n { position: absolute; left: 10px; bottom: 10px; display: inline-flex; align-items: center; gap: 8px; max-width: calc(100% - 20px); min-height: 36px; padding: 6px 12px 6px 14px; border: 1px solid var(--ink); border-radius: 999px; background: #fff; font-weight: 800; font-size: var(--fs-2); line-height: 1.1; }
+/* a client's name is never cut short: on a narrow card it takes a second line, as the names on the site's own cards do */
+.lpx-card-n > span { min-width: 0; overflow-wrap: anywhere; text-wrap: balance; }
+.lpx-card-n svg { flex: 0 0 auto; width: 14px; height: 14px; }
+@media (min-width: 760px) and (max-width: 1279px) { /* the fan's cards are small on a tablet and a small laptop: a smaller name, so the picture leads */
+  .lpx-card-n { gap: 6px; min-height: 33px; padding: 5px 10px 5px 12px; font-size: 13px; }
+  .lpx-card-n svg { width: 13px; height: 13px; }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  .lpx-card-n { left: 8px; bottom: 8px; gap: 5px; max-width: calc(100% - 16px); min-height: 30px; padding: 4px 9px 4px 11px; font-size: var(--fs-1); }
+  .lpx-card-n svg { width: 12px; height: 12px; }
+}
+.lpx-flip { display: none; }
+@media (max-width: 759px) {
+  html.lpx-js .lpx-stack { display: block; position: relative; aspect-ratio: 343 / 230; overflow: clip; touch-action: pan-y; border: var(--o); border-radius: 24px; background: var(--lp, var(--lc)); }
+  html.lpx-js .lpx-card { position: absolute; inset: 12px 12px 30px; transform-origin: 50% 100%; transition: transform .11s var(--eoq); }
+  html.lpx-js .lpx-card-in, html.lpx-js .lpx-card:first-child .lpx-card-in { height: 100%; aspect-ratio: auto; }
+  html.lpx-js .lpx-card[data-p="0"] { z-index: 3; }
+  html.lpx-js .lpx-card[data-p="1"] { z-index: 2; transform: translateY(10px) scale(.95) rotate(1.2deg); }
+  html.lpx-js .lpx-card[data-p="2"] { z-index: 1; transform: translateY(20px) scale(.9) rotate(-1.4deg); }
+  html.lpx-js .lpx-card.is-out { transform: translateX(38%) rotate(7deg); }
+  html.lpx-js .lpx-card:not([data-p="0"]) .lpx-card-n { visibility: hidden; }
+  /* the two pictures behind wait for the page to load (or for the first flip): the card's own colour shows meanwhile */
+  html.lpx-js:not(.lpx-ld) .lpx-card:not([data-p="0"]) img { display: none; }
+  html.lpx-js .lpx-card-n { max-width: calc(100% - 102px); min-height: 40px; } /* room for the counter beside it, and 14px between them */
+  html.lpx-js .lpx-flip { position: absolute; right: 8px; bottom: 8px; z-index: 4; display: inline-flex; align-items: center; gap: 8px; height: 48px; padding: 0 14px 0 16px; border: var(--o); border-radius: 999px; background: #fff; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html.lpx-js .lpx-flip svg { width: 18px; height: 18px; }
+  html.lpx-js .lpx-flip:active { transform: translateY(2px); }
+}
+
+/* ---- 2. the work: the site's bento as it is (shown at once, no reveal), then a ticket stub with one question */
+html.js .lpx .bento:not(.in) .bcard { opacity: 1; transform: none; }
+/* and, as on the /work/ hub (site.css, r480b), each card says whose work it is without a hover: the page's job here is
+   "have they done it for someone like me?" (the category and the brief still come up on hover) */
+.lpx .has-media .bc-name { opacity: 1; translate: 0 0; }
+.lpx .bento { margin-top: 0; }
+.lpx-tk { position: relative; display: grid; margin-top: 28px; border: var(--o); border-radius: 22px; background: #fff; }
+.lpx-tk-q { margin: 0; padding: 18px 18px 14px; font-weight: 800; font-size: var(--fs-5); line-height: 1.15; letter-spacing: -.02em; text-wrap: balance; }
+.lpx-tk-cut { position: relative; display: block; height: 0; margin: 0 16px; border-top: 2px dashed var(--ink); }
+/* the notches: a circle of the section's colour on each edge, the half outside the card clipped away */
+.lpx-tk-cut::before, .lpx-tk-cut::after { content: ""; position: absolute; top: -12px; width: 22px; height: 22px; border: var(--o); border-radius: 50%; background: var(--sbg); }
+.lpx-tk-cut::before { left: -29px; clip-path: inset(-2px -2px -2px 50%); }
+.lpx-tk-cut::after { right: -29px; clip-path: inset(-2px 50% -2px -2px); }
+.lpx-tk-go { padding: 14px 18px 18px; }
+.lpx .lpx-tk-go > .btn { width: 100%; justify-content: center; min-height: 52px; text-align: center; }
+
+/* ---- 3. what you get */
+.lpx-gets-l { list-style: none; margin: 0; padding: 0; }
+.lpx-gets-l li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 16px; padding: 18px 0; border-top: var(--hair); }
+.lpx-gets-l li:last-child { padding-bottom: 0; }
+.lpx-gets-l h3 { margin: 0 0 6px; font-size: var(--fs-5); letter-spacing: -.02em; }
+.lpx-gets-l p { margin: 0; font-size: var(--fs-4); line-height: 1.5; color: var(--body); }
+.lpx-shape { display: block; margin-top: 2px; border: var(--o); }
+.lpx-shape-0 { width: 44px; height: 26px; border-radius: 999px; background: var(--y); }
+.lpx-shape-1 { width: 32px; height: 32px; margin-left: 6px; border-radius: 9px; background: var(--b); rotate: -8deg; }
+.lpx-shape-2 { width: 32px; height: 32px; margin-left: 6px; border-radius: 50%; background: var(--g); }
+.lpx-gets-ph { grid-column: 1 / -1; max-width: 420px; aspect-ratio: 343 / 120; margin: 14px 0 0; overflow: hidden; border: var(--o); border-radius: 18px; }
+.lpx-gets-ph img { width: 100%; height: 100%; object-fit: cover; object-position: var(--op, 50% 50%); transform: scale(var(--oz, 1)); transform-origin: var(--op, 50% 50%); }
+
+/* ---- 4. proof, on ink */
+.lpx-proof { --sbg: var(--ink); padding: clamp(40px, 7.4vw, 104px) 0; background: var(--ink); color: var(--paper); }
+.lpx .lpx-proof .eyebrow { color: #a9a596; }
+.lpx-chip { display: inline-flex; align-items: center; justify-content: center; min-width: 56px; min-height: 48px; padding: 8px 16px; border: var(--o); border-radius: 999px; background: #fff; color: var(--ink); font: 800 var(--fs-3)/1.1 var(--f); text-align: center; text-decoration: none; cursor: pointer; transition: background-color .1s linear; -webkit-tap-highlight-color: transparent; }
+.lpx-chip:active { transform: translateY(2px); }
+.lpx-chip[aria-pressed="true"], .lpx-chip.is-on { background: var(--lc); }
+.lpx-proof .lpx-chip { border-color: var(--paper); }
+.lpx-figs { list-style: none; margin: 0; padding: 0; }
+.lpx-fig { display: grid; grid-template-columns: 88px minmax(0, 1fr); gap: 0 14px; align-items: start; padding: 14px 0; border-top: 1px solid rgba(251, 250, 245, .24); }
+.lpx-fig > b { font-size: 36px; line-height: 1; letter-spacing: -.03em; color: var(--lc); }
+.lpx-fig p { margin: 0; font-size: var(--fs-4); line-height: 1.45; }
+.lpx-more-w { display: block; margin-bottom: -10px; }
+.lpx-more { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; font-size: var(--fs-3); text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.lpx-g { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px 14px; margin-top: 8px; padding: 14px 18px; border: 2px solid var(--paper); border-radius: 22px; background: var(--paper); color: var(--ink); text-decoration: none; }
+.lpx-g-s { grid-row: 1 / 3; display: grid; justify-items: center; gap: 4px; }
+.lpx-g-s b { font-size: 38px; line-height: 1; letter-spacing: -.03em; }
+.lpx-g-t { font-size: var(--fs-3); line-height: 1.3; }
+.lpx-g-go { display: inline-flex; align-items: center; gap: 6px; min-height: 28px; font-weight: 800; font-size: var(--fs-3); }
+.lpx-g-go > span { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+.lpx-g-go svg { width: 14px; height: 14px; }
+.lpx-quotes { list-style: none; display: grid; gap: 14px; margin: 24px 0 0; padding: 0; }
+.lpx-quotes li { padding: 16px 18px; border: 1px solid rgba(251, 250, 245, .4); border-radius: 18px; }
+.lpx-quotes blockquote, .lpx-fig-q blockquote { margin: 0; }
+.lpx-quotes p { margin: 0 0 8px; }
+.lpx-fig-q { display: block; }
+
+/* the festival's posters, a year at a time (all of them in a wrap without a script, all five in one strip on a
+   desktop, each at its own shape: --r is the picture's width over its height) */
+.lpx-ed { margin-bottom: 18px; }
+.lpx-ed-chips { display: none; gap: 6px; margin-bottom: 12px; }
+.lpx-ed-chips .lpx-chip { flex: 1 1 0; min-width: 0; padding-inline: 2px; }
+.lpx-ed-stage { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.lpx-ed-p { margin: 0; }
+.lpx-ed-p img { width: 100%; height: auto; border-radius: 8px; }
+.lpx-ed-p.is-wide { grid-column: 1 / -1; }
+.lpx-ed-p figcaption { margin-top: 6px; color: #a9a596; }
+@media (max-width: 899px) {
+  html.lpx-js .lpx-ed-chips { display: flex; }
+  html.lpx-js .lpx-ed-stage { display: grid; grid-template-columns: 1fr; gap: 0; height: 236px; }
+  html.lpx-js .lpx-ed-p { grid-area: 1 / 1; display: flex; justify-content: center; height: 236px; visibility: hidden; opacity: 0; transition: opacity .2s linear, visibility 0s .2s; }
+  html.lpx-js .lpx-ed-p.is-on { visibility: visible; opacity: 1; transition: opacity .2s linear; }
+  html.lpx-js .lpx-ed-p img { width: auto; max-width: 100%; height: 100%; object-fit: cover; }
+  html.lpx-js .lpx-ed-p figcaption { display: none; }
+  /* only the poster in view loads with the section; the rest on the first tap or when the toy has been seen (.is-ld) */
+  html.lpx-js .lpx-ed:not(.is-ld) .lpx-ed-p:not(.is-on) img { display: none; }
+}
+
+/* the Core sentence of three brands, one at a time (all three stacked without a script) */
+.lpx-core { margin-bottom: 20px; }
+.lpx-core-tabs { display: none; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+.lpx-core-tabs .lpx-chip { flex: 1 1 auto; min-width: 0; padding-inline: 10px; font-size: 15px; }
+.lpx-core-stage { display: grid; gap: 28px; }
+.lpx-core-p { display: grid; gap: 16px; align-content: start; }
+.lpx-core-q blockquote { margin: 0; }
+.lpx-core-q blockquote p { margin: 0; font-weight: 800; font-size: clamp(20px, 5.6vw, 23px); line-height: 1.28; letter-spacing: -.015em; }
+.lpx-core-q em { font-style: normal; padding: .02em .36em .08em; border-radius: 999px; background: var(--lc); color: var(--ink); -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lpx .lpx-core-by { margin: 12px 0 0; color: #a9a596; line-height: 1.6; }
+.lpx-core-ph { margin: 0; overflow: hidden; aspect-ratio: 16 / 9; border-radius: 18px; background: #1d1b17; }
+.lpx-core-ph img { width: 100%; height: 100%; object-fit: cover; }
+html.lpx-js .lpx-core-tabs { display: flex; }
+html.lpx-js .lpx-core-stage { gap: 0; }
+html.lpx-js .lpx-core-p { grid-area: 1 / 1; visibility: hidden; opacity: 0; transition: opacity .2s linear, visibility 0s .2s; }
+html.lpx-js .lpx-core-p.is-on { visibility: visible; opacity: 1; transition: opacity .2s linear; }
+
+/* ---- 5. the story, in beats */
+.lpx-story-ph { margin: 0 0 22px; }
+.lpx-story-ph img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border: var(--o); border-radius: 22px; }
+.lpx-story-ph figcaption { margin-top: 8px; color: var(--muted); }
+.lpx-beats > * { margin: 0; }
+.lpx-beats > * + * { margin-top: 22px; }
+.lpx-beat { font-size: var(--fs-4); line-height: 1.55; color: var(--body); max-width: 38em; }
+.lpx-nb { white-space: nowrap; }
+.lpx-beat-big { font-weight: 800; font-size: clamp(24px, 6.6vw, 34px); line-height: 1.14; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.lpx-beat-lead { font-weight: 800; font-size: var(--fs-5); line-height: 1.25; letter-spacing: -.015em; color: var(--ink); }
+.lpx-beat-hot { max-width: none; padding: 18px 18px 20px; border: var(--o); border-radius: 22px; background: var(--lc); font-weight: 800; font-size: clamp(23px, 6.2vw, 32px); line-height: 1.14; letter-spacing: -.025em; color: var(--ink); text-wrap: balance; }
+.lpx-beat-reach em { font: 700 .8em/1.2 var(--mono); font-style: normal; letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+/* a stop of the street: its number and the houses that stand there (the cases' covers, each a way into its case),
+   then the sentence. A row is the same without a number: its mark stands where a bullet would */
+.lpx-stops, .lpx-rows { list-style: none; padding: 0; }
+.lpx-stops li, .lpx-rows li { display: grid; gap: 10px 8px; padding: 14px 0; border-top: var(--hair); }
+.lpx-stops li:last-child, .lpx-rows li:last-child { border-bottom: var(--hair); }
+.lpx-stops li { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "no marks" "p p"; }
+.lpx-rows li { grid-template-columns: minmax(0, 1fr); grid-template-areas: "p"; }
+.lpx-rows li.has-m { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "marks p"; column-gap: 14px; }
+.lpx-stops li > p, .lpx-rows li > p { grid-area: p; margin: 0; font-size: var(--fs-4); line-height: 1.5; color: var(--body); }
+.lpx-no { grid-area: no; display: grid; place-items: center; width: 44px; height: 44px; border: var(--o); border-radius: 14px; background: var(--lc); font-weight: 800; font-size: 20px; line-height: 1; }
+.lpx-marks { grid-area: marks; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 8px; }
+.lpx-rows .lpx-marks { flex-direction: column; flex-wrap: nowrap; }
+.lpx-marks a { display: block; flex: 0 0 auto; width: 44px; height: 44px; overflow: hidden; border: var(--o); border-radius: 14px; background: var(--alt); transition: transform .2s var(--eoq); }
+.lpx-marks img { width: 100%; height: 100%; object-fit: cover; }
+.lpx-marks b { display: grid; place-items: center; height: 100%; font-size: 11px; line-height: 1; text-align: center; }
+.lpx-duo { display: grid; gap: 12px; }
+.lpx-duo p { margin: 0; padding: 18px 18px 20px; border: var(--o); border-radius: 22px; background: #fff; font-size: var(--fs-4); line-height: 1.45; color: var(--ink); }
+.lpx-duo p:nth-child(2) { background: var(--alt); }
+.lpx-hub a { display: inline-flex; align-items: center; min-height: 48px; font-weight: 800; font-size: var(--fs-4); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.lpx-beats > .lpx-hub { margin-top: 12px; }
+
+/* ---- 6. the visit */
+.lpx-visit-a { display: flex; align-items: center; gap: 8px; margin: 0; font-size: var(--fs-4); line-height: 1.2; }
+.lpx-visit-a svg { flex: 0 0 auto; }
+.lpx-visit-hw { display: grid; margin-top: 4px; }
+.lpx-visit-hw > p { grid-area: 1 / 1; margin: 0; font-size: var(--fs-3); line-height: 1.35; color: var(--muted); }
+.lpx-visit-hw > .lpx-visit-s { visibility: hidden; color: var(--ink); font-weight: 600; }
+.lpx-visit.is-copied .lpx-visit-s { visibility: visible; }
+.lpx-visit.is-copied .lpx-visit-h { visibility: hidden; }
+.lpx-visit-acts { display: flex; gap: 8px; }
+.lpx .lpx-visit-acts .btn { justify-content: center; padding-inline: 16px; }
+.lpx .lpx-visit-acts .btn:first-child { flex: 1 1 auto; }
+.lpx .lpx-ib { flex: 0 0 48px; width: 48px; padding: 0; }
+.lpx-ib > span { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.lpx-ib svg { width: 18px; height: 20px; fill: none; }
+.lpx .btn.lpx-ib .ftr-pin { width: 16px; height: 20px; }
+.lpx-copy { font-family: var(--f); }
+.lpx-beats > .lpx-visit-row { margin-top: 16px; }
+.lpx-visit-row { display: grid; gap: 12px; padding: 14px 16px 16px; border: var(--o); border-radius: 22px; background: #fff; }
+.lpx-visit-sec { padding-top: 0; }
+.lpx-visit-card { display: grid; gap: 20px; }
+.lpx-visit-ph { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lpx-visit-ph figure { margin: 0; overflow: hidden; aspect-ratio: 4 / 5; border: var(--o); border-radius: 20px; }
+.lpx-visit-ph figure:nth-child(2) { margin-top: 22px; }
+.lpx-visit-ph img { width: 100%; height: 100%; object-fit: cover; }
+.lpx-visit-card .ptitle { margin-bottom: 18px; }
+.lpx-visit-p { margin: 12px 0 16px; font-size: var(--fs-4); line-height: 1.5; color: var(--body); }
+.lpx-visit-card .lpx-visit-acts { flex-wrap: wrap; }
+.lpx .lpx-visit-card .lpx-visit-acts .btn:first-child { flex: 1 1 100%; min-height: 52px; }
+.lpx .lpx-visit-card .lpx-ib { flex: 1 1 0; width: auto; padding: 12px 14px; }
+.lpx-visit-card .lpx-ib > span { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+.lpx-open { display: flex; align-items: center; gap: 8px; margin: 6px 0 0; font-weight: 800; font-size: var(--fs-3); }
+.lpx-open i { width: 10px; height: 10px; border: 1.5px solid var(--ink); border-radius: 50%; background: #cfcdc8; }
+.lpx-open.is-open i { background: var(--g); }
+.lpx-open [data-k] { display: none; }
+.lpx-open [data-k].is-on { display: inline; }
+
+/* ---- 7. how we work: step rows, service rows, the take-off stub */
+.lpx-steps-l { list-style: none; margin: 0; padding: 0; }
+.lpx-steps-l li { display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 0 14px; padding: 14px 0; border-top: var(--hair); }
+.lpx-steps-l li:last-child { border-bottom: var(--hair); }
+.lpx-step-k { display: grid; place-items: center; width: 44px; height: 30px; margin-top: 1px; border: var(--o); border-radius: 999px; background: var(--cc); color: var(--ink); }
+.lpx-steps-l h3 { margin: 0 0 5px; font-size: var(--fs-5); letter-spacing: -.02em; }
+.lpx-steps-l p { margin: 0; font-size: var(--fs-4); line-height: 1.5; color: var(--body); }
+.lpx-svcs { margin-top: 34px; }
+.lpx-head-s { margin-bottom: 16px; }
+.lpx .lpx-head-s .ptitle { font-size: clamp(24px, 6.6vw, 28px); }
+.lpx-svc-l { list-style: none; margin: 0; padding: 0; border-top: var(--o); }
+.lpx-svc { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 4px 12px; min-height: 64px; padding: 13px 4px 13px 16px; border-bottom: var(--o); color: var(--ink); text-decoration: none; position: relative; }
+.lpx-svc::before { content: ""; position: absolute; left: 0; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--sc); border: 1.5px solid var(--ink); box-sizing: content-box; translate: -1px 0; }
+.lpx-svc b { font-size: var(--fs-4); line-height: 1.2; letter-spacing: -.01em; }
+.lpx-svc-i { grid-column: 1; font-size: var(--fs-3); line-height: 1.4; color: var(--muted); }
+.lpx-svc-i > span:not(:last-child)::after { content: ", "; }
+.lpx-svc svg { grid-column: 2; grid-row: 1 / 3; width: 20px; height: 20px; transition: transform .2s var(--eoq); }
+.lpx-stub { margin-top: 28px; }
+.lpx-tk-a { padding: 18px 18px 14px; }
+.lpx-tk-a .lpx-tk-q { padding: 0; }
+.lpx-tk-pre { margin: 0 0 8px; font-size: var(--fs-3); line-height: 1.4; color: var(--muted); }
+.lpx-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.lpx-later { margin: 14px 0 0; font-size: var(--fs-3); line-height: 1.45; color: var(--body); }
+.lpx-later-l { display: flex; flex-wrap: wrap; gap: 0 18px; margin-top: 4px; }
+.lpx-later-l a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
+
+/* ---- 8. the drive: the street in miniature */
+.lpx-drive { padding: clamp(40px, 7.4vw, 108px) 0 16px; }
+.lpx-drive.is-bleed { padding-top: 0; }
+.lpx-band { position: relative; overflow: hidden; margin: 0; background: #e9e6dc; }
+.lpx-band-vid { aspect-ratio: 16 / 9; max-height: 460px; width: 100%; border-block: var(--o); }
+.lpx-band-vid picture, .lpx-band-vid img, .lpx-vid { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; }
+.lpx-vid { opacity: 0; transition: opacity .2s linear; }
+@media (max-width: 700px) { .lpx-band-vid img, .lpx-vid { object-position: var(--bp, 50% 50%); } }
+.lpx-vid.is-on { opacity: 1; }
+.lpx-pp { position: absolute; right: var(--gx); bottom: 12px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: var(--o); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lpx-pp svg { width: 15px; height: 15px; }
+.lpx-pp .lpx-i-play, .lpx-pp[aria-pressed="true"] .lpx-i-pause { display: none; }
+.lpx-pp[aria-pressed="true"] .lpx-i-play { display: inline; }
+.lpx-band-still { aspect-ratio: 16 / 10; border: var(--o); border-radius: 22px; }
+.lpx-band-still img { width: 100%; height: 100%; object-fit: cover; }
+.lpx-drive.is-bleed .lpx-drive-in { padding-top: 26px; }
+.lpx-band-still + .lpx-drive-t { margin-top: 22px; }
+.lpx-drive .ptitle { margin-bottom: 14px; }
+.lpx-drive-p { margin: 0 0 16px; font-size: var(--fs-4); line-height: 1.5; color: var(--body); }
+.lpx .lpx-drive-go .btn { min-height: 52px; }
+.lpx .lpx-drive-go .btn svg { width: 15px; height: 15px; fill: none; }
+.lpx-drive-n { margin: 12px 0 0; font-size: var(--fs-2); line-height: 1.4; color: var(--muted); }
+
+/* ---- 9. the FAQ: slim rows, the plus turns into a cross, the answer opens at once */
+.lpx-qa details { border-top: var(--hair); }
+.lpx-qa details:last-child { border-bottom: var(--hair); }
+.lpx-qa summary { position: relative; display: block; min-height: 56px; padding: 16px 44px 16px 0; font-weight: 600; font-size: var(--fs-4); line-height: 1.3; letter-spacing: -.005em; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.lpx-qa summary::-webkit-details-marker { display: none; }
+.lpx-qa summary::after { content: ""; position: absolute; right: 6px; top: 28px; width: 16px; height: 16px; margin-top: -8px; background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat; transition: rotate .2s var(--eoq); }
+.lpx-qa details[open] > summary::after { rotate: 45deg; }
+.lpx-qa details > p { margin: 0; padding: 0 0 18px; max-width: 40em; font-size: var(--fs-4); line-height: 1.55; color: var(--body); }
+.lpx-ask { margin-top: 28px; }
+.lpx-ask h3 { margin: 0 0 12px; font-size: var(--fs-5); letter-spacing: -.02em; }
+.lpx-ask-r { display: grid; grid-template-columns: 22px minmax(0, 1fr); align-items: center; gap: 0 12px; min-height: 60px; margin-top: 10px; padding: 9px 16px; border: var(--o); border-radius: 18px; background: #fff; color: var(--ink); text-decoration: none; }
+.lpx-ask-r svg { grid-row: 1 / 3; width: 22px; height: 22px; }
+.lpx-ask-r span { font-size: var(--fs-2); line-height: 1.2; color: var(--muted); }
+.lpx-ask-r b { font-size: var(--fs-4); line-height: 1.2; overflow-wrap: anywhere; }
+.lpx-ask-n { margin: 10px 0 0; font-size: var(--fs-2); line-height: 1.4; color: var(--muted); }
+
+/* ---- 10. the pass */
+.lpx-pass-in { display: grid; gap: 22px; }
+.lpx-pass .ptitle { margin-bottom: 16px; }
+.lpx-pass-lead { margin: 0; max-width: 34em; font-size: var(--fs-4); line-height: 1.5; color: var(--body); }
+.lpx-back { margin: 10px 0 0; }
+.lpx-back a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 800; text-decoration: underline; text-underline-offset: 4px; }
+.lpx-pass-home, .lpx-next-home { min-width: 0; }
+.lpx-next h3 { margin: 0 0 10px; color: var(--muted); letter-spacing: .12em; }
+.lpx-next ol { list-style: none; counter-reset: nx; display: grid; gap: 8px; margin: 0; padding: 0; }
+.lpx-next li { counter-increment: nx; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; align-items: start; font-size: var(--fs-3); line-height: 1.4; color: var(--body); }
+.lpx-next li p { margin: 0; }
+.lpx-next li::before { content: counter(nx); display: grid; place-items: center; width: 24px; height: 24px; border: 1.5px solid var(--ink); border-radius: 50%; background: #fff; font: 800 13px/1 var(--f); color: var(--ink); }
+.lpx-phone-n { margin: 4px 2px 0; font-size: var(--fs-2); line-height: 1.3; color: var(--muted); }
+
+/* the asks once a pass is sent: one quiet line each (their data-label), still a way to the form */
+html.lpx-sent .lpx .btn[data-lp-cta^="contact-"] { justify-content: flex-start; padding-inline: 0; border-color: transparent; background: none; box-shadow: none; transform: none; font-weight: 600; text-align: left; color: var(--muted); }
+html.lpx-sent .lpx .btn[data-lp-cta^="contact-"] > span { display: none; }
+html.lpx-sent .lpx .btn[data-lp-cta^="contact-"]::after { content: attr(data-label); line-height: 1.3; }
+html.lpx-sent .lpx-asks { grid-template-columns: 1fr; }
+html.lpx-sent .lpx-chips > .lpx-chip, html.lpx-sent .lpx-later { display: none !important; }
+html.lpx-sent .lpx-chips::after { content: attr(data-label); font-weight: 600; font-size: var(--fs-3); line-height: 1.3; color: var(--muted); }
+
+/* ---- the sheet: the pass, in place. A bottom sheet on a phone, a centred card on a desktop */
+.lpx-sheet { position: fixed; inset: auto 0 var(--kb, 0px) 0; width: 100%; max-width: none; height: auto; max-height: calc(var(--vvh, 100dvh) * .92); margin: 0; padding: 0; overflow: hidden; border: 0; border-top: 2.5px solid var(--ink); border-radius: 24px 24px 0 0; background: var(--paper); color: var(--ink); }
+.lpx-sheet::backdrop { background: rgba(13, 12, 9, .56); }
+.lpx-sheet-in { display: flex; flex-direction: column; max-height: calc(var(--vvh, 100dvh) * .92 - 2.5px); }
+.lpx-sheet-top { flex: 0 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 8px 8px 18px; border-bottom: var(--hair); }
+.lpx-sheet-top h2 { font-size: var(--fs-5); letter-spacing: -.02em; }
+.lpx-sheet-top h2:focus { outline: none; }
+.lpx-sheet-x { flex: 0 0 auto; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: var(--o); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; }
+.lpx-sheet-x svg { width: 16px; height: 16px; }
+.lpx-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding: 14px 12px 18px; }
+.lpx-sheet-ctx { margin: 0 4px 12px; font-weight: 800; font-size: var(--fs-4); line-height: 1.3; }
+.lpx-sheet-slot > .lpx-next { margin: 20px 4px 4px; }
+.lpx-sheet .czp { filter: none; }
+.lpx-sheet-foot { flex: 0 0 auto; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); border-top: var(--o); background: var(--paper); }
+.lpx-sheet .lpx-sheet-foot .btn { width: 100%; justify-content: center; min-height: 52px; }
+.lpx-sheet.is-done .lpx-sheet-foot, .lpx-sheet.is-done .lpx-sheet-ctx { display: none; }
+@media (max-width: 759px) { .lpx-sheet .czp-go { display: none; } }
+@media (prefers-reduced-motion: no-preference) {
+  .lpx-sheet[open] { animation: lpx-up .2s var(--eoq); }
+  .lpx-sheet[open]::backdrop { animation: lpx-fade .2s linear; }
+}
+@keyframes lpx-up { from { transform: translateY(28px); opacity: 0; } }
+@keyframes lpx-fade { from { opacity: 0; } }
+
+/* ---- the dock. A paper bar on a phone, its top edge the pass's own route (YOU, the line, OLR, the plane that
+   flies along it as the page scrolls); a ticket button at the bottom right on a desktop */
+.lpx-dock { position: fixed; left: 0; right: 0; bottom: 0; z-index: 45; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); border-top: 2.5px solid var(--ink); background: var(--paper); visibility: hidden; transform: translateY(calc(100% + 24px)); transition: transform .2s var(--eoq), visibility 0s .2s; }
+.lpx-dock.is-on { visibility: visible; transform: none; transition: transform .2s var(--eoq); }
+.lpx-dock-t { flex: 1 1 auto; min-width: 0; margin: 0; font-weight: 600; font-size: var(--fs-3); line-height: 1.2; text-wrap: balance; }
+.lpx-dock-t span span { display: inline-block; }
+.lpx .lpx-dock-go, .lpx-dock .lpx-dock-go { flex: 0 0 auto; min-height: 48px; padding: 0 20px; }
+.lpx-dock-pl { display: none; }
+.lpx-dock-call { flex: 0 0 48px; display: grid; place-items: center; width: 48px; height: 48px; border: var(--o); border-radius: 50%; background: #fff; color: var(--ink); }
+.lpx-dock-call svg { width: 20px; height: 20px; }
+.lpx-dock.has-call { gap: 8px; }
+.lpx-dock.has-call .lpx-dock-go { padding: 0 16px; }
+.lpx-fly { position: absolute; left: 0; right: 0; top: -2.5px; height: 0; pointer-events: none; }
+.lpx-fly-t b { position: absolute; top: -9px; padding: 0 6px; border: 1.5px solid var(--ink); border-radius: 6px; background: var(--paper); font: 700 11px/15px var(--mono); letter-spacing: .1em; }
+.lpx-fly-t b:first-child { left: 12px; }
+.lpx-fly-t b:last-child { right: 12px; }
+.lpx-fly-t i { display: none; }
+.lpx-fly .lpx-plane { position: absolute; left: 50px; top: -13px; width: 26px; height: 26px; }
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .lpx-fly .lpx-plane { animation: lpx-fly linear both; animation-timeline: scroll(root block); animation-range: 0px var(--fly-end, 100%); }
+  }
+}
+@keyframes lpx-fly { to { transform: translateX(calc(100vw - 142px)); } }
+html.lpx-sent .lpx-dock-go, html.lpx-sent .lpx-dock-call { display: none; }
+html.lpx-sent .lpx-dock-t > span { display: none; }
+html.lpx-sent .lpx-dock-t::after { content: attr(data-label); }
+
+@media (max-width: 759px) {
+  /* a phone shows three of a service's four deliverables: the row stays two lines */
+  .lpx-svc-i > span:nth-child(n+4) { display: none; }
+  .lpx-svc-i > span:nth-child(3)::after { content: none; }
+}
+@media (min-width: 760px) {
+  .lpx .ptitle { font-size: clamp(34px, 4.4vw, 54px); }
+  /* a title in a narrow column (the drive's, and from 900 px the side columns') is a step smaller than a full-width
+     one: a pill of 18 letters ("Medical and beauty", 10.3em) still fits it at every width */
+  .lpx .lpx-drive .ptitle { font-size: clamp(28px, 3.3vw, 46px); }
+  /* hero: two columns, the stack fanned on the right, all three pictures in view */
+  .lpx-hero { padding: clamp(24px, 3.6vw, 52px) 0 clamp(40px, 5vw, 72px); }
+  .lpx-hero-in { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, .88fr); column-gap: clamp(28px, 5vw, 76px); align-items: center; }
+  .lpx-hero-txt { display: block; }
+  .lpx .lpx-eye { margin-bottom: 18px; }
+  .lpx-a { font-size: clamp(42px, 6.1vw, 80px); }
+  .lpx-b { margin-top: 16px; font-size: clamp(21px, 2.4vw, 32px); }
+  .lpx-h1.is-long .lpx-a { font-size: clamp(36px, 5vw, 66px); }
+  .lpx-h1.is-long .lpx-b { font-size: clamp(20px, 2.2vw, 30px); }
+  .lpx-lead { margin-top: 22px; font-size: clamp(18px, 1.5vw, 20px); }
+  .lpx-asks { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 26px; }
+  .lpx .lpx-asks .btn { padding: 14px 26px; }
+  .lpx-rate { margin-top: 6px; }
+  .lpx-facts { max-width: 620px; margin-top: 8px; gap: 16px; }
+  .lpx-facts li { padding-left: 12px; }
+  .lpx-brands { grid-column: 1 / -1; margin-top: clamp(36px, 4.4vw, 60px); padding-top: 18px; }
+  .lpx-rail.is-marks { grid-template-columns: repeat(var(--n, 6), minmax(0, 1fr)); }
+  .lpx-rail.is-marks li { height: 72px; }
+  .lpx-rail.is-marks img { width: 144px; height: 144px; }
+  .lpx-rail.is-names { gap: 4px 34px; padding-top: 8px; }
+  .lpx-rail.is-names li { min-height: 40px; }
+  .lpx-rail.is-names b { font-size: 19px; }
+  .lpx-art { margin-top: 0; }
+  .lpx-stack { display: block; position: relative; aspect-ratio: 1 / .9; }
+  .lpx-stack::before { content: ""; position: absolute; inset: 10% 3% 6% 14%; border: var(--o); border-radius: 32px; background: var(--lp, var(--lc)); rotate: 2deg; }
+  .lpx-card { position: absolute; transition: transform .2s var(--eoq); }
+  .lpx-card-in, .lpx-card:first-child .lpx-card-in { aspect-ratio: 4 / 3; border-radius: 22px; }
+  /* the fan's frames are 4:3 and 4:5, the pile's are wide: a picture may say another crop for the fan (posD, zoomD) */
+  .lpx-card img { object-position: var(--opd, var(--op, 50% 50%)); transform: scale(var(--ozd, var(--oz, 1))); transform-origin: var(--opd, var(--op, 50% 50%)); }
+  .lpx-card:nth-child(1) { left: 0; top: 0; width: 72%; z-index: 1; transform: rotate(-2.4deg); }
+  .lpx-card:nth-child(1) .lpx-card-n { max-width: calc(72% - 20px); } /* its name keeps to the part the second card leaves in view */
+  .lpx-card:nth-child(2) { right: 0; top: 27%; width: 47%; z-index: 2; transform: rotate(2.6deg); }
+  .lpx-card:nth-child(2) .lpx-card-in { aspect-ratio: 4 / 5; }
+  .lpx-card:nth-child(3) { left: 6%; bottom: 0; width: 50%; z-index: 3; transform: rotate(-4deg); }
+  .lpx-card:hover, .lpx-card:focus-within { z-index: 5; transform: rotate(0deg) translateY(-4px); }
+  .lpx-card-n svg { transition: transform .2s var(--eoq); }
+  .lpx-card:hover .lpx-card-n svg { transform: translateX(4px); }
+  /* the ticket stub lies flat: the question, the perforation, the ask */
+  .lpx-tk { grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; margin-top: 56px; }
+  .lpx-tk-q { padding: 26px 28px; font-size: clamp(22px, 2.3vw, 30px); }
+  .lpx-tk-cut { align-self: stretch; width: 0; height: auto; margin: 16px 0; border-top: 0; border-left: 2px dashed var(--ink); }
+  .lpx-tk-cut::before, .lpx-tk-cut::after { left: -12px; right: auto; }
+  .lpx-tk-cut::before { top: -29px; clip-path: inset(50% -2px -2px -2px); }
+  .lpx-tk-cut::after { top: auto; bottom: -29px; clip-path: inset(-2px -2px 50% -2px); }
+  .lpx-tk-go { padding: 22px 28px; }
+  .lpx .lpx-tk-go > .btn { width: auto; padding-inline: 28px; }
+  .lpx-tk-a { padding: 24px 28px; }
+  .lpx-stub .lpx-tk-go { max-width: 470px; }
+  .lpx-gets-l li { grid-template-columns: 56px minmax(0, 1fr); padding: 26px 0; }
+  .lpx-gets-l li:first-child { padding-top: 6px; border-top: 0; }
+  .lpx-gets-l h3 { font-size: 26px; }
+  .lpx-gets-ph { grid-column: 2; }
+  .lpx-fig { grid-template-columns: 116px minmax(0, 1fr); padding: 20px 0; }
+  .lpx-fig > b { font-size: 50px; }
+  .lpx-g { padding: 18px 22px; }
+  .lpx-core-tabs { gap: 8px; }
+  .lpx-core-tabs .lpx-chip { flex: 0 0 auto; padding-inline: 18px; font-size: var(--fs-3); }
+  .lpx-core-q blockquote p { font-size: clamp(22px, 2.3vw, 32px); }
+  .lpx-beat-big { font-size: clamp(28px, 3vw, 40px); }
+  .lpx-beat-hot { padding: 26px 28px 28px; font-size: clamp(26px, 2.8vw, 38px); }
+  .lpx-stops li { grid-template-columns: 44px minmax(0, 1fr) auto; grid-template-areas: "no p marks"; align-items: center; column-gap: 16px; padding: 16px 0; }
+  .lpx-rows li, .lpx-rows li.has-m { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "p marks"; align-items: center; column-gap: 16px; padding: 16px 0; }
+  .lpx-marks, .lpx-rows .lpx-marks { flex-direction: row; flex-wrap: nowrap; }
+  .lpx-marks a { width: 52px; height: 52px; }
+  .lpx-marks a:hover { transform: translateY(-3px) rotate(-2deg); }
+  .lpx-duo { grid-template-columns: 1fr 1fr; }
+  .lpx-duo p { padding: 22px 22px 24px; font-size: var(--fs-5); line-height: 1.35; }
+  .lpx-visit-row { grid-template-columns: minmax(0, 1fr) auto; align-items: center; padding: 16px 18px; }
+  .lpx-visit-card { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: clamp(28px, 5vw, 80px); align-items: center; }
+  .lpx .lpx-visit-card .lpx-visit-acts .btn:first-child { flex: 0 0 auto; }
+  .lpx .lpx-visit-card .lpx-ib { flex: 0 0 auto; }
+  .lpx-steps-l { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+  .lpx-steps-l li, .lpx-steps-l li:last-child { display: block; padding: 20px 20px 22px; border: var(--o); border-radius: 22px; background: #fff; }
+  .lpx-step-k { margin: 0 0 40px; }
+  .lpx-svcs { margin-top: 64px; }
+  .lpx-svc { grid-template-columns: minmax(180px, .5fr) minmax(0, 1.5fr) 28px; min-height: 68px; padding-left: 22px; }
+  .lpx-svc b { font-size: var(--fs-5); }
+  .lpx-svc-i { grid-column: 2; font-size: var(--fs-4); }
+  .lpx-svc svg { grid-column: 3; grid-row: 1; }
+  .lpx-svc:hover svg { transform: translateX(4px); }
+  .lpx-stub { margin-top: 56px; }
+  .lpx-drive { padding-bottom: 0; }
+  .lpx-band-vid { aspect-ratio: 1920 / 800; }
+  .lpx-pp { bottom: 16px; }
+  .lpx-drive.is-bleed .lpx-drive-in { padding-top: 48px; }
+  .lpx-drive:not(.is-bleed) .lpx-drive-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; }
+  .lpx-band-still + .lpx-drive-t { margin-top: 0; }
+  .lpx-qa summary { padding-block: 20px; font-size: 21px; line-height: 1.25; }
+  .lpx-qa summary::after { top: 33px; width: 18px; height: 18px; margin-top: -9px; background-size: 100% 2.5px, 2.5px 100%; }
+  .lpx-ask { display: grid; grid-template-columns: 1fr 1fr; gap: 0 12px; }
+  .lpx-ask h3, .lpx-ask-n { grid-column: 1 / -1; }
+  .lpx-ask-r { min-height: 64px; }
+  /* the sheet: a centred card as tall as the pass; the pass keeps its own button there */
+  .lpx-sheet { inset: 0; width: min(980px, 100vw - 48px); height: fit-content; max-height: min(92dvh, 940px); margin: auto; border: 2.5px solid var(--ink); border-radius: 28px; }
+  .lpx-sheet-in { max-height: min(92dvh, 940px); }
+  .lpx-sheet-body { padding: 20px 24px 26px; }
+  .lpx-sheet-top { padding: 12px 12px 12px 26px; }
+  .lpx-sheet-foot { display: none; }
+  /* the dock: a ticket */
+  .lpx-dock { left: auto; right: 24px; bottom: 24px; min-height: 0; padding: 0; border: 0; background: none; }
+  .lpx-dock-t, .lpx-fly, .lpx-dock-call { display: none; }
+  .lpx-dock .lpx-dock-go { gap: 0; min-height: 56px; padding: 0 0 0 22px; border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: none; }
+  .lpx-dock-pl { display: grid; place-items: center; align-self: stretch; width: 58px; margin-left: 18px; border-left: 2px dashed var(--ink); }
+  .lpx-dock-pl .lpx-plane { width: 30px; height: 30px; rotate: -18deg; transition: transform .2s var(--eoq); }
+  .lpx-dock-go:hover .lpx-plane { transform: translate(3px, -2px); }
+  html.lpx-sent .lpx-dock { display: none; }
+}
+@media (min-width: 900px) {
+  .lpx-split { grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); column-gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .lpx-side { position: sticky; top: 96px; }
+  .lpx-side .lpx-head { margin-bottom: 26px; }
+  .lpx-story-ph { margin-bottom: 0; }
+  /* proof: the posters in one strip, each at its own shape and all at one height; the figures in a row under them
+     with the Google card beside. The Core sentence takes the wide column, the Google card the narrow one */
+  .lpx-ed { margin-bottom: 34px; }
+  .lpx-ed-stage { display: flex; align-items: flex-start; gap: 16px; }
+  .lpx-ed-p, .lpx-ed-p.is-wide { flex: var(--r, .71) 1 0; min-width: 0; transition: transform .2s var(--eoq); }
+  .lpx-ed-p:hover { transform: translateY(-4px); }
+  .lpx-proof-in.is-editions .lpx-proof-side, .lpx-proof-in:not(.has-toy) .lpx-proof-side { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 1.1fr); gap: clamp(32px, 4vw, 56px); align-items: start; }
+  .lpx-proof-in.is-editions .lpx-figs, .lpx-proof-in:not(.has-toy) .lpx-figs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 3vw, 40px); }
+  .lpx-proof-in.is-editions .lpx-fig, .lpx-proof-in:not(.has-toy) .lpx-fig { display: block; padding: 18px 0 0; }
+  .lpx-proof-in.is-editions .lpx-fig > b, .lpx-proof-in:not(.has-toy) .lpx-fig > b { display: block; margin-bottom: 12px; }
+  .lpx-proof-in.is-editions .lpx-g, .lpx-proof-in:not(.has-toy) .lpx-g { margin-top: 0; }
+  /* the Core: the sentence is the band's one loud thing, so it takes the full width beside its range; the Google
+     card moves up beside the title */
+  .lpx-proof.is-core > .wrap { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 40px; align-items: end; }
+  .lpx-proof.is-core .lpx-proof-in { display: contents; }
+  .lpx-proof.is-core .lpx-head { grid-area: 1 / 1; }
+  .lpx-proof.is-core .lpx-proof-side { grid-area: 1 / 2; min-width: 340px; margin-bottom: clamp(20px, 3.2vw, 40px); }
+  .lpx-proof.is-core .lpx-g { margin-top: 0; }
+  .lpx-proof.is-core .lpx-toy, .lpx-proof.is-core .lpx-quotes { grid-column: 1 / -1; }
+  .lpx-core { margin-bottom: 0; }
+  .lpx-core-tabs { margin-bottom: 26px; }
+  .lpx-core-p { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .lpx-core-q blockquote p { font-size: clamp(26px, 2.95vw, 40px); line-height: 1.2; letter-spacing: -.02em; }
+  .lpx .lpx-core-by { margin-top: 18px; }
+  /* the drive under its film: the title on the side column, the invitation in the main one, as the sections above */
+  .lpx-drive.is-bleed .lpx-drive-t { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr); column-gap: clamp(32px, 6vw, 96px); align-items: start; }
+  .lpx-drive.is-bleed .lpx-drive-p { max-width: 34em; font-size: var(--fs-5); line-height: 1.45; }
+  .lpx .lpx-side .ptitle { font-size: clamp(28px, 3.3vw, 46px); }
+  .lpx .lpx-pass .ptitle { font-size: clamp(28px, 3.4vw, 46px); }
+  .lpx-pass-in { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px clamp(32px, 5vw, 72px); align-items: start; }
+  .lpx-pass-home { grid-column: 2; grid-row: 1 / 3; }
+  .lpx-next-home { grid-column: 1; grid-row: 2; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lpx *, .lpx *::after, .lpx-dock, .lpx-dock *, .lpx-sheet, .lpx-sheet * { transition: none !important; animation: none !important; }
+}

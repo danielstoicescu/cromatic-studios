@@ -10,6 +10,102 @@
     "en": "Get on board",
     "ro": "Urcă la bord"
   },
+  "pub": {
+    "_about": "r561 (Daniel 17 Dec: sales pages, 'cu sales în minte, nu pe față') and r561b (the landing blueprint): the words of the public street pages only (site/render.mjs landingPublic). The facts are verified: 5.0 from 21 reviews on the Google Business Profile, since 2012, Olari 9, 30+ case studies, open Monday to Friday 10:00 to 17:00 (build/seo.mjs STUDIO.hours). A page's own \"pub\" replaces any of these.",
+    "work": { "en": "See the work", "ro": "Vezi proiectele" },
+    "facts": {
+      "rating": { "en": "21 reviews on Google", "ro": "21 de recenzii pe Google" },
+      "since": { "en": "Since 2012", "ro": "Din 2012" },
+      "sinceT": { "en": "an independent studio", "ro": "un studio independent" },
+      "place": { "en": "Olari 9", "ro": "Olari 9" },
+      "placeT": { "en": "Sector 2, Bucharest", "ro": "Sector 2, București" },
+      "cases": "30+",
+      "casesT": { "en": "case studies", "ro": "studii de caz" }
+    },
+    "casesLine": {
+      "t": { "en": "Not sure where you start?", "ro": "Nu știi de unde să începi?" },
+      "p": { "en": "We will find the place together, over a coffee.", "ro": "Găsim locul împreună, la o cafea." },
+      "go": { "en": "One coffee away", "ro": "La o cafea distanță" }
+    },
+    "visitEyebrow": { "en": "Strada Olari 9, Bucharest", "ro": "Strada Olari 9, București" },
+    "visitTitle": [
+      { "en": "Come by", "ro": "Treci pe" },
+      { "en": "Olari 9", "ro": "Olari 9" }
+    ],
+    "visitHours": { "en": "Monday to Friday, 10:00 to 17:00", "ro": "De luni până vineri, între 10:00 și 17:00" },
+    "visitP": { "en": "Come and see where the work happens. The coffee is on us.", "ro": "Vino să vezi unde se fac proiectele. Cafeaua e din partea noastră." },
+    "visitGo": { "en": "Tell us you are coming", "ro": "Spune-ne că vii" },
+    "visitDir": { "en": "Get directions", "ro": "Cum ajungi" },
+    "stepsLine": {
+      "t": { "en": "It all starts with the Core, one sentence about who you are for.", "ro": "Totul pornește de la Core, o frază despre cine ești și pentru cine." },
+      "go": { "en": "Start with a coffee", "ro": "Pornim de la o cafea" }
+    },
+    "googleGo": { "en": "Read the reviews", "ro": "Citește recenziile" },
+    "sticky": { "en": "We answer within one working day", "ro": "Răspundem într-o zi lucrătoare" },
+    "faqAsk": { "en": "Another question?", "ro": "Altă întrebare?" },
+    "_flags": "r561b switches, all off until Daniel says so. liveOpen: the live 'Open now' line on the visit card and row (the static hours show either way). prefill: 'Branding' is ticked on the boarding pass by the page (the lead then says so, dreams_prefilled); off, the pass posts exactly what the visitor ticked. callDock: a call button beside 'Get on board' on the phone dock, shown only while the studio is open.",
+    "flags": { "liveOpen": false, "prefill": false, "callDock": false },
+    "stack": {
+      "next": { "en": "Show the next project", "ro": "Arată următorul proiect" }
+    },
+    "caseGo": { "en": "+ case study", "ro": "+ studiu de caz" },
+    "visitCopy": { "en": "Copy the address", "ro": "Copiază adresa" },
+    "visitCopied": { "en": "Copied. Paste it into your ride app.", "ro": "Copiat. O lipești în aplicația de taxi." },
+    "open": {
+      "_about": "The live line (flags.liveOpen). Hours and days come from build/seo.mjs STUDIO.hours; 'closed' lists the days the studio is shut, as YYYY-MM-DD.",
+      "closed": [],
+      "now": { "en": "Open now. We close at 17:00.", "ro": "Deschis acum. Închidem la 17:00." },
+      "today": { "en": "We open today at 10:00.", "ro": "Deschidem azi la 10:00." },
+      "tomorrow": { "en": "Closed now. We open tomorrow at 10:00.", "ro": "Închis acum. Deschidem mâine la 10:00." },
+      "day": [
+        { "en": "Closed now. We open on Monday at 10:00.", "ro": "Închis acum. Deschidem luni la 10:00." },
+        { "en": "Closed now. We open on Tuesday at 10:00.", "ro": "Închis acum. Deschidem marți la 10:00." },
+        { "en": "Closed now. We open on Wednesday at 10:00.", "ro": "Închis acum. Deschidem miercuri la 10:00." },
+        { "en": "Closed now. We open on Thursday at 10:00.", "ro": "Închis acum. Deschidem joi la 10:00." },
+        { "en": "Closed now. We open on Friday at 10:00.", "ro": "Închis acum. Deschidem vineri la 10:00." }
+      ]
+    },
+    "stub": {
+      "_about": "The take-off stub under the four steps. A chip's 'v' is the boarding pass's own value for 'When do you want to take off?' (build/boarding.mjs), so the pass opens with it ticked.",
+      "q": { "en": "When do you want to take off?", "ro": "Când vrei să decolezi?" },
+      "chips": [
+        { "v": "Yesterday :)", "t": { "en": "Yesterday :)", "ro": "Ieri :)" } },
+        { "v": "1 - 3 months", "t": { "en": "1 - 3 months", "ro": "1 - 3 luni" } },
+        { "v": "Just exploring", "t": { "en": "Just exploring", "ro": "Doar mă uit deocamdată" }, "later": true }
+      ],
+      "later": { "en": "Make yourself at home. Drive through the Cromatic City or take the work street by street.", "ro": "Fă-te comod. Condu prin orașul Cromatic sau ia proiectele la rând, stradă cu stradă." },
+      "laterWork": { "en": "All the work, street by street", "ro": "Toate proiectele, stradă cu stradă" }
+    },
+    "google": {
+      "_about": "The studio's Google Business Profile (the link without /review: it opens the profile, never the 'write a review' box). 'quotes' stays empty until Daniel approves verbatim reviews: [{ \"q\": { \"en\": \"…\", \"ro\": \"…\" }, \"by\": \"Name\" }]; the block shows only when it has entries.",
+      "url": "https://g.page/r/CeD03X6ufnU6EBM",
+      "score": "5.0",
+      "quotes": []
+    },
+    "call": { "en": "Call the studio", "ro": "Sună la studio" },
+    "mail": { "en": "Write us two lines", "ro": "Scrie-ne două rânduri" },
+    "callNote": { "en": "We pick up Monday to Friday, 10:00 to 17:00.", "ro": "Răspundem la telefon de luni până vineri, între 10:00 și 17:00." },
+    "next": {
+      "h": { "en": "What happens next", "ro": "Ce urmează" },
+      "steps": [
+        { "en": "We answer within one working day.", "ro": "Îți răspundem într-o zi lucrătoare." },
+        { "en": "We meet for a coffee on Olari 9 or talk on the phone.", "ro": "Ne vedem la o cafea pe Olari 9 sau vorbim la telefon." },
+        { "en": "Then we write the Core, your brand in one sentence.", "ro": "Apoi scriem Core-ul, brandul tău într-o singură frază." }
+      ]
+    },
+    "phoneNote": { "en": "We only call to set up the coffee.", "ro": "Te sunăm doar ca să stabilim cafeaua." },
+    "sheet": {
+      "close": { "en": "Close the boarding pass", "ro": "Închide cartea de îmbarcare" },
+      "ctxSteps": { "en": "Noted. Not much left.", "ro": "Notat. Mai e puțin." },
+      "ctxVisit": { "en": "Coming to Olari 9? Tell us when.", "ro": "Vii pe Olari 9? Spune-ne când." }
+    },
+    "sent": { "en": "You are on board. We answer within one working day.", "ro": "Ești la bord. Îți răspundem într-o zi lucrătoare." },
+    "back": { "en": "Back to where you were", "ro": "Înapoi unde erai" },
+    "pause": { "en": "Pause the video", "ro": "Pune filmul pe pauză" },
+    "faqEyebrow": { "en": "Good questions", "ro": "Întrebări bune" },
+    "_fly": "The flight strip on the dock: from (en), from (ro), to.",
+    "fly": ["YOU", "TU", "OLR"]
+  },
   "talkPublic": {
     "title": [
       {

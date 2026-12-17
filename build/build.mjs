@@ -952,9 +952,11 @@ if (JOURNAL.length) page("journal", R.journalIndex(JOURNAL));
 const journalEn = JOURNAL.filter((a) => a.lang === "en").map((a) => `/journal/${a.slug}/`), journalRo = [];
 console.log(`[journal] ${JOURNAL.length} articles (${journalEn.length} EN, ${JOURNAL.length - journalEn.length} RO) + /journal/ and /ro/jurnal/`);
 // r365 (beta): the mega menu goes into every English page with the site header, before the Romanian pass translates it
+let MM_INJECT = null; // r561: kept for the public street pages, written later (they wear the site's header now)
 try {
   const { makeMegaMenu } = await import("./megamenu.mjs");
   const MM = makeMegaMenu({ root, pub, R, COVERS });
+  MM_INJECT = MM.inject;
   for (const p of Object.keys(PAGES)) { const f = join(pub, p, "index.html"); try { const t = readFileSync(f, "utf8"), o = MM.inject(t); if (o !== t) writeFileSync(f, o); } catch {} }
   console.log(`[megamenu] ${MM.count()} pages, ${MM.total} places, ${(MM.bytes / 1024).toFixed(1)} KB of markup each`);
 } catch (e) { console.warn("[build] megamenu skipped:", e.message); }
@@ -1030,9 +1032,26 @@ try {
       const { transformSync } = await import("esbuild");
       LP_ASSETS = { css: transformSync(css, { loader: "css", minify: true }).code.trim(), js: transformSync(js, { minify: true, target: "es2017", legalComments: "none" }).code.trim() };
     } catch (e) { console.warn("[lp] lp.css / lp.js:", e.message.split("\n")[0]); }
+    // r561b: the public street pages have a layer of their own (site/landings/lpx.css, lpx.js), inlined in those pages
+    // only, so the ads landings keep lp.css and lp.js exactly as they were and the street pages do not carry them
+    let LPX_ASSETS = { css: "", js: "" };
+    try {
+      const css = readFileSync(join(root, "site", "landings", "lpx.css"), "utf8"), js = readFileSync(join(root, "site", "landings", "lpx.js"), "utf8");
+      LPX_ASSETS = { css, js };
+      const { transformSync } = await import("esbuild");
+      LPX_ASSETS = { css: transformSync(css, { loader: "css", minify: true }).code.trim(), js: transformSync(js, { minify: true, target: "es2017", legalComments: "none" }).code.trim() };
+    } catch (e) { console.warn("[lp] lpx.css / lpx.js:", e.message.split("\n")[0]); }
+    // r561b: a street page's own words, for llms-full.txt and its last-modified date: the mega menu (written into these
+    // pages before their text is read, unlike the rest of the site) and the pass's sheet and dock are not its text
+    const ownText = (h) => h.replace(/<div class="mm" id="mm"[\s\S]*?(?=<main id="main")/, "").replace(/<dialog class="lpx-sheet"[\s\S]*?<\/dialog>/, "").replace(/<div class="lpx-dock"[\s\S]*?(?=<footer class="ftr")/, "");
+    // r561b: in Romanian a word with a hyphen in it stays whole, with the comma or full stop after it ("n-ai",
+    // "skincare-ul", "într-o"): no line of a street page ends in "n-". Only the text of the page's own <main>, never
+    // inside a tag, a script or a drawing
+    const whole = (h) => h.replace(/(<main id="main"[^>]*>)([\s\S]*?)(<\/main>)/, (m, a, body, z) => a + body.replace(/(<(script|style|noscript|svg|textarea|select|template)\b[\s\S]*?<\/\2>|<[^>]+>)|((?<![\p{L}\d-])[(„]*[\p{L}\d]+(?:-[\p{L}\d]+)+[.,;:!?)”]*)/gu, (x, tag, n, w) => (tag ? tag : `<span class="lpx-nb">${w}</span>`)) + z);
     for (const lp of LPS) {
       for (const n of lp.L.drive?.stills || []) if (!existsSync(join(root, "site", "onboarding", "media", `${n}.webp`))) console.warn(`[lp] ${lp.slug}: drive still "${n}" not in site/onboarding/media`);
-      let en = R.landingPage({ ...lp.L, assets: LP_ASSETS }, COVERS);
+      let en = R.landingPage({ ...lp.L, assets: lp.L.public ? LPX_ASSETS : LP_ASSETS }, COVERS);
+      if (lp.L.public && MM_INJECT) en = MM_INJECT(en); // r561: a public street page has the site's header, so the mega menu too
       if (GF_CSS) en = en.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n?/, "").replace(/<link rel="preload" as="style" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*"[^>]*>\n?<noscript><link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*"><\/noscript>/, `<style>${GF_CSS}</style>`);
       en = wpMirror(en);
       const PUBL = lp.L.public && RO_SLUGS[lp.L.path] === lp.L.roPath && lp.langs.length === 2; // r492: a street page of the site
@@ -1041,16 +1060,16 @@ try {
       if (lp.langs.includes("ro")) {
         I18N.add(lp.ro);
         let ro = I18N.translate(en, lp.L.path, SITE_URL, linkPaths).replaceAll(`${SITE_URL}null`, SITE_URL + rp);
-        if (PUBL) ro = I18N.alternates(ro, lp.L.path, SITE_URL, "ro");
+        if (PUBL) ro = whole(I18N.alternates(ro, lp.L.path, SITE_URL, "ro"));
         mkdirSync(join(pub, rp), { recursive: true }); writeFileSync(join(pub, rp, "index.html"), ro);
-        if (PUBL) { const t = /<title>([^<]*)<\/title>/.exec(ro)?.[1] || "", d = /<meta name="description" content="([^"]*)"/.exec(ro)?.[1] || ""; PAGES[rp] = { path: rp, title: t, desc: d, fullDesc: d, images: [`${SITE_URL}/og.jpg`], text: pageText(ro), street: true }; }
+        if (PUBL) { const t = /<title>([^<]*)<\/title>/.exec(ro)?.[1] || "", d = /<meta name="description" content="([^"]*)"/.exec(ro)?.[1] || ""; PAGES[rp] = { path: rp, title: t, desc: d, fullDesc: d, images: [`${SITE_URL}/og.jpg`], text: pageText(ownText(ro)), street: true }; }
       }
       if (lp.langs.includes("en")) {
         if (PUBL) en = I18N.alternates(en, lp.L.path, SITE_URL, "en");
         const dir = join(pub, lp.L.path);
         mkdirSync(dir, { recursive: true }); writeFileSync(join(dir, "index.html"), en);
         if (PUBL) {
-          const text = pageText(en), lastmod = LASTMOD.get(lp.L.path, text, { files: [`site/landings/${lp.slug}.json`], own: true });
+          const text = pageText(ownText(en)), lastmod = LASTMOD.get(lp.L.path, text, { files: [`site/landings/${lp.slug}.json`], own: true });
           PAGES[lp.L.path] = { path: lp.L.path, title: lp.L.title, desc: lp.L.desc, fullDesc: lp.L.desc, images: [`${SITE_URL}/og.jpg`], lastmod, text, street: true };
           if (PAGES[rp]) PAGES[rp].lastmod = lastmod;
         }

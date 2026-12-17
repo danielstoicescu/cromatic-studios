@@ -211,7 +211,16 @@ export async function optimizeImages(pub, root, log = console.log) {
     });
     // r139d: a case page loads in order: the title and its one LCP picture first, the rest after (gatePage)
     if (isCase(f)) next = pictures(gatePage(next, f, lqipOf), avifOf);
-    else next = pictures(next, cardAvif);
+    else {
+      // r561b: a public street page (landingPublic) is mostly pictures of the work. Inside its <main class="lpx"> each
+      // one that already has an AVIF set uses it (no new files are encoded); the header, the menu and the footer stay
+      // as on every other page (the card pictures only)
+      const PA = "\n<style>picture.av{display:contents}</style>";
+      const mi = next.indexOf('<main id="main" class="lpx"'), mj = mi < 0 ? -1 : next.indexOf("</main>", mi);
+      const own = mj > 0 ? pictures(next.slice(mi, mj), avifOf).replace(PA, "") : "";
+      next = pictures(own ? next.slice(0, mi) + own + next.slice(mj) : next, cardAvif);
+      if (own.includes('<picture class="av">') && !next.includes(PA)) next = next.replace(/<\/title>/, `</title>${PA}`);
+    }
     if (next.includes(" data-poster=") && !next.includes("r139a-poster")) next = next.replace(/<\/body>(?![\s\S]*<\/body>)/, `${POSTER_JS}\n</body>`);
     if (next.includes(" data-anim-srcset=") && !next.includes("r139a-anim")) next = next.replace(/<\/body>(?![\s\S]*<\/body>)/, `${ANIM_JS}\n</body>`);
     if (next !== html) writeFileSync(f, next);
