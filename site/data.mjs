@@ -265,8 +265,10 @@ export const CASES = {
     // the film from ten years ago: no longer the opening; the last chapter (block tm: "film", id #film), muted and looping,
     // started when it comes into view (build/film.mjs data-auto). Daniel, 5 Dec: the hero's "See how it all started"
     // fast-forwards the page down to it
+    // r564 (Daniel, 17 Dec, the Two Minutes audit §3): no longer by itself: the poster and its play button until a click
+    // (on it, or on "See how it all started"), so nothing comes from YouTube before the visitor asks for the film
     youtube: "m4-5T3i3wN0",
-    youtubeAuto: true,
+    youtubeAuto: false,
     blocks: [
       // r493f (Daniel, 5 Dec: "unde e logo în 12 culori e prea basic. mai bine scoatem pe tot"): no system chapter; the
       // shelf keeps its colour names and its own tint
@@ -281,7 +283,7 @@ export const CASES = {
       // its own identity work (the sketches on grid paper, the acrylic signs, the box film, the Lab cubes) in its own red
       // r493g (Daniel, 5 Dec: "nu mai începem cu cutia care se folduiește ... lăsăm doar foaia de hârtie de la Ion, Tumin Lab și
       // ultima poza din mașină"): no box film; the sketch, the mark, the signs in the car, laid out as one story, no rail
-      { tm: "lab", h: "Two Min Lab", p: "Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.", imgs: ["labSketch", "m:tm/cubes-lab", "labSigns"], alts: ["Ion's first Two Min Lab logo sketches on grid paper", "The Two Min Lab wordmark, in red", "The Two Min Lab acrylic signs, fresh from the maker"], caps: ["Ion's first sketches, on grid paper.", "The mark they became.", "The signs, fresh from the maker, on the back seat."] },
+      { tm: "lab", h: "Two Min Lab", p: "Two Minutes' flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.", imgs: ["labSketch", "m:tm/cubes-lab", "labSigns"], alts: ["Ion's first Two Min Lab logo sketches on grid paper", "The Two Min Lab wordmark, in red", "The Two Min Lab acrylic signs, fresh from the maker"], caps: ["Ion's first sketches, on grid paper.", "The mark they became.", "The signs, fresh from the maker, on the back seat."] },
       // r493g ("cele de 3 ani să nu mai fie așa ca și carusel"): the three artworks as one composition, no rail
       { tm: "ten", h: "Ten years", p: "Two Minutes turned ten, in the brand's red and green.", imgs: ["m:tm/ten-years", "m:tm/ten-ani", "m:tm/ten-green"], alts: ["Two Minutes 10 YRS anniversary artwork in red", "Two Minutes 10 ANI anniversary artwork", "Two Minutes ten years artwork in green"] },
       // the end of the page (r493g, Daniel: "și poți scoți credituri de la final"): no credits chapter

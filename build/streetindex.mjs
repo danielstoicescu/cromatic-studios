@@ -245,7 +245,12 @@ ${ch.js}
 
   // the case pages: a dormant opt-in to the cross-document View Transition (cover -> case hero), live only after a
   // click on a row here (the index writes the case's path to sessionStorage "si-vt"), and never with reduced motion
-  const VT = `<script>try{if(sessionStorage.getItem("si-vt")===location.pathname&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.textContent="@view-transition{navigation:auto}img[fetchpriority=high]{view-transition-name:case-hero}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.2s}";document.head.appendChild(s)}}catch(e){}</script>`;
+  // (r561: on the way out the case lets the transition run only back to the page that handed it over, or to the Street
+  // Index, which always opts in; anywhere else it is skipped, so the next page never meets a half-made transition)
+  // r561 (Daniel, 17 Dec: "the box on the Two Minutes cover becomes the box on the case page"): a page whose first frame
+  // is the genesis notebook (.tg-stage) lands the cover on that frame (it is there at first paint), the photo and the
+  // page cross-fading inside it, corners rounding as it grows (object-fit cover, no stretch); never in the map's frame
+  const VT = `<script>try{if(sessionStorage.getItem("si-vt")===location.pathname&&!/[?&]embed=1/.test(location.search)&&!matchMedia("(prefers-reduced-motion: reduce)").matches){var s=document.createElement("style");s.textContent="@view-transition{navigation:auto}html:not(:has(.tg-stage)) img[fetchpriority=high],.tg-stage{view-transition-name:case-hero}::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation-duration:.2s}::view-transition-group(case-hero){animation-timing-function:cubic-bezier(.2,.8,.2,1)}:root:has(.tg-stage)::view-transition-image-pair(case-hero){border-radius:24px;overflow:clip}:root:has(.tg-stage)::view-transition-old(case-hero),:root:has(.tg-stage)::view-transition-new(case-hero){height:100%;object-fit:cover}";document.head.appendChild(s);var q=function(v){v.ready.catch(function(){});v.finished.catch(function(){});v.updateCallbackDone.catch(function(){})};addEventListener("pagereveal",function(e){if(e.viewTransition)q(e.viewTransition)});addEventListener("pageswap",function(e){var v=e.viewTransition,t=null;if(!v)return;q(v);try{t=new URL(e.activation.entry.url).pathname}catch(x){}if(!t||(t!==sessionStorage.getItem("si-vt-from")&&!/^(\\/ro)?\\/streetindex\\/$/.test(t)))v.skipTransition()})}}catch(e){}</script>`;
   let nvt = 0;
   for (const base of [join(pub, "work"), join(pub, "ro", "proiecte")]) {
     let ds = []; try { ds = readdirSync(base); } catch {}
@@ -253,7 +258,7 @@ ${ch.js}
       const f = join(base, d, "index.html");
       if (!existsSync(f)) continue;
       const h = readFileSync(f, "utf8");
-      if (h.includes('"si-vt"') || !h.includes("</head>")) continue;
+      if (h.includes('getItem("si-vt")===location.pathname') || !h.includes("</head>")) continue; // r561: its own marker (a page's r561-vt hand-off also names "si-vt")
       writeFileSync(f, h.replace("</head>", VT + "\n</head>")); nvt++;
     }
   }

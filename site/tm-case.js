@@ -554,7 +554,37 @@
   // past, the year in the tab running back to the film's; it stops on the film, which starts muted (its sound button is
   // right there) and takes the focus. Any wheel, touch or key of the visitor stops it where it is. Under reduced motion it
   // is a plain jump. #film works as a direct link too.
+  // r566 (Daniel, 17 Dec, the audit §5): a link to a chapter (#film, #lab, #ten, #chocolate...) lands on it in every browser.
+  // The domino's height is now reserved in CSS (tm-domino.css), so the browser's own jump is right from the start; WebKit
+  // animates that jump (scroll-behavior: smooth) and drops it half-way when the pinned scenes above settle, so once the
+  // page has settled (fonts in, then just after load) the chapter is put in place without animation, unless the
+  // visitor has already moved the page themselves
+  (function () {
+    var id = decodeURIComponent(location.hash.slice(1)), t = id && D.getElementById(id);
+    if (!t) return;
+    var own = false, mark = function () { own = true; };
+    ["wheel", "touchstart", "keydown", "mousedown"].forEach(function (k) { addEventListener(k, mark, { passive: true, once: true }); });
+    function land() {
+      if (own || location.hash.slice(1) !== id) return;
+      var want = parseFloat(getComputedStyle(t).scrollMarginTop) || 0;
+      if (Math.abs(t.getBoundingClientRect().top - want) <= 8) return;
+      H.style.scrollBehavior = "auto"; t.scrollIntoView({ block: "start" }); H.style.scrollBehavior = "";
+    }
+    if (D.fonts && D.fonts.ready) D.fonts.ready.then(function () { requestAnimationFrame(land); });
+    addEventListener("load", function () { setTimeout(land, 300); setTimeout(land, 1200); });
+  })();
   var ffBtn = D.querySelector("[data-tm-ff]"), film = D.getElementById("film");
+  // r567 (the audit §7): the tab stays away while the genesis or the shelf is on screen (tm-case.css, html.tm-pk-early)
+  (function () {
+    var early = [D.querySelector(".tg"), D.querySelector("[data-tm-shelf-pin]")].filter(Boolean);
+    if (!ffBtn || !early.length || !("IntersectionObserver" in window)) return;
+    var seen = new Set(early); H.classList.add("tm-pk-early");
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) seen.add(e.target); else seen.delete(e.target); });
+      H.classList.toggle("tm-pk-early", seen.size > 0);
+    });
+    early.forEach(function (el) { io.observe(el); });
+  })();
   if (ffBtn && film) (function () {
     var yearEl = ffBtn.querySelector("[data-tm-year]");
     var box = film.querySelector("[data-tm-film]") || film, NOW = new Date().getFullYear(), BACK = 10, run = 0;

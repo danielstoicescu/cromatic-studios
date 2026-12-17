@@ -16,6 +16,7 @@ import { FONT_VARIANT, applyVariant, variantSiteCss, variantCaseCss } from "./fo
 import { videoLd } from "./videos.mjs"; // r139c
 import { BOARD_HTML, BOARD_CSS, BOARD_JS } from "./board.mjs";
 import { FILM_AUTO, ytFacade } from "./film.mjs";
+import { VT_HAND, vtLinks, SPEC, GUARD } from "./tm-next.mjs";
 import * as DATA from "../site/data.mjs";
 import { makeRender } from "../site/render.mjs";
 import { kineticBundle } from "./kinetic.mjs";
@@ -491,7 +492,7 @@ try {
   // failing never stops the next, as when they were separate files); %%m:<dir>/<name>%% in them is a hashed media URL
   // tm-genesis (Daniel, 15 Dec): the logo genesis header (engine + player, its stylesheet), then its start, last: it
   // needs window.TMShelf from tm-case.js above
-  for (const f of ["case", "tm3", "tm-domino", "tm-tower", "tm-genesis"]) tc += "\n" + readFileSync(siteSrc(`tm3/${f}.css`), "utf8");
+  for (const f of ["case", "tm3", "tm-domino", "tm-tower", "tm-genesis", "tm-scale"]) tc += "\n" + readFileSync(siteSrc(`tm3/${f}.css`), "utf8");
   for (const f of ["case", "tm3", "tm-domino", "tm-tower", "tm-genesis", "tm-genesis-boot"]) tj += `\ntry {\n${readFileSync(siteSrc(`tm3/${f}.js`), "utf8")}\n} catch (e) { setTimeout(() => { throw e; }); }`;
   tj = tj.replace(/%%(m:[\w\/.-]+)%%/g, (_, k) => { const a = mediaMap.get(k); if (!a) console.warn(`[build] tm-case: no media ${k}`); return a ? a.src : ""; });
   // the stylesheet too (Daniel, 14 Dec: Round 8 One, the face on the cartolinas, self-hosted as a subset woff2: m:tm3/round8-one), preloaded on the page
@@ -616,7 +617,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.10"; // live 5.10 (r560, Daniel 16 Dec: "apoi direct pe live") = live 5.09 + Steam case v3: the two photos replace the cover film as the hero visual, "Ne știm de la Steam" right after (heading "We wrote the line." removed), the cover film moves after "Community, coffee and connection" before the logo chapter; sticker reel and Vlad's film start with sound (muted fallback until the first gesture)
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.11"; // live 5.11 (r571, Daniel 17 Dec: "implementeaza tot si pune live") = live 5.10 + Two Minutes next level (r561 cover-to-case View Transition, r562 Next case prerender on intent, r563 AVIF tm3) + audit picks (r564 YouTube on click, r565 wheel scrolls the page, r566 chapter anchors, r567 film tab off the first screen and the cookie card, build label hidden under the logo, r568 lighter and sharper media, r569 boxes column and typo) + r570 the eight-step type scale
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};
@@ -1261,6 +1262,14 @@ if (PT_SITE) try { const { transformSync } = await import("esbuild"); PT_MIN = {
   if (/\.html$/.test(f) && n2.includes("%%COVER:")) n2 = n2.replace(/%%COVER:([\w-]+)%%/g, (m, sl) => COVERS[sl] || COVERS["name:" + ((DATA.PROJECTS.find((x) => x.page === sl) || {}).name || "").toLowerCase()] || "/og.jpg");
   // r135c: case pages start their big film when opened from the map, and stop everything when closed
   if (/\.html$/.test(f) && /[\\/](work|proiecte)[\\/]/.test(p2) && !n2.includes("r135c-film") && n2.includes("</body>")) n2 = n2.replace(/<\/body>(?![\s\S]*<\/body>)/, `<!--r135c-film-->${FILM_AUTO}\n</body>`);
+  // r561: the cover -> case View Transition, on every page that links to a case in build/tm-next.mjs VT_CASES
+  // (in <head>: on the way back it must opt in before the page's first frame)
+  if (/\.html$/.test(f) && vtLinks(n2) && !n2.includes("r561-vt") && n2.includes("</head>")) n2 = n2.replace("</head>", `${VT_HAND}\n</head>`);
+  // r561: case pages: "Next case" prerendered on intent (SPEC), and nothing plays in a page still being prerendered (GUARD, first in <head>)
+  if (/\.html$/.test(f) && /[\\/](work|proiecte)[\\/][^\\/]+[\\/]index\.html$/.test(p2) && !n2.includes("r561-guard")) {
+    n2 = n2.replace(/<head>|<head [^>]*>/, (h) => `${h}\n${GUARD}`);
+    if (n2.includes('class="czs-next"') && n2.includes("</body>")) n2 = n2.replace(/<\/body>(?![\s\S]*<\/body>)/, `${SPEC}\n</body>`);
+  }
   // r233 (Daniel, Lottie: the pill transitions): every page of the website opens out of the map's pill when the map led
   // to it, and closes into it on the way back (src/lottie-ui/pt-site.js + pt.css, a few hundred bytes, inline so the
   // first paint has it); not the map itself (its own half is in its bundle), not the game
@@ -1279,10 +1288,12 @@ if (PT_SITE) try { const { transformSync } = await import("esbuild"); PT_MIN = {
   // r165: the build label: a meta every page carries (the map reads it), and under the website's logo
   // r348 hid the label on the public site; r445 (Daniel 4 Nov: "reintoarcem si pe live numarul versiunii sub logo") shows it
   // under the logo everywhere again, live included, so it is clear which version we are looking at
+  // r567 (Daniel, 17 Dec, the Two Minutes audit §7): no label under the logo any more, on any page (a jury saw "live 5.10"
+  // under the studio's name); the version stays in every page's HTML for the deploy checks, as the meta and a comment:
+  //   curl -s https://cromaticstudios.com/ | grep -o 'name="cz-build" content="[^"]*"'
   if (/\.html$/.test(f) && BUILD_LABEL && n2.includes("</head>")) {
     if (!n2.includes('name="cz-build"')) n2 = n2.replace("</head>", `<meta name="cz-build" content="${BUILD_LABEL}">\n</head>`);
-    if (!n2.includes('id="cz-bl"')) n2 = n2.replace("</head>", `<!-- build: ${BUILD_LABEL} -->\n<style id="cz-bl">.brand{position:relative}.hdr .brand .cz-build{top:calc(50% + 15px);margin-top:0}.cz-build{display:block;position:absolute;right:0;left:auto;text-align:right;top:100%;margin-top:3px;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.1em;opacity:.64;color:currentColor;white-space:nowrap;pointer-events:none;mix-blend-mode:normal}</style>\n</head>`);
-    if (!n2.includes('class="cz-build"')) n2 = n2.replace(/(<a class="brand" href="\/(?:site\/|ro\/(?:site\/)?)"[^>]*>[\s\S]*?)(<\/a>)/, `$1<span class="cz-build" translate="no" aria-hidden="true">${BUILD_LABEL}</span>$2`);
+    if (!n2.includes("<!-- build: ")) n2 = n2.replace("</head>", `<!-- build: ${BUILD_LABEL} -->\n</head>`);
   }
   // long titles lose the studio suffix first in Google (~60 characters show); the brand stays in og:site_name and the schema
   // r382 (Mira's audit: 34 titles over 60): the suffix stays only while the whole title fits in 60 (was 66)

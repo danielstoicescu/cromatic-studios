@@ -20,7 +20,10 @@
   const vids = [...d.querySelectorAll("video.lv")];
   const lite = reduced || !!(navigator.connection && navigator.connection.saveData);
   const cap = matchMedia("(max-width: 700px)").matches ? 2 : 3, playing = new Set(), waiting = new Set();
-  const start = (v) => { if (playing.size >= cap) { waiting.add(v); return; } waiting.delete(v); if (!v.src) v.src = v.dataset.src; playing.add(v); v.play().catch(() => playing.delete(v)); };
+  // r568 (the Two Minutes audit §8): a film may carry an MP4 twin (data-mp4) for a browser that cannot play VP9 WebM
+  // (iOS before 17.4); the rest keep the lighter WebM
+  const file = (v) => (v.dataset.mp4 && !v.canPlayType('video/webm; codecs="vp9"') ? v.dataset.mp4 : v.dataset.src);
+  const start = (v) => { if (playing.size >= cap) { waiting.add(v); return; } waiting.delete(v); if (!v.src) v.src = file(v); playing.add(v); v.play().catch(() => playing.delete(v)); };
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((es) => es.forEach(({ target: v, isIntersecting: on }) => {
       if (on) start(v);
@@ -31,7 +34,7 @@
     const rv = [...d.querySelectorAll(".chap, .pcard, .svc, .tl li, .qa details, .cblock, .photos figure")]; // (TASK-067: the bento's cards deal in on their own, below)
     const io2 = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("in"); io2.unobserve(e.target); } }), { rootMargin: "0px 0px -8% 0px" });
     rv.forEach((el, i) => { el.classList.add("rv"); el.style.transitionDelay = `${(i % 3) * 70}ms`; io2.observe(el); });
-  } else if (!lite) vids.forEach((v) => { v.src = v.dataset.src; });
+  } else if (!lite) vids.forEach((v) => { v.src = file(v); });
 
   // r143: the kinetic cups no longer play in the first fold of /site/ (it is the city and the opening's words now)
 

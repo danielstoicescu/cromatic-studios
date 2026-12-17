@@ -1,4 +1,4 @@
-/* case template behaviour, from beta /work/oma-coffee/: rails, pill titles, mobile padding, wheel on rails */
+/* case template behaviour, from beta /work/oma-coffee/: rails, pill titles, mobile padding */
 (function(){
 // carousels: prev/next buttons
 document.querySelectorAll('[data-rail]').forEach(rail=>{
@@ -44,19 +44,9 @@ document.querySelectorAll('[data-rail]').forEach(rail=>{
   track.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation();moved=false;}},true);
   prev.addEventListener('click',()=>track.scrollBy({left:-step(),behavior:'smooth'}));
   next.addEventListener('click',()=>track.scrollBy({left:step(),behavior:'smooth'}));
-  // r137c: as on the other case pages, a vertical wheel or trackpad gesture over a rail scrolls it sideways until it
-  // reaches an end (then the page scrolls on); the arrow keys step it when it has focus
-  track._wheel=1;
-  track.addEventListener('wheel',e=>{
-    if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
-    const max=track.scrollWidth-track.clientWidth;
-    if(max<=1)return;
-    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?track.clientWidth:1);
-    if((d>0&&track.scrollLeft>=max-1)||(d<0&&track.scrollLeft<=1))return;
-    e.preventDefault();
-    track.style.scrollSnapType='none';clearTimeout(track._ws);track._ws=setTimeout(()=>{track.style.scrollSnapType=''},220);
-    track.scrollLeft=Math.max(0,Math.min(max,track.scrollLeft+d));
-  },{passive:false});
+  // r565 (Daniel, 17 Dec, the Two Minutes audit §4): no wheel handler: a vertical wheel over the gallery scrolls the
+  // page, as everywhere else on it (it held the page for ~26 notches). The gallery moves by drag, its two buttons, a
+  // swipe or a sideways trackpad gesture (the browser's own), and the arrow keys when it has focus
   track.addEventListener('keydown',e=>{
     if(e.key!=='ArrowRight'&&e.key!=='ArrowLeft')return;
     e.preventDefault();
@@ -102,20 +92,6 @@ tablet.addEventListener('change',applyPad);
 addEventListener('load',applyPad);
 applyPad();
 
-// rails: a vertical wheel or trackpad gesture over a rail scrolls it sideways until it reaches an end
-// (r137c: Steam's own script now does this for its [data-rail] tracks and marks them _wheel; not twice)
-document.querySelectorAll('.track').forEach(t=>{
-  if(t._wheel)return;
-  t.addEventListener('wheel',e=>{
-    if(e.ctrlKey||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;
-    const max=t.scrollWidth-t.clientWidth;
-    if(max<=1)return;
-    const d=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?t.clientWidth:1);
-    if((d>0&&t.scrollLeft>=max-1)||(d<0&&t.scrollLeft<=1))return;
-    e.preventDefault();
-    t.style.scrollSnapType='none';clearTimeout(t._ws);t._ws=setTimeout(()=>{t.style.scrollSnapType=''},220);
-    t.scrollLeft=Math.max(0,Math.min(max,t.scrollLeft+d));
-  },{passive:false});
-});
+// (r565: the rails' wheel handler is gone, see the carousels above)
 
 })();

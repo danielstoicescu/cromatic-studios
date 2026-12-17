@@ -381,6 +381,17 @@
   .tm-pk-t b { font-size: 13px; max-width: 7em; }
   .tm-pk-y { display: none; }
 }
+/* r567 (Daniel, 17 Dec, the Two Minutes audit §7): the tab never lies over the first screen or under the cookie card. It
+   waits until the genesis and the shelf have gone by (html.tm-pk-early, tm-case.js) and while the cookie card is up,
+   then slides in as before. On a phone, tucked, only a 30 px handle shows (the border, the padding and the edge of the
+   preview with its yellow mark): it stays in the margin, where no card text comes (37 px and more from the edge at
+   360 and 390); the first tap brings it out with its words, as before */
+html.tm-pk-early .tm-peek, html:has(#cz-ck) .tm-peek { transform: translateX(calc(100% + 2px)) !important; visibility: hidden !important; transition: transform .2s var(--eoq), visibility 0s .2s; }
+@media (max-width: 700px) {
+  .tm-peek { --pk-in: 30px; }
+  .tm-peek:not(.open):not(.run) .tm-pk-ff { left: 12px; width: 20px; height: 20px; margin: -10px 0 0 -10px; }
+  .tm-peek:not(.open):not(.run) .tm-pk-ff svg { width: 10px; height: 10px; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .tm-hero, .tm-prod, .tm-row, .tm-stage .slot, .tm-stage .box, .cb-root, .cb-root .cp, .tm-peek { transition: none !important; }

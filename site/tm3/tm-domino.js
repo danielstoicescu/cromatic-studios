@@ -18,6 +18,10 @@
   const words = root.querySelectorAll('.tmd-w');
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   /* site integration: the line's three densities, hashed media (build/build.mjs fills each %%m: key in) */
+  // r568 (the audit §8): the same three lines in AVIF (q65, full colour, alpha kept): 100 / 162 / 220 KB instead of
+  // 256 / 427 / 648 KB; a browser that cannot show AVIF gets the WebP of the same density (the error handler below)
+  const LINE_A = { 1: '%%m:tm3/domino-line-v2.avif%%', 1.5: '%%m:tm3/domino-line-15-v2.avif%%', 2: '%%m:tm3/domino-line-2x-v2.avif%%' };
+  let lineAvif = true;
   const LINE_1 = '%%m:tm3/domino-line-v2%%', LINE_15 = '%%m:tm3/domino-line-15-v2%%', LINE_2X = '%%m:tm3/domino-line-2x-v2%%'; // r546c: the v2 line, the navy box with the right Silent Punch sticker
   const TS_MAX = 1.05; // the title may grow 5 % as the camera pushes in, never more
 
@@ -52,7 +56,7 @@
   const SEG = [['hold', 0.32], ['push', 0.8]];
   for (let i = 0; i < N - 1; i++) SEG.push(['step', 0.27]);
   SEG.push(['dwell', 0.22], ['pull', 0.85], ['end', 0.3]);
-  const RUN = SEG.reduce((s, x) => s + x[1], 0);
+  const RUN = SEG.reduce((s, x) => s + x[1], 0); // r566: 5.46, also reserved in tm-domino.css (change both together)
   const TIP_AT = 0.1 / RUN, TIP_BACK = 0.04 / RUN; // the push that tips the l, with hysteresis
 
   /* eases with zero velocity at both ends; q < 1 leaves fast and lands slow (mass) */
@@ -103,7 +107,7 @@
     const dens = need > 1.6 ? 2 : need > 1.1 ? 1.5 : 1;
     if (dens > lineDens) {
       lineDens = dens;
-      line.src = dens === 2 ? LINE_2X : dens === 1.5 ? LINE_15 : LINE_1;
+      line.src = lineAvif && LINE_A[dens] ? LINE_A[dens] : dens === 2 ? LINE_2X : dens === 1.5 ? LINE_15 : LINE_1;
     }
     return s0;
   }
@@ -111,6 +115,7 @@
   let lineRetry = 0;
   line.addEventListener('error', () => {
     const src = line.getAttribute('src');
+    if (lineAvif && /\.avif(\?|$)/.test(src)) { lineAvif = false; line.src = lineDens === 2 ? LINE_2X : lineDens === 1.5 ? LINE_15 : LINE_1; return; }
     if (src === LINE_1) return;
     if (lineRetry++ < 1) setTimeout(() => { line.src = src + '?r=1'; }, 400);
     else line.src = LINE_1;

@@ -241,7 +241,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
   function craft(b, num) {
     return `<section class="c2-ch tm-craft" aria-labelledby="tm-craft-h">${caseHead(b, num, "tm-craft-h")}
     <div class="wrap tm-craft-in c2-reveal">
-      <figure class="c2-fig vid tm-film-boxes">${vid("boxesvideo_default")}</figure>
+      <figure class="c2-fig vid tm-film-boxes">${vid("boxesvideo_default").replace("<video ", `<video data-mp4="${url("m:tm3/boxes-film-560.mp4")}" `)}</figure>
     </div>
     <div class="wrap tm-stack-w c2-reveal">${stackPic()}</div>
   </section>`;
@@ -348,10 +348,16 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
   // chapter (.tm-lab-c picture, 220 px) would size it, not v3's frame.
   const imgOf = (m, alt, extra = "") => { const a = A(m); return a ? `<img src="${a.src}" width="${a.w}" height="${a.h}" alt="${esc(alt)}" loading="lazy" decoding="async"${extra}>` : ""; };
   const nb = (name, w, h, alt, { sizes = "(max-width: 760px) 100vw, 60vw", cls = "", extra = "" } = {}) => {
-    const big = A(`m:tm3/${name}`), small = A(`m:tm3/${name}-1000`);
-    if (!big || !small) return "";
-    const lw = w >= h ? 1000 : Math.round(1000 * w / h);
-    return `<img${cls ? ` class="${cls}"` : ""} src="${big.src}" srcset="${small.src} ${lw}w, ${big.src} ${w}w" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async" data-full${extra}>`;
+    // r561 (Daniel, 17 Dec, the audit's next level: AVIF): the full-size master only, no hand-made srcset and no data-full,
+    // so the build's picture pipeline (build/images.mjs) gives it what every case picture has: AVIF and WebP at 480, 960
+    // and 1600 px in a <picture class="av">, this JPEG as the fallback; the sizes stay ours. AVIF at q64 (data-avq): at the
+    // site's q55 the plum and green grounds showed blocks and the card paper lost its grain
+    // r568 (the audit §8, the soft pictures): five of them now start from their nanobanana masters (tm3/*-nb3.jpg, the
+    // nb3 files as delivered, 1790 × 2240 and 2688 × 1512), not from the 2000 px JPEGs saved again from them, so the
+    // 1600 px step is cut from the first file; forest-hero-v3 stays (Daniel's retouch, no master without the halo)
+    const big = A(`m:tm3/${name}`);
+    if (!big) return "";
+    return `<img${cls ? ` class="${cls}"` : ""} src="${big.src}" sizes="${sizes}" width="${w}" height="${h}" alt="${esc(alt)}" loading="lazy" decoding="async" data-avq="64"${extra}>`;
   };
   const pillTitle = (id, a, b, kind = "product") => `<h2 id="${id}" class="pill-title"><span class="pill pill--${kind}">${esc(a)}</span> <span class="pill pill--accent">${esc(b)}</span></h2>`;
   const spec = (rows) => rows.map(([k, v]) => `<div><dt class="mono">${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
@@ -410,7 +416,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     </div>
     <section class="tm-tower-scene" id="tm-tower-scene" aria-label="Six Two Min boxes stacked in a leaning tower">
 <div class="tmt" data-tmt>
-  ${nb("tower-v2", 1598, 2000, "Six Two Min boxes stacked in a leaning tower on a navy ground: navy, burgundy, plum, red, orange and lime, each with its label printed", { sizes: "(max-width: 760px) 100vw, 50vw", cls: "tm-tower-fb tmt-still" })}
+  ${nb("tower-nb3", 1790, 2240, "Six Two Min boxes stacked in a leaning tower on a navy ground: navy, burgundy, plum, red, orange and lime, each with its label printed", { sizes: "(max-width: 760px) 100vw, 50vw", cls: "tm-tower-fb tmt-still" })}
   <div class="tmt-cam" aria-hidden="true"></div>
 </div>
 </section>
@@ -425,15 +431,15 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
     </div></div>
     <div class="chapter-media">
       <div class="tm-vs">
-        <figure class="c2-fig vid tm-film-boxes tm-vs-vid">${vid("boxesvideo_default")}</figure>
-        <figure class="tm-mixt">${nb("stack-wide", 2000, 1125, "The Two Min boxes stacked in small towers, every colour of the line", { sizes: "(max-width: 760px) 100vw, 700px", extra: " data-px" })}</figure>
+        <figure class="c2-fig vid tm-film-boxes tm-vs-vid">${vid("boxesvideo_default").replace("<video ", `<video data-mp4="${url("m:tm3/boxes-film-560.mp4")}" `)}</figure>
+        <figure class="tm-mixt">${nb("stack-wide-nb3", 2688, 1512, "The Two Min boxes stacked in small towers, every colour of the line", { sizes: "(max-width: 760px) 100vw, 700px", extra: " data-px" })}</figure>
       </div>
     </div>
   </section>
 
   <div class="tm-bento" aria-label="The three labels">
     <section class="card tm-lc tm-lc--mosto" style="--lc:#3d2a33;--lf:#e3a6ec;--lt:#f1e3ec" aria-labelledby="tm-mosto-h">
-      ${nb("hero-mosto-wide", 2000, 1125, "The plum Mosto box standing on a plum ground, its label at the foot of the front", { sizes: "(max-width: 760px) 100vw, 66vw", cls: "tm-lc-bg", extra: " data-px" })}
+      ${nb("hero-mosto-wide-nb3", 2688, 1512, "The plum Mosto box standing on a plum ground, its label at the foot of the front", { sizes: "(max-width: 760px) 100vw, 66vw", cls: "tm-lc-bg", extra: " data-px" })}
       <div class="tm-lc-t">
         <h2 class="tm-lc-h" id="tm-mosto-h">Mosto</h2>
         <p class="tm-lc-lead">The finest luxuries never need to announce themselves.</p>
@@ -446,10 +452,10 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
       </div>
     </section>
     <figure class="card tm-lc tm-lc--open" style="--lc:#4a3742">
-      ${nb("mosto-open", 1598, 2000, "The Mosto box open, the card and the rice paper pouch inside", { sizes: "(max-width: 760px) 70vw, 33vw", cls: "tm-lc-bg", extra: " data-px" })}
+      ${nb("mosto-open-nb3", 1790, 2240, "The Mosto box open, the card and the rice paper pouch inside", { sizes: "(max-width: 760px) 70vw, 33vw", cls: "tm-lc-bg", extra: " data-px" })}
     </figure>
     <section class="card tm-lc tm-lc--blue" style="--lc:#a2c0d7;--lf:#0d0c09;--lt:#0d0c09" aria-labelledby="tm-bp-h">
-      ${nb("blueprint-card", 1598, 2000, "The Blueprint box open, its story card pulled up, the pouch seen through the window on the back", { sizes: "(max-width: 760px) 100vw, 45vw", cls: "tm-lc-bg tm-lc-side", extra: " data-px" })}
+      ${nb("blueprint-card-nb3", 1790, 2240, "The Blueprint box open, its story card pulled up, the pouch seen through the window on the back", { sizes: "(max-width: 760px) 100vw, 45vw", cls: "tm-lc-bg tm-lc-side", extra: " data-px" })}
       <div class="tm-lc-t">
         <h2 class="tm-lc-h" id="tm-bp-h" aria-label="The Blueprint">The<br>Blueprint</h2>
         <p class="tm-lc-lead">The exact intersection where coffee's history and human origin began.</p>
@@ -527,7 +533,7 @@ export function makeTm({ A, lbImg, vid, img, caseHead }) {
   <section class="card chapter tm-lab3 tm-labten" id="lab" aria-labelledby="tm-lab-h">
     <div class="chapter-side"><div>
       <h2 class="tm-lab3-h" id="tm-lab-h">${imgOf("labMarkWhite", "Two Min Lab")}</h2>
-      <p class="chapter-text">Two Minutes's flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.</p>
+      <p class="chapter-text">Two Minutes' flavour laboratory, micro-roastery and kitchen got an identity of its own: from the first sketches on grid paper to the acrylic signs, fresh from the maker.</p>
       <p class="chapter-text">Two Minutes turned ten, in the brand's red and green.</p>
     </div></div>
     <div class="chapter-media">

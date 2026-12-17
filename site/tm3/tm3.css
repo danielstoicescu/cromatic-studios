@@ -200,6 +200,10 @@ html.tm-scene-on .tm-peek{transform:translate(calc(100% + 2px));visibility:hidde
 /* The boxes: the box film tall, the stacked line beside it; the photo's warm grey ground runs on into its panel
    (left darker, right lighter, like the photo) and the photo fades into it top and bottom */
 .tm-vs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);gap:var(--gutter);align-items:stretch}
+/* r569 (the audit §10: the left column of "The boxes" stood half empty): on the two-column layout the title keeps the top
+   and the words go to the foot of the column, on the line where the pictures end, so the column frames the film and the
+   stack instead of running out half-way */
+@media (min-width:1025px){#the-boxes .chapter-side>div{height:100%;grid-template-rows:auto 1fr}#the-boxes .chapter-side .chapter-text{align-self:end;margin:0}}
 .tm3 .tm-vs .tm-vs-vid{justify-self:stretch;width:100%;max-width:none}
 .tm3 .tm-vs .tm-vs-vid video{display:block;width:100%;height:auto;aspect-ratio:560/996;object-fit:cover;border:0;border-radius:var(--radius-m);background:#e7e2d8;cursor:auto}
 .tm3 .tm-vs .tm-vs-vid video:hover{transform:none;box-shadow:none}

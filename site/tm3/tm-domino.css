@@ -1,6 +1,11 @@
 /* Two Minutes · domino scene (Luca)
    Still by default (no JS, reduced motion). .is-live turns it into a pinned 2.5D camera move. */
 .tm-domino-scene{position:relative;background:#d9d4cb;color:#0d0c09}
+/* r566 (Daniel, 17 Dec, the Two Minutes audit §5): the pinned run's height is reserved from the first paint, the same
+   value tm-domino.js sets (100svh + RUN, RUN = 5.46 viewport heights for the 12 boxes: hold .32, push .8, 11 steps of .27,
+   dwell .22, pull .85, end .3). It came only once the fonts were in, after the browser had already jumped to #film, #lab,
+   #ten or #chocolate: those landed ~5,200 px short. Only where the scene goes live (script on, no reduced motion). */
+@media (prefers-reduced-motion:no-preference){html.js .tm-domino-scene{height:calc(100vh + 546vh);height:calc(100svh + 546svh)}}
 .tmd{position:relative}
 .tmd-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0;padding:0}
 

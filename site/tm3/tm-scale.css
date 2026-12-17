@@ -1,0 +1,26 @@
+/* Approved by Daniel 17 Dec (the audit §10): the Two Minutes page on eight text steps, fluid from a
+   390 px phone to a 1440 px screen, plus the domino's display line. Every text size on the page lands on one of them.
+   step   phone  desktop  what
+   1      12     12       mono labels, kickers inside the page, small controls
+   2      14     14       label body text, street links
+   3      16     16       captions, buttons, specs, facts
+   4      17     18       reading text
+   5      20     22       intros, street card titles
+   6      26     30       chapter titles (pills), lede, the closing line, rail arrows
+   7      36     48       street title, next case
+   8      43     66       label titles, the domino coffee names, "Made to"
+   display 53    125      the domino title (unchanged); "Where it all started" keeps its own (96 / 28) */
+:root{--fs-1:12px;--fs-2:14px;--fs-3:16px;--fs-4:clamp(17px,16.63px + .095vw,18px);--fs-5:clamp(20px,19.26px + .19vw,22px);--fs-6:clamp(26px,24.51px + .381vw,30px);--fs-7:clamp(36px,31.54px + 1.143vw,48px);--fs-8:clamp(43px,34.46px + 2.19vw,66px)}
+.tm3 .tm-lc-src,.tm3 .tm-lc-tag,.tm3 .tmd-n,.tm3 .tmd-n b,.tm3 dt.mono,.tm3 .tm-chint,.tm3 .tm-rc,.tm3 .czs-eb,.tm3 .czs-next-k,.tm3 .vs-btn span,.tm3 .tm-lc-prep{font-size:var(--fs-1)!important}
+.tm3 .tm-lc-b p,.tm3 .tm-lc-n dd,.tm3 .czs-next-st,.tm3 .czs-links a{font-size:var(--fs-2)!important}
+.tm3 .tmd-desc,.tm3 .tm-spec dd,.tm3 .tm-btn span,.tm3 .oma-facts dt,.tm3 .chapter-media figcaption,.tm3 .tm-lt-g figcaption,.tm3 .yt-btn{font-size:var(--fs-3)!important}
+.tm3 .oma-brief,.tm3 .oma-facts dd,.tm3 .tmd-sr li,.tm3 .czs-cat,.tm3 .tm-lc-lead{font-size:var(--fs-4)!important}
+.tm3 .czs-card b,.tm3 .tm-res-p{font-size:var(--fs-5)!important}
+.tm3 .pill-title .pill,.tm3 .rail-btns button,.tm3 .oma-lede,.tm3 .result-text,.tm3 .tm-l{font-size:var(--fs-6)!important}
+.tm3 .oma-lede strong{font-size:inherit!important}
+.tm3 .czs-next-t b,.tm3 #czs-h span{font-size:var(--fs-7)!important}
+.tm3 #tm-bp-h,.tm3 #tm-mosto-h,.tm3 .tmd-w,.tm3 .tm-stair span{font-size:var(--fs-8)!important}
+/* Silent Punch stays a size under the other two labels (Daniel, 15 Dec), on the phone as large as them */
+.tm3 #tm-sp-h{font-size:var(--fs-6)!important}
+@media (max-width:760px){.tm3 #tm-sp-h{font-size:var(--fs-8)!important}}
+.tm3 .chapter-side .chapter-text{font-size:var(--fs-4)!important}

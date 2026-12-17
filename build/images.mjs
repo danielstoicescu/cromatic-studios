@@ -55,9 +55,12 @@ export async function optimizeImages(pub, root, log = console.log) {
   const caseSrcs = new Set(); // TASK-015: pictures a case page shows get AVIF copies too
   const cardSrcs = new Set(); // r397: card pictures get the 720 step too
   const cardImgs = new Set(); // r447: the card pictures themselves (no phone posters): AVIF copies too
+  // r561 (Two Minutes, the audit's next level): a picture can ask for a finer AVIF with data-avq="<quality>" (flat
+  // coloured grounds and paper show q55's blocks); its copies are cached under their own name, -q<quality>
+  const avq = new Map();
   for (const f of htmls) {
     const t = readFileSync(f, "utf8");
-    for (const m of t.matchAll(/<img\b[^>]*?\bsrc="(\/assets\/[^"]+\.(?:jpe?g|png)|\/assets\/m\/[^"]+\.webp)"[^>]*>/gi)) if (!/\bdata-full\b/.test(m[0])) { srcs.add(m[1]); if (isCase(f)) caseSrcs.add(m[1]); }
+    for (const m of t.matchAll(/<img\b[^>]*?\bsrc="(\/assets\/[^"]+\.(?:jpe?g|png)|\/assets\/m\/[^"]+\.webp)"[^>]*>/gi)) if (!/\bdata-full\b/.test(m[0])) { srcs.add(m[1]); if (isCase(f)) caseSrcs.add(m[1]); const q = /\sdata-avq="(\d+)"/.exec(m[0]); if (q) avq.set(m[1], +q[1]); }
     for (const m of t.matchAll(CARD_IMG)) { cardSrcs.add(m[1]); cardImgs.add(m[1]); }
     // r520m: a journal article's pictures (galleries 185-580 px wide, the column 720) get the 720 and 1200 steps too
     if (t.includes('id="jr-css"')) for (const m of t.matchAll(/<img\b[^>]*?\bsrc="(\/assets\/[^"]+\.(?:jpe?g|png))"[^>]*>/gi)) cardSrcs.add(m[1]);
@@ -147,15 +150,16 @@ export async function optimizeImages(pub, root, log = console.log) {
     // is not worth its weight in the repo; only the kept files are committed in site/.img-cache); a copy
     // missing from the cache on a machine without sharp (the server) drops the AVIF set, never the picture
     let avif = null;
-    if ((caseSrcs.has(src) || cardImgs.has(src)) && !avifSkip.has(h)) {
+    const aq = avq.get(src), ak = aq ? `${h}-q${aq}` : h;
+    if ((caseSrcs.has(src) || cardImgs.has(src)) && !avifSkip.has(ak)) {
       const list = [];
       const aset = set.filter((x) => cardImgs.has(src) || x.w !== MID || x.src === src); // r397: no AVIF copy of the 720 step (r447: a card picture has one at every step)
       for (const x of aset) {
-        const name = `${h}-${x.w}.avif`, cached = join(cacheDir, name);
+        const name = aq ? `${h}-${x.w}-q${aq}.avif` : `${h}-${x.w}.avif`, cached = join(cacheDir, name);
         let fresh = null; // encoded here, written to the cache only if the set is kept
         if (!existsSync(cached)) {
           if (!sharp) { list.length = 0; break; }
-          fresh = await sharp(buf).resize({ width: x.w, withoutEnlargement: true }).avif({ quality: x.w <= 960 ? 55 : 60, effort: 4, chromaSubsampling: "4:2:0" }).toBuffer();
+          fresh = await sharp(buf).resize({ width: x.w, withoutEnlargement: true }).avif({ quality: aq || (x.w <= 960 ? 55 : 60), effort: 4, chromaSubsampling: "4:2:0" }).toBuffer();
         }
         list.push({ w: x.w, name, cached, fresh, bytes: fresh ? fresh.length : statSync(cached).size, webp: x.bytes });
       }
@@ -163,7 +167,7 @@ export async function optimizeImages(pub, root, log = console.log) {
       if (list.length === aset.length && a < b * 0.8) {
         avif = list.map((x) => { if (x.fresh) { writeFileSync(x.cached, x.fresh); avifMade++; } copyFileSync(x.cached, join(pub, "assets", "w", x.name)); return { w: x.w, src: `/assets/w/${x.name}` }; });
         avifIn += b; avifOut += a; avifN++;
-      } else if (list.length === aset.length) newSkip.add(h); // not worth it: remembered in avif-skip.txt, never encoded again
+      } else if (list.length === aset.length) newSkip.add(ak); // not worth it: remembered in avif-skip.txt, never encoded again
     }
     out.set(src, { set, src: best.src, h: Math.round((meta.height || 0) * (best.w / W)), lqip, avif, orig: src, webpOrig: webp });
   };
