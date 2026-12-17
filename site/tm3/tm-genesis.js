@@ -1,4 +1,6 @@
-/* Two Min, logo genesis header (v9.3, 17 Dec 2026: a lighter canvas everywhere, and on the phone the opening as video up to the clean TWO MIN beat, then the canvas).
+/* Two Min, logo genesis header (v9.4, 17 Dec 2026: the hand-off fade rides with the box, so a page still scrolling at the
+   hand-off no longer shows two Blueprint titles for 0.16 s; v9.3: a lighter canvas everywhere, and on the phone the opening as
+   video up to the clean TWO MIN beat, then the canvas).
    The engine and the page player, as built by
    ~/Clienti/Two Min/05_Foto-Video/animatie-geneza-logo/web/build.mjs (src/config.js, font.js, logo.js, genesis.js,
    web/src/player.js), unminified; build/build.mjs minifies it into the page's tmc bundle. Edit it there, then copy. */
@@ -2107,7 +2109,7 @@ window.CFG = {
     var flyG = fly.getContext('2d');
     var E = null, dpr = 1, cssW = 0, cssH = 0, botIn = 0, titleH = 0;
     var tau = 0, lastT = 0, raf = 0, inView = true, dirty = true, insetNow = 0, insetV = 0;
-    var landed = false, S = null, F = null, flyOn = false, flyW = 0, card = null;
+    var landed = false, S = null, F = null, flyOn = false, flyW = 0, card = null, fadeTo = 0;
     var m = { pinEnd: 1, r1: 1, ffEnd: 1, dropLen: 1, pin0: 1 };
     // v8.7: once the card is finished, the stage lets go a short scroll later (pinCut, px), not at the end of the full
     // pin: the section is shortened below the screen, so nothing that is seen moves. Put back when a replay is at the top
@@ -2277,7 +2279,7 @@ window.CFG = {
     function replay() {
       if (!E || rewind) return;
       var wasLanded = landed;
-      landed = false; S = null; F = null; flyOn = false;
+      landed = false; S = null; F = null; flyOn = false; fadeTo = 0;
       fly.style.transition = 'none'; fly.style.display = 'none'; fly.style.opacity = '1'; fly.style.clipPath = 'none'; fly.style.transform = '';
       tau = 0; root.classList.remove('tg-done', 'tg-board'); showReplay(false);
       if (vid && vidFits()) { vidStart(); vid.pause(); }
@@ -2308,7 +2310,11 @@ window.CFG = {
       if (landed) return; landed = true;
       var c = shelfCard(); if (c) c.closest('.slot').classList.remove('tg-wait');
       fly.style.transition = 'opacity .16s linear'; fly.style.opacity = '0';
-      setTimeout(function () { fly.style.display = 'none'; }, 200);
+      // v9.4: the overlay rides with its box while it fades (frame()), so a page still scrolling at the hand-off does
+      // not leave it behind: before, it stopped where it was put in and the card it hands over to moved on under it,
+      // two titles for 0.16 s (as far apart as the page scrolled in that time) and its unclipped foot over the box
+      fadeTo = flyOn && F ? performance.now() + 200 : 0;
+      setTimeout(function () { fly.style.display = 'none'; fadeTo = 0; }, 200);
       if (shelf && shelf.land) shelf.land();
       LOG.landedAt = Math.round(W.scrollY); LOG.landedTau = tau;
       // v8.2: the hand-off always shows the replay, however fast it came (the card may never have been still on the
@@ -2406,6 +2412,17 @@ window.CFG = {
           fly.style.clipPath = hid > .5 ? 'inset(0 0 ' + hid.toFixed(2) + 'px 0)' : 'none';
           if (p >= 1 && Math.abs(F.x - R.left) < 1 && Math.abs(F.y - R.top) < 1 && Math.abs(F.w - R.width) < 1) land();
         }
+      } else if (landed && fadeTo && F) {
+        // v9.4: the fade after the hand-off, on the card it handed over to (same place, same size, no lean)
+        var cE = shelfCard(), RR = cE ? cE.getBoundingClientRect() : null;
+        if (RR && RR.bottom > -50) {
+          F.x = RR.left; F.y = RR.top; F.w = RR.width;
+          var sc2 = F.w / (flyW / dpr);
+          fly.style.transform = 'translate3d(' + F.x.toFixed(2) + 'px,' + F.y.toFixed(2) + 'px,0) scale(' + sc2.toFixed(4) + ')';
+          var fc = cE.closest('.slot').querySelector('.face.back') || cE.closest('.box'), ft2 = fc ? fc.getBoundingClientRect().top : 1e9;
+          var hid2 = clamp((F.y + F.w * (fly.height / fly.width) - ft2) / sc2, 0, fly.height / dpr);
+          fly.style.clipPath = hid2 > .5 ? 'inset(0 0 ' + hid2.toFixed(2) + 'px 0)' : 'none';
+        }
       } else if (flyOn && !landed && !rewind) {
         // scrolled back up before the card was put in: the overlay goes back and the canvas draws the card again
         fly.style.display = 'none'; flyOn = false; S = null; dirty = true;
@@ -2434,6 +2451,7 @@ window.CFG = {
     function needLoop() {
       if (D.hidden) return false;
       if (rewind || (flyOn && !landed)) return true;
+      if (fadeTo && performance.now() < fadeTo) return true;   // v9.4: the overlay's fade rides with the box
       if (vOn) { if (!inView && scrollPos() <= m.pinEnd - 2) { if (!vid.paused) vid.pause(); return false; } return true; }
       // v8.2: past the release and not yet handed off, it runs on even off screen (a jump far down the page): the
       // clock reaches the finished card, then the hand-off happens and the loop sleeps

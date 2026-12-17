@@ -384,9 +384,9 @@ html:not(.embed) .page{padding-top:64px}
 .mix{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:var(--gutter);aspect-ratio:12/var(--arr,var(--rows))}
 .mix-cell{grid-column:var(--c);grid-row:var(--rw);position:relative;min-width:0;min-height:0;margin:0}
 .mix-cell .frame{height:100%;aspect-ratio:auto}
-.mix-cell .frame>img{object-position:var(--op,50% 50%);transition:transform .6s cubic-bezier(.2,.75,.2,1)}
-.mix-prod .frame>img{object-fit:contain;padding:clamp(14px,9%,56px);transform:rotate(var(--tilt,0deg));mix-blend-mode:multiply}
-.mix-prod:hover .frame>img{transform:rotate(0deg) scale(1.04)}
+.mix-cell .frame>img,.mix-cell .frame>video{object-position:var(--op,50% 50%);transition:transform .6s cubic-bezier(.2,.75,.2,1)}
+.mix-prod .frame>img,.mix-prod .frame>video{object-fit:contain;padding:clamp(14px,9%,56px);transform:rotate(var(--tilt,0deg));mix-blend-mode:multiply}
+.mix-prod:hover .frame>img,.mix-prod:hover .frame>video{transform:rotate(0deg) scale(1.04)}
 .mix-card .frame{display:grid;place-items:center}
 .mix-edge{align-self:end}
 .mix-edge .frame{height:auto;aspect-ratio:var(--ar);border-radius:var(--er);background:var(--frame-bg,#fff)}
@@ -405,7 +405,7 @@ html:not(.embed) .page{padding-top:64px}
   .mix-text p{font-size:var(--fs-body);line-height:var(--lh-body)}
   .mix-tag{left:8px;top:8px;padding:2px 10px 4px}
 }
-@media (prefers-reduced-motion:reduce){.mix-cell .frame>img{transition:none}}
+@media (prefers-reduced-motion:reduce){.mix-cell .frame>img,.mix-cell .frame>video{transition:none}}
 /* the first image: a mask that opens from the bottom, the picture settling from a slow zoom, then a light parallax */
 .hero-media{animation:none}
 .hero-media .frame,.film-frame{clip-path:inset(0 0 0 0 round 24px);animation:hero-wipe 1.1s cubic-bezier(.16,1,.3,1) .12s both}
@@ -534,8 +534,8 @@ html:not(.embed) .page{padding-top:64px}
 <div class="statement" style="--field:#1f64a8;--field-fg:#ffffff"><p>The finest equipment.</p><span>Written around the badge, on every box, uniform and plinth.</span></div>
 <div class="stack">
 <div class="mix" style="--rows:8">
-  <figure class="mix-cell mix-prod" style="--c:1/6;--rw:1/5;--sm:2;--smr:1.4;--frame-bg:#dcebfa;--tilt:-3deg">
-    <div class="frame"><img src="m:craft-coffee/box" alt="Shipping box: Your coffee equipment is here" width="460" height="330" loading="lazy" decoding="async"></div><span class="mix-tag">Packaging</span>
+  <figure class="mix-cell mix-prod" data-fixed-ratio style="--c:1/6;--rw:1/5;--sm:2;--smr:1.4;--frame-bg:#dcebfa;--tilt:-3deg">
+    <div class="frame"><video src="m:craft-coffee/box-turntable-wide" poster="m:craft-coffee/box-turntable-wide-poster" width="1100" height="860" autoplay muted loop playsinline preload="metadata" aria-label="The Craft Coffee shipping box turning on white: Your coffee equipment is here on the long sides, the Craft Coffee wordmark on the short ones"></video></div><span class="mix-tag">Packaging</span>
   </figure>
   <figure class="mix-cell" style="--c:6/10;--rw:1/6;--sm:1;--smr:0.75;--op:50% 35%">
     <div class="frame"><img src="m:craft-coffee/event-97" alt="The team with visitors, under the Craft Coffee badge" width="1067" height="1600" loading="lazy" decoding="async"></div>
