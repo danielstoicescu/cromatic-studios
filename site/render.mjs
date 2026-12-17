@@ -391,7 +391,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     // tm-domino-card (Daniel, 15 Dec: the coffee domino on every Two Minutes card): a case may show another file from the
     // covers folder than its own <slug>.webp (560 x 380 like the rest); the old file stays where it is, live serves it
     // yoshi-photos (Daniel, 17 Dec: "change it with the new one"): Yoshi's cover is the chef in the YOSHI apron (LOW-RES-27), a new file
-    const COVER_FILE = { "two-minutes": "two-minutes-domino", "yoshi-izakaya": "yoshi-izakaya-chef" };
+    const COVER_FILE = { "two-minutes": "two-minutes-domino", "yoshi-izakaya": "yoshi-izakaya-bowl" }; // r588 (Daniel, 17 Dec): the tuna bowl in front of the YOSHI apron (CRO02135), cropped on the logo and the food
     const coverFile = (pg) => COVER_FILE[pg] || pg;
     // r349: wall(true) is the first fold: the line over it (white on a soft dark scrim behind the words only), the
     // first covers load at once (they are the first paint now); the rows still only follow the normal scroll
