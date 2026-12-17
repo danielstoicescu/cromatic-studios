@@ -43,8 +43,8 @@
     "googleGo": { "en": "Read the reviews", "ro": "Citește recenziile" },
     "sticky": { "en": "We answer within one working day", "ro": "Răspundem într-o zi lucrătoare" },
     "faqAsk": { "en": "Another question?", "ro": "Altă întrebare?" },
-    "_flags": "r561b switches, all off until Daniel says so. liveOpen: the live 'Open now' line on the visit card and row (the static hours show either way). prefill: 'Branding' is ticked on the boarding pass by the page (the lead then says so, dreams_prefilled); off, the pass posts exactly what the visitor ticked. callDock: a call button beside 'Get on board' on the phone dock, shown only while the studio is open.",
-    "flags": { "liveOpen": false, "prefill": false, "callDock": false },
+    "_flags": "r561b switches, turned on by Daniel 17 Dec ('da. program de luni pana vineri, ca pe google business'); closed = Romanian legal holidays on weekdays. liveOpen: the live 'Open now' line on the visit card and row (the static hours show either way). prefill: 'Branding' is ticked on the boarding pass by the page (the lead then says so, dreams_prefilled); off, the pass posts exactly what the visitor ticked. callDock: a call button beside 'Get on board' on the phone dock, shown only while the studio is open.",
+    "flags": { "liveOpen": true, "prefill": true, "callDock": true },
     "stack": {
       "next": { "en": "Show the next project", "ro": "Arată următorul proiect" }
     },
@@ -53,7 +53,7 @@
     "visitCopied": { "en": "Copied. Paste it into your ride app.", "ro": "Copiat. O lipești în aplicația de taxi." },
     "open": {
       "_about": "The live line (flags.liveOpen). Hours and days come from build/seo.mjs STUDIO.hours; 'closed' lists the days the studio is shut, as YYYY-MM-DD.",
-      "closed": [],
+      "closed": ["2026-12-25", "2027-01-01", "2027-01-06", "2027-01-07"],
       "now": { "en": "Open now. We close at 17:00.", "ro": "Deschis acum. Închidem la 17:00." },
       "today": { "en": "We open today at 10:00.", "ro": "Deschidem azi la 10:00." },
       "tomorrow": { "en": "Closed now. We open tomorrow at 10:00.", "ro": "Închis acum. Deschidem mâine la 10:00." },
