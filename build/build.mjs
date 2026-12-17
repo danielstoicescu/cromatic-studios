@@ -617,7 +617,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.16"; // live 5.16 (r584, Daniel 17 Dec: "da, deploy") = live 5.15 + r582 Yoshi card off the whole row, Pain Plaisir card cropped on the box + r583 Yoshi page: the counter trio replaces the full room and the table by the counter
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.17"; // live 5.17 (r587, Daniel 17 Dec: "si apoi deploy") = live 5.16 + r585 Yoshi closing card without its line + r586 Pain Plaisir closing card removed
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};

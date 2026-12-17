@@ -351,6 +351,7 @@ html:not(.embed) .page{padding-top:64px}
 .screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .result .btn{margin-top:clamp(28px,3vw,44px)}
 .result .result-media{margin-top:clamp(36px,5vw,72px)}
+.result .ypeek+.result-media{margin-top:0} /* r585 (Daniel, 17 Dec): the line above the sign is gone, the picture opens the card */
 .result figcaption{color:#b9b9b9}
 /* a film that opens the page */
 .film{background:#0d0c09;border-color:#0d0c09}
@@ -588,7 +589,7 @@ html:not(.embed) .page{padding-top:64px}
   </section>
   <section class="card result" id="result">
     <div class="inner">
-      <span class="ypeek ypeek-bunny" aria-hidden="true"><img src="m:yoshi-izakaya/chr-cupbunny" alt="" width="156" height="215" loading="lazy" decoding="async" draggable="false"></span><p class="result-text">A menu drawn by hand and a feed shot inside the restaurant, with its cooks, its bar and its guests.</p>
+      <span class="ypeek ypeek-bunny" aria-hidden="true"><img src="m:yoshi-izakaya/chr-cupbunny" alt="" width="156" height="215" loading="lazy" decoding="async" draggable="false"></span>
       <div class="stack result-media">
 <figure style="--r:1.173">
   <div class="frame"><img src="m:cs/Yoshy-Izacaya-cover-2" alt="A lit sign with Japanese characters reading dinner and fresh" width="704" height="600" loading="lazy" decoding="async"></div>
