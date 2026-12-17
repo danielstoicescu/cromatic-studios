@@ -494,18 +494,23 @@ omaNear(cv,()=>Promise.all([load('m:oma2/mascot-flower'),load('m:oma2/logo')]).t
 // bottom corners (Daniel: "poza de la final să intre cu paralax peste ultimul fold"; "cu marginea decupată peste foldul de
 // deasupra"; r517: "întâi să apuci să îl vezi pe el, apoi să fie acoperit": it waits below that card until the card's foot
 // reaches the bottom of the screen, so the menu is seen whole first, and is locked by the time the foot is a little under halfway up)
+// (Daniel 17 Dec: "să fie inclusă în chenar și odată cu ea să urce și chenarul negru al boxului, să se micșoreze și să se
+// strângă"): the picture no longer slides below the card; the card itself is lent the picture's room under the menu (its
+// min-height), so the picture is always inside its frame, foot on the card's foot, and as the page scrolls the card draws in
+// and the frame rises with the picture until it holds just the menu with the picture over its lower part
 (()=>{
 const card=document.getElementById('result');if(!card||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
 const prev=card.previousElementSibling;if(!prev)return;
 card.classList.add('oma-px');
-let ov=0,ticking=false;
-const measure=()=>{ov=parseFloat(getComputedStyle(card).marginTop)*-1||0;upd()};
-const upd=()=>{ticking=false;const vh=innerHeight,cb=prev.getBoundingClientRect().bottom;
+let ov=0,nat=0,ext=-1,ticking=false;
+const measure=()=>{prev.style.minHeight='';nat=prev.offsetHeight;ov=parseFloat(getComputedStyle(card).marginTop)*-1||0;ext=-1;upd()};
+const upd=()=>{ticking=false;const vh=innerHeight,cb=prev.getBoundingClientRect().top+nat; // the card's own foot, without the lent room
   const p=Math.min(1,Math.max(0,(vh-cb)/(vh*.55))),k=1-Math.pow(1-p,1.6);
-  const t=((1-k)*ov).toFixed(1); // at the start it sits wholly below the card's foot (by its height and the gap), at the end locked
-  card.style.transform=`translate3d(0,${t}px,0)`}; // (the whole closing section moves: the posts row stays under the picture, not under its grass)
+  const t=Math.round((1-k)*ov); // at the start the picture sits wholly under the menu (its height and the gap), at the end locked
+  if(t!==ext){ext=t;prev.style.minHeight=t?(nat+t)+'px':''}};
 addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(upd)}},{passive:true});
-addEventListener('resize',measure);measure();
+addEventListener('resize',measure);addEventListener('load',measure);measure();
+prev.querySelectorAll('img').forEach(i=>{if(!i.complete)i.addEventListener('load',measure,{once:true})}); // (the menu photo is lazy: the card's own height changes when it arrives)
 })();
 // the forest folk on the hills
 (()=>{
