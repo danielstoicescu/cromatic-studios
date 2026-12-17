@@ -493,13 +493,14 @@ figure.only-sm{display:none}
 .pp-stickers .pp-st-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;gap:clamp(10px,1.6vw,24px);padding:clamp(28px,3.6vw,52px) clamp(18px,2.8vw,40px);background:var(--white);border:var(--line);border-radius:var(--radius-m)}
 .pp-stickers .pp-st-row img{width:100%;max-width:128px;height:auto;display:block}
 @media (max-width:700px){.pp-stickers .pp-st-row{display:flex;flex-wrap:wrap;justify-content:center}.pp-stickers .pp-st-row img{width:calc((100% - 2 * clamp(10px,1.6vw,24px)) / 3);max-width:110px}}
+.pp-film video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;background:#0d0c09}
 </style>
 </head>
 <body>
 <a class="cs-back" href="/site/#work">← Cromatic Studios</a>
 <main class="page">
   <section class="card film" aria-label="Anemone, by Pain Plaisir">
-    <div class="film-frame"><iframe src="https://www.youtube-nocookie.com/embed/8KtUdarL1oI?rel=0&amp;modestbranding=1&amp;playsinline=1" title="Anemone, by Pain Plaisir" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+    <div class="film-frame pp-film"><video autoplay muted loop playsinline preload="auto" poster="m:pain-plaisir/anemone-film-poster" aria-label="Anemone, by Pain Plaisir: the film"><source src="m:pain-plaisir/anemone-film-720" type="video/mp4" media="(max-width: 700px)"><source src="m:pain-plaisir/anemone-film-1080" type="video/mp4"></video></div>
   </section>
   <header class="card hero">
     <div class="inner">
@@ -644,7 +645,7 @@ figure.only-sm{display:none}
     <img src="m:pain-plaisir/st-buchet.webp" alt="Red Christmas quatrefoil sticker: Buchet de anemone, Pentru sărbători delicioase" width="400" height="400" loading="lazy" decoding="async">
     <img src="m:pain-plaisir/st-jenesaisquoi.webp" alt="Red Christmas quatrefoil sticker: Je Ne Sais Quoi? anemone și cafea" width="400" height="400" loading="lazy" decoding="async">
   </div>
-  <figcaption>Flavour and Christmas stickers, cut in the mark's four lobes</figcaption>
+  <figcaption>Flavour and Christmas stickers, inspired by the anemone's shape</figcaption>
 </figure>
 <figure style="--r:3.093">
   <div class="frame"><img src="m:pain-plaisir/bb-bites" alt="Four photos with the mark: a bite, an Anemone held in the palm, one torn open, a stack of Anemones" width="1800" height="582" loading="lazy" decoding="async"></div>

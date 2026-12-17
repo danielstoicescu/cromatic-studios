@@ -78,7 +78,7 @@
     ["echo-school", "Echo School", "f"], // r159: 37
   ];
   // tm-domino-card (Daniel, 15 Dec): Two Minutes shows the coffee domino, its own file beside the old cover
-  const COVER_FILE = { "two-minutes": "two-minutes-domino" };
+  const COVER_FILE = { "two-minutes": "two-minutes-domino", "yoshi-izakaya": "yoshi-izakaya-chef" }; // yoshi-photos (17 Dec): the chef in the YOSHI apron
   const wall = $("[data-wall]");
   let wallRows = [];
   if (wall) {

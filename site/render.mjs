@@ -388,7 +388,8 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     const WALL_DIR = new URL("./onboarding/media/covers/", import.meta.url).pathname;
     // tm-domino-card (Daniel, 15 Dec: the coffee domino on every Two Minutes card): a case may show another file from the
     // covers folder than its own <slug>.webp (560 x 380 like the rest); the old file stays where it is, live serves it
-    const COVER_FILE = { "two-minutes": "two-minutes-domino" };
+    // yoshi-photos (Daniel, 17 Dec: "change it with the new one"): Yoshi's cover is the chef in the YOSHI apron (LOW-RES-27), a new file
+    const COVER_FILE = { "two-minutes": "two-minutes-domino", "yoshi-izakaya": "yoshi-izakaya-chef" };
     const coverFile = (pg) => COVER_FILE[pg] || pg;
     // r349: wall(true) is the first fold: the line over it (white on a soft dark scrim behind the words only), the
     // first covers load at once (they are the first paint now); the rows still only follow the normal scroll
@@ -480,7 +481,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
       PROJECTS.forEach((x) => { if (x.page && !byPage.has(x.page)) byPage.set(x.page, x); });
       const cover = (pg) => existsSync(WALL_DIR + pg + ".webp");
       const SHORT = { steam: "Steam", "yoshi-izakaya": "Yoshi", "the-aesthetic-court": "Aesthetic Court", "arca-resort": "ARCA", "slow-coffee-festival": "Slow Coffee", "sip-coffee-wine": "Sip", "techventures-bank": "Techventures", "casa-berero": "Berero" };
-      const VID = { steam: "m:covers/steam", "routine-paris": "m:covers/routine" };
+      const VID = { steam: "m:covers/steam-cut", "routine-paris": "m:covers/routine" };
       const HK = [
         ["two-minutes", 66, 7, -250, -6, "b", 70, -11, -400, 3],
         ["steam", 79, 46, 190, 5, "f", 7, -6, 82, -5, 3],
