@@ -1,13 +1,13 @@
 diff --git a/build/build.mjs b/build/build.mjs
-index 0a7196db..cb13e6ad 100644
+index ac2e1521..8cfad9f1 100644
 --- a/build/build.mjs
 +++ b/build/build.mjs
 @@ -617,7 +617,7 @@ const DG = {};
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
  // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
--const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.11"; // live 5.11 (r571, Daniel 17 Dec: "implementeaza tot si pune live") = live 5.10 + Two Minutes next level (r561 cover-to-case View Transition, r562 Next case prerender on intent, r563 AVIF tm3) + audit picks (r564 YouTube on click, r565 wheel scrolls the page, r566 chapter anchors, r567 film tab off the first screen and the cookie card, build label hidden under the logo, r568 lighter and sharper media, r569 boxes column and typo) + r570 the eight-step type scale
-+const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.11 β"; // live 5.11 (r571, Daniel 17 Dec: "implementeaza tot si pune live") = live 5.10 + Two Minutes next level (r561 cover-to-case View Transition, r562 Next case prerender on intent, r563 AVIF tm3) + audit picks (r564 YouTube on click, r565 wheel scrolls the page, r566 chapter anchors, r567 film tab off the first screen and the cookie card, build label hidden under the logo, r568 lighter and sharper media, r569 boxes column and typo) + r570 the eight-step type scale
+-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.12"; // live 5.12 (r573, Daniel 17 Dec: "da. direct pe live") = live 5.11 + r572 Two Minutes genesis v9.3: lighter canvas everywhere, on the phone the opening as video (AV1/H.264, 2x/1x) handing over to the canvas at the clean TWO MIN beat
++const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.12 β"; // live 5.12 (r573, Daniel 17 Dec: "da. direct pe live") = live 5.11 + r572 Two Minutes genesis v9.3: lighter canvas everywhere, on the phone the opening as video (AV1/H.264, 2x/1x) handing over to the canvas at the clean TWO MIN beat
  const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
  const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
  const GS = {};

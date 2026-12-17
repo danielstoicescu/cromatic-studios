@@ -1,4 +1,4 @@
-/* Two Min, logo genesis header (v8, 15 Dec 2026: the stage fits one screen, a replay, a clean TWO MIN beat, the scroll prompt).
+/* Two Min, logo genesis header (v9.3, 17 Dec 2026: a lighter canvas everywhere, and on the phone the opening as video up to the clean TWO MIN beat, then the canvas).
    The engine and the page player, as built by
    ~/Clienti/Two Min/05_Foto-Video/animatie-geneza-logo/web/build.mjs (src/config.js, font.js, logo.js, genesis.js,
    web/src/player.js), unminified; build/build.mjs minifies it into the page's tmc bundle. Edit it there, then copy. */
@@ -299,6 +299,11 @@ window.CFG = {
   // v8.9: the 4:5 film (Instagram) is laid out as the page is on a phone (one lattice, a square per hold fitted to the
   // frame, notes left out where they do not fit or read), on the film's own timing
   const FIT = PAGE || !!opts.fit, SOC = FIT && !PAGE;
+  // v9.3: opts.safe {x0, y0, x1, y1} (device px), only for the phone video's reference frame: the holds are fitted
+  // inside this rect, the frame round it is bleed (paper and grid), so one video covers phones of several proportions
+  const SAFE = opts.safe || null;
+  // v9.3: the strength of the paper's fine grain (1; the phone video's reference render may set it lower, see web/video)
+  const FINE = opts.fine == null ? 1 : opts.fine;
   let W = Math.round(opts.width || 1920), H = Math.round(opts.height || 1080), DPR = opts.dpr || 1, INSET = 0, BINS = 0, DYNB = 0, RESERVE = 0, TOPMAX = 0;   // device px: top inset now, bottom inset, top reserve for fitting
   const COL = CFG.colors, GR = COL.graphite, INK = COL.ink;
   const FONT = CFG.font.family, CAPH = CFG.font.capHeight;
@@ -321,6 +326,12 @@ window.CFG = {
   const pcv = mk(), pc = pcv.getContext('2d');      // pencil
   const ecv = mk(), ec = ecv.getContext('2d');      // erasable ink (2016 type)
   const fcv = mk(), fc = fcv.getContext('2d');      // flap source (end peel, unused since v5)
+  // v9.3 (audit, point 2): on the page the paper (fill, grain, grid, margin, board) is drawn into its own canvas and
+  // only redrawn when something in it changes (camera, inset, grid ruling or letting go, clean beat, board); the warm
+  // falloff is a gradient drawn once per size and laid on with its strength. The film draws as before.
+  const bgv = PAGE ? mk() : null, bgc = bgv && bgv.getContext('2d'), lgv = PAGE ? mk() : null, lgc = lgv && lgv.getContext('2d');
+  const tcv = PAGE ? mk() : null, tc = tcv && tcv.getContext('2d');
+  let bgKey = '', lgKey = '', toothKey = '', szGen = 0; const STAT = { bg: 0, tooth: 0 };
 
   // ---------- utils
   const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
@@ -494,7 +505,7 @@ window.CFG = {
       const xLab = Math.round(xr + 1.15 * U + 5 * k);
       return { xm, xr, xLab, Y, St, U, px, m: 7 * k, colR: Math.round(xLab + wm * 1.14 + 4 * k) };
     }
-    if (TLM === 'none') { const xm = xmAt(pad * k); return { xm, xr: 0, xLab: 0, Y: 1, St: L / 8, U: 4 * k, px: 0, colR: xm }; }
+    if (TLM === 'none') { const xm = xmAt(pad * k + (SAFE ? SAFE.x0 : 0)); return { xm, xr: 0, xLab: 0, Y: 1, St: L / 8, U: 4 * k, px: 0, colR: xm }; }
     if (TLM === 'bottom') {
       // squares a year: as many as fit the frame's width with a label's half and a square to spare each side
       // (11 years and a square for the arrow, 12k px to spare each side: 3 at 1080). The years at 31 px (11.5 css px
@@ -519,9 +530,10 @@ window.CFG = {
     return { xm, xr: xm + L, xLab: xm - gap, Y, St, U: St, px: twPx(Sl, k), m: 9 * k, colR: Math.round(xm + L + 3.4 * St) };
   }
   function fitS(b, c, col, L, Xc, padF) {
-    const pf = padF * Math.min(W, H), gx = 6 * DPR + pf, top = RESERVE + 6 * DPR + pf, bot = (col.bot != null ? col.bot : H - BINS) - 6 * DPR - pf;
+    const X1 = SAFE ? SAFE.x1 : W, Y0 = SAFE ? SAFE.y0 : 0, Y1 = SAFE ? SAFE.y1 : H - BINS;
+    const pf = padF * (SAFE ? Math.min(X1 - SAFE.x0, Y1 - Y0) : Math.min(W, H)), gx = 6 * DPR + pf, top = Y0 + RESERVE + 6 * DPR + pf, bot = (col.bot != null ? col.bot : Y1) - 6 * DPR - pf;
     const cy = (col.gy != null ? col.gy : LAY.gy) + (TOPMAX > 0 ? Math.round(TOPMAX / 2 / L) * L : 0);
-    const sx = Math.min((Xc - col.colR - gx) / Math.max(1e-6, c[0] - b[0]), (W - gx - Xc) / Math.max(1e-6, b[1] - c[0]));
+    const sx = Math.min((Xc - col.colR - gx) / Math.max(1e-6, c[0] - b[0]), (X1 - gx - Xc) / Math.max(1e-6, b[1] - c[0]));
     const sy = Math.min((cy - top) / Math.max(1e-6, c[1] - b[2]), (bot - cy) / Math.max(1e-6, b[3] - c[1]));
     return Math.min(sx, sy);
   }
@@ -530,8 +542,10 @@ window.CFG = {
     const Sl = Math.min(15, Math.max(9, cw * .011));                         // year label: px per x-height
     LAY.Sl = Sl * k;
     LAY.gx = Math.round(W / 2); LAY.gy = Math.round((H - BINS) / 2);          // the grid's origin: the stage centre
+    if (SAFE) { LAY.gx = Math.round((SAFE.x0 + SAFE.x1) / 2); LAY.gy = Math.round((SAFE.y0 + SAFE.y1) / 2); }
     const narrow = FIT && cw < 700;
-    TLM = !FIT ? 'col' : SOC ? 'bottom' : narrow ? 'none' : 'small';
+    // v9.2: the film takes the page's small axis when its harness asks (Daniel: „Yes, align it”); col stays available
+    TLM = !FIT ? (opts.tlm === 'small' ? 'small' : 'col') : SOC ? 'bottom' : narrow ? 'none' : 'small';
     let best = null;
     const trial = L => {
       const col = column(L, Sl, cw, k);
@@ -604,10 +618,19 @@ window.CFG = {
   ];
   // v9.0: the page on phones (no column now, so the title morph ran past both edges) steps back early too, like the 4:5
   const CAM_A = camKeys(SOC), CAM_B = camKeys(true);
+  // v9.3: the phone video hands over to the canvas on the clean beat (TWO MIN black on white, nothing else drawn). The
+  // canvas takes the video's pose for TWO MIN there (POSE: square and origin in device px) and holds it until the
+  // camera steps back for the title, which then starts from it; from the title on the page is its own again
+  let POSE = null;
+  const holdAt = (CAM, i) => {
+    if (POSE && CAM[i].h === 'end' && CAM.findIndex(q => q.h === 'title') > i)
+      return { c: [(LAY.Xc - POSE.ox) / POSE.S, (yc() - POSE.oy) / POSE.S], S: POSE.S };
+    return HOLD[CAM[i].h];
+  };
   function camAt(t) {
     const CAM = TLM === 'none' ? CAM_B : CAM_A;
     for (let i = 0; i < CAM.length - 1; i++) {
-      const a = HOLD[CAM[i].h], b = HOLD[CAM[i + 1].h], ta = CAM[i].t, tb = CAM[i + 1].t;
+      const a = holdAt(CAM, i), b = holdAt(CAM, i + 1), ta = CAM[i].t, tb = CAM[i + 1].t;
       if (t <= tb) {
         const p = t <= ta ? 0 : mj((t - ta) / (tb - ta));
         if (p <= 0) return { c: a.c, S: a.S };
@@ -954,6 +977,15 @@ window.CFG = {
   const cleanP = t => mj(prog(t, CL.out[0] + .08, CL.out[0] + .5));
   const cleanW = t => mj(prog(t, CL.out[0] + .2, CL.out[1]));
   function drawPaper(t) {
+    if (!PAGE) return drawPaperInto(ctx, t);
+    const tf = TF(), gp = prog(t, T.grid[0], T.grid[1]), cg = cleanGrid(t), cw = cleanW(t);
+    const mp = prog(t, T.margin[0], T.margin[1]), mq = prog(t, CL.out[0] + .04, CL.out[0] + .42), bx = boardX(t);
+    const st = x => x <= 0 ? 0 : x >= 1 ? 1 : 't' + t;
+    const key = [szGen, tf.S, tf.ox, tf.oy, cw, st(gp), st(cg), st(mp), st(mq), bx].join(',');
+    if (key !== bgKey) { drawPaperInto(bgc, t); bgKey = key; STAT.bg++; }
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalAlpha = 1; ctx.drawImage(bgv, 0, 0);
+  }
+  function drawPaperInto(ctx, t) {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     const cw = cleanW(t);
     ctx.fillStyle = cw > 0 ? mixHex(COL.paper, COL.white, cw) : COL.paper; ctx.fillRect(0, 0, W, H);
@@ -961,7 +993,7 @@ window.CFG = {
     const v = view(), lite = LAY.lite ? .55 : 1;
     if (cw < 1) {
       ctx.globalAlpha = .022 * (1 - cw); ctx.fillStyle = pat(ctx, texMottle, 1.6, 3.3, 1.7); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
-      ctx.globalAlpha = .05 * (1 - cw); ctx.fillStyle = pat(ctx, texFine, .045); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+      ctx.globalAlpha = .05 * FINE * (1 - cw); ctx.fillStyle = pat(ctx, texFine, .045); ctx.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
     }
     ctx.globalAlpha = lite;
     ctx.strokeStyle = COL.grid; ctx.lineWidth = Math.max(.03, 1.15 * Math.min(1.4, DPR) / CUR.S);
@@ -1323,8 +1355,19 @@ window.CFG = {
     GA = 1;
 
     // pencil tooth: graphite sits only on the paper's peaks
-    pc.globalCompositeOperation = 'destination-out';
-    pc.globalAlpha = .34; pc.fillStyle = pat(pc, texTooth, .045, .37, .11); pc.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    if (PAGE) {
+      // v9.3: on the page the tooth is drawn once per camera into its own canvas and taken out of the pencil with one
+      // copy (the full-screen pattern was the heaviest call of the opening; the same erase, the same texture)
+      const M = pc.getTransform(), tk = [szGen, M.a, M.b, M.c, M.d, M.e, M.f, v.x0, v.y0].join(',');
+      if (tk !== toothKey) {
+        tc.setTransform(1, 0, 0, 1, 0, 0); tc.clearRect(0, 0, W, H); tc.setTransform(M);
+        tc.fillStyle = pat(tc, texTooth, .045, .37, .11); tc.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0); toothKey = tk; STAT.tooth++;
+      }
+      pc.save(); pc.setTransform(1, 0, 0, 1, 0, 0); pc.globalCompositeOperation = 'destination-out'; pc.globalAlpha = .34; pc.drawImage(tcv, 0, 0); pc.restore();
+    } else {
+      pc.globalCompositeOperation = 'destination-out';
+      pc.globalAlpha = .34; pc.fillStyle = pat(pc, texTooth, .045, .37, .11); pc.fillRect(v.x0, v.y0, v.x1 - v.x0, v.y1 - v.y0);
+    }
     pc.globalAlpha = 1; pc.globalCompositeOperation = 'source-over';
   }
 
@@ -1696,9 +1739,16 @@ window.CFG = {
     // v8: the clean page has no warm falloff; it comes back with the board
     const k = (1 - mj(prog(t, T.end.fade[0], T.end.fade[1]))) * (1 - cleanW(t) * (1 - pushSlide(prog(t, T.board[0], T.board[1]))));
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const g = ctx.createRadialGradient(W * .4, H * .32, Math.min(W, H) * .25, W * .5, H * .5, Math.max(W, H) * .85);
-    g.addColorStop(0, 'rgba(60,44,24,0)'); g.addColorStop(1, `rgba(60,44,24,${.06 * k})`);
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    if (PAGE) {
+      if (k <= 0) return;
+      const lk = W + 'x' + H; if (lk !== lgKey) { lgc.setTransform(1, 0, 0, 1, 0, 0); lgc.clearRect(0, 0, W, H); lgc.fillStyle = lightGrad(lgc, 1); lgc.fillRect(0, 0, W, H); lgKey = lk; }
+      ctx.globalAlpha = k; ctx.drawImage(lgv, 0, 0); ctx.globalAlpha = 1; return;
+    }
+    ctx.fillStyle = lightGrad(ctx, k); ctx.fillRect(0, 0, W, H);
+  }
+  function lightGrad(g0, k) {
+    const g = g0.createRadialGradient(W * .4, H * .32, Math.min(W, H) * .25, W * .5, H * .5, Math.max(W, H) * .85);
+    g.addColorStop(0, 'rgba(60,44,24,0)'); g.addColorStop(1, `rgba(60,44,24,${.06 * k})`); return g;
   }
 
   // ---------- the Blueprint card. Layout measured from the live card print (960 x 1028 px); the card itself is
@@ -1966,10 +2016,11 @@ window.CFG = {
     CUR = camAt(t);
     if (boxActive(t)) CUR = { c: [CUR.c[0] + boxJolt(t), CUR.c[1]], S: CUR.S };
     drawPaper(t);
-    drawPencil(t);
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
     // v8: the pencil (the timeline) goes with the grid, and is printed back with the board as its edge passes
     const cp = cleanP(t), bx = boardX(t);
+    // v9.3: on the page the pencil is not drawn while nothing of it is shown (the clean beat, before the board)
+    if (!PAGE || cp < 1 || bx > 0) drawPencil(t);
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     if (cp <= 0 || bx > W) ctx.drawImage(pcv, 0, 0);
     else {
       if (cp < 1) { ctx.globalAlpha = 1 - cp; ctx.drawImage(pcv, 0, 0); ctx.globalAlpha = 1; }
@@ -1977,15 +2028,14 @@ window.CFG = {
     }
     drawCards(t);
     drawInk(t);
-    drawErasable(t);
-    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(ecv, 0, 0);
+    if (!PAGE || (t >= T.lock.l1[0] && t <= T.sq.erase[1] + .05)) { drawErasable(t); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(ecv, 0, 0); }
     if (END_MARK) { drawEndMark(t); if (t > EN.flip && t < EN.flip + 3) drawFlap(t); }
     drawCard(t, o);
     drawLight(t);
   }
   function resize(w, h, dpr) {
     W = Math.round(w); H = Math.round(h); DPR = dpr || 1;
-    [cv, pcv, ecv, fcv].forEach(c => { c.width = W; c.height = H; });
+    [cv, pcv, ecv, fcv, bgv, lgv, tcv].forEach(c => { if (c) { c.width = W; c.height = H; } }); szGen++; bgKey = lgKey = toothKey = '';
     PATS.clear(); fitCache.clear(); layout(); sidesFor();
   }
   async function loadFonts() {
@@ -2007,12 +2057,15 @@ window.CFG = {
       setInsets(o) { if (o.top != null) INSET = o.top; if (o.topMax != null && o.topMax !== TOPMAX) { TOPMAX = o.topMax; layout(); sidesFor(); } if (o.dyn != null) DYNB = o.dyn; let re = false; if (o.bottom != null && o.bottom !== BINS) { BINS = o.bottom; re = true; } if (o.reserve != null && o.reserve !== RESERVE) { RESERVE = o.reserve; re = true; } if (re) { layout(); sidesFor(); } },
       duration: PAGE ? PAGE_END : CFG.duration, endT: T.endT, pageTime, pageEnd: PAGE_END,
       renderPage(tau, o) { renderFrame(pageTime(tau), o); },
+      // v9.3: TWO MIN's pose at page time tau (square S and origin ox, oy in device px), and the override from the video
+      poseAt(tau) { CUR = camAt(pageTime(tau)); const tf = TF(); return { S: tf.S, ox: tf.ox, oy: tf.oy }; },
+      setPose(p) { POSE = p || null; },
       // the card at the end state: its rect in device px on this canvas, given the end camera
       cardRect() { CUR = camAt(T.endT); const c = cardScreen(); return { x: c.ox, y: c.oy, w: CU * c.k, h: CVH * c.k }; },
       // paints the finished card (sheet and print) into any canvas at width wpx
       paintCard(canvas, wpx, o = {}) { const k = wpx / CU; canvas.width = Math.round(wpx); canvas.height = Math.round(CVH * k); const g = canvas.getContext('2d'); g.clearRect(0, 0, canvas.width, canvas.height); drawCardInto(g, 1e6, 0, 0, k, Object.assign({ final: true }, o)); return canvas; },
       layout: LAY, grid: G,
-      _dbg: () => ({ G, HOLD, LAY, DPR, W, H, CARD: Object.assign({}, CARD), cols: MT.cols.map(c => [c.x0, c.x1]), yc: yc(), tlY0: tlY0(), stems: Object.fromEntries(Object.entries(STEMS).map(([k, s]) => [k, s.tx])), sides: SIDES.map(s => s.ax), years: YEARS.map(Y => ({ s: Y.s, y: Y.y, w: twW(Y.s) * twPx(LAY.Sl, DPR) * 1.14 })), du: 8 / G.Y })
+      _dbg: () => ({ STAT, G, HOLD, LAY, DPR, W, H, CARD: Object.assign({}, CARD), cols: MT.cols.map(c => [c.x0, c.x1]), yc: yc(), tlY0: tlY0(), stems: Object.fromEntries(Object.entries(STEMS).map(([k, s]) => [k, s.tx])), sides: SIDES.map(s => s.ax), years: YEARS.map(Y => ({ s: Y.s, y: Y.y, w: twW(Y.s) * twPx(LAY.Sl, DPR) * 1.14 })), du: 8 / G.Y })
     };
   });
  }
@@ -2029,6 +2082,8 @@ window.CFG = {
 // TMGenesis.mount({ root, shelf, lang }) ; root = the .tg section, shelf = window.TMShelf (wait / align / land), optional.
 // v8: the stage is one screen tall with the site bar showing (the section's start is measured into --tg-y0), and a
 // quiet replay button (made here, no markup needed) plays it again from the top and puts the shelf back to waiting.
+// v9.3 (audit 17.12): on phones the opening is a video (o.video), the canvas takes over on the clean beat (TWO MIN
+// black on white, page tau 13.7) with the video's pose for TWO MIN, and the page is the canvas's from there on.
 (function () {
   'use strict';
   var D = document, W = window;
@@ -2040,6 +2095,9 @@ window.CFG = {
     return function (p) { p = clamp(p, 0, 1); var lo = 0, hi = 1, m = p; for (var i = 0; i < 24; i++) { m = (lo + hi) / 2; if (cx(m, x1, x2) < p) lo = m; else hi = m; } return cx(m, y1, y2); };
   }
   var dropY = bez(.55, 0, .2, 1), dropX = bez(.4, 0, .25, 1);
+  // v9.3: the phone video's frame (css px), the rect the holds were fitted in, the stage proportions it covers, the
+  // seam (page tau of its last frame) and TWO MIN's pose on it (square and origin, css px of the frame)
+  var VREF = { w: 434, h: 796, sw: 358, sh: 617, a0: .45, a1: .70, seam: 13.7, fps: 60, pose: { S: 7, ox: 469, oy: 279 } };
 
   function mount(o) {
     var root = o.root, stage = root.querySelector('.tg-stage'), cv = root.querySelector('.tg-cv'), title = root.querySelector('.tg-title');
@@ -2055,6 +2113,9 @@ window.CFG = {
     // pin: the section is shortened below the screen, so nothing that is seen moves. Put back when a replay is at the top
     var pinCut = 0;
     var LOG = W.__tgLog = { frames: [], stages: {} };
+    // v9.3: the video. vid: the element (made once, kept for a replay), vOn: the opening is the video's now, vFit: its
+    // place on the stage, vT0: when play was asked for (to give up on a video that never starts)
+    var vid = null, vOn = false, vFit = null, vT0 = 0, vRate = 1, vFade = 0, vLast = -1, vLastAt = 0;
     // v8: replay. A pencil turn drawn like the timeline (open circle, the same filled head as the "now" marker) and a word
     var rewind = 0, shelfBack = false;
     var lang = (o.lang || D.documentElement.lang || 'en').slice(0, 2).toLowerCase();
@@ -2082,6 +2143,70 @@ window.CFG = {
       if (hintState === 1) hintState = 2;
       root.classList.remove('tg-hint-on'); clearTimeout(hintTm);
       if (now) hintT.textContent = ''; else hintTm = setTimeout(function () { hintT.textContent = ''; }, 500);
+    }
+
+    // v9.3: the video is for phones (the page without the timeline, below 700 css px) whose stage is within the
+    // proportions the frame covers, when motion is allowed and the data saver is off
+    function vidFits() {
+      var a = cssW / Math.max(1, cssH);
+      return !!o.video && !RM && cssW < 700 && a >= VREF.a0 && a <= VREF.a1 && !(navigator.connection && navigator.connection.saveData);
+    }
+    function vidPlace() {
+      // the safe rect seen whole, the frame covering the stage, centred
+      var s = Math.min(cssW / VREF.sw, cssH / VREF.sh), w = VREF.w * s, h = VREF.h * s;
+      vFit = { s: s, x: (cssW - w) / 2, y: (cssH - h) / 2, w: w, h: h };
+      vid.style.width = w.toFixed(2) + 'px'; vid.style.height = h.toFixed(2) + 'px';
+      vid.style.transform = 'translate(' + vFit.x.toFixed(2) + 'px,' + vFit.y.toFixed(2) + 'px)';
+      if (E) {
+        var P = VREF.pose;
+        E.setPose({ S: P.S * s * dpr, ox: (vFit.x + P.ox * s) * dpr, oy: (vFit.y + P.oy * s) * dpr });
+        // the seam frame waits under the video, drawn now, so the hand-over draws nothing new
+        if (vOn) { E.setInsets({ top: Math.round(insetNow * dpr), dyn: 0 }); E.renderPage(VREF.seam, { card: true }); }
+      }
+    }
+    function vidMake() {
+      vid = D.createElement('video'); vid.className = 'tg-vid';
+      vid.muted = true; vid.defaultMuted = true; vid.playsInline = true; vid.preload = 'auto'; vid.loop = false;
+      ['muted', 'playsinline', 'disablepictureinpicture', 'disableremoteplayback'].forEach(function (a) { vid.setAttribute(a, ''); });
+      vid.setAttribute('aria-hidden', 'true'); vid.tabIndex = -1;
+      // the 2x files where the frame is drawn wider than 1.25 device px per css px of the frame, else 1x
+      var hi = vFitScale() * Math.min(2, W.devicePixelRatio || 1) > 1.25, set = o.video[hi ? '2x' : '1x'] || o.video['2x'];
+      if (set.poster) vid.poster = set.poster;
+      set.sources.forEach(function (x) { var e = D.createElement('source'); e.src = x.src; e.type = x.type; vid.appendChild(e); });
+      vid.addEventListener('error', function () { vidGiveUp('error'); }, true);
+      vid.addEventListener('ended', function () { if (vOn) wake(); });
+      stage.insertBefore(vid, cv.nextSibling);
+      LOG.video = { used: true, density: hi ? '2x' : '1x' };
+    }
+    function vFitScale() { return Math.min(cssW / VREF.sw, cssH / VREF.sh); }
+    function vidPlay() {
+      vT0 = performance.now();
+      var pr = vid.play(); if (pr && pr.catch) pr.catch(function (e) { if (vOn && vid.currentTime < .05) vidGiveUp(e && e.name || 'play'); });
+    }
+    function vidStart() {
+      // from the top: the video in front, the canvas under it (hidden until the seam)
+      vOn = true; vRate = 1; vid.playbackRate = 1; clearTimeout(vFade); vLast = -1; vLastAt = performance.now();
+      vid.style.transition = 'none'; vid.style.opacity = '1'; vid.style.display = 'block';
+      root.classList.add('tg-vid-on');
+      try { vid.currentTime = 0; } catch (e) {}
+      if (vFit) vidPlace();
+    }
+    // the canvas takes over: on the seam (identical frames, the video fades out over them), or where the video cannot
+    // play (from the first frame, the paper)
+    function vidHand(at) {
+      if (!vOn) return;
+      vOn = false; root.classList.remove('tg-vid-on'); dirty = true;
+      var slow = tau < VREF.seam - .01;
+      vid.style.transition = 'opacity ' + (slow ? '.45s' : '.16s') + ' linear'; vid.style.opacity = '0';
+      vFade = setTimeout(function () { vid.style.display = 'none'; try { vid.pause(); } catch (e) {} }, slow ? 500 : 200);
+      LOG.video.handAt = +at.toFixed(3); LOG.video.handY = Math.round(W.scrollY);
+    }
+    function vidGiveUp(why) {
+      if (!vOn) return;
+      LOG.video.gaveUp = why;
+      // before anything was drawn the two are the same paper: the canvas starts from where the clock is
+      tau = vid.currentTime > .05 ? vid.currentTime : 0; if (E) E.setPose(null);
+      vidHand(tau); wake();
     }
 
     function measure() {
@@ -2118,6 +2243,7 @@ window.CFG = {
       if (E) { E.resize(cssW * dpr, cssH * dpr, dpr); E.setInsets({ bottom: botIn * dpr, reserve: (titleH + m.over0) * dpr, topMax: titleH * dpr, top: insetNow * dpr }); root.style.setProperty('--tg-xc', (E.layout.Xc / dpr).toFixed(1) + 'px');
         // v7: the shelf holds the Blueprint box right under the stage card, so the card drops straight down into it
         if (shelf && shelf.align && !landed) { var cr = E.cardRect(); shelf.align(stage.getBoundingClientRect().left + (cr.x + cr.w / 2) / dpr); } }
+      if (vid) { if (vOn && !vidFits()) { E && E.setPose(null); vidHand(tau); } else vidPlace(); }
       dirty = true; S = null;
     }
     function scrollPos() { return -root.getBoundingClientRect().top; }
@@ -2154,6 +2280,7 @@ window.CFG = {
       landed = false; S = null; F = null; flyOn = false;
       fly.style.transition = 'none'; fly.style.display = 'none'; fly.style.opacity = '1'; fly.style.clipPath = 'none'; fly.style.transform = '';
       tau = 0; root.classList.remove('tg-done', 'tg-board'); showReplay(false);
+      if (vid && vidFits()) { vidStart(); vid.pause(); }
       hideHint(true); hintState = 0;
       shelfBack = wasLanded; if (!wasLanded) putShelfBack();
       rewind = performance.now(); LOG.replays = (LOG.replays || 0) + 1; LOG.landedAt = null;
@@ -2214,7 +2341,23 @@ window.CFG = {
       if (title) { var q = clamp(p1 * 1.15, 0, 1); title.style.opacity = (1 - q * q).toFixed(3); title.style.transform = 'translate3d(0,' + (-q * titleH * .45).toFixed(2) + 'px,0)'; }
       // the clock: real time, or faster when the scroll asks for more (chased, so it is a fast-forward, not a cut)
       var end = E.pageEnd, before = tau;
-      if (rewind) tau = 0;
+      if (rewind) { tau = 0; if (vOn && !vid.paused) vid.pause(); }
+      else if (vOn) {
+        // v9.3: the video is the clock. Scroll asks for more the same way: the video plays faster (at most 14x)
+        if (vid.paused && !vid.ended && (inView || y >= m.pinEnd - 2) && !D.hidden) vidPlay();
+        tau = Math.min(vid.currentTime, VREF.seam);
+        var wantV = clamp((y - m.r1) / (m.ffEnd - m.r1), 0, 1) * end, r = 1;
+        if (wantV > tau) { r = 1 + 7 * (wantV - tau); if (y >= m.pinEnd) r = Math.max(r, 7); r = Math.min(r, 14); }
+        if (Math.abs(r - vRate) > .2 || (r === 1 && vRate !== 1)) { vRate = r; vid.playbackRate = r; }
+        if (vid.ended || vid.currentTime >= VREF.seam - .5 / VREF.fps) { tau = VREF.seam; vidHand(tau); }
+        // released and scrolled away before the seam: the canvas goes on from here (unseen), so the drop never waits
+        // on a video the browser may hold while it is off screen
+        else if (!inView && y >= m.pinEnd - 2) vidHand(tau);
+        else if (vid.currentTime < .05 && performance.now() - vT0 > 3000 && vT0) vidGiveUp('stalled');
+        // a video that stops mid-way for more than 2.5 s (network, decoder) gives way to the canvas, which goes on from
+        // the same moment (a slower cross-fade: before the seam the two frames are not the same)
+        else if (!vid.paused) { if (vid.currentTime !== vLast) { vLast = vid.currentTime; vLastAt = now; } else if (now - vLastAt > 2500) vidGiveUp('stopped'); }
+      }
       else if (tau < end + .5) {
         var want = clamp((y - m.r1) / (m.ffEnd - m.r1), 0, 1) * end;
         tau += dt;
@@ -2270,6 +2413,7 @@ window.CFG = {
       // render the stage only when something changed
       var o = { card: !(flyOn || landed) };
       var need = dirty || tau !== before || insetV !== 0 || Math.abs(insetNow - tgt) > 0;
+      if (vOn) need = false;                             // v9.3: the video draws the opening
       if (need && !inView && !flyOn) dirty = true;      // v8.2: off screen it is drawn when it is back in view
       else if (need) {
         var t0 = performance.now();
@@ -2290,6 +2434,7 @@ window.CFG = {
     function needLoop() {
       if (D.hidden) return false;
       if (rewind || (flyOn && !landed)) return true;
+      if (vOn) { if (!inView && scrollPos() <= m.pinEnd - 2) { if (!vid.paused) vid.pause(); return false; } return true; }
       // v8.2: past the release and not yet handed off, it runs on even off screen (a jump far down the page): the
       // clock reaches the finished card, then the hand-off happens and the loop sleeps
       if (!landed && scrollPos() > m.pinEnd - 2) return true;
@@ -2310,6 +2455,10 @@ window.CFG = {
     if (!RM) { if (shelf && shelf.wait) shelf.wait('blueprint'); var c0 = shelfCard(); if (c0) c0.closest('.slot').classList.add('tg-wait'); }
     var opts = { canvas: cv, mode: 'page', width: 2, height: 2, dpr: 1, fonts: o.fonts || {}, lang: lang };
     measure(); opts.width = cssW * dpr; opts.height = cssH * dpr; opts.dpr = dpr;
+    // v9.3: the phone opening as video, asked for at once (not after a reload further down the page)
+    if (vidFits() && -root.getBoundingClientRect().top < m.pinEnd) {
+      vidMake(); vidStart(); vidPlace(); vidPlay();
+    }
     return W.GenesisEngine.create(opts).then(function (eng) {
       E = eng; W.__tg = { E: E, m: m, get tau() { return tau; }, land: land };
       if (RM) { still(); var rz0 = 0; W.addEventListener('resize', function () { cancelAnimationFrame(rz0); rz0 = requestAnimationFrame(still); }); return eng; }
@@ -2320,7 +2469,7 @@ window.CFG = {
       root.classList.add('tg-on');
       if ('IntersectionObserver' in W) new IntersectionObserver(function (es) { inView = es[0].isIntersecting; if (inView) wake(); }, { rootMargin: '200px 0px' }).observe(root);
       W.addEventListener('scroll', wake, { passive: true });
-      D.addEventListener('visibilitychange', function () { if (!D.hidden) { lastT = 0; wake(); } });
+      D.addEventListener('visibilitychange', function () { if (vOn && D.hidden) vid.pause(); if (!D.hidden) { lastT = 0; wake(); } });
       var rz = 0; W.addEventListener('resize', function () { cancelAnimationFrame(rz); rz = requestAnimationFrame(function () { var w0 = cssW, h0 = cssH; measure(); if (w0 !== cssW || Math.abs(h0 - cssH) > 1) size(); flyW = 0; if (flyOn) paintFly(Math.max(S ? S.w : 0, 1)); wake(); }); });
       wake();
       return eng;
