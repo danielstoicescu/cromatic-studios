@@ -617,7 +617,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.14"; // live 5.14 (r580, Daniel 17 Dec: "live") = live 5.13 + r576 Craft box sharp + r577 Steam card on Luca's new cut, Pain Plaisir film hosted and autoplaying + sticker caption (anemone shape) + r578/r579 Yoshi photo round, chef LOW-RES-27
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.15"; // live 5.15 (r581, Daniel 17 Dec: "Da, pe live") = live 5.14 + the OMA closing picture rising inside the menu card's frame, the card drawing in with it
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};
