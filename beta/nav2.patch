@@ -1,13 +1,13 @@
 diff --git a/build/build.mjs b/build/build.mjs
-index ac2e1521..8cfad9f1 100644
+index d52765af..5847e403 100644
 --- a/build/build.mjs
 +++ b/build/build.mjs
 @@ -617,7 +617,7 @@ const DG = {};
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
  // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
--const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.12"; // live 5.12 (r573, Daniel 17 Dec: "da. direct pe live") = live 5.11 + r572 Two Minutes genesis v9.3: lighter canvas everywhere, on the phone the opening as video (AV1/H.264, 2x/1x) handing over to the canvas at the clean TWO MIN beat
-+const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.12 β"; // live 5.12 (r573, Daniel 17 Dec: "da. direct pe live") = live 5.11 + r572 Two Minutes genesis v9.3: lighter canvas everywhere, on the phone the opening as video (AV1/H.264, 2x/1x) handing over to the canvas at the clean TWO MIN beat
+-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.13"; // live 5.13 (r575, Daniel 17 Dec: "da") = live 5.12 + r574 Pain Plaisir: the five printed stickers (Anne's Drive folder) small on white, in place of the yellow brand-book page
++const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.13 β"; // live 5.13 (r575, Daniel 17 Dec: "da") = live 5.12 + r574 Pain Plaisir: the five printed stickers (Anne's Drive folder) small on white, in place of the yellow brand-book page
  const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
  const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
  const GS = {};

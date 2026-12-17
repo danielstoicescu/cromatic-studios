@@ -489,6 +489,10 @@ figure.only-sm{display:none}
 }
 /* ---- this page's own blocks ---- */
 @media (max-width:640px){.row--wrap-sm>figure.full-sm .frame{margin-inline:auto}}
+/* Anne 17 Dec: the stickers as printed, small, on white (not the yellow brand-book page) */
+.pp-stickers .pp-st-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;gap:clamp(10px,1.6vw,24px);padding:clamp(28px,3.6vw,52px) clamp(18px,2.8vw,40px);background:var(--white);border:var(--line);border-radius:var(--radius-m)}
+.pp-stickers .pp-st-row img{width:100%;max-width:128px;height:auto;display:block}
+@media (max-width:700px){.pp-stickers .pp-st-row{display:flex;flex-wrap:wrap;justify-content:center}.pp-stickers .pp-st-row img{width:calc((100% - 2 * clamp(10px,1.6vw,24px)) / 3);max-width:110px}}
 </style>
 </head>
 <body>
@@ -632,9 +636,15 @@ figure.only-sm{display:none}
 </div>
 <figcaption>The mark, drawn from the pastry's four folds</figcaption>
 </div>
-<figure style="--r:1.452">
-  <div class="frame"><img src="m:pain-plaisir/bb-xmas-stickers" alt="Six quatrefoil Christmas stickers in green and red on yellow: Buchet de anemone, Aroma sărbătorilor and Je ne sais quoi? anemone și cafea" width="1600" height="1102" loading="lazy" decoding="async"></div>
-  <figcaption>Christmas stickers, in green and red</figcaption>
+<figure class="pp-stickers">
+  <div class="pp-st-row">
+    <img src="m:pain-plaisir/st-vanilie.webp" alt="Pale yellow quatrefoil sticker: anemone, Clasice cu vanilie" width="400" height="400" loading="lazy" decoding="async">
+    <img src="m:pain-plaisir/st-cacao.webp" alt="Pink quatrefoil sticker in burgundy type: anemone, cu Boabe de Cacao" width="400" height="400" loading="lazy" decoding="async">
+    <img src="m:pain-plaisir/st-cardamom.webp" alt="Green Christmas quatrefoil sticker: anemone, cu Cardamom, Scorțișoară și Ghimbir" width="400" height="400" loading="lazy" decoding="async">
+    <img src="m:pain-plaisir/st-buchet.webp" alt="Red Christmas quatrefoil sticker: Buchet de anemone, Pentru sărbători delicioase" width="400" height="400" loading="lazy" decoding="async">
+    <img src="m:pain-plaisir/st-jenesaisquoi.webp" alt="Red Christmas quatrefoil sticker: Je Ne Sais Quoi? anemone și cafea" width="400" height="400" loading="lazy" decoding="async">
+  </div>
+  <figcaption>Flavour and Christmas stickers, cut in the mark's four lobes</figcaption>
 </figure>
 <figure style="--r:3.093">
   <div class="frame"><img src="m:pain-plaisir/bb-bites" alt="Four photos with the mark: a bite, an Anemone held in the palm, one torn open, a stack of Anemones" width="1800" height="582" loading="lazy" decoding="async"></div>
