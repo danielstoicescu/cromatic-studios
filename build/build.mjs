@@ -617,7 +617,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.21"; // live 5.21 (r561c, Daniel 17 Dec: "live") = live 5.20 + r561 street landings redesigned as sales pages (Bucharest, coffee, beauty-medical), SEO text kept
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.22"; // live 5.22 (r602, Daniel 18 Dec: "superb. punem live.") = live 5.21 + r600/r601 Slow Coffee Festival as one five-year timeline (posters pasted in, scrubbed time axis, year circles under the tucked SCF25 ticket, AI films removed)
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};

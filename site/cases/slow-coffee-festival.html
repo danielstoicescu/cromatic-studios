@@ -13,106 +13,197 @@
 <meta property="og:image" content="m:scf/ph-25-posters">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <script>(function(){try{if(/[?&]embed\b/.test(location.search)||window.self!==window.top)document.documentElement.classList.add("embed")}catch(e){document.documentElement.classList.add("embed")}})();</script>
+<script>try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.classList.add("jr-live")}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Darker+Grotesque:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <!--
-  r138a (Daniel): the Slow Coffee Festival page as it was on the old WordPress site
-  (cromaticstudios.com/proiecte/slow-coffee-festival-history/, Wayback snapshot 2026-04-22 + its Elementor CSS from the
-  old uploads folder), rebuilt by hand: same layout, type, colours, pictures and words, none of WordPress or Elementor.
-  The Elementor numbers are kept as they were (em = the body size, 18px on desktop, 2.3vw on tablets, 4.7vw on phones;
-  heights in vh; the same three breakpoints, 1024 and 767). Small additions: pictures rise in as they arrive, photos
-  lean in under the pointer, stickers drift with the scroll, the merch slideshows and films only run while in view.
+  r600 (Daniel 18 Dec: one timeline, five years, in the style of Steam, Two Minutes and Pain Plaisir): the visual
+  history rebuilt as a timeline. The five editions open the page side by side, each in its own colour; every year is
+  then a card in that colour with the same parts (its facts and palette held at the side; posters, the festival,
+  merch, social, stickers), and the line of the timeline runs between the cards, from one year's colour into the
+  next, carrying what we learned on the way. All the words and pictures of r138a/r474 are kept; the two AI films of
+  2025 (v-digital, v-system) are gone at Daniel's request (18 Dec), their captions stay.
+  r601 (Daniel 18 Dec, round 2): the opening is a journey along a time axis (the posters pasted, then dealt and
+  scrubbed by the scroll); the ticket is tucked to its stub with the years' circles under it, in place of the
+  tape counter; the page takes the tint of the year you are in.
 -->
 <style>
 :root{
-  --ink:#121212;--cream:#FFEDB5;--yel:#FFD147;--blue:#519EF5;--org:#F58D42;
-  --c21:#4E5AA5;--c22:#F8981D;--c23:#57DFDF;--c24:#E91280;--lav:#D6A9CF;
-  --sage:#5BBE88;--sage-l:#B1E0C7;--lav-l:#ECDBEA;--gold:#FAE387;--gold-l:#FFF7D5;
-  --fs:1.125rem;--h1:2.5vw;--h1lh:1.1;--h3:1.5rem;--slow:3.4vw;--nav:1rem
+  --ink:#0d0c09;--paper:#fbfaf5;--white:#fff;--blue:#119BFE;--muted:#5a5a5a;
+  --sage:#5BBE88;--sage-l:#B1E0C7;--lav:#D6A9CF;--lav-l:#ECDBEA;--gold:#FAE387;--gold-l:#FFF7D5;
+  --c21:#4E5AA5;--c22:#F8981D;--c23:#57DFDF;--c24:#E91280;--c25:#D6A9CF;
+  --radius-l:36px;--radius-m:18px;--line:1px solid var(--ink);
+  --gutter:clamp(10px,1.2vw,16px);--pad:clamp(22px,4vw,64px);
+  --font:"Darker Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+  --fs-hero:clamp(2.86rem,1.761rem + 4.687vw,5.98rem);
+  --fs-h2:clamp(2.25rem,1.6rem + 2.8vw,4.25rem);
+  --fs-h3:clamp(1.75rem,1.4rem + 1.5vw,2.75rem);
+  --fs-lead:clamp(1.375rem,1.199rem + .751vw,1.875rem);
+  --fs-body:clamp(1.125rem,1.059rem + .282vw,1.3125rem);
+  --fs-ui:clamp(1.0625rem,1.041rem + .094vw,1.125rem);
+  --fs-small:clamp(.9375rem,.916rem + .094vw,1rem);
+  --max-h:min(80svh,780px);
 }
-@media (max-width:1024px){:root{--fs:2.3vw;--h1:3rem;--h3:2rem;--slow:3rem;--nav:1.2rem}}
-@media (max-width:767px){:root{--fs:4.7vw;--h1:2rem;--h1lh:1.15;--h3:1.6rem;--slow:2rem;--nav:1rem}}
 *,*::before,*::after{box-sizing:border-box}
-html{background:#fff;-webkit-text-size-adjust:100%}/* r139d: the page is white (Daniel; was --cream) */
-body{margin:0;background:#fbfaf5;color:var(--ink);font-family:"Darker Grotesque",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:var(--fs);font-weight:600;line-height:1.3;overflow-x:clip}
-img,video{display:block;max-width:100%;height:auto}
-h1,h2,h3,p{margin:0}
+html{scroll-behavior:smooth;background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:var(--fs-body);font-weight:600;line-height:1.3;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img,video{display:block;max-width:100%}
 a{color:inherit}
-b{font-weight:inherit}
-.hp b,.hs b{font-weight:600}
-.sc .vs-btn[hidden]{display:none}
+h1,h2,h3,p,figure,ul{margin:0}
+h1,h2,h3{font-weight:900;letter-spacing:-.01em}
+b{font-weight:900}
 :focus-visible{outline:3px solid var(--blue);outline-offset:3px;border-radius:6px}
-.hp{font-size:var(--h1);line-height:var(--h1lh);font-weight:700}
-.hs{font-size:var(--h3);line-height:1.1;font-weight:700}
-.tx p+p{margin-top:1.3em}
-
-/* the menu pill: sticky, 20px down once the page moves (as the old sticky header) */
-/* r138a: on phones the language switch joins the menu pill (the corner button would sit on top of it) */
-
-/* hero: Slow Coffee Festival / A visual / History */
-.hero{padding:40px 10px 10px;overflow-x:clip}
-.hero-w{border-radius:1em}
-.hero-in{min-height:40vh;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:5em 5em 1em;border-radius:2em}
-.vh{align-self:stretch;display:flex;flex-direction:column;align-items:center;font-size:inherit;line-height:1}
-/* r139c (N51): the title as words for search and screen readers; the three pictures above are how it looks */
 .sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0}
-.v{display:block}
-.v1{width:40%}.v2,.v3{width:20%}
-.vi{display:block}.vi img{width:100%;height:auto}
-.v2 .vi{margin:-1% 75% 0 -75%}.v3 .vi{margin:-1% 35% 0 -35%}
-@keyframes sc-fir{from{opacity:0;transform:translate3d(100%,0,0)}to{opacity:1;transform:none}}
-@keyframes sc-fil{from{opacity:0;transform:translate3d(-100%,0,0)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:no-preference){.v1{animation:sc-fir .45s both}.v2{animation:sc-fil .45s .08s both}.v3{animation:sc-fir .45s .16s both}} /* r480b: done by ~0.6 s (was 1.85) */
+.page{padding:var(--gutter) max(var(--gutter),16px) 0;display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gutter)}
+@media (min-width:1100px){.page{max-width:calc(1280px + 2 * max(var(--gutter),16px));margin-inline:auto}}
+html:not(.embed) .page{padding-top:64px}
+.cs-back{position:fixed;left:14px;top:14px;z-index:9999;padding:10px 16px;border-radius:999px;background:#FED012;color:#0d0c09;border:2.5px solid #0d0c09;font:800 14px/1 system-ui,sans-serif;text-decoration:none}
+html.embed .cs-back{display:none}
+.card{min-width:0;border:var(--line);border-radius:var(--radius-l);overflow:clip}
 
-/* the big sentences between the chapters */
-.st{padding:2em}
-.st-box{max-width:1320px;margin:0 auto;padding:10px;border-radius:1em}
-.st-in{padding:7em 12em;display:flex;flex-direction:column;gap:20px}
-.st-in>*{text-align:center}
-.st-intro .st-in{padding:0 7em 5em}
-.slow{font-size:var(--slow);line-height:1.1;font-weight:700}
-/* r139d: the intro no longer blurs in (Daniel): it is there with the first paint */
+/* frames keep each file's own ratio (--r) */
+.frame{position:relative;width:100%;aspect-ratio:var(--r,1.5);max-height:var(--max-h);border-radius:var(--radius-m);overflow:hidden;background:rgba(255,255,255,.22)}
+.frame img,.frame video{width:100%;height:100%;object-fit:cover}
+.frame::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px rgba(13,12,9,.12);pointer-events:none}
+figcaption,.cap{margin-top:8px;font-size:var(--fs-small);line-height:1.15;font-weight:700;color:var(--yf,var(--muted));opacity:.8}
+.row{display:flex;flex-wrap:wrap;gap:var(--gutter)}
+.row>figure{flex:var(--r) 1 0;min-width:0}
+.dk-only{display:block}.mb-only{display:none}
 
-/* the year cards */
-.ys{padding:15px 10px 10px}
-.ys-in{max-width:1920px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
-.ys-21{padding-top:60px}
-.ys-21,.ys-23{overflow:hidden}
-.cw{position:relative;display:flex;justify-content:center;border-radius:1em}
-.card{position:relative;display:flex;flex-direction:row;justify-content:center;align-items:flex-start;flex-wrap:wrap;gap:10px;width:100%;min-width:0;padding:5em;border-radius:2em;background:var(--cbg)}
-.card.pc{align-items:center;flex-wrap:nowrap;gap:20px;min-height:22vh}
-.card.c21a{padding:7em 5em 5em}
-.pw{width:600px;max-width:600px;min-width:0;flex:0 1 auto}
-.pw img{width:100%;height:auto}
-.t{position:relative;display:flex;min-width:0;flex:0 1 auto;width:100%;min-height:var(--mh,0);border-radius:2em}
-.ti{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:var(--tbg,transparent)}
-.ti>img,.ti>video{width:100%;height:100%;max-width:none;object-fit:cover;object-position:var(--op,50% 50%)}
-.pt{position:relative;display:flex;flex-direction:row;justify-content:center;align-items:center;min-width:0;flex:0 1 auto;width:100%;min-height:var(--mh,0);border-radius:2em;background:var(--tbg,transparent)}
-.pt img{width:100%;max-width:var(--mw,100%);height:auto;border-radius:2em}
-.pt.end{justify-content:flex-end}
-@media (min-width:768px){.t,.pt{width:var(--wt,100%)}}
-@media (min-width:1025px){.t,.pt{width:var(--w,100%)}}
-@media (max-width:1024px){.t,.pt{min-height:var(--mht,var(--mh,0))}}
-@media (max-width:767px){.t,.pt{min-height:var(--mhm,var(--mht,var(--mh,0)))}}
-.stk{position:absolute;z-index:1;pointer-events:none}
-.stk img{width:100%;height:auto;margin:0 auto}
-.stk.r10 img{rotate:10deg}
-.s-5th{width:200px;top:-3%;right:99px}
-.s-y21{width:196px;top:-2%;left:9%}
-.s-hand{width:196px;top:23%;right:0}
-.s-hand img{rotate:-97deg}
-.s-y22{width:196px;top:-2%;left:9%}
-.s-arrow{width:79px;bottom:22%;left:79%}
-.s-y23{width:196px;top:.777%;left:64.593%}
-.s-blob{width:103px;bottom:23%;left:2%}
-.s-blob img{max-width:67px}
-.s-seven{width:140px;bottom:3%;right:2%}
-.s-y24{width:183px;top:-3%;left:26%}
-.s-ok{width:80px;top:0;left:-4%}
-.s-tap{width:119px;bottom:26px;right:-9%;z-index:6}
-.s-pot{width:90px;top:9%;right:10%;z-index:6}
-.t-23 .ti img,.t-crowd .ti img{object-position:50% 0}
+
+/* year chapters: the year's own colour on the whole card, its facts held at the side while its work scrolls past */
+.yr{background:var(--yc);color:var(--yf);display:grid;grid-template-columns:minmax(230px,3fr) minmax(0,9fr);scroll-margin-top:72px}
+.yr-side{padding:clamp(22px,2.6vw,40px);border-right:1px solid color-mix(in srgb,var(--yf) 22%,transparent)}
+.yr-stick{position:sticky;top:88px;display:grid;gap:18px;justify-items:start}
+.yr-badge{width:clamp(110px,10vw,150px);height:auto;rotate:-5deg}
+.yr-n{font-size:clamp(4.5rem,2.5rem + 5vw,8rem);line-height:.8;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.yr-facts{list-style:none;padding:0;display:grid;gap:4px;font-weight:700;line-height:1.15}
+.yr-facts li:first-child{font-weight:900}
+.yr-pal{display:grid;gap:6px;width:100%}
+.yr-sw{display:flex;gap:3px;padding:3px;border-radius:12px;height:60px;background:var(--white);box-shadow:0 1px 0 rgba(13,12,9,.12)}
+.yr-sw i:first-child{border-radius:9px 0 0 9px}.yr-sw i:last-child{border-radius:0 9px 9px 0}
+.yr-sw i{flex:1;background:var(--s);position:relative;box-shadow:inset 0 0 0 1px rgba(13,12,9,.08)}
+.yr-sw i span{position:absolute;left:6px;bottom:5px;font:600 9.5px/1 var(--mono);letter-spacing:.02em;color:var(--sf,#0d0c09);opacity:.85;writing-mode:vertical-rl;rotate:180deg}
+.yr-pal p{font-size:var(--fs-small);line-height:1.15;opacity:.8}
+.yr-idx{list-style:none;padding:0;display:grid;gap:2px;font-size:var(--fs-small);font-weight:800}
+.yr-idx a{text-decoration:none;display:inline-flex;gap:8px;align-items:center;padding:3px 0}
+.yr-idx a::before{content:"";width:14px;height:2px;background:currentColor;opacity:.5;transition:width .18s ease-out,opacity .18s}
+.yr-idx a:hover::before{width:24px;opacity:1}
+.yr-media{padding:clamp(14px,1.6vw,24px);display:grid;gap:clamp(40px,5vw,80px);min-width:0;align-content:start}
+.blk{display:grid;gap:14px;min-width:0;scroll-margin-top:84px}
+.blk>h3{font-size:var(--fs-lead);line-height:1;padding:clamp(6px,1vw,14px) 4px 0}
+.blk-in{font-size:var(--fs-h3);line-height:.98;font-weight:900;letter-spacing:-.01em;max-width:20em;padding:0 4px}
+.blk-in i{font-style:italic}
+.y21{--yc:var(--c21);--yf:#fff}
+.y22{--yc:var(--c22);--yf:var(--ink)}
+.y23{--yc:var(--c23);--yf:var(--ink)}
+.y24{--yc:var(--c24);--yf:var(--ink)}
+.y25{--yc:var(--c25);--yf:var(--ink)}
+.y21 .frame{background:rgba(255,255,255,.12)}
+
+/* stickers: printed on a white sheet, and they peel off: drag one around (mouse or pen), tap one on a phone */
+.sheet{position:relative;display:flex;flex-wrap:wrap;justify-content:space-around;align-items:center;gap:clamp(16px,3vw,48px);padding:clamp(26px,4vw,56px) clamp(18px,3vw,44px);background:var(--white);border-radius:var(--radius-m);min-height:180px;touch-action:pan-y}
+.stk{width:var(--w,120px);height:auto;rotate:var(--t,0deg);user-select:none;-webkit-user-drag:none;cursor:grab;filter:drop-shadow(0 1px 1px rgba(13,12,9,.18)) drop-shadow(0 6px 10px rgba(13,12,9,.12));will-change:transform}
+.stk.dragging{cursor:grabbing;filter:drop-shadow(0 2px 2px rgba(13,12,9,.2)) drop-shadow(0 18px 22px rgba(13,12,9,.22));z-index:5}
+.sheet-cap{font:600 12px/1.2 var(--mono);color:var(--muted);position:absolute;right:14px;bottom:10px}
+@media (hover:none){.sheet-cap{display:none}}
+
+/* 2022 stories, as phones would show them */
+.stories{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter);max-width:780px}
+.stories .frame{border-radius:22px}
+
+/* 2025 */
+.pillars{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter)}
+.pillar{background:var(--pc);border-radius:var(--radius-m);padding:clamp(18px,2vw,30px);display:grid;gap:12px;align-content:start}
+.pillar img{width:76px;height:auto}
+.pillar .k{font-size:var(--fs-small);font-weight:800;opacity:.75;margin-top:-6px}
+.pillar h4{margin:0;font-size:var(--fs-lead);line-height:1;font-weight:900}
+.pillar p{font-size:var(--fs-small);line-height:1.25}
+.pillar p+p{margin-top:.2em}
+.brew{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--gutter);align-items:stretch}
+.brew-t{background:var(--white);border-radius:var(--radius-m);padding:clamp(20px,2.4vw,36px);display:grid;gap:14px;align-content:end}
+.brew-t h2,.mani-t h2{font-size:var(--fs-h3);line-height:.95}
+.brew-t p,.mani-t p{font-size:var(--fs-small);line-height:1.3}
+.mani{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gutter);align-items:stretch;position:relative}
+.mani-t{background:var(--white);border-radius:var(--radius-m);padding:clamp(20px,2.4vw,36px);display:grid;gap:12px;align-content:start;position:relative}
+.mani-t h2 i{font-style:italic}
+.mani-icons{display:flex;gap:clamp(10px,2vw,24px);align-items:flex-end;padding-top:6px;position:relative;min-height:96px}
+.mani-icons .stk{--w:clamp(64px,7vw,92px)}
+.sw3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter)}
+.sw3>div{background:var(--s);border-radius:var(--radius-m);min-height:clamp(150px,18vw,240px);padding:clamp(14px,1.6vw,22px);display:flex;flex-direction:column;justify-content:flex-end;gap:4px;box-shadow:inset 0 0 0 1px rgba(13,12,9,.1)}
+.sw3 h4{margin:0;font-size:var(--fs-lead);line-height:1;font-weight:900}
+.sw3 p{font-size:var(--fs-small);line-height:1.2}
+.sw3 code{font:600 12px/1 var(--mono);opacity:.7}
+.cap-big{margin-top:12px;font-size:var(--fs-lead);line-height:1.08;font-weight:800;max-width:24em;color:var(--yf);opacity:1}
+.cap-big i{font-style:italic}
+.ss{position:relative;display:block;width:100%;aspect-ratio:.795;border-radius:var(--radius-m);overflow:hidden;background:#e9e3e7}
+.ss img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;translate:-100% 0;z-index:1}
+.ss img.on{translate:0 0;z-index:2}
+.ss img.go{transition:translate .62s cubic-bezier(.32,.72,.12,1)}
+.merch{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--gutter);align-items:start}
+/* a caption set as type in the year's colours (the films that stood here are gone, Daniel 18 Dec) */
+.say{border-radius:var(--radius-m);background:var(--s);padding:clamp(24px,4vw,64px);display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(18px,3vw,44px);align-items:center}
+.say p{font-size:var(--fs-h3);line-height:.98;font-weight:900;letter-spacing:-.01em;max-width:16em}
+.say p i{font-style:italic}
+.say img{width:clamp(80px,10vw,140px);height:auto}
+.say--sys{grid-template-columns:minmax(0,1fr)!important;background:linear-gradient(90deg,var(--sage) 0 33.4%,var(--lav) 33.4% 66.7%,var(--gold) 66.7%);padding:0;overflow:hidden}
+.say--sys p{background:var(--white);margin:clamp(14px,2vw,28px);padding:clamp(20px,3vw,48px);border-radius:14px;max-width:none}
+.stand{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gutter)}
+.stand .frame{aspect-ratio:.563;max-height:none}
+.stand-h{font-size:var(--fs-h2);line-height:.92;padding:0 4px}
+
+/* between the years: the line of the timeline, from one year's colour into the next, and what we learned on the way */
+.br{position:relative;overflow-x:clip;display:grid;justify-items:center;gap:22px;padding:clamp(40px,6vw,96px) 0 clamp(34px,4vw,60px);text-align:center}
+.br-line{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:linear-gradient(var(--from),var(--to));transform-origin:50% 0;transform:scaleY(var(--q,1))}
+.br-t{position:relative;font-size:var(--fs-h3);line-height:.98;font-weight:900;letter-spacing:-.01em;max-width:19em;background:var(--paper);padding:14px clamp(8px,2vw,24px)}
+.br-t i{font-style:italic}
+.br-dot{position:relative;display:grid;place-items:center;width:clamp(76px,7vw,96px);aspect-ratio:1;border-radius:50%;background:var(--to);color:var(--tf,var(--ink));font-weight:900;font-size:clamp(1.15rem,.9rem + .7vw,1.6rem);letter-spacing:-.02em;border:var(--line);transform:scale(var(--d,1))}
+.br--end .br-dot{background:var(--paper);border-style:dashed}
+.br--end .br-line{background:repeating-linear-gradient(var(--from) 0 10px,transparent 10px 18px);bottom:auto;height:clamp(60px,8vw,110px)}
+.br--end{padding-top:clamp(70px,9vw,130px)}
+.br-note{font-size:var(--fs-small);font-weight:800;color:var(--muted)}
+/* SLOW: the four years' colours fall into one word */
+.slow-k{position:relative;display:flex;justify-content:center;font-size:clamp(6rem,2rem + 19vw,19rem);line-height:.8;font-weight:900;letter-spacing:-.04em;padding:.08em 0 .12em;user-select:none}
+.slow-k span{display:block;color:var(--lc);will-change:transform}
+.slow-k span:nth-child(1){--lc:var(--c21)}.slow-k span:nth-child(2){--lc:var(--c22)}.slow-k span:nth-child(3){--lc:var(--c23)}.slow-k span:nth-child(4){--lc:var(--c24)}
+@supports (color:color-mix(in oklab,red 50%,blue)){.slow-k span{color:color-mix(in oklab,var(--lc),var(--ink) calc(var(--k,1) * 100%))}}
+
+
+/* phones */
+@media (max-width:1024px){
+  .yr{grid-template-columns:minmax(0,1fr)}
+  .yr-side{border-right:0;border-bottom:1px solid color-mix(in srgb,var(--yf) 22%,transparent)}
+  .yr-stick{position:static;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:22px}
+  .yr-badge{grid-row:span 2}
+  .yr-facts,.yr-pal,.yr-idx{grid-column:1/-1}
+  .yr-idx{display:flex;flex-wrap:wrap;gap:4px 18px}
+  .pillars{grid-template-columns:minmax(0,1fr)}
+  .brew,.mani{grid-template-columns:minmax(0,1fr)}
+  .stand{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  :root{--radius-l:26px;--radius-m:14px}
+  .dk-only{display:none}.mb-only{display:block}
+  .row--sm-stack{flex-direction:column}
+  .row--sm-wrap>figure{flex-basis:calc(50% - var(--gutter) / 2)}
+  .row--sm-wrap>figure.full-sm{flex-basis:100%}
+  .stories{gap:8px}
+  .merch{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .merch>figure:first-child{grid-column:1/-1}
+  .sw3{grid-template-columns:minmax(0,1fr)}
+  .sw3>div{min-height:110px}
+  .say{grid-template-columns:minmax(0,1fr)}
+  .stand{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .yr-n{font-size:clamp(4rem,22vw,6rem)}
+  .br-t{font-size:clamp(1.6rem,7.4vw,2.2rem)}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .yr-idx a::before{transition:none}
+  .stk{cursor:auto}
+}
 /* r474: the fast-forward tab to SCF25 and its run */
 .ffw{position:fixed;right:0;top:0;translate:0 var(--fy,268px);--fy0:268px;--fyst:72px;z-index:40;display:block;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent;
   filter:drop-shadow(0 2px 2px rgba(13,12,9,.22)) drop-shadow(0 10px 18px rgba(13,12,9,.16));
@@ -147,7 +238,7 @@ b{font-weight:inherit}
   .ffw-k{font-size:12px}.ffw-t b{font-size:21.5px}.ffw-go{width:40px;height:40px;font-size:18px}
 }
 @media (max-width:767px){
-  .ffw{--fy0:360px;--fyst:66px;--tuck:0px} /* r480b (Tudor: it ran 63 px past a 412 screen): on a phone, with no hover to pull it out, the whole ticket shows, flush to the edge */
+  .ffw{--tuck:0px}
   .ffw-tk{--nx:74px;--nr:9px;height:86px;gap:11px;padding-right:14px;border-radius:18px 0 0 18px}
   .ffw-win{width:53px;height:53px}.ffw-ff svg{width:35px;height:35px}
   .ffw-k{font-size:12px}.ffw-t b{font-size:18.5px}.ffw-go{width:37px;height:37px;font-size:17px}
@@ -160,557 +251,581 @@ b{font-weight:inherit}
 .ffw-tag svg{width:16px;height:16px;fill:currentColor}
 @keyframes ffw-roll{to{transform:translateY(820%)}}
 @keyframes ffw-jit{0%{transform:translate(0,0)}50%{transform:translate(1.5px,-1px)}100%{transform:translate(-1px,1px)}}
-html.ffw-running main.sc{filter:blur(.6px) saturate(1.15)}
+html.ffw-running main.page{filter:blur(.6px) saturate(1.15)}
 @media (prefers-reduced-motion:reduce){.ffw,.ffw.on,.ffw.gone{transition:none}.ffw-fx{display:none}}
-/* cases-473: our 2025 stand, six portrait tiles, two a row on phones */
-@media (max-width:767px){.ys-25s{padding-top:10px}.ys-25s .t{width:calc(50% - 5px)}}
 
-/* the lavender chapters of 2025 */
-.lav{padding:10px}
-.lav-in{max-width:1920px;margin:0 auto;display:flex;flex-direction:column;gap:10px;padding:10px;background:var(--lav);border:1px solid var(--ink);border-radius:1em}
-.lr{display:flex;flex-direction:row;gap:20px;min-width:0}
-.cap{position:relative;display:flex;flex-direction:column;flex:0 0 auto;width:var(--cw,20vw);max-width:100%;padding:3em 2em 2em;border-radius:1em;background:var(--cbg)}
-@media (min-width:768px) and (max-width:1024px){.cap{width:var(--cwt,100%)}}
-@media (max-width:767px){.cap{width:100%}}
+/* ---- r601 (Daniel 18 Dec, round 2): the opening is a journey. The five posters are pasted onto a pile as the page
+   opens (each on its year's colour, a dropped sheet that slaps and settles: a baked spring, see jr-paste), then the
+   scroll deals them out onto a time axis and scrubs along it, 2021 to 2025, the stage taking each year's colour.
+   Without the script, or with reduced motion, it is the five editions side by side. */
+body{background:var(--pg,var(--paper))}
+.br-t{background:var(--pg,var(--paper))}
+.jr{position:relative;min-width:0}
+.jr-stage{position:relative;border:var(--line);border-radius:var(--radius-l);background:var(--jbg,var(--white));padding:var(--pad)}
+.jr h1{font-size:var(--fs-hero);line-height:.9;max-width:9em}
+.hero-lead{margin-top:clamp(18px,2.4vw,36px);font-size:var(--fs-lead);line-height:1.12;font-weight:700;max-width:30em}
+.hero-lead i{font-style:italic}
+.hero-info{display:grid;gap:8px;list-style:none;padding:0;margin:clamp(16px,2vw,28px) 0 0;font-size:var(--fs-ui);line-height:1.2;max-width:30em}
+.hero-info li:first-child{font-weight:800}
+.jr-deck{list-style:none;padding:0;margin:clamp(28px,4vw,56px) 0 0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--gutter)}
+.jr-a{display:block;color:var(--yf);text-decoration:none;border-radius:var(--radius-m)}
+.jr-in{display:grid;gap:10px;padding:12px 12px 14px;border-radius:var(--radius-m);background:var(--yc);box-shadow:0 1px 0 rgba(13,12,9,.08),0 18px 30px -18px rgba(13,12,9,.45)}
+.yc-y{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:clamp(1.4rem,1rem + 1.2vw,2.3rem);font-weight:900;line-height:.9;letter-spacing:-.02em}
+.yc-y small{font:600 11px/1.2 var(--mono);letter-spacing:.02em;opacity:.8;white-space:nowrap}
+.yc-p{display:block;aspect-ratio:.71;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.2)}
+.yc-p img{width:100%;height:100%;object-fit:cover}
+.yc-sw{display:flex;gap:5px}
+.yc-sw i{width:14px;height:14px;border-radius:50%;background:var(--s);box-shadow:inset 0 0 0 1px rgba(13,12,9,.2)}
+.jr-now,.jr-axis,.jr-hint{display:none}
 
-/* 2025, brewing a visual language */
-.r-brew{flex-direction:column;padding:5em 5em 0}
-.brew{flex-direction:row;justify-content:flex-start;align-items:flex-start;padding:4em;border-radius:3em}
-.brew .ti img{object-position:100% 50%}
-.brew .ti .mb{display:none}
-.brew .cap{width:45%;padding:6em 4em 3em 2em;gap:20px;background:var(--lav)}
-.r-pill{padding:2em 5em}
-.r-pill.p1{padding:8em 5em 2em}
-.r-pill.p3{padding:2em 5em 5em}
-.ic{position:relative;display:flex;flex-direction:row;justify-content:center;align-items:center;width:100%;min-width:0;flex:0 1 auto;padding:5em;border-radius:3em}
-.ic-in{display:flex;flex-direction:column;width:100%;border-radius:1em}
-@media (min-width:768px){.ic-in{width:60%}}
-.ic-in img{width:150px;max-width:100%;height:auto}
-.pl{display:flex;flex-direction:column;justify-content:center;gap:10px;width:100%;min-width:0;flex:0 1 auto;padding:3em}
-.r-man{overflow:hidden;padding:5em 3em 5em 5em}
-.man-ph{border-radius:3em}
-.man-tx{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:40px;width:100%;min-width:0;flex:0 1 auto;padding:3em 4em 3em 3em;position:relative}
+/* live: a pinned stage, 2.45 screens of scroll */
+html.jr-live .jr{height:calc(100svh + 245svh)}
+html.jr-live .jr-stage{position:sticky;top:8px;height:calc(100svh - 16px);min-height:560px;padding:0;overflow:hidden;container-type:size}
+html.jr-live .jr-text{position:absolute;left:clamp(24px,3.4cqw,56px);top:clamp(24px,5cqh,56px);width:44cqw;will-change:transform,opacity}
+html.jr-live .jr h1{font-size:clamp(2.6rem,6.2cqw,5.6rem)}
+html.jr-live .jr-deck{position:absolute;inset:0;margin:0;display:block;pointer-events:none}
+html.jr-live .jr-c{--cw:min(25cqw,calc((54cqh - 56px) * .71 + 24px));position:absolute;left:50%;top:46%;width:var(--cw);pointer-events:auto;
+  transform:translate(-50%,-50%) translate(calc(22cqw + (var(--i) - 2) * 7px),calc((2 - var(--i)) * 5px)) rotate(var(--r0));will-change:transform}
+.jr-c:nth-child(1){--r0:-7deg}.jr-c:nth-child(2){--r0:5deg}.jr-c:nth-child(3){--r0:-3deg}.jr-c:nth-child(4){--r0:6deg}.jr-c:nth-child(5){--r0:-1.5deg}
+html.jr-live .jr-c:nth-child(1){z-index:1}html.jr-live .jr-c:nth-child(2){z-index:2}html.jr-live .jr-c:nth-child(3){z-index:3}html.jr-live .jr-c:nth-child(4){z-index:4}html.jr-live .jr-c:nth-child(5){z-index:5}
+html.jr-live .jr-in{animation:jr-paste .46s linear both;animation-delay:calc(var(--i) * 70ms);transform-origin:50% 0}
+@keyframes jr-paste{0%{transform:translate3d(0,-90px,0) rotate(7deg) scale(1.05)}12%{transform:translate3d(0,-79.3px,0) rotate(7deg) scale(1.0464)}24%{transform:translate3d(0,-47.2px,0) rotate(7deg) scale(1.0357)}30%{transform:translate3d(0,-23px,0) rotate(7deg) scale(1.0277)}34.8%{transform:translate3d(0,0,0) rotate(7deg) scale(.975)}40%{transform:translate3d(0,-2.7px,0) rotate(5.5deg) scale(.9825)}46%{transform:translate3d(0,-2.9px,0) rotate(1.88deg) scale(.9973)}52%{transform:translate3d(0,-1.6px,0) rotate(-1.2deg) scale(1.0056)}58%{transform:translate3d(0,-.2px,0) rotate(-2.41deg) scale(1.0055)}64%{transform:translate3d(0,.5px,0) rotate(-1.91deg) scale(1.0018)}70%{transform:translate3d(0,.6px,0) rotate(-.66deg) scale(.999)}78%{transform:translate3d(0,.2px,0) rotate(.63deg) scale(.9986)}86%{transform:translate3d(0,-.1px,0) rotate(.77deg) scale(.9999)}93%{transform:translate3d(0,-.1px,0) rotate(.3deg) scale(1.0004)}100%{transform:none}}
+html.jr-live .jr-a{transition:filter .18s}
+html.jr-live .jr-a:hover .jr-in{box-shadow:0 1px 0 rgba(13,12,9,.08),0 26px 36px -16px rgba(13,12,9,.55)}
+/* the year now, the axis and its playhead */
+html.jr-live .jr-now{display:grid;gap:6px;position:absolute;z-index:20;left:clamp(24px,3.4cqw,56px);top:clamp(24px,5cqh,56px);opacity:0;color:var(--jfg,var(--ink));will-change:opacity}
+.jr-num{display:flex;font-size:clamp(3.6rem,9cqw,8rem);line-height:.8;font-weight:900;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.jr-drum{display:block;height:.8em;overflow:hidden;line-height:.8}
+.jr-drum>span{display:block;will-change:transform}
+.jr-drum b{display:block;height:.8em;font-weight:900}
+.jr-ed{position:relative;display:block;height:2.5em;font-size:var(--fs-lead);font-weight:800;line-height:1.2}
+.jr-ed .e{position:absolute;left:0;top:0;white-space:nowrap;opacity:var(--o,0)}
+.jr-ed .e>span{display:block}.jr-ed .e>span+span{font-weight:600}
+html.jr-live .jr-axis{display:block;opacity:0;position:absolute;left:0;right:0;top:86%;height:60px}
+.jr-line{position:absolute;left:0;right:0;top:0;height:3px;background:repeating-linear-gradient(90deg,rgba(13,12,9,.28) 0 6px,transparent 6px 11px)}
+.jr-line i{position:absolute;left:0;top:0;height:100%;width:50%;background:var(--jfg,var(--ink));transform-origin:0 50%}
+.jr-head{position:absolute;left:50%;top:-9px;width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-top:10px solid var(--jfg,var(--ink));translate:-50% 0}
+.jr-t{position:absolute;left:50%;top:0;display:grid;justify-items:center;gap:8px;translate:-50% 0;will-change:transform}
+.jr-t i{display:block;width:3px;height:14px;background:var(--jfg,var(--ink));border-radius:2px}
+.jr-t b{font:700 13px/1 var(--mono);color:var(--jfg,var(--ink))}
+.jr-t:last-child i{background:none;border-left:3px dotted var(--jfg,var(--ink));width:0}
+.jr-t:last-child b{opacity:.55}
+html.jr-live .jr-hint{display:block;position:absolute;left:50%;bottom:clamp(16px,3cqh,32px);translate:-50% 0;margin:0;font:600 13px/1.2 var(--mono);color:var(--muted);white-space:nowrap;will-change:opacity}
+.jr-hint::after{content:"";display:block;width:2px;height:22px;margin:8px auto 0;background:currentColor;transform-origin:50% 0;animation:jr-cue 1.6s cubic-bezier(.6,0,.3,1) infinite}
+@keyframes jr-cue{0%{transform:scaleY(0)}45%{transform:scaleY(1);transform-origin:50% 0}55%{transform:scaleY(1);transform-origin:50% 100%}100%{transform:scaleY(0);transform-origin:50% 100%}}
 
-/* the palette */
-.sw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:5em 5em 0}
-.sw{display:flex;flex-direction:row;justify-content:flex-start;align-items:flex-end;min-height:40vh;padding:1em;border-radius:1em;background:var(--cbg)}
-.sw.lv{border:1px solid #9E7D99}
-.sw-l{display:flex;flex-direction:column;gap:5px;width:100%;padding:18px 10px 10px 20px;border-radius:1em;background:var(--lbg)}
-.r-pal{gap:10px;padding:0 5em 5em}
-.pal{justify-content:flex-end;align-items:flex-end;padding:3em 4em;border-radius:3em}
-.pal .ti img{object-position:0 23%}
-
-/* bringing the brand to life */
-.r-a1{gap:10px;padding:5em 5em 0}
-.r-a2,.r-a3{gap:10px;padding:0 5em}
-.r-a4{gap:10px;padding:0 5em 5em}
-.a{border-radius:3em;padding:3em 4em}
-.a-post{justify-content:flex-start;align-items:flex-end}
-.a-post .ti img{object-position:100% 50%}
-.a-hands{justify-content:space-evenly;padding:20em 4em 3em}
-.a-merch{flex-direction:column;justify-content:flex-end;padding:20em 3em 3em}
-.a-ss{align-items:flex-end}
-.a-dig{justify-content:flex-end;align-items:flex-end;padding:3em}
-.a-rom{justify-content:flex-end;align-items:flex-start}
-.a-sys{width:100%;border-radius:3em;justify-content:flex-end;align-items:flex-end;background:var(--lav)}
-.a-sys .vb{position:relative;width:100%;border-radius:3em;overflow:hidden;aspect-ratio:16/9}
-.a-sys .vb video{width:100%;height:100%;object-fit:cover}
-.a-sys .cap{position:absolute;left:3em;bottom:3em;width:28vw;padding:3em 3em 2em 2em}
-.ss{position:absolute;inset:0;border-radius:inherit;overflow:hidden}
-.ss img{position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:50% 0;z-index:0}
-.ss img.on{z-index:2}
-
-@media (max-width:1024px){
-  .hero-in{min-height:30vh}
-  .v1{width:340px}.v2,.v3{width:170px}
-  .st-in,.st-intro .st-in{padding:0}
-  .card.pc{min-height:60vh;flex-wrap:wrap}
-  .lav-in{padding:0}
-  .r-brew{padding:3em 3em 0}
-  .brew{min-height:120vh;flex-direction:column;justify-content:flex-end;padding:2em}
-  .brew .cap{width:90%;padding:4em 2em 2em}
-  .r-pill,.r-pill.p1,.r-pill.p3{flex-direction:column}
-  .r-pill .ic.first{order:-99999}
-  .pl{padding:1em 0 0}
-  .r-man{flex-direction:column;padding:3em}
-  .man-tx{padding:2em 0}
-  .sw-grid{padding:3em 3em 0}
-  .r-pal{flex-direction:column;padding:0 3em 3em}
-  .r-a1{flex-direction:column;padding:3em 3em 0}
-  .r-a2,.r-a3{flex-direction:column;padding:0 3em}
-  .r-a4{flex-direction:column;padding:0 3em 20em}
-  .a-rom{flex-direction:column;justify-content:flex-end}
-  .a-sys .cap{left:0;bottom:-13em;width:100%}
-  .brew .ti img{object-position:100% 0}
-  .pal .ti img{object-position:50% 50%}
-  .s-5th{right:49px}
-  .s-y21{left:17%;top:-3%}
-  .s-hand{width:154px;top:6.106%;right:-17px}
-  .s-y22{left:37.802%;top:6.106%}
-  .s-arrow{left:37.802%}
-  .s-y23{left:28%;top:0}
-  .s-blob{left:4%}
-  .s-y24{left:28%;top:0}
-  .s-ok{left:2%}
-  .s-tap{right:6%;bottom:99px}
-  .s-pot{top:8%}
-  /* hidden on tablets and phones on the old page too */
-  .s-seven,.s-pot,.a-ss.ss-b{display:none}
+/* phones: the pile on top, the words under it; the ribbon a little higher, the year under the axis */
+@media (max-width:700px){
+  html.jr-live .jr .jr-text{left:18px;right:18px;top:auto;bottom:18px;width:auto}
+  html.jr-live .jr h1{font-size:clamp(1.9rem,8.6cqw,2.6rem)}
+  html.jr-live .jr .hero-lead{font-size:clamp(1rem,min(4.6cqw,2.4cqh),1.3rem);margin-top:10px}
+  html.jr-live .jr .hero-info{display:none}
+  html.jr-live .jr-c{--cw:min(54cqw,calc((40cqh - 50px) * .71 + 24px));top:31%;transform:translate(-50%,-50%) translate(calc((var(--i) - 2) * 5px),calc((2 - var(--i)) * 4px)) rotate(var(--r0))}
+  html.jr-live .jr-axis{top:69%}
+  html.jr-live .jr-now{top:auto;bottom:clamp(18px,4cqh,40px);left:18px;right:64px}
+  .jr-ed{height:3.7em;font-size:1.05rem}
+  .jr-ed .e{white-space:normal;right:0}
+  .jr-num{font-size:clamp(3.4rem,19cqw,5rem)}
+  html.jr-live .jr-hint{display:none}
+  .yc-y small{font-size:10px}
+  .jr-deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scrollbar-width:none}
+  .jr-deck::-webkit-scrollbar{display:none}
+  .jr-deck>li{flex:0 0 64%;scroll-snap-align:start}
+  .jr-stage{overflow:clip}
+  .yc-y{flex-wrap:wrap}
 }
+html .hero-info-sm{display:none;margin:4px 6px 0}
+@media (max-width:700px){html.jr-live .hero-info-sm{display:grid}}
+
+/* the ticket, tucked to its stub, and the years under it: one rail on the right edge */
+.rail{position:fixed;right:0;top:50%;translate:0 -50%;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:16px;pointer-events:none}
+.rail>*{pointer-events:auto}
+.rail .ffw{position:relative;top:auto;right:auto;translate:none}
+.ffw.on.open{transform:translateX(-4px) scale(1.04) rotate(-2deg)}
+@media (hover:none){.ffw.on:hover{transform:translateX(var(--tuck,58px))}.ffw.on.open:hover{transform:translateX(-4px) scale(1.04) rotate(-2deg)}}
+.yrs{position:relative;margin-right:calc(var(--stub,102px) / 2 - 17px);transition:margin .2s}
+.yrs ol{list-style:none;margin:0;padding:0;display:grid;gap:14px;position:relative}
+.yrs a{position:relative;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--yc);color:var(--yf);text-decoration:none;font:700 11px/1 var(--mono);box-shadow:0 0 0 2px var(--paper),0 0 0 3px rgba(13,12,9,.55),0 6px 12px -6px rgba(13,12,9,.5);transform:scale(var(--s,.82));will-change:transform}
+.yrs a[aria-current]{box-shadow:0 0 0 2px var(--paper),0 0 0 4px var(--ink),0 8px 16px -6px rgba(13,12,9,.55)}
+.yrs a::after{content:attr(aria-label);position:absolute;right:calc(100% + 10px);top:50%;translate:0 -50%;padding:4px 8px 5px;border-radius:6px;background:var(--ink);color:#fff;font:700 12px/1 var(--mono);opacity:0;pointer-events:none;transition:opacity .15s;white-space:nowrap}
+.yrs a:hover::after,.yrs a:focus-visible::after{opacity:1}
+.yrs-line{position:absolute;left:50%;top:17px;bottom:17px;width:3px;margin-left:-1.5px;border-radius:2px;background:rgba(13,12,9,.16)}
+.yrs-line i{position:absolute;inset:0;border-radius:inherit;background:linear-gradient(var(--c21),var(--c22),var(--c23),var(--c24),var(--c25));transform-origin:50% 0;transform:scaleY(var(--rp,0))}
+@media (min-width:768px) and (max-width:1199px){.yrs{--stub:83px}}
 @media (max-width:767px){
-  .lr,.card,.ic{flex-wrap:wrap}
-  .hero{padding:0}
-  .hero-w{padding:10px;border-radius:2em}
-  .hero-in{padding:1em;border-radius:1em}
-  .v1{width:260px}.v1 .vi{margin:0 -10% 0 4%}
-  .v2,.v3{width:130px}.v2 .vi{margin:-1% 60% 0 -60%}.v3 .vi{margin:-1% 19% 0 -16%}
-  .st{padding:8em 1em}
-  .st.sb6{padding-bottom:6em}
-  .st-intro{padding:2em 1em}
-  .st-box{padding:0;max-width:90%}
-  .ys{padding:0}
-  .ys-in{gap:0}
-  .ys-21{padding-top:66px}
-  .ys-23{padding-top:67px}
-  .cw{border-radius:2em;padding:0 10px 10px}
-  .cw.c21a-w,.cw.c22a-w{padding:10px}
-  .card{padding:1em;border-radius:1em}
-  .card.c21a{padding:4em 1em 1em}
-  .card.c22a{padding:2em 1em 1em}
-  .card.c24{padding:3em 1em 1em}
-  .lav{padding:10px 5px}
-  .lav-in{padding:50px 15px 15px}
-  .lav-in.pal-in{padding:50px 15px}
-  .r-brew,.r-pill,.r-pill.p1,.r-pill.p3,.sw-grid,.r-pal,.r-a1,.r-a2,.r-a3,.r-a4{padding:0}
-  .r-pill.p1{padding-top:3em}
-  .brew{justify-content:flex-end;padding:3em 1em 1em;border-radius:2em}
-  .brew .cap{width:100%;padding:3em 2em 2em}
-  .ic{border-radius:2em}
-  .pl{padding:0 1em 3em}
-  .r-man{padding:50px 0 0}
-  .man-ph{border-radius:2em}
-  .man-tx{padding:4em 1em}
-  .sw-grid{grid-template-columns:1fr}
-  .sw{min-height:35vh;border-radius:2em}
-  .pal{min-height:100vh;padding:1em;border-radius:2em}
-  .a{border-radius:2em;padding:1em}
-  .a-post{min-height:80vh}
-  .a-hands{padding:15em 0 0}
-  .a-merch{min-height:85vh;padding:1em}
-  .a-ss{padding:2em}
-  .a-rom{flex-direction:row;justify-content:flex-end;align-items:flex-end}
-  .a-sys{border-radius:2em;margin-bottom:16em}
-  .a-sys .vb{border-radius:2em}
-  .a-sys .cap{bottom:-16em;justify-content:center;padding:2em}
-  .cap{padding:2em}
-  .brew .ti .dk{display:none}
-  .brew .ti .mb{display:block;object-position:70% 0}
-  .t-23 .ti img,.t-crowd .ti img{object-position:-120px 0}
-  .man-ph .ti img{object-position:-90px 0}
-  .a-post .ti img{object-position:-409px 0}
-  .s-5th{width:111px;top:-5%;right:13px}
-  .s-y21{width:146px;left:6%}
-  .s-hand{width:103px;top:41%}
-  .s-y22{width:146px;top:-3%;left:26%}
-  .s-arrow{left:1%}
-  .s-y23{width:171px;top:-4%;left:11%}
-  .s-blob{width:73px;bottom:47%;left:2%}
-  .s-seven{width:171px}
-  .s-y24{width:154px;top:-1%;left:12%}
-  .s-ok{left:46%;top:-30px}
-  .s-tap{width:80px;bottom:-46px;right:16%}
-  .s-pot{width:56px;top:85%;right:63%}
+  .ffw-tk{--nx:60px;--nr:8px;height:72px}
+  .ffw-win{width:44px;height:44px;border-width:2.5px}
+  .yrs{--stub:60px}
+  .yrs ol{gap:10px}
+  .yrs a{width:22px;height:22px;font-size:0}
+  .yrs a::before{content:"";position:absolute;inset:-6px -8px}
+  .yrs-line{top:11px;bottom:11px;width:2px;margin-left:-1px}
+  .rail{top:auto;bottom:max(18px,env(safe-area-inset-bottom));translate:none;gap:12px}
 }
-
-/* r138a: the small motions (none of them when the visitor asks for less motion) */
-.ti>img,.pw img,.pt img{transition:scale .9s cubic-bezier(.2,.7,.2,1),translate .5s cubic-bezier(.2,.7,.2,1),rotate .5s cubic-bezier(.2,.7,.2,1)}
-@media (hover:hover){
-  .t:hover .ti>img,.t:hover .ti>video{scale:1.04}
-  .pw:hover img,.pt:hover img{translate:0 -6px;rotate:-.6deg}
-}
-.ss img{transition:none}
-.ss img.go{transition:translate .5s ease}
-@media (prefers-reduced-motion:no-preference){
-  .js .rv{opacity:1;translate:0 12px;transition:translate .4s cubic-bezier(.2,.7,.2,1)} /* r480b: visible from the start, settles in 0.4 s */
-  .js .rv.in{opacity:1;translate:none}
-  .stk{translate:0 var(--py,0px)}
-  .ic-in img{scale:var(--sc,1)}
-  [data-fx]{opacity:var(--o,1);filter:blur(var(--b,0px))}
-}
-@media (prefers-reduced-motion:reduce){
-  .ti>img,.pw img,.pt img{transition:none}
-}
+@media (prefers-reduced-motion:reduce){.yrs a{transform:none}.jr-hint::after{animation:none}}
 </style>
 </head>
 <body>
-<!-- r474 (Daniel): a fast-forward tab to our stand at SCF25; tucked at the right edge, out on hover or focus -->
-<a class="ffw" href="#scf25" aria-label="Fast-forward to Cromatic Studios at SCF25"><span class="ffw-tk"><span class="ffw-stub"><span class="ffw-win"><img src="m:scf/st25-stand" alt="" width="788" height="1400" loading="lazy" decoding="async"><video data-src="m:scf/st25-v-wave" muted loop playsinline preload="none" aria-hidden="true"></video></span></span><span class="ffw-ff"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 5.2v13.6L12 12zM12 5.2v13.6L21.5 12z"/></svg></span><span class="ffw-t"><span class="ffw-k">FW to:</span> <b>Cromatic Studios</b> <b>@ SCF25</b></span><span class="ffw-go" aria-hidden="true">&#8595;</span></span></a>
+<a class="cs-back" href="/site/#work">← Cromatic Studios</a>
 <div class="ffw-fx" aria-hidden="true"><span class="ffw-tag"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 5.2v13.6L12 12zM12 5.2v13.6L21.5 12z"/></svg> &times;16</span></div>
-<main class="sc">
 
-<header class="hero">
-  <div class="hero-w"><div class="hero-in">
-    <h1 class="vh">
-      <span class="sr">Slow Coffee Festival: a visual history</span>
-      <span class="v v1" aria-hidden="true"><span class="vi"><img src="m:scf/vh-1" alt="" width="1851" height="235" fetchpriority="high"></span></span>
-      <span class="v v2" aria-hidden="true"><span class="vi"><img src="m:scf/vh-2" alt="" width="926" height="239"></span></span>
-      <span class="v v3" aria-hidden="true"><span class="vi"><img src="m:scf/vh-3" alt="" width="939" height="253"></span></span>
-    </h1>
-  </div></div>
-</header>
 
-<section class="st st-intro">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp">For five years, we've been shaping the face of <b><i>Slow Coffee Festival</i></b>. Not just a <b><i>logo</i></b> and a poster, but a <b><i>positioning</i></b> and a <b><i>visual language</i></b> that connects with people, not slides them.</h2>
-  </div></div>
-</section>
+<div class="rail">
+<a class="ffw" href="#scf25" aria-label="Fast-forward to Cromatic Studios at SCF25"><span class="ffw-tk"><span class="ffw-stub"><span class="ffw-win"><img src="m:scf/st25-stand" alt="" width="788" height="1400" loading="lazy" decoding="async"><video data-src="m:scf/st25-v-wave" muted loop playsinline preload="none" aria-hidden="true"></video></span></span><span class="ffw-ff"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.5 5.2v13.6L12 12zM12 5.2v13.6L21.5 12z"/></svg></span><span class="ffw-t"><span class="ffw-k">FW to:</span> <b>Cromatic Studios</b> <b>@ SCF25</b></span><span class="ffw-go" aria-hidden="true">&#8595;</span></span></a>
+<nav class="yrs" aria-label="Years"><span class="yrs-line" aria-hidden="true"><i></i></span><ol><li><a href="#y2021" style="--yc:var(--c21);--yf:#fff" aria-label="2021"><span aria-hidden="true">21</span></a></li><li><a href="#y2022" style="--yc:var(--c22);--yf:var(--ink)" aria-label="2022"><span aria-hidden="true">22</span></a></li><li><a href="#y2023" style="--yc:var(--c23);--yf:var(--ink)" aria-label="2023"><span aria-hidden="true">23</span></a></li><li><a href="#y2024" style="--yc:var(--c24);--yf:var(--ink)" aria-label="2024"><span aria-hidden="true">24</span></a></li><li><a href="#y2025" style="--yc:var(--c25);--yf:var(--ink)" aria-label="2025"><span aria-hidden="true">25</span></a></li></ol></nav>
+</div>
 
-<!-- 2021 -->
-<section class="ys ys-21" aria-label="2021">
-  <div class="ys-in">
-    <div class="cw c21a-w">
-      <div class="card pc c21a" style="--cbg:var(--c21)">
-        <div class="pw rv"><img src="m:scf/p21-slow" alt="Slow Coffee Festival poster, 2021" width="808" height="1138" loading="lazy"></div>
-        <div class="pw rv"><img src="m:scf/p21-aeropress" alt="Aeropress Competition poster, 2021" width="808" height="1138" loading="lazy"></div>
-        <div class="stk s-5th" data-fx="B65-100-6" data-par="-14"><img src="m:scf/st-5th-edition" alt="5th edition" width="337" height="285" loading="lazy"></div>
-        <div class="stk r10 s-y21" data-fx="B77-100-6" data-par="10"><img src="m:scf/yr-2021" alt="2021" width="255" height="121" loading="lazy"></div>
+<main class="page">
+  <section class="jr" aria-labelledby="jr-h">
+    <div class="jr-stage">
+      <div class="jr-text">
+        <h1 id="jr-h">Slow Coffee Festival: a visual history</h1>
+        <p class="hero-lead">For five years, we've been shaping the face of <b><i>Slow Coffee Festival</i></b>. Not just a <b><i>logo</i></b> and a poster, but a <b><i>positioning</i></b> and a <b><i>visual language</i></b> that connects with people, not slides them.</p>
+        <ul class="hero-info">
+          <li>Specialty coffee festival</li>
+          <li>Bucharest, every edition since 2021</li>
+          <li>Festival identity, posters, merch, stickers, social media, stage and venue</li>
+        </ul>
       </div>
+      <div class="jr-now" aria-hidden="true"><span class="jr-num">202<span class="jr-drum"><span><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></span></span></span><span class="jr-ed"><span class="e"><span>5th edition</span> <span>11 and 12 September</span></span><span class="e"><span>6th edition</span> <span>29 and 30 October</span></span><span class="e"><span>7th edition</span> <span>29 September to 1 October</span></span><span class="e"><span>8th edition</span> <span>31 May to 2 June</span></span><span class="e"><span>9th edition</span> <span>3 to 5 October</span></span></span></div>
+      <div class="jr-axis" aria-hidden="true"><span class="jr-line"><i></i></span><span class="jr-head"></span><span class="jr-t" style="--i:0"><i></i><b>2021</b></span><span class="jr-t" style="--i:1"><i></i><b>2022</b></span><span class="jr-t" style="--i:2"><i></i><b>2023</b></span><span class="jr-t" style="--i:3"><i></i><b>2024</b></span><span class="jr-t" style="--i:4"><i></i><b>2025</b></span><span class="jr-t" style="--i:5"><i></i><b>2026</b></span></div>
+      <ol class="jr-deck">
+      <li class="jr-c" style="--i:0"><a class="jr-a" href="#y2021" style="--yc:var(--c21);--yf:#fff"><span class="jr-in"><span class="yc-y">2021 <small>5th edition</small></span><span class="yc-p"><img src="m:scf/p21-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2021" width="808" height="1138" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#F3D956"></i><i style="--s:#545DA3"></i><i style="--s:#EEBECA"></i><i style="--s:#FFFFFF"></i></span></span></a></li>
+      <li class="jr-c" style="--i:1"><a class="jr-a" href="#y2022" style="--yc:var(--c22);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2022 <small>6th edition</small></span><span class="yc-p"><img src="m:scf/p22-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2022" width="803" height="1131" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#025850"></i><i style="--s:#05A399"></i><i style="--s:#F8981D"></i><i style="--s:#EEEDE1"></i></span></span></a></li>
+      <li class="jr-c" style="--i:2"><a class="jr-a" href="#y2023" style="--yc:var(--c23);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2023 <small>7th edition</small></span><span class="yc-p"><img src="m:scf/p23-sloth" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2023" width="609" height="861" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#BAE1DE"></i><i style="--s:#9E72B1"></i><i style="--s:#A1BC40"></i><i style="--s:#4C1F1C"></i></span></span></a></li>
+      <li class="jr-c" style="--i:3"><a class="jr-a" href="#y2024" style="--yc:var(--c24);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2024 <small>8th edition</small></span><span class="yc-p"><img src="m:scf/p24-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2024" width="750" height="1060" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#00A679"></i><i style="--s:#ED4D24"></i><i style="--s:#DA0D81"></i><i style="--s:#4A1C1A"></i></span></span></a></li>
+      <li class="jr-c" style="--i:4"><a class="jr-a" href="#y2025" style="--yc:var(--c25);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2025 <small>9th edition</small></span><span class="yc-p"><img src="m:scf/ph-25-hands" sizes="(max-width: 700px) 56vw, 22vw" alt="The 2025 Aeropress Championship poster in the sun" width="920" height="807" fetchpriority="high" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#5BBE88"></i><i style="--s:#D6A9CF"></i><i style="--s:#FAE387"></i><i style="--s:#0d0c09"></i></span></span></a></li>
+      </ol>
+      <p class="jr-hint" aria-hidden="true">Scroll through the years</p>
     </div>
-    <div class="cw c21b-w">
-      <div class="stk s-hand" aria-hidden="true" data-par="-18"><img src="m:scf/st-hand" alt="" width="274" height="441" loading="lazy"></div>
-      <div class="card" style="--cbg:var(--c21)">
-        <div class="t rv" style="--w:33%;--mh:60vh;--mht:50vh;--mhm:50vh;--op:50% 0;--tbg:var(--c21)"><span class="ti"><img src="m:scf/ph-2021-work" alt="The Aeropress Competition on stage, 2021" width="1200" height="800" loading="lazy"></span></div>
-        <div class="t rv" style="--w:38%;--mh:60vh;--mht:50vh;--mhm:50vh;--tbg:var(--c21)"><span class="ti"><img src="m:scf/ph-2021-3" alt="An Aeropress in a Slow Coffee Festival box" width="768" height="1024" loading="lazy"></span></div>
-        <div class="t rv" style="--w:26%;--mh:60vh;--mht:65vh;--mhm:50vh;--op:50% 0;--tbg:var(--c21)"><span class="ti"><img src="m:scf/ph-2022-1" alt="A Slow Coffee Festival pin on a denim jacket" width="797" height="1195" loading="lazy"></span></div>
-      </div>
-    </div>
-  </div>
-</section>
+  </section>
+  <ul class="hero-info hero-info-sm">
+          <li>Specialty coffee festival</li>
+          <li>Bucharest, every edition since 2021</li>
+          <li>Festival identity, posters, merch, stickers, social media, stage and venue</li>
+        </ul>
 
-<section class="st">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp" data-fx="o8-26-10 b0-26-15">For us, branding is more than design, it's <b><i>meaning</i></b>, a <b><i>voice</i></b> and a <b><i>vibe</i></b> made visible.</h2>
-  </div></div>
-</section>
+  <div class="br" style="--from:var(--paper);--to:var(--c21);--tf:#fff" aria-hidden="true"><span class="br-line"></span><span class="br-dot">2021</span></div>
 
-<!-- 2022 -->
-<section class="ys ys-22" aria-label="2022">
-  <div class="ys-in">
-    <div class="cw c22a-w">
-      <div class="card pc c22a" style="--cbg:var(--c22)">
-        <div class="pw rv"><img src="m:scf/p22-slow" alt="Slow Coffee Festival poster, 2022" width="803" height="1131" loading="lazy"></div>
-        <div class="pw rv"><img src="m:scf/p22-sloth" alt="Slow Coffee Festival poster with the sloth, 2022" width="806" height="1131" loading="lazy"></div>
-        <div class="pw rv"><img src="m:scf/p22-aeropress" alt="Aeropress Competition poster, 2022" width="804" height="1127" loading="lazy"></div>
-        <div class="stk r10 s-y22" data-par="10"><img src="m:scf/yr-2022" alt="2022" width="261" height="106" loading="lazy"></div>
-      </div>
-    </div>
-    <div class="cw">
-      <div class="card" style="--cbg:var(--c22)">
-        <div class="t rv" style="--w:60%;--mh:60vh;--mht:65vh;--mhm:50vh;--tbg:var(--yel)"><span class="ti"><img src="m:scf/ph-2022-coffee" alt="The Welcome banner at the festival entrance" width="704" height="600" loading="lazy"></span>
-          <div class="stk r10 s-arrow" aria-hidden="true" data-par="-8"><img src="m:scf/st-arrow" alt="" width="146" height="156" loading="lazy"></div>
+  <!-- 2021 -->
+  <section class="card yr y21" id="y2021" aria-labelledby="y21-h">
+    <div class="yr-side"><div class="yr-stick">
+      <img class="yr-badge" src="m:scf/yr-2021" alt="" width="255" height="121" loading="lazy">
+      <h2 class="yr-n" id="y21-h">2021</h2>
+      <ul class="yr-facts"><li>5th edition</li><li>11 and 12 September</li><li>Galeriile Senat, Combinatul Fondului Plastic</li></ul>
+      <div class="yr-pal"><div class="yr-sw" aria-hidden="true" data-i18n="skip"><i style="--s:#F3D956"><span>F3D956</span></i><i style="--s:#545DA3;--sf:#fff"><span>545DA3</span></i><i style="--s:#EEBECA"><span>EEBECA</span></i><i style="--s:#FFFFFF"><span>FFFFFF</span></i></div><p>Sampled from the year's posters.</p></div>
+      <ul class="yr-idx"><li><a href="#y21-posters">Posters</a></li><li><a href="#y21-fest">At the festival</a></li><li><a href="#y21-merch">Merch</a></li><li><a href="#y21-stickers">Stickers</a></li></ul>
+    </div></div>
+    <div class="yr-media">
+      <div class="blk" id="y21-posters"><h3>Posters</h3>
+        <div class="row">
+          <figure style="--r:.71"><div class="frame"><img src="m:scf/p21-slow" alt="Slow Coffee Festival poster, 2021" width="808" height="1138" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.71"><div class="frame"><img src="m:scf/p21-aeropress" alt="Aeropress Competition poster, 2021" width="808" height="1138" loading="lazy" decoding="async"></div></figure>
         </div>
-        <div class="t rv" style="--w:38%;--mh:60vh;--mht:65vh;--mhm:50vh;--tbg:var(--yel)"><span class="ti"><img src="m:scf/ph-2022-3" alt="A Slow Coffee Festival T-shirt under the Welcome banner" width="614" height="815" loading="lazy"></span></div>
-        <div class="t rv" style="--w:34%;--mh:54vh;--mht:65vh;--mhm:50vh;--tbg:var(--yel)"><span class="ti"><img src="m:scf/ph-2022-merch" alt="The 2022 festival T-shirt" width="800" height="800" loading="lazy"></span></div>
-        <div class="t rv" style="--w:64%;--mh:54vh;--mht:50vh;--mhm:40vh;--op:50% 0;--tbg:var(--yel)"><span class="ti"><img src="m:scf/ph-2022-4" alt="The Workshops banner on The Institute" width="908" height="518" loading="lazy"></span></div>
-        <div class="pt end rv" style="--w:32.3%;--mht:65vh;--mhm:0;--mw:575px"><img src="m:scf/p22-story-1" alt="Instagram story for the 2022 edition" width="899" height="1600" loading="lazy"></div>
-        <div class="pt end rv" style="--w:32.3%;--mht:65vh;--mhm:0;--mw:576px"><img src="m:scf/p22-story-2" alt="Instagram story for the Aeropress Competition, 2022" width="900" height="1600" loading="lazy"></div>
-        <div class="pt end rv" style="--w:32.3%;--mh:30vh;--mht:65vh;--mhm:0;--mw:576px"><img src="m:scf/p22-story-3" alt="Instagram story: what do you call a sad cup of coffee? A Depresso" width="900" height="1600" loading="lazy"></div>
+      </div>
+      <div class="blk" id="y21-fest"><h3>At the festival</h3>
+        <div class="row row--sm-stack">
+          <figure style="--r:1.5"><div class="frame"><img src="m:scf/ph-2021-work" alt="The Aeropress Competition on stage, 2021" width="1200" height="800" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.75"><div class="frame"><img src="m:scf/ph-2021-3" alt="An Aeropress in a Slow Coffee Festival box" width="768" height="1024" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y21-merch"><h3>Merch</h3>
+        <div class="row">
+          <figure style="--r:.667;max-width:420px"><div class="frame"><img src="m:scf/ph-2022-1" alt="A Slow Coffee Festival pin on a denim jacket" width="797" height="1195" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y21-stickers"><h3>Stickers</h3>
+        <div class="sheet" aria-label="Stickers, 2021" role="group">
+          <img class="stk" style="--w:clamp(130px,16vw,200px);--t:-8deg" src="m:scf/st-5th-edition" alt="5th edition" width="337" height="285" loading="lazy" draggable="false">
+          <img class="stk" style="--w:clamp(120px,14vw,170px);--t:4deg" src="m:scf/yr-2021" alt="2021" width="255" height="121" loading="lazy" draggable="false">
+          <img class="stk" style="--w:clamp(70px,8vw,100px);--t:12deg" src="m:scf/st-hand" alt="" width="274" height="441" loading="lazy" draggable="false">
+          <span class="sheet-cap" aria-hidden="true">Drag them</span>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="st sb6">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp" data-fx="o8-26-10 b0-26-15">A way to turn <b><i>values</i></b> into graphics and graphics into something you actually <b><i>feel</i></b>.</h2>
-  </div></div>
-</section>
+  <div class="br" style="--from:var(--c21);--to:var(--c22)"><span class="br-line" aria-hidden="true"></span><p class="br-t">For us, branding is more than design, it's <b><i>meaning</i></b>, a <b><i>voice</i></b> and a <b><i>vibe</i></b> made visible.</p><span class="br-dot" aria-hidden="true">2022</span></div>
 
-<!-- 2023 -->
-<section class="ys ys-23" aria-label="2023">
-  <div class="ys-in">
-    <div class="cw">
-      <div class="card" style="--cbg:var(--c23)">
-        <div class="pt rv" style="--w:32.33%;--mh:70vh;--mht:65vh;--mhm:0;--tbg:var(--c23);--mw:609px"><img src="m:scf/p23-sloth" alt="Slow Coffee Festival poster, 2023" width="609" height="861" loading="lazy"></div>
-        <div class="pt rv" style="--w:32.33%;--mh:70vh;--mht:65vh;--mhm:0;--tbg:var(--c23);--mw:727px"><img src="m:scf/p23-aeropress" alt="Aeropress Championship poster, 2023" width="807" height="1137" loading="lazy"></div>
-        <div class="pt rv" style="--w:32.33%;--mh:70vh;--mht:65vh;--mhm:0;--tbg:var(--c23);--mw:610px"><img src="m:scf/p23-seven" alt="Slow Coffee Festival poster with the seven, 2023" width="610" height="862" loading="lazy"></div>
-        <div class="t rv t-23" style="--w:99%;--mh:100vh;--mht:46vh;--mhm:50vh;--op:50% 0;--tbg:#E9F3F4"><span class="ti"><img src="m:scf/ph-2023" alt="Badges for the team and the Slow Coffee Fast Growth B2B Day, 2023" width="1201" height="862" loading="lazy"></span></div>
-        <div class="stk r10 s-y23" data-par="10"><img src="m:scf/yr-2023" alt="2023" width="209" height="115" loading="lazy"></div>
-        <div class="stk r10 s-blob" aria-hidden="true" data-par="-12"><img src="m:scf/st-blob" alt="" width="67" height="66" loading="lazy"></div>
-        <div class="stk r10 s-seven" aria-hidden="true" data-par="14"><img src="m:scf/st-seven" alt="" width="172" height="232" loading="lazy"></div>
+  <!-- 2022 -->
+  <section class="card yr y22" id="y2022" aria-labelledby="y22-h">
+    <div class="yr-side"><div class="yr-stick">
+      <img class="yr-badge" src="m:scf/yr-2022" alt="" width="261" height="106" loading="lazy">
+      <h2 class="yr-n" id="y22-h">2022</h2>
+      <ul class="yr-facts"><li>6th edition</li><li>29 and 30 October</li><li>Galeriile Senat, Combinatul Fondului Plastic</li></ul>
+      <div class="yr-pal"><div class="yr-sw" aria-hidden="true" data-i18n="skip"><i style="--s:#025850;--sf:#fff"><span>025850</span></i><i style="--s:#05A399"><span>05A399</span></i><i style="--s:#F8981D"><span>F8981D</span></i><i style="--s:#EEEDE1"><span>EEEDE1</span></i></div><p>Sampled from the year's posters.</p></div>
+      <ul class="yr-idx"><li><a href="#y22-posters">Posters</a></li><li><a href="#y22-fest">At the festival</a></li><li><a href="#y22-merch">Merch</a></li><li><a href="#y22-social">Social media</a></li><li><a href="#y22-stickers">Stickers</a></li></ul>
+    </div></div>
+    <div class="yr-media">
+      <div class="blk" id="y22-posters"><h3>Posters</h3>
+        <div class="row row--sm-wrap">
+          <figure style="--r:.71" class="full-sm"><div class="frame"><img src="m:scf/p22-slow" alt="Slow Coffee Festival poster, 2022" width="803" height="1131" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.713"><div class="frame"><img src="m:scf/p22-sloth" alt="Slow Coffee Festival poster with the sloth, 2022" width="806" height="1131" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.713"><div class="frame"><img src="m:scf/p22-aeropress" alt="Aeropress Competition poster, 2022" width="804" height="1127" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y22-fest"><h3>At the festival</h3>
+        <div class="row row--sm-stack">
+          <figure style="--r:1.173"><div class="frame"><img src="m:scf/ph-2022-coffee" alt="The Welcome banner at the festival entrance" width="704" height="600" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:1.753"><div class="frame"><img src="m:scf/ph-2022-4" alt="The Workshops banner on The Institute" width="908" height="518" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y22-merch"><h3>Merch</h3>
+        <div class="row">
+          <figure style="--r:.753"><div class="frame"><img src="m:scf/ph-2022-3" alt="A Slow Coffee Festival T-shirt under the Welcome banner" width="614" height="815" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:1"><div class="frame"><img src="m:scf/ph-2022-merch" alt="The 2022 festival T-shirt" width="800" height="800" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y22-social"><h3>Social media</h3>
+        <div class="stories">
+          <figure style="--r:.5625"><div class="frame"><img src="m:scf/p22-story-1" alt="Instagram story for the 2022 edition" width="899" height="1600" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.5625"><div class="frame"><img src="m:scf/p22-story-2" alt="Instagram story for the Aeropress Competition, 2022" width="900" height="1600" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.5625"><div class="frame"><img src="m:scf/p22-story-3" alt="Instagram story: what do you call a sad cup of coffee? A Depresso" width="900" height="1600" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y22-stickers"><h3>Stickers</h3>
+        <div class="sheet" aria-label="Stickers, 2022" role="group">
+          <img class="stk" style="--w:clamp(120px,14vw,170px);--t:-6deg" src="m:scf/yr-2022" alt="2022" width="261" height="106" loading="lazy" draggable="false">
+          <img class="stk" style="--w:clamp(70px,8vw,96px);--t:8deg" src="m:scf/st-arrow" alt="" width="146" height="156" loading="lazy" draggable="false">
+          <span class="sheet-cap" aria-hidden="true">Drag them</span>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="st">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp" data-fx="o8-26-10 b0-26-15">The festival grew <b><i>bigger</i></b> and more <b><i>ambitious</i></b> every year. And so did its looks.</h2>
-  </div></div>
-</section>
+  <div class="br" style="--from:var(--c22);--to:var(--c23)"><span class="br-line" aria-hidden="true"></span><p class="br-t">A way to turn <b><i>values</i></b> into graphics and graphics into something you actually <b><i>feel</i></b>.</p><span class="br-dot" aria-hidden="true">2023</span></div>
 
-<!-- 2024 -->
-<section class="ys ys-24" aria-label="2024">
-  <div class="ys-in">
-    <div class="cw">
-      <div class="card c24" style="--cbg:var(--c24)">
-        <div class="pt rv" style="--w:32.3%;--mh:70vh;--mht:65vh;--mhm:0;--mw:725px"><img src="m:scf/p24-spiral" alt="Aeropress Competition poster, 2024" width="750" height="1060" loading="lazy"></div>
-        <div class="pt rv" style="--w:32.3%;--mh:70vh;--mht:65vh;--mhm:0;--mw:725px"><img src="m:scf/p24-slow" alt="Slow Coffee Festival poster, 2024" width="750" height="1060" loading="lazy"></div>
-        <div class="pt rv" style="--w:32.3%;--mh:70vh;--mht:65vh;--mhm:0;--mw:725px"><img src="m:scf/p24-aeropress" alt="Aeropress Competition type poster, 2024" width="750" height="1060" loading="lazy"></div>
-        <div class="t rv" style="--w:38%;--mh:70vh;--mht:50vh;--mhm:50vh;--op:50% 0;--tbg:var(--c21)"><span class="ti"><img src="m:scf/ph-2024-4" alt="Festival flags over the street at sunset" width="1200" height="1600" loading="lazy"></span></div>
-        <div class="t rv" style="--w:60%;--mh:70vh;--mht:50vh;--mhm:50vh;--tbg:var(--c21)"><span class="ti"><img src="m:scf/ph-2024-3" alt="The Hello Slow Coffee Festival banner at Combinatul Fondului Plastic" width="1600" height="1067" loading="lazy"></span></div>
-        <div class="t rv t-crowd" style="--w:99%;--mh:70vh;--mht:50vh;--mhm:50vh;--op:50% 0;--tbg:var(--c21)"><span class="ti"><img src="m:scf/ph-2024-crowd" alt="The crowd inside the festival hall" width="1920" height="1280" loading="lazy"></span></div>
-        <div class="stk r10 s-y24" data-par="10"><img src="m:scf/yr-2024" alt="2024" width="244" height="106" loading="lazy"></div>
+  <!-- 2023 -->
+  <section class="card yr y23" id="y2023" aria-labelledby="y23-h">
+    <div class="yr-side"><div class="yr-stick">
+      <img class="yr-badge" src="m:scf/yr-2023" alt="" width="209" height="115" loading="lazy">
+      <h2 class="yr-n" id="y23-h">2023</h2>
+      <ul class="yr-facts"><li>7th edition</li><li>29 September to 1 October</li><li>Combinatul Fondului Plastic</li></ul>
+      <div class="yr-pal"><div class="yr-sw" aria-hidden="true" data-i18n="skip"><i style="--s:#BAE1DE"><span>BAE1DE</span></i><i style="--s:#9E72B1"><span>9E72B1</span></i><i style="--s:#A1BC40"><span>A1BC40</span></i><i style="--s:#4C1F1C;--sf:#fff"><span>4C1F1C</span></i></div><p>Sampled from the year's posters.</p></div>
+      <ul class="yr-idx"><li><a href="#y23-posters">Posters</a></li><li><a href="#y23-merch">Merch</a></li><li><a href="#y23-stickers">Stickers</a></li></ul>
+    </div></div>
+    <div class="yr-media">
+      <div class="blk" id="y23-posters"><h3>Posters</h3>
+        <div class="row row--sm-wrap">
+          <figure style="--r:.707" class="full-sm"><div class="frame"><img src="m:scf/p23-sloth" alt="Slow Coffee Festival poster, 2023" width="609" height="861" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.71"><div class="frame"><img src="m:scf/p23-aeropress" alt="Aeropress Championship poster, 2023" width="807" height="1137" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.708"><div class="frame"><img src="m:scf/p23-seven" alt="Slow Coffee Festival poster with the seven, 2023" width="610" height="862" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y23-merch"><h3>Merch</h3>
+        <figure style="--r:1.393"><div class="frame" style="background:#E9F3F4"><img src="m:scf/ph-2023" alt="Badges for the team and the Slow Coffee Fast Growth B2B Day, 2023" width="1201" height="862" loading="lazy" decoding="async"></div></figure>
+      </div>
+      <div class="blk" id="y23-stickers"><h3>Stickers</h3>
+        <div class="sheet" aria-label="Stickers, 2023" role="group">
+          <img class="stk" style="--w:clamp(120px,13vw,160px);--t:5deg" src="m:scf/yr-2023" alt="2023" width="209" height="115" loading="lazy" draggable="false">
+          <img class="stk" style="--w:clamp(56px,6vw,76px);--t:-10deg" src="m:scf/st-blob" alt="" width="67" height="66" loading="lazy" draggable="false">
+          <img class="stk" style="--w:clamp(90px,10vw,128px);--t:-4deg" src="m:scf/st-seven" alt="" width="172" height="232" loading="lazy" draggable="false">
+          <span class="sheet-cap" aria-hidden="true">Drag them</span>
+        </div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
-<section class="st">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp" data-fx="o8-26-10 b0-26-15">After four years of building and learning, we’re entering a <b><i>new chapter</i></b>. At the heart of it all, we’ve returned to the essence:</h2>
-    <p class="slow" data-fx="o8-26-10 b0-26-15">SLOW</p>
-  </div></div>
-</section>
+  <div class="br" style="--from:var(--c23);--to:var(--c24)"><span class="br-line" aria-hidden="true"></span><p class="br-t">The festival grew <b><i>bigger</i></b> and more <b><i>ambitious</i></b> every year. And so did its looks.</p><span class="br-dot" aria-hidden="true">2024</span></div>
 
-<!-- 2025: the positioning, the pillars, the hands -->
-<section class="lav">
-  <div class="lav-in">
-    <div class="lr r-brew">
-      <div class="t brew" style="--mh:80vh;--mht:120vh"><span class="ti"><img class="dk" src="m:scf/ph-25-a1" alt="A 2025 Slow Coffee Festival poster at a tram stop" width="1600" height="875" loading="lazy"><img class="mb" src="m:scf/ph-25-a1-m" alt="A 2025 Slow Coffee Festival poster at a tram stop" width="900" height="1011" loading="lazy"></span>
-        <div class="cap" data-fx="o0-26-5 b12-28-15">
-          <h2 class="hp">Brewing a Visual Language</h2>
-          <div class="tx">
+  <!-- 2024 -->
+  <section class="card yr y24" id="y2024" aria-labelledby="y24-h">
+    <div class="yr-side"><div class="yr-stick">
+      <img class="yr-badge" src="m:scf/yr-2024" alt="" width="244" height="106" loading="lazy">
+      <h2 class="yr-n" id="y24-h">2024</h2>
+      <ul class="yr-facts"><li>8th edition</li><li>31 May to 2 June</li><li>Combinatul Fondului Plastic</li></ul>
+      <div class="yr-pal"><div class="yr-sw" aria-hidden="true" data-i18n="skip"><i style="--s:#00A679"><span>00A679</span></i><i style="--s:#ED4D24"><span>ED4D24</span></i><i style="--s:#DA0D81;--sf:#fff"><span>DA0D81</span></i><i style="--s:#4A1C1A;--sf:#fff"><span>4A1C1A</span></i></div><p>Sampled from the year's posters.</p></div>
+      <ul class="yr-idx"><li><a href="#y24-posters">Posters</a></li><li><a href="#y24-fest">At the festival</a></li></ul>
+    </div></div>
+    <div class="yr-media">
+      <div class="blk" id="y24-posters"><h3>Posters</h3>
+        <div class="row row--sm-wrap">
+          <figure style="--r:.708" class="full-sm"><div class="frame"><img src="m:scf/p24-slow" alt="Slow Coffee Festival poster, 2024" width="750" height="1060" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.708"><div class="frame"><img src="m:scf/p24-spiral" alt="Aeropress Competition poster, 2024" width="750" height="1060" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:.708"><div class="frame"><img src="m:scf/p24-aeropress" alt="Aeropress Competition type poster, 2024" width="750" height="1060" loading="lazy" decoding="async"></div></figure>
+        </div>
+      </div>
+      <div class="blk" id="y24-fest"><h3>At the festival</h3>
+        <div class="row row--sm-wrap">
+          <figure style="--r:.75"><div class="frame"><img src="m:scf/ph-2024-4" alt="Festival flags over the street at sunset" width="1200" height="1600" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:1.5"><div class="frame"><img src="m:scf/ph-2024-3" alt="The Hello Slow Coffee Festival banner at Combinatul Fondului Plastic" width="1600" height="1067" loading="lazy" decoding="async"></div></figure>
+          <figure style="--r:2.2" class="full-sm"><div class="frame"><img src="m:scf/ph-2024-crowd" alt="The crowd inside the festival hall" width="1920" height="1280" loading="lazy" decoding="async" style="object-position:50% 30%"></div></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="br br--slow" style="--from:var(--c24);--to:var(--c25)"><span class="br-line" aria-hidden="true"></span><p class="br-t">After four years of building and learning, we’re entering a <b><i>new chapter</i></b>. At the heart of it all, we’ve returned to the essence:</p><p class="sr">SLOW</p><div class="slow-k" aria-hidden="true"><span>S</span><span>L</span><span>O</span><span>W</span></div><span class="br-dot" aria-hidden="true">2025</span></div>
+
+  <!-- 2025 -->
+  <section class="card yr y25" id="y2025" aria-labelledby="y25-h">
+    <div class="yr-side"><div class="yr-stick">
+      <h2 class="yr-n" id="y25-h">2025</h2>
+      <ul class="yr-facts"><li>9th edition</li><li>3 to 5 October</li><li>Romexpo</li></ul>
+      <div class="yr-pal"><div class="yr-sw" aria-hidden="true" data-i18n="skip"><i style="--s:#5BBE88"><span>5BBE88</span></i><i style="--s:#D6A9CF"><span>D6A9CF</span></i><i style="--s:#FAE387"><span>FAE387</span></i><i style="--s:#0d0c09;--sf:#fff"><span>0D0C09</span></i></div></div>
+      <ul class="yr-idx"><li><a href="#y25-pos">Positioning</a></li><li><a href="#y25-mani">Manifesto</a></li><li><a href="#y25-pal">Palette</a></li><li><a href="#y25-posters">Posters</a></li><li><a href="#y25-merch">Merch</a></li><li><a href="#y25-digital">Digital</a></li><li><a href="#y25-fest">At the festival</a></li><li><a href="#scf25">Our stand</a></li></ul>
+    </div></div>
+    <div class="yr-media">
+      <div class="blk" id="y25-pos"><h3>Positioning</h3>
+        <div class="brew">
+          <figure><div class="frame dk-only" style="--r:1.829;height:100%;max-height:none"><img src="m:scf/ph-25-a1" alt="A 2025 Slow Coffee Festival poster at a tram stop" width="1600" height="875" loading="lazy" decoding="async"></div><div class="frame mb-only" style="--r:.89"><img src="m:scf/ph-25-a1-m" alt="A 2025 Slow Coffee Festival poster at a tram stop" width="900" height="1011" loading="lazy" decoding="async"></div></figure>
+          <div class="brew-t">
+            <h2>Brewing a Visual Language</h2>
             <p>For over eight years, Slow Coffee Festival has grown from a passionate gathering of specialty coffee lovers into Romania’s landmark coffee celebration.</p>
             <p>Cromatic Studios has shaped the visual language and brand universe that reflects the festival: a place where coffee is culture, people are central, and every gesture matters.</p>
           </div>
         </div>
-      </div>
-    </div>
-    <div class="lr r-pill p1">
-      <div class="ic"><div class="ic-in"><img src="m:scf/hand-phone" alt="" width="197" height="201" loading="lazy" data-sc="5"></div></div>
-      <div class="pl">
-        <h3 class="hs">Culture</h3>
-        <h3 class="hp">Slow Living</h3>
-        <div class="tx"><p>At its heart, Slow Coffee Festival celebrates intentional living. In a world obsessed with speed and instant gratification, the festival invites visitors to pause, savor, and immerse themselves not only in their coffee, but also in the moments, conversations, and shared experiences around it.</p></div>
-      </div>
-    </div>
-    <div class="lr r-pill">
-      <div class="pl">
-        <h3 class="hs">Impact</h3>
-        <h3 class="hp">Coffee Community</h3>
-        <div class="tx">
-          <p>Specialty coffee is more than what’s in the cup, it’s about story, craft, ethics, and ecosystem.</p>
-          <p>The festival is the heartbeat of this community, connecting roasters, baristas, producers, and passionate coffee lovers.</p>
-          <p>It shifts the conversation: from “what coffee do you like?” to <i>“why do you like it?”</i> and from “what’s your favorite café?” to <i>“who’s behind your favorite cup?”.</i></p>
+        <div class="pillars">
+          <div class="pillar" style="--pc:var(--sage-l)"><img src="m:scf/hand-phone" alt="" width="197" height="201" loading="lazy"><h4>Slow Living</h4><p class="k">Culture</p><p>At its heart, Slow Coffee Festival celebrates intentional living. In a world obsessed with speed and instant gratification, the festival invites visitors to pause, savor, and immerse themselves not only in their coffee, but also in the moments, conversations, and shared experiences around it.</p></div>
+          <div class="pillar" style="--pc:var(--lav-l)"><img src="m:scf/icon-1" alt="" width="229" height="167" loading="lazy"><h4>Coffee Community</h4><p class="k">Impact</p><p>Specialty coffee is more than what’s in the cup, it’s about story, craft, ethics, and ecosystem.</p><p>The festival is the heartbeat of this community, connecting roasters, baristas, producers, and passionate coffee lovers.</p><p>It shifts the conversation: from “what coffee do you like?” to <i>“why do you like it?”</i> and from “what’s your favorite café?” to <i>“who’s behind your favorite cup?”.</i></p></div>
+          <div class="pillar" style="--pc:var(--gold-l)"><img src="m:scf/icon-2" alt="" width="237" height="195" loading="lazy"><h4>Life as a Festival</h4><p class="k">Voice &amp; Feelings</p><p>The festival’s voice celebrates joy, curiosity, and presence. It encourages people to treat life like a festival: intentional, mindful and memorable. Every interaction, every visual element, should reflect that energy.</p></div>
         </div>
       </div>
-      <div class="ic first"><div class="ic-in"><img src="m:scf/icon-1" alt="" width="229" height="167" loading="lazy" data-sc="7"></div></div>
-    </div>
-    <div class="lr r-pill p3">
-      <div class="ic"><div class="ic-in"><img src="m:scf/icon-2" alt="" width="237" height="195" loading="lazy" data-sc="5"></div></div>
-      <div class="pl">
-        <h3 class="hs">Voice &amp; Feelings</h3>
-        <h3 class="hp">Life as a Festival</h3>
-        <div class="tx"><p>The festival’s voice celebrates joy, curiosity, and presence. It encourages people to treat life like a festival: intentional, mindful and memorable. Every interaction, every visual element, should reflect that energy.</p></div>
-      </div>
-    </div>
-    <div class="lr r-man">
-      <div class="t man-ph rv" style="--mh:64vh"><span class="ti"><img src="m:scf/ph-25-colors" alt="A visitor in front of the 2025 posters" width="920" height="613" loading="lazy"></span>
-        <div class="stk s-ok" aria-hidden="true" data-par="-10"><img src="m:scf/icon-4" alt="" width="185" height="237" loading="lazy"></div>
-        <div class="stk s-tap" aria-hidden="true" data-par="12"><img src="m:scf/icon-5" alt="" width="206" height="190" loading="lazy"></div>
-      </div>
-      <div class="man-tx">
-        <div class="stk s-pot" aria-hidden="true" data-par="-10"><img src="m:scf/icon-3" alt="" width="177" height="206" loading="lazy"></div>
-        <h2 class="hp">The Visual Manifesto:<br><b><i>Hands as a Language</i></b></h2>
-        <div class="tx">
-          <p>From this positioning, we distilled the visual identity down to its essence: hands. Illustrated in simple outlines, hands become the metaphor for craft, connection, and ritual. They press an Aeropress, pass a cup, roast coffee, or perform gestures that celebrate skill and attention.</p>
-          <p>Hands are versatile, they can tell stories, demonstrate craft, and convey emotion, all while keeping the festival’s slow and intentional energy at the center.</p>
-          <p>Hands are universal, human, and instantly recognizable, forming the heart of the festival’s visual identity.</p>
+
+      <div class="blk" id="y25-mani"><h3>Manifesto</h3>
+        <div class="mani">
+          <figure><div class="frame" style="--r:1.501;height:100%;max-height:none;min-height:280px"><img src="m:scf/ph-25-colors" alt="A visitor in front of the 2025 posters" width="920" height="613" loading="lazy" decoding="async"></div></figure>
+          <div class="mani-t">
+            <h2>The Visual Manifesto:<br><b><i>Hands as a Language</i></b></h2>
+            <p>From this positioning, we distilled the visual identity down to its essence: hands. Illustrated in simple outlines, hands become the metaphor for craft, connection, and ritual. They press an Aeropress, pass a cup, roast coffee, or perform gestures that celebrate skill and attention.</p>
+            <p>Hands are versatile, they can tell stories, demonstrate craft, and convey emotion, all while keeping the festival’s slow and intentional energy at the center.</p>
+            <p>Hands are universal, human, and instantly recognizable, forming the heart of the festival’s visual identity.</p>
+            <div class="mani-icons" role="group" aria-label="Stickers, 2025"><img class="stk" style="--t:-6deg" src="m:scf/icon-4" alt="" width="185" height="237" loading="lazy" draggable="false"><img class="stk" style="--t:5deg" src="m:scf/icon-5" alt="" width="206" height="190" loading="lazy" draggable="false"><img class="stk" style="--t:-3deg" src="m:scf/icon-3" alt="" width="177" height="206" loading="lazy" draggable="false"></div>
+          </div>
         </div>
       </div>
-    </div>
-  </div>
-</section>
 
-<section class="st">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp" data-fx="o8-26-10 b0-26-15">Form a <b><i>palette</i></b> that speaks of slow mornings, shared conversations, and the ritual of brewing, these colors reflect the sensory world of <b><i>coffee, community,</i></b> and <b><i>slowness.</i></b></h2>
-  </div></div>
-</section>
+      <div class="blk" id="y25-pal"><h3>Palette</h3>
+        <p class="blk-in">Form a <b><i>palette</i></b> that speaks of slow mornings, shared conversations, and the ritual of brewing, these colors reflect the sensory world of <b><i>coffee, community,</i></b> and <b><i>slowness.</i></b></p>
+        <div class="sw3">
+          <div style="--s:var(--sage-l)"><code>#B1E0C7</code><h4>Sage Bean</h4><p>Calm, grounding, balance</p></div>
+          <div style="--s:var(--lav-l)"><code>#ECDBEA</code><h4>Lavender Roast</h4><p>Subtlety, craftsmanship, human touch</p></div>
+          <div style="--s:var(--gold-l)"><code>#FFF7D5</code><h4>Golden Crema</h4><p>Warmth, optimism, approachability</p></div>
+        </div>
+        <figure><div class="frame" style="--r:1.4"><img src="m:scf/ph-25-manifesto" alt="Three 2025 posters on a brick wall" width="920" height="657" loading="lazy" decoding="async"></div><figcaption class="cap-big">These colors are flexible, allowing for consistency across posters, digital content, merch, and spatial design, while remaining warm and inviting.</figcaption></figure>
+      </div>
 
-<!-- 2025: the palette -->
-<section class="lav">
-  <div class="lav-in pal-in">
-    <div class="sw-grid">
-      <div class="sw rv" style="--cbg:var(--sage);--lbg:var(--sage-l)"><div class="sw-l"><h3 class="hs">Sage Bean</h3><p>Calm, grounding, balance</p></div></div>
-      <div class="sw lv rv" style="--cbg:var(--lav);--lbg:var(--lav-l)"><div class="sw-l"><h3 class="hs">Lavender Roast</h3><p>Subtlety, craftsmanship, human touch</p></div></div>
-      <div class="sw rv" style="--cbg:var(--gold);--lbg:var(--gold-l)"><div class="sw-l"><h3 class="hs">Golden Crema</h3><p>Warmth, optimism, approachability</p></div></div>
-    </div>
-    <div class="lr r-pal">
-      <div class="t pal" style="--mh:90vh;--mhm:100vh"><span class="ti"><img src="m:scf/ph-25-manifesto" alt="Three 2025 posters on a brick wall" width="920" height="657" loading="lazy"></span>
-        <div class="cap" style="--cw:42vw;--cbg:var(--gold)" data-fx="o14-37-5 b21-44-15"><h3 class="hs">These colors are flexible, allowing for consistency across posters, digital content, merch, and spatial design, while remaining warm and inviting.</h3></div>
+      <div class="blk" id="y25-posters"><h3>Posters</h3>
+        <p class="blk-in">Bringing the <b><i>brand</i></b> to life gently animates atmosphere and memory with warm, welcoming color, tone, and movement.</p>
+        <div class="row row--sm-stack">
+          <figure style="--r:1.5"><div class="frame"><img src="m:scf/ph-25-posters" alt="2025 posters pasted on a wall" width="1600" height="1067" loading="lazy" decoding="async"></div><figcaption class="cap-big">Posters and banners that feel <b><i>alive</i></b> and <b><i>intentional.</i></b></figcaption></figure>
+          <figure style="--r:1.14"><div class="frame"><img src="m:scf/ph-25-hands" alt="The 2025 Aeropress Championship poster in the sun" width="920" height="807" loading="lazy" decoding="async"></div></figure>
+        </div>
       </div>
-    </div>
-  </div>
-</section>
 
-<section class="st">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp" data-fx="o8-26-10 b0-26-15">Bringing the <b><i>brand</i></b> to life gently animates atmosphere and memory with warm, welcoming color, tone, and movement.</h2>
-  </div></div>
-</section>
+      <div class="blk" id="y25-merch"><h3>Merch</h3>
+        <div class="merch">
+          <figure><div class="frame" style="--r:.822;max-height:none"><img src="m:scf/ph-25-merch-10" alt="The Slow Coffee Festival sweatshirt" width="600" height="730" loading="lazy" decoding="async"></div></figure>
+          <figure data-slides><span class="ss">
+            <img class="on" src="m:scf/ms-1" alt="Front of a mint Slow Coffee Festival T-shirt, the small logo near the hem" width="582" height="732" loading="lazy">
+            <img src="m:scf/ms-4" alt="Back of a mint T-shirt: We make slow happen, with two drawn hands" width="579" height="732" loading="lazy">
+            <img src="m:scf/ms-13" alt="Front of a black oversized T-shirt, the yellow festival logo at the hem" width="563" height="732" loading="lazy">
+            <img src="m:scf/ms-11" alt="Back of a black oversized T-shirt: Bloom, stir, plunge. In that order., in pale orange" width="580" height="732" loading="lazy">
+            <img src="m:scf/ms-6" alt="Front of a mint T-shirt with the stacked Slow Coffee Festival logo at the hem" width="582" height="732" loading="lazy">
+            <img src="m:scf/ms-9" alt="Back of a mint T-shirt: Slow is my superpower" width="573" height="732" loading="lazy">
+            <img src="m:scf/ms-3" alt="Back of a yellow T-shirt: Your equipment is slowing down?, with a drawn hand on a phone" width="600" height="719" loading="lazy">
+            <img src="m:scf/ms-8" alt="Back of a yellow T-shirt: Slow is the new fast" width="600" height="719" loading="lazy">
+          </span></figure>
+          <figure data-slides><span class="ss">
+            <img class="on" src="m:scf/ms-14" alt="Front of a black T-shirt, the lilac festival logo at the hem" width="565" height="732" loading="lazy">
+            <img src="m:scf/ms-7" alt="Back of a pink T-shirt: Bloom, stir, plunge. In that order., beside a drawn AeroPress" width="582" height="732" loading="lazy">
+            <img src="m:scf/ms-12" alt="Back of a black oversized T-shirt: Slow is the new fast, in lilac" width="578" height="732" loading="lazy">
+            <img src="m:scf/ms-3" alt="Back of a yellow T-shirt: Your equipment is slowing down?, with a drawn hand on a phone" width="600" height="719" loading="lazy">
+          </span></figure>
+        </div>
+        <p class="cap-big">Merch that people want to wear <b><i>beyond</i></b> the festival.</p>
+      </div>
 
-<!-- 2025: the brand, alive -->
-<section class="lav">
-  <div class="lav-in">
-    <div class="lr r-a1">
-      <div class="t a a-post" style="--mh:60vh;--mhm:80vh"><span class="ti"><img src="m:scf/ph-25-posters" alt="2025 posters pasted on a wall" width="1600" height="1067" loading="lazy"></span>
-        <div class="cap" style="--cwt:80%;--cbg:var(--sage)" data-fx="o15-31-5 b13-43-15"><h3 class="hs">Posters and banners that feel <b><i>alive</i></b> and <b><i>intentional.</i></b></h3></div>
+      <div class="blk" id="y25-digital"><h3>Digital</h3>
+        <div class="say" style="--s:var(--sage-l)"><img class="stk" style="--t:-6deg" src="m:scf/hand-phone" alt="" width="197" height="201" loading="lazy" draggable="false"><p>Digital platforms that echo the slow, human <b><i>energy.</i></b></p></div>
       </div>
-      <div class="t a a-hands rv" style="--w:72%"><span class="ti"><img src="m:scf/ph-25-hands" alt="The 2025 Aeropress Championship poster in the sun" width="920" height="807" loading="lazy"></span></div>
-    </div>
-    <div class="lr r-a2">
-      <div class="t a a-merch" style="--w:50%;--mhm:85vh"><span class="ti"><img src="m:scf/ph-25-merch-10" alt="The Slow Coffee Festival sweatshirt" width="600" height="730" loading="lazy"></span>
-        <div class="cap" style="--cwt:79%;--cbg:var(--gold)" data-fx="o15-31-5 b13-43-15"><h3 class="hs">Merch that people want to wear <b><i>beyond</i></b> the festival.</h3></div>
-      </div>
-      <div class="t a a-ss rv" style="--w:50%;--mh:67vh" data-slides>
-        <span class="ss">
-          <img class="on" src="m:scf/ms-1" alt="Front of a mint Slow Coffee Festival T-shirt, the small logo near the hem" width="582" height="732" loading="lazy">
-          <img src="m:scf/ms-4" alt="Back of a mint T-shirt: We make slow happen, with two drawn hands" width="579" height="732" loading="lazy">
-          <img src="m:scf/ms-13" alt="Front of a black oversized T-shirt, the yellow festival logo at the hem" width="563" height="732" loading="lazy">
-          <img src="m:scf/ms-11" alt="Back of a black oversized T-shirt: Bloom, stir, plunge. In that order., in pale orange" width="580" height="732" loading="lazy">
-          <img src="m:scf/ms-6" alt="Front of a mint T-shirt with the stacked Slow Coffee Festival logo at the hem" width="582" height="732" loading="lazy">
-          <img src="m:scf/ms-9" alt="Back of a mint T-shirt: Slow is my superpower" width="573" height="732" loading="lazy">
-          <img src="m:scf/ms-3" alt="Back of a yellow T-shirt: Your equipment is slowing down?, with a drawn hand on a phone" width="600" height="719" loading="lazy">
-          <img src="m:scf/ms-8" alt="Back of a yellow T-shirt: Slow is the new fast" width="600" height="719" loading="lazy">
-        </span>
-      </div>
-      <div class="t a a-ss ss-b rv" style="--w:50%;--wt:50%;--mh:67vh" data-slides>
-        <span class="ss">
-          <img class="on" src="m:scf/ms-14" alt="Front of a black T-shirt, the lilac festival logo at the hem" width="565" height="732" loading="lazy">
-          <img src="m:scf/ms-7" alt="Back of a pink T-shirt: Bloom, stir, plunge. In that order., beside a drawn AeroPress" width="582" height="732" loading="lazy">
-          <img src="m:scf/ms-12" alt="Back of a black oversized T-shirt: Slow is the new fast, in lilac" width="578" height="732" loading="lazy">
-          <img src="m:scf/ms-3" alt="Back of a yellow T-shirt: Your equipment is slowing down?, with a drawn hand on a phone" width="600" height="719" loading="lazy">
-        </span>
-      </div>
-    </div>
-    <div class="lr r-a3">
-      <div class="t a a-dig" style="--w:75%;--mh:70vh"><span class="ti" role="img" aria-label="The “Slow is the way to go” T-shirt on a street at night"><video src="m:scf/v-digital" poster="m:scf/v-digital-poster" muted loop playsinline preload="none" aria-hidden="true" style="--op:100% 50%;object-position:100% 50%"></video></span>
-        <div class="cap" style="--cwt:80%;--cbg:var(--sage)" data-fx="o14-37-5 b21-44-15"><h3 class="hs">Digital platforms that echo the slow, human <b><i>energy.</i></b></h3></div>
-      </div>
-      <div class="t a a-rom" style="--mh:70vh"><span class="ti"><img src="m:scf/ph-25-romexpo" alt="The festival stage at Romexpo" width="1600" height="1037" loading="lazy"></span>
-        <div class="cap" style="--cwt:70%;--cbg:var(--lav)" data-fx="o0-12-5 b5-19-15"><h3 class="hs">Stage and venue design that immerses visitors in <b><i>craft</i></b> and <b><i>ritual.</i></b></h3></div>
-      </div>
-    </div>
-    <div class="lr r-a4">
-      <div class="t a-sys">
-        <span class="vb" role="img" aria-label="Slow Coffee Festival billboards on a city street at night"><video src="m:scf/v-system" poster="m:scf/v-system-poster" muted loop playsinline preload="none" aria-hidden="true"></video></span>
-        <div class="cap" style="--cbg:var(--gold)" data-fx="o14-37-5 b21-44-15"><h3 class="hs">The system is <b><i>sustainable</i></b>, designed to grow with the festival and remain relevant for years, with only minor adjustments as the festival evolves.</h3></div>
-      </div>
-    </div>
-  </div>
-</section>
 
-<!-- cases-473 (Anne's new work, Nov 2026): 2025, our own stand at the festival (phone photos and clips from 3-4 Oct 2025) -->
-<section class="st" id="scf25">
-  <div class="st-box"><div class="st-in">
-    <h2 class="hp" data-fx="o8-26-10 b0-26-15">Cromatic Studios @ SCF25</h2>
-  </div></div>
-</section>
+      <div class="blk" id="y25-fest"><h3>At the festival</h3>
+        <figure><div class="frame" style="--r:1.543"><img src="m:scf/ph-25-romexpo" alt="The festival stage at Romexpo" width="1600" height="1037" loading="lazy" decoding="async"></div><figcaption class="cap-big">Stage and venue design that immerses visitors in <b><i>craft</i></b> and <b><i>ritual.</i></b></figcaption></figure>
+      </div>
 
-<section class="ys ys-25s" aria-label="2025, our stand">
-  <div class="ys-in">
-    <div class="cw">
-      <div class="card" style="--cbg:var(--sage)">
-        <div class="t rv" style="--w:32.33%;--wt:32.33%;--mh:74vh;--mht:52vh;--mhm:46vh;--tbg:var(--sage-l)"><span class="ti"><img src="m:scf/st25-stand" alt="Two visitors at our stand, under the Cromatic Studios wall and its menu board" width="788" height="1400" loading="lazy"></span></div>
-        <div class="t rv" style="--w:32.33%;--wt:32.33%;--mh:74vh;--mht:52vh;--mhm:46vh;--tbg:var(--sage-l)"><span class="ti" role="img" aria-label="A visitor turns round to show a white tee printed with Good strategy, slow brew and a filter cone"><video src="m:scf/st25-v-tee" poster="m:scf/st25-v-tee-poster" muted loop playsinline preload="none" aria-hidden="true"></video></span></div>
-        <div class="t rv" style="--w:32.33%;--wt:32.33%;--mh:74vh;--mht:52vh;--mhm:46vh;--tbg:var(--sage-l)"><span class="ti"><img src="m:scf/st25-tee" alt="The back of a white tee: Slow pour, strong ideas, round a coffee pot pouring into a mug" width="788" height="1400" loading="lazy"></span></div>
-        <div class="t rv" style="--w:32.33%;--wt:32.33%;--mh:74vh;--mht:52vh;--mhm:46vh;--tbg:var(--sage-l)"><span class="ti" role="img" aria-label="A visitor waves from the table at our stand, the wall text behind her"><video src="m:scf/st25-v-wave" poster="m:scf/st25-v-wave-poster" muted loop playsinline preload="none" aria-hidden="true"></video></span></div>
-        <div class="t rv" style="--w:32.33%;--wt:32.33%;--mh:74vh;--mht:52vh;--mhm:46vh;--tbg:var(--sage-l)"><span class="ti"><img src="m:scf/st25-card" alt="A hand holds up our card: You have 3 seconds to stop the scroll. Use them wisely." width="788" height="1400" loading="lazy"></span></div>
-        <div class="t rv" style="--w:32.33%;--wt:32.33%;--mh:74vh;--mht:52vh;--mhm:46vh;--tbg:var(--sage-l)"><span class="ti" role="img" aria-label="Two people talk at a high table in front of our stand, the festival hall around them"><video src="m:scf/st25-v-talk" poster="m:scf/st25-v-talk-poster" muted loop playsinline preload="none" aria-hidden="true"></video></span></div>
+      <div class="blk" id="scf25" tabindex="-1">
+        <h2 class="stand-h">Cromatic Studios @ SCF25</h2>
+        <div class="stand">
+          <figure><div class="frame"><img src="m:scf/st25-stand" alt="Two visitors at our stand, under the Cromatic Studios wall and its menu board" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
+          <figure><div class="frame" role="img" aria-label="A visitor turns round to show a white tee printed with Good strategy, slow brew and a filter cone"><video src="m:scf/st25-v-tee" poster="m:scf/st25-v-tee-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
+          <figure><div class="frame"><img src="m:scf/st25-tee" alt="The back of a white tee: Slow pour, strong ideas, round a coffee pot pouring into a mug" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
+          <figure><div class="frame" role="img" aria-label="A visitor waves from the table at our stand, the wall text behind her"><video src="m:scf/st25-v-wave" poster="m:scf/st25-v-wave-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
+          <figure><div class="frame"><img src="m:scf/st25-card" alt="A hand holds up our card: You have 3 seconds to stop the scroll. Use them wisely." width="788" height="1400" loading="lazy" decoding="async"></div></figure>
+          <figure><div class="frame" role="img" aria-label="Two people talk at a high table in front of our stand, the festival hall around them"><video src="m:scf/st25-v-talk" poster="m:scf/st25-v-talk-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
+        </div>
+      </div>
+
+      <div class="blk">
+        <div class="say say--sys"><p>The system is <b><i>sustainable</i></b>, designed to grow with the festival and remain relevant for years, with only minor adjustments as the festival evolves.</p></div>
       </div>
     </div>
-  </div>
-</section>
+  </section>
 
+  <div class="br br--end" id="next" style="--from:var(--c25)"><span class="br-line" aria-hidden="true"></span><span class="br-dot" aria-hidden="true">2026</span><p class="br-note">The next edition</p></div>
 </main>
 <script>
-// r138a: the old page's motion, without Elementor. Statements and captions clear up as they rise into view (the
-// old "motion effects": opacity and blur by scroll position), the 2021 stickers blur as they leave, the hand icons
-// breathe around the middle of the screen; plus a light parallax on the stickers, pictures that rise in once, the two
-// merch slideshows (a new picture every 3 s, sliding right) and the films, which only play while they are in view.
+// r600 (Daniel 18 Dec: one timeline, five years): the page's motion. One spring integrator (semi-implicit Euler at
+// 240 Hz) drives everything that moves, so nothing slides on a stock ease:
+//  - the opening journey (r601): the five posters, pasted onto a pile as the page opens (a baked drop and slap in
+//    CSS, jr-paste), are dealt out by the scroll onto a time axis and scrubbed along it, 2021 to 2025. Each poster
+//    follows its scroll target on its own spring (x, y, scale and tilt, k 120 to 180 by weight, zeta .78: the top
+//    sheet leaves first and the heavier ones follow), the axis ticks ride with them under a fixed playhead, the
+//    year rolls on a drum that follows the scrub (k 240 / zeta .6) and the stage takes each year's colour;
+//  - the rail on the right: the ticket tucked to its stub, and one circle per year under it; the current one grows
+//    (k 300 / zeta .55) and the line between them fills with the years' colours as you read on; the page itself
+//    takes a light tint of the year you are in, handing over from one year to the next;
+//  - the line between two years draws with the scroll (no spring: it is the scroll), and the next year's dot pops
+//    in once the line reaches it (k 320 / zeta .5);
+//  - SLOW: four letters in the four years' colours rise into one word as it reaches the middle of the screen, each
+//    with its own mass (lighter letters arrive first), turning ink as they lock;
+//  - the stickers peel off their sheet: drag and throw them (mouse or pen; friction and a soft bounce at the sheet's
+//    edge, a paper wobble on the tilt); on a phone a tap gives one a flick.
+// Reduced motion: every spring sits at its target (a still, finished page) and the stickers stay put.
 (function(){
-  var de=document.documentElement;
-  de.classList.add("js");
+  var de=document.documentElement,RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(de.classList.contains("embed"))document.querySelectorAll('a[href^="/work/"]').forEach(function(a){a.href=a.getAttribute("href")+"?embed=1"});
-  var RM=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  var nav=document.getElementById("sc-nav");
-  var sw=document.querySelector(".lang-fixed"),li=nav&&nav.querySelector(".lng");
-  if(sw&&li){var a=li.appendChild(document.createElement("a"));a.href=sw.getAttribute("href");a.textContent=sw.textContent;a.setAttribute("hreflang",sw.getAttribute("hreflang")||"");a.setAttribute("lang",sw.getAttribute("lang")||"");a.title=sw.title;li.hidden=false;li.classList.add("on");document.body.classList.add("sc-lng")}
-  // r139d: the intro's blur-in is gone (Daniel): the words are there with the first paint
-  // films: play while on screen
-  var vids=[].slice.call(document.querySelectorAll(".sc video"));
+  function cl(x,a,b){return x<a?a:x>b?b:x}
+  // films: only while on screen
   if("IntersectionObserver" in window){
     var vio=new IntersectionObserver(function(es){es.forEach(function(e){var v=e.target;if(e.isIntersecting&&!RM){if(v.preload==="none")v.preload="auto";var p=v.play();if(p&&p.catch)p.catch(function(){})}else{try{v.pause()}catch(x){}}})},{rootMargin:"200px 0px"});
-    vids.forEach(function(v){vio.observe(v)});
+    document.querySelectorAll(".stand video").forEach(function(v){vio.observe(v)});
   }
-  // merch slideshows: every 3 s the next picture slides in from the left (Elementor's "slide right", 500 ms)
-  document.querySelectorAll("[data-slides]").forEach(function(box){
-    var imgs=[].slice.call(box.querySelectorAll(".ss img")),i=0,vis=false,t=0;
+  // merch slideshows: every 3 s the next T-shirt slides in from the left, while in view
+  document.querySelectorAll("[data-slides]").forEach(function(box,n){
+    var imgs=[].slice.call(box.querySelectorAll(".ss img")),i=0,vis=false,t=0,first=0;
     if(imgs.length<2||RM)return;
     function step(){
       if(!vis||document.hidden)return;
       var cur=imgs[i],nx=imgs[(i+1)%imgs.length];
-      nx.classList.remove("go");nx.style.translate="-100% 0";nx.style.zIndex=3;
-      void nx.offsetWidth;
-      nx.classList.add("go");cur.classList.add("go");
-      nx.style.translate="0 0";cur.style.translate="100% 0";
-      setTimeout(function(){cur.classList.remove("on","go");cur.style.translate="";cur.style.zIndex="";nx.classList.add("on");nx.classList.remove("go");nx.style.zIndex=""},520);
+      nx.classList.remove("go");nx.style.translate="-100% 0";nx.style.zIndex=3;void nx.offsetWidth;
+      nx.classList.add("go");cur.classList.add("go");nx.style.translate="0 0";cur.style.translate="100% 0";
+      setTimeout(function(){cur.classList.remove("on","go");cur.style.translate="";cur.style.zIndex="";nx.classList.add("on");nx.classList.remove("go");nx.style.zIndex=""},660);
       i=(i+1)%imgs.length;
     }
-    if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;clearInterval(t);if(vis)t=setInterval(step,3000)}).observe(box);
+    if("IntersectionObserver" in window)new IntersectionObserver(function(es){vis=es[0].isIntersecting;clearInterval(t);clearTimeout(first);if(vis)first=setTimeout(function(){step();t=setInterval(step,3000)},1500*n+1500)}).observe(box);
   });
-  if(RM||!("IntersectionObserver" in window)){document.querySelectorAll(".rv").forEach(function(e){e.classList.add("in")});return}
-  // pictures rise in once
-  var rio=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add("in");rio.unobserve(e.target)}})},{rootMargin:"0px 0px -6% 0px",threshold:0.06});
-  document.querySelectorAll(".rv").forEach(function(e){rio.observe(e)});
-  // scroll-linked: p = how far the element has travelled through the viewport, 0 (enters at the bottom) to 100 (gone at the top)
-  var FX=[].slice.call(document.querySelectorAll("[data-fx]")).map(function(el){
-    var o=null,b=null,B=null;
-    el.getAttribute("data-fx").split(" ").forEach(function(s){var m=/^([obB])(\d+)-(\d+)-(\d+)$/.exec(s);if(!m)return;var v=[+m[2],+m[3],+m[4]];if(m[1]==="o")o=v;else if(m[1]==="b")b=v;else B=v});
-    return {el:el,o:o,b:b,B:B};
-  });
-  var PAR=[].slice.call(document.querySelectorAll("[data-par]")).map(function(el){return {el:el,a:+el.getAttribute("data-par")}});
-  var SC=[].slice.call(document.querySelectorAll("[data-sc]")).map(function(el){return {el:el,k:+el.getAttribute("data-sc")*0.04}});
-  function cl(x){return x<0?0:x>1?1:x}
-  function prog(r,vh){return (vh-r.top)/(vh+r.height)*100}
-  var raf=0;
-  function run(){
-    raf=0;
-    var vh=innerHeight;
-    if(nav)nav.classList.toggle("stuck",scrollY>2);
-    FX.forEach(function(f){
-      var r=f.el.getBoundingClientRect();if(r.bottom<-vh||r.top>2*vh)return;
-      var p=prog(r,vh),op=1,bl=0;
-      if(f.o)op=1-(f.o[2]/10)*(1-cl((p-f.o[0])/Math.max(1,f.o[1]-f.o[0])));
-      if(f.b)bl=f.b[2]*(1-cl((p-f.b[0])/Math.max(1,f.b[1]-f.b[0])));
-      if(f.B)bl=f.B[2]*cl((p-f.B[0])/Math.max(1,f.B[1]-f.B[0]));
-      f.el.style.setProperty("--o",op.toFixed(3));f.el.style.setProperty("--b",bl.toFixed(2)+"px");
-    });
-    PAR.forEach(function(s){
-      var r=s.el.getBoundingClientRect();if(r.bottom<-200||r.top>vh+200)return;
-      var k=((r.top+r.height/2)-vh/2)/vh;k=k<-1?-1:k>1?1:k;
-      s.el.style.setProperty("--py",(k*s.a).toFixed(1)+"px");
-    });
-    SC.forEach(function(s){
-      var r=s.el.getBoundingClientRect();if(r.bottom<0||r.top>vh)return;
-      var p=prog(r,vh),d=p<49?(49-p)/49:p>53?(p-53)/47:0;
-      s.el.style.setProperty("--sc",(1-s.k*d).toFixed(3));
-    });
+
+  function S(x,k,z){return {x:x,v:0,t:x,k:k,c:2*z*Math.sqrt(k)}}
+  var springs=[];function mk(x,k,z){var s=S(x,k,z);springs.push(s);return s}
+  var raf=0,last=0,dirty=true;
+  function kick(){dirty=true;if(!raf){last=performance.now();raf=requestAnimationFrame(tick)}}
+
+  // the journey
+  var jr=document.querySelector(".jr"),stage=jr&&jr.querySelector(".jr-stage"),live=de.classList.contains("jr-live")&&!RM&&stage,
+      J=live?[].slice.call(jr.querySelectorAll(".jr-c")).map(function(el,i){var k=[120,135,150,165,180][i];return {el:el,x:mk(0,k,.78),y:mk(0,k,.78),s:mk(1,k,.78),r:mk(0,k*.9,.7)}}):[],
+      jText=live&&jr.querySelector(".jr-text"),jNow=live&&jr.querySelector(".jr-now"),jEd=live?[].slice.call(jr.querySelectorAll(".jr-ed .e")):[],
+      jTicks=live?[].slice.call(jr.querySelectorAll(".jr-t")):[],jFill=live&&jr.querySelector(".jr-line i"),jAxis=live&&jr.querySelector(".jr-axis"),jHint=live&&jr.querySelector(".jr-hint"),
+      jDrum=live&&jr.querySelector(".jr-drum>span"),JD=mk(0,240,.6),R0=[-7,5,-3,6,-1.5],jd=0,jc=0,jW=1,jH=1,jPh=false,jGap=300;
+  // the years: the rail's circles and the cards they point to
+  var yrs=[].slice.call(document.querySelectorAll(".yr")),dots=[].slice.call(document.querySelectorAll(".yrs a")),DS=dots.map(function(){return mk(.82,300,.55)}),
+      rline=document.querySelector(".yrs-line"),endEl=document.getElementById("next"),cur=-1,rp=0,pg=null;
+  var YC=[[78,90,165],[248,152,29],[87,223,223],[233,18,128],[214,169,207]],PAPER=[251,250,245],WHITE=[255,255,255];
+  function ycol(t){t=cl(t,0,4);var i=Math.min(3,Math.floor(t)),f=t-i,a=YC[i],b=YC[i+1];return [a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f,a[2]+(b[2]-a[2])*f]}
+  function mix(a,b,k){return "rgb("+Math.round(a[0]+(b[0]-a[0])*k)+","+Math.round(a[1]+(b[1]-a[1])*k)+","+Math.round(a[2]+(b[2]-a[2])*k)+")"}
+  function ez(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2}
+  // the timeline's line between two years, and the next year's dot
+  var BR=[].slice.call(document.querySelectorAll(".br")).map(function(el){return {el:el,dot:el.querySelector(".br-dot"),s:mk(RM?1:0,320,.5),q:1}});
+  // SLOW
+  var sk=document.querySelector(".slow-k"),L=sk?[].slice.call(sk.children).map(function(el,i){
+    var o=[[-1.05,.42,-22,150],[-.35,.78,15,110],[.4,.3,-11,85],[1.1,.7,19,130]][i];
+    return {el:el,X:o[0],Y:o[1],R:o[2],x:mk(0,o[3],.62),y:mk(0,o[3]*.8,.58),r:mk(0,o[3]*.6,.5)};
+  }):[],sp=1;
+
+  function measure(){
+    var vh=innerHeight,sum=0,c=0,inJ=false;
+    if(live){
+      var r=jr.getBoundingClientRect(),tr=Math.max(1,jr.offsetHeight-stage.offsetHeight-16),pr=cl((8-r.top)/tr,0,1),u=pr*2.45;
+      jW=stage.clientWidth;jH=stage.clientHeight;jPh=innerWidth<=700;jd=cl(u/.45,0,1);jc=cl((u-.45)/2,0,1)*4;inJ=r.bottom>vh*.5;
+      var cw=J[0].el.offsetWidth;jGap=cw*(jPh?1.04:1.12);
+      J.forEach(function(q,i){
+        q._bx=(jPh?0:.22*jW)+(i-2)*(jPh?5:7); // where the CSS put it on the pile: the base of its transform
+        var dd=ez(cl(jd*1.7-(4-i)*.175,0,1)),off=i-jc,ad=Math.min(1,Math.abs(off)),
+            rx=off*jGap-(jPh?0:.22*jW)-(i-2)*(jPh?5:7),ry=(jPh?0:.05*jH)-(2-i)*(jPh?4:5);
+        q.x.t=dd*rx;q.y.t=dd*ry;q.s.t=1-dd*.3*ad;q.r.t=dd*(cl(-off*3,-6,6)-R0[i]);
+        q.el.style.zIndex=jd<.5?i+1:10-Math.round(Math.abs(off)*2);
+      });
+      JD.t=Math.round(jc);
+    }
+    var t=0;yrs.forEach(function(y,i){var r=y.getBoundingClientRect();sum+=cl((vh*.5-r.top)/r.height,0,1);if(r.top<vh*.5)c=i;if(i)t+=cl((vh*.9-r.top)/(vh*.6),0,1)}); // the tint hands over while the next card comes up
+    if(inJ){c=jd>.5?Math.round(jc):-1;rp=jd*jc/4}else rp=t/4;
+    if(c!==cur){if(cur>=0)dots[cur].removeAttribute("aria-current");cur=c;if(c>=0)dots[c].setAttribute("aria-current","step")}
+    DS.forEach(function(s,i){s.t=i===c?1.18:.82});
+    var e=endEl.getBoundingClientRect().top,k=inJ?0:.17*cl((e-vh*.2)/(vh*.5),0,1)*cl(sum*3,0,1);
+    if(sk){var sr=sk.getBoundingClientRect();k*=1-cl(1.6-Math.abs(sr.top+sr.height/2-vh/2)/(vh*.45),0,1)} // SLOW stands on paper, as it did: the years' colours are in its letters
+    pg=mix(PAPER,ycol(t),k);
+    BR.forEach(function(b){var r=b.el.getBoundingClientRect();b.q=cl((vh*.92-r.top)/Math.max(1,r.height*.8),0,1);if(b.q>.96)b.s.t=1});
+    if(sk){var r=sk.getBoundingClientRect();sp=RM?1:cl((vh*.98-r.top)/(vh*.58),0,1);var fs=parseFloat(getComputedStyle(sk).fontSize)||200;
+      L.forEach(function(l){var u=1-sp;l.x.t=u*l.X*fs;l.y.t=u*l.Y*fs;l.r.t=u*l.R})}
   }
-  function kick(){if(!raf)raf=requestAnimationFrame(run)}
-  addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);run();
+  function apply(){
+    if(live){
+      J.forEach(function(q){q.el.style.transform="translate(-50%,-50%) translate(calc("+(jPh?"0px":"22cqw")+" + (var(--i) - 2) * "+(jPh?5:7)+"px),calc((2 - var(--i)) * "+(jPh?4:5)+"px)) translate3d("+q.x.x.toFixed(2)+"px,"+q.y.x.toFixed(2)+"px,0) rotate(var(--r0)) rotate("+q.r.x.toFixed(2)+"deg) scale("+q.s.x.toFixed(4)+")"});
+      jText.style.opacity=(1-cl(jd*2.2,0,1)).toFixed(3);jText.style.transform="translate3d(0,"+(-jd*40).toFixed(1)+"px,0)";jText.style.visibility=jd>.46?"hidden":"";
+      jNow.style.opacity=cl((jd-.55)*2.5,0,1).toFixed(3);
+      jEd.forEach(function(e,i){e.style.setProperty("--o",cl(1-Math.abs(i-JD.x)*2.5,0,1).toFixed(3))});
+      jDrum.style.transform="translate3d(0,"+(-JD.x*.8).toFixed(4)+"em,0)";
+      if(jHint)jHint.style.opacity=(1-cl(jd*3,0,1)).toFixed(3);
+      var cx=jW/2,x0=J[0].x.x+J[0]._bx;
+      jTicks.forEach(function(tk,i){var q=J[Math.min(i,4)],x=(i<5?q.x.x+q._bx:J[4].x.x+J[4]._bx+jGap);tk.style.transform="translate3d("+x.toFixed(1)+"px,0,0)";tk.style.opacity=cl((jd-.7)/.3,0,1).toFixed(3)});
+      var L0=cl(cx+x0,0,cx);jFill.style.transform="translateX("+L0.toFixed(1)+"px) scaleX("+((cx-L0)/jW*2).toFixed(4)+")";
+      stage.style.setProperty("--jbg",mix(WHITE,ycol(JD.x),.5*jd));jAxis.style.opacity=cl((jd-.6)/.4,0,1).toFixed(3);
+    }
+    dots.forEach(function(d,i){d.style.setProperty("--s",DS[i].x.toFixed(4))});
+    if(rline)rline.style.setProperty("--rp",rp.toFixed(4));
+    if(pg)de.style.setProperty("--pg",pg);
+    BR.forEach(function(b){b.el.style.setProperty("--q",b.q.toFixed(4));if(b.dot)b.dot.style.setProperty("--d",Math.max(0,b.s.x).toFixed(4))});
+    if(sk){var k=cl((sp-.72)/.28,0,1);L.forEach(function(l){l.el.style.transform="translate3d("+l.x.x.toFixed(2)+"px,"+l.y.x.toFixed(2)+"px,0) rotate("+l.r.x.toFixed(2)+"deg)";l.el.style.setProperty("--k",k.toFixed(3))})}
+    STK.forEach(function(s){s.el.style.transform="translate3d("+s.x.toFixed(2)+"px,"+s.y.toFixed(2)+"px,0) rotate("+s.r.x.toFixed(2)+"deg)"});
+  }
+  function tick(now){
+    raf=0;var dt=Math.min(.05,(now-last)/1000);last=now;
+    if(dirty){measure();dirty=false}
+    var moving=false;
+    if(RM){springs.forEach(function(s){s.x=s.t;s.v=0})}
+    else{
+      var n=Math.max(1,Math.ceil(dt*240)),h=dt/n;
+      for(var j=0;j<n;j++){
+        for(var i=0;i<springs.length;i++){var s=springs[i];var a=s.k*(s.t-s.x)-s.c*s.v;s.v+=a*h;s.x+=s.v*h}
+        STK.forEach(function(s){if(s.drag||(!s.vx&&!s.vy))return;s.x+=s.vx*h;s.y+=s.vy*h;var f=Math.exp(-4.2*h);s.vx*=f;s.vy*=f;bound(s);if(Math.abs(s.vx)+Math.abs(s.vy)<6){s.vx=0;s.vy=0}});
+      }
+      for(var i=0;i<springs.length;i++){var s=springs[i];if(Math.abs(s.t-s.x)>1e-3||Math.abs(s.v)>1e-3){moving=true;break}}
+      if(!moving)STK.forEach(function(s){if(s.drag||s.vx||s.vy)moving=true});
+    }
+    apply();
+    if(moving||dirty){raf=requestAnimationFrame(tick)}
+  }
+
+  // stickers (the last one touched sits on top)
+  var ZT=6;
+  var STK=[].slice.call(document.querySelectorAll(".stk")).map(function(el){
+    var s={el:el,x:0,y:0,vx:0,vy:0,drag:false,r:mk(0,140,.28),box:el.closest(".sheet,.mani-t,.say")};
+    if(RM)return s;
+    var px=0,py=0,pt=0,moved=0;
+    el.addEventListener("pointerdown",function(e){
+      if(e.pointerType==="touch")return;
+      e.preventDefault();el.setPointerCapture(e.pointerId);el.style.zIndex=++ZT;s.drag=true;moved=0;el.classList.add("dragging");px=e.clientX;py=e.clientY;pt=e.timeStamp;s.vx=s.vy=0;kick();
+    });
+    el.addEventListener("pointermove",function(e){
+      if(!s.drag)return;var dt=Math.max(8,e.timeStamp-pt)/1000,dx=e.clientX-px,dy=e.clientY-py;
+      moved+=Math.abs(dx)+Math.abs(dy);s.x+=dx;s.y+=dy;bound(s);s.vx=.6*s.vx+.4*dx/dt;s.vy=.6*s.vy+.4*dy/dt;px=e.clientX;py=e.clientY;pt=e.timeStamp;
+      s.r.t=cl(s.vx*.012,-16,16);kick();
+    });
+    function up(){if(!s.drag)return;s.drag=false;el.classList.remove("dragging");s.r.t=0;
+      var sp=Math.hypot(s.vx,s.vy);if(sp>2600){s.vx*=2600/sp;s.vy*=2600/sp}kick()}
+    el.addEventListener("pointerup",up);el.addEventListener("pointercancel",up);
+    el.addEventListener("click",function(){if(moved>4){moved=0;return}s.r.v+=(Math.random()<.5?-1:1)*240;kick()});
+    return s;
+  });
+  function bound(s){
+    if(!s.box)return;var b=s.box.getBoundingClientRect(),e=s.el.getBoundingClientRect(),bx=e.left-s.x,by=e.top-s.y;
+    var mnx=b.left-bx,mxx=b.right-e.width-bx,mny=b.top-by,mxy=b.bottom-e.height-by;
+    if(s.x<mnx){s.x=mnx;s.vx=-s.vx*.35}else if(s.x>mxx){s.x=mxx;s.vx=-s.vx*.35}
+    if(s.y<mny){s.y=mny;s.vy=-s.vy*.35}else if(s.y>mxy){s.y=mxy;s.vy=-s.vy*.35}
+  }
+
+  addEventListener("scroll",kick,{passive:true});addEventListener("resize",kick);
+  if(document.readyState==="complete")kick();else addEventListener("load",kick);kick();
 })();
 </script>
 <script>
@@ -721,7 +836,8 @@ html.ffw-running main.sc{filter:blur(.6px) saturate(1.15)}
   var a=document.querySelector('.ffw'),fx=document.querySelector('.ffw-fx'),sec=document.getElementById('scf25');
   if(!a||!sec)return;
   var RM=matchMedia('(prefers-reduced-motion: reduce)').matches,busy=false;
-  function tuck(){var go=a.querySelector('.ffw-go');a.style.setProperty('--tuck',(go?go.offsetWidth+parseFloat(getComputedStyle(a.querySelector('.ffw-tk')).paddingRight)+12:58)+'px')}
+  // r601 (Daniel 18 Dec): tucked to its stub, only the round window with the stand shows; out on hover, focus or a tap
+  function tuck(){var st=a.querySelector('.ffw-stub');a.style.setProperty('--tuck',Math.max(0,a.offsetWidth-(st?st.offsetWidth:58))+'px');var y=document.querySelector('.yrs');if(y&&st)y.style.setProperty('--stub',st.offsetWidth+'px')}
   function show(){tuck();a.classList.add('on')}
   if(document.readyState==='complete')setTimeout(show,500);else addEventListener('load',function(){setTimeout(show,500)});
   // r474d: a nudge every 8 s while it waits tucked (until it has been hovered, focused or used); the stand's loop plays
@@ -734,14 +850,7 @@ html.ffw-running main.sc{filter:blur(.6px) saturate(1.15)}
     function loop(on){if(!win)return;if(on){if(!win.src)win.src=win.getAttribute('data-src');var p=win.play();if(p&&p.then)p.then(function(){win.classList.add('on')},function(){})}else{win.pause();win.classList.remove('on')}}
     a.addEventListener('pointerenter',function(e){if(e.pointerType!=='touch')loop(true)});a.addEventListener('pointerleave',function(){loop(false)});
     a.addEventListener('focus',function(){loop(true)});a.addEventListener('blur',function(){loop(false)});}
-  // r474f (Daniel): it starts by the hero, rides up with the page, then stays just under the header (a sticky top,
-  // emulated: the ticket is fixed and only its translate changes, so nothing reflows)
-  var fy0=0,fyst=0,fraf=0;
-  function metrics(){var cs=getComputedStyle(a);fy0=parseFloat(cs.getPropertyValue('--fy0'))||268;fyst=parseFloat(cs.getPropertyValue('--fyst'))||72}
-  function place(){fraf=0;a.style.setProperty('--fy',Math.max(fyst,fy0-scrollY).toFixed(1)+'px')}
-  metrics();place();
-  addEventListener('scroll',function(){if(!fraf)fraf=requestAnimationFrame(place)},{passive:true});
-  addEventListener('resize',function(){metrics();place()});
+  addEventListener('resize',tuck);
   function past(){return sec.getBoundingClientRect().top<innerHeight*.7}
   function check(){a.classList.toggle('gone',past())}
   addEventListener('scroll',function(){if(!busy)check()},{passive:true});check();
@@ -756,8 +865,13 @@ html.ffw-running main.sc{filter:blur(.6px) saturate(1.15)}
       s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t);o.start(t);s.stop(t+dur);o.stop(t+dur);s.onended=function(){try{ac.close()}catch(e){}};
     }catch(e){}
   }
+  var opened=0,lastPT='';
+  a.addEventListener('pointerdown',function(e){lastPT=e.pointerType});
+  function close(){a.classList.remove('open');opened=0}
   a.addEventListener('click',function(e){
     e.preventDefault();if(busy)return;
+    if(lastPT==='touch'&&!a.classList.contains('open')){a.classList.add('open');seen=true;clearTimeout(opened);opened=setTimeout(close,4000);return}
+    close();
     var to=target();
     if(RM){scrollTo({top:to,behavior:'smooth'});a.classList.add('gone');return}
     busy=true;seen=true;a.classList.add('pop');setTimeout(function(){a.classList.remove('pop');a.classList.add('gone')},180);var from=scrollY,dur=2000,t0=performance.now(),fr=0;
