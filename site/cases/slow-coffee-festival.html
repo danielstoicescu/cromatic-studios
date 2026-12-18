@@ -345,9 +345,10 @@ html.jr-live .jr-hint{display:block;position:absolute;left:50%;bottom:clamp(16px
   .jr-num{font-size:clamp(3.4rem,19cqw,5rem)}
   html.jr-live .jr-hint{display:none}
   .yc-y small{font-size:10px}
-  .jr-deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scrollbar-width:none}
-  .jr-deck::-webkit-scrollbar{display:none}
-  .jr-deck>li{flex:0 0 64%;scroll-snap-align:start}
+  /* the still version's rail (r607: only there; on the live stage it made the deck a sideways scroller) */
+  html:not(.jr-live) .jr-deck{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad) * -1);padding-inline:var(--pad);scrollbar-width:none}
+  html:not(.jr-live) .jr-deck::-webkit-scrollbar{display:none}
+  html:not(.jr-live) .jr-deck>li{flex:0 0 64%;scroll-snap-align:start}
   .jr-stage{overflow:clip}
   .yc-y{flex-wrap:wrap}
 }
@@ -380,6 +381,21 @@ html .hero-info-sm{display:none;margin:4px 6px 0}
   .rail{top:auto;bottom:max(18px,env(safe-area-inset-bottom));translate:none;gap:12px}
 }
 @media (prefers-reduced-motion:reduce){.yrs a{transform:none}.jr-hint::after{animation:none}}
+
+/* r607 (Daniel 18 Dec): once a year's poster settles in the middle, a few of that year's own graphics (its stickers,
+   its sloth, its type, cut from its posters) come out from behind it and sit round it; they tuck back before the
+   next poster arrives. Each on its own spring along a short arc, in order, tied to the scrub (scrolling back puts
+   them away). Still pages (reduced motion, no script) show two of them peeking from behind each poster. */
+.jr-c{position:relative;isolation:isolate}
+.jr-ob{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ob{position:absolute;display:none;height:auto;max-width:none}
+html:not(.jr-live) .ob:nth-child(1){display:block;width:42%;left:-5%;top:-7%;rotate:-8deg}
+html:not(.jr-live) .ob:nth-child(2){display:block;width:42%;right:-6%;top:-6%;rotate:9deg}
+html.jr-live .ob{display:block;left:50%;top:50%;width:calc(var(--w) * 100%);translate:-50% -50%;visibility:hidden;will-change:transform}
+@media (max-width:700px){
+  html.jr-live .ob:not([data-m]){display:none}
+  html:not(.jr-live) .jr-deck{padding-top:26px}
+}
 </style>
 </head>
 <body>
@@ -407,11 +423,11 @@ html .hero-info-sm{display:none;margin:4px 6px 0}
       <div class="jr-now" aria-hidden="true"><span class="jr-num">202<span class="jr-drum"><span><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b></span></span></span><span class="jr-ed"><span class="e"><span>5th edition</span> <span>11 and 12 September</span></span><span class="e"><span>6th edition</span> <span>29 and 30 October</span></span><span class="e"><span>7th edition</span> <span>29 September to 1 October</span></span><span class="e"><span>8th edition</span> <span>31 May to 2 June</span></span><span class="e"><span>9th edition</span> <span>3 to 5 October</span></span></span></div>
       <div class="jr-axis" aria-hidden="true"><span class="jr-line"><i></i></span><span class="jr-head"></span><span class="jr-t" style="--i:0"><i></i><b>2021</b></span><span class="jr-t" style="--i:1"><i></i><b>2022</b></span><span class="jr-t" style="--i:2"><i></i><b>2023</b></span><span class="jr-t" style="--i:3"><i></i><b>2024</b></span><span class="jr-t" style="--i:4"><i></i><b>2025</b></span><span class="jr-t" style="--i:5"><i></i><b>2026</b></span></div>
       <ol class="jr-deck">
-      <li class="jr-c" style="--i:0"><a class="jr-a" href="#y2021" style="--yc:var(--c21);--yf:#fff"><span class="jr-in"><span class="yc-y">2021 <small>5th edition</small></span><span class="yc-p"><img src="m:scf/p21-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2021" width="808" height="1138" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#F3D956"></i><i style="--s:#545DA3"></i><i style="--s:#EEBECA"></i><i style="--s:#FFFFFF"></i></span></span></a></li>
-      <li class="jr-c" style="--i:1"><a class="jr-a" href="#y2022" style="--yc:var(--c22);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2022 <small>6th edition</small></span><span class="yc-p"><img src="m:scf/p22-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2022" width="803" height="1131" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#025850"></i><i style="--s:#05A399"></i><i style="--s:#F8981D"></i><i style="--s:#EEEDE1"></i></span></span></a></li>
-      <li class="jr-c" style="--i:2"><a class="jr-a" href="#y2023" style="--yc:var(--c23);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2023 <small>7th edition</small></span><span class="yc-p"><img src="m:scf/p23-sloth" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2023" width="609" height="861" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#BAE1DE"></i><i style="--s:#9E72B1"></i><i style="--s:#A1BC40"></i><i style="--s:#4C1F1C"></i></span></span></a></li>
-      <li class="jr-c" style="--i:3"><a class="jr-a" href="#y2024" style="--yc:var(--c24);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2024 <small>8th edition</small></span><span class="yc-p"><img src="m:scf/p24-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2024" width="750" height="1060" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#00A679"></i><i style="--s:#ED4D24"></i><i style="--s:#DA0D81"></i><i style="--s:#4A1C1A"></i></span></span></a></li>
-      <li class="jr-c" style="--i:4"><a class="jr-a" href="#y2025" style="--yc:var(--c25);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2025 <small>9th edition</small></span><span class="yc-p"><img src="m:scf/ph-25-hands" sizes="(max-width: 700px) 56vw, 22vw" alt="The 2025 Aeropress Championship poster in the sun" width="920" height="807" fetchpriority="high" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#5BBE88"></i><i style="--s:#D6A9CF"></i><i style="--s:#FAE387"></i><i style="--s:#0d0c09"></i></span></span></a></li>
+      <li class="jr-c" style="--i:0"><a class="jr-a" href="#y2021" style="--yc:var(--c21);--yf:#fff"><span class="jr-in"><span class="yc-y">2021 <small>5th edition</small></span><span class="yc-p"><img src="m:scf/p21-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2021" width="808" height="1138" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#F3D956"></i><i style="--s:#545DA3"></i><i style="--s:#EEBECA"></i><i style="--s:#FFFFFF"></i></span></span></a><span class="jr-ob" aria-hidden="true"><img class="ob" src="m:scf/yr-2021" alt="" width="255" height="121" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.8,-0.26,0.5,-8" data-m="-0.62,-0.3" style="--w:0.5"><img class="ob" src="m:scf/el-21-sloth" alt="" width="164" height="138" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.82,0.22,0.5,-6" data-m="-0.6,0.4" style="--w:0.5"><img class="ob" src="m:scf/el-21-beans" alt="" width="351" height="329" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.82,0.24,0.6,8" data-m="0.62,-0.12" style="--w:0.6"><img class="ob" src="m:scf/st-5th-edition" alt="" width="337" height="285" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.8,-0.3,0.46,10" style="--w:0.46"><img class="ob" src="m:scf/st-hand" alt="" width="274" height="441" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.42,-0.64,0.24,14" style="--w:0.24"></span></li>
+      <li class="jr-c" style="--i:1"><a class="jr-a" href="#y2022" style="--yc:var(--c22);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2022 <small>6th edition</small></span><span class="yc-p"><img src="m:scf/p22-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2022" width="803" height="1131" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#025850"></i><i style="--s:#05A399"></i><i style="--s:#F8981D"></i><i style="--s:#EEEDE1"></i></span></span></a><span class="jr-ob" aria-hidden="true"><img class="ob" src="m:scf/yr-2022" alt="" width="261" height="106" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.8,-0.26,0.5,-7" data-m="-0.62,-0.3" style="--w:0.5"><img class="ob" src="m:scf/el-22-sloth" alt="" width="420" height="321" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.8,-0.3,0.64,8" data-m="0.62,-0.12" style="--w:0.64"><img class="ob" src="m:scf/el-22-bean" alt="" width="114" height="114" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.82,0.24,0.34,-14" data-m="-0.6,0.4" style="--w:0.34"><img class="ob" src="m:scf/el-22-glass" alt="" width="62" height="113" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.82,0.22,0.2,-8" style="--w:0.2"><img class="ob" src="m:scf/st-arrow" alt="" width="146" height="156" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.42,-0.64,0.24,12" style="--w:0.24"></span></li>
+      <li class="jr-c" style="--i:2"><a class="jr-a" href="#y2023" style="--yc:var(--c23);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2023 <small>7th edition</small></span><span class="yc-p"><img src="m:scf/p23-sloth" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2023" width="609" height="861" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#BAE1DE"></i><i style="--s:#9E72B1"></i><i style="--s:#A1BC40"></i><i style="--s:#4C1F1C"></i></span></span></a><span class="jr-ob" aria-hidden="true"><img class="ob" src="m:scf/yr-2023" alt="" width="209" height="115" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.8,-0.26,0.46,-6" data-m="-0.62,-0.3" style="--w:0.46"><img class="ob" src="m:scf/el-23-aero" alt="" width="360" height="219" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.8,-0.3,0.62,7" data-m="0.62,-0.12" style="--w:0.62"><img class="ob" src="m:scf/st-seven" alt="" width="172" height="232" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.82,0.24,0.34,10" data-m="-0.6,0.4" style="--w:0.34"><img class="ob" src="m:scf/st-blob" alt="" width="67" height="66" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.82,0.22,0.2,-12" style="--w:0.2"></span></li>
+      <li class="jr-c" style="--i:3"><a class="jr-a" href="#y2024" style="--yc:var(--c24);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2024 <small>8th edition</small></span><span class="yc-p"><img src="m:scf/p24-slow" sizes="(max-width: 700px) 56vw, 22vw" alt="Slow Coffee Festival poster, 2024" width="750" height="1060" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#00A679"></i><i style="--s:#ED4D24"></i><i style="--s:#DA0D81"></i><i style="--s:#4A1C1A"></i></span></span></a><span class="jr-ob" aria-hidden="true"><img class="ob" src="m:scf/yr-2024" alt="" width="244" height="106" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.8,-0.26,0.5,-7" data-m="-0.62,-0.3" style="--w:0.5"><img class="ob" src="m:scf/el-24-sloth" alt="" width="365" height="350" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.82,0.24,0.62,5" data-m="0.62,-0.12" style="--w:0.62"><img class="ob" src="m:scf/el-24-slow" alt="" width="420" height="107" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.8,-0.3,0.6,-6" style="--w:0.6"><img class="ob" src="m:scf/el-24-press" alt="" width="286" height="612" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.82,0.22,0.26,-10" data-m="-0.6,0.4" style="--w:0.26"></span></li>
+      <li class="jr-c" style="--i:4"><a class="jr-a" href="#y2025" style="--yc:var(--c25);--yf:var(--ink)"><span class="jr-in"><span class="yc-y">2025 <small>9th edition</small></span><span class="yc-p"><img src="m:scf/ph-25-hands" sizes="(max-width: 700px) 56vw, 22vw" alt="The 2025 Aeropress Championship poster in the sun" width="920" height="807" fetchpriority="high" decoding="async"></span><span class="yc-sw" data-i18n="skip" aria-hidden="true"><i style="--s:#5BBE88"></i><i style="--s:#D6A9CF"></i><i style="--s:#FAE387"></i><i style="--s:#0d0c09"></i></span></span></a><span class="jr-ob" aria-hidden="true"><img class="ob" src="m:scf/icon-1" alt="" width="229" height="167" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.8,-0.26,0.4,-8" data-m="-0.62,-0.3" style="--w:0.4"><img class="ob" src="m:scf/icon-4" alt="" width="185" height="237" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.8,-0.3,0.36,9" data-m="0.62,-0.12" style="--w:0.36"><img class="ob" src="m:scf/icon-3" alt="" width="177" height="206" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.82,0.22,0.34,-6" style="--w:0.34"><img class="ob" src="m:scf/icon-5" alt="" width="206" height="190" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.82,0.24,0.38,7" style="--w:0.38"><img class="ob" src="m:scf/icon-2" alt="" width="237" height="195" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="0.42,-0.64,0.34,12" style="--w:0.34"><img class="ob" src="m:scf/hand-phone" alt="" width="197" height="201" sizes="(max-width: 700px) 100px, 220px" loading="lazy" decoding="async" data-o="-0.46,-0.62,0.34,-10" data-m="-0.6,0.4" style="--w:0.34"></span></li>
       </ol>
       <p class="jr-hint" aria-hidden="true">Scroll through the years</p>
     </div>
@@ -733,7 +749,10 @@ html .hero-info-sm{display:none;margin:4px 6px 0}
 
   // the journey
   var jr=document.querySelector(".jr"),stage=jr&&jr.querySelector(".jr-stage"),live=de.classList.contains("jr-live")&&!RM&&stage,
-      J=live?[].slice.call(jr.querySelectorAll(".jr-c")).map(function(el,i){var k=[120,135,150,165,180][i];return {el:el,x:mk(0,k,.78),y:mk(0,k,.78),s:mk(1,k,.78),r:mk(0,k*.9,.7)}}):[],
+      J=live?[].slice.call(jr.querySelectorAll(".jr-c")).map(function(el,i){var k=[120,135,150,165,180][i];return {el:el,x:mk(0,k,.78),y:mk(0,k,.78),s:mk(1,k,.78),r:mk(0,k*.9,.7),
+        // the year's graphics behind its poster: each on its own spring (k 210 / zeta .52: a light overshoot, then still)
+        ob:[].slice.call(el.querySelectorAll(".ob")).map(function(o){var d=o.getAttribute("data-o").split(",").map(Number),m=o.getAttribute("data-m");
+          return {el:o,d:d,m:m?m.split(",").map(Number):null,p:mk(0,210,.52),on:0,X:0,Y:0,R:0,W:0,vis:false}})}}):[],
       jText=live&&jr.querySelector(".jr-text"),jNow=live&&jr.querySelector(".jr-now"),jEd=live?[].slice.call(jr.querySelectorAll(".jr-ed .e")):[],
       jTicks=live?[].slice.call(jr.querySelectorAll(".jr-t")):[],jFill=live&&jr.querySelector(".jr-line i"),jAxis=live&&jr.querySelector(".jr-axis"),jHint=live&&jr.querySelector(".jr-hint"),
       jDrum=live&&jr.querySelector(".jr-drum>span"),JD=mk(0,240,.6),R0=[-7,5,-3,6,-1.5],jd=0,jc=0,jW=1,jH=1,jPh=false,jGap=300;
@@ -764,6 +783,12 @@ html .hero-info-sm{display:none;margin:4px 6px 0}
             rx=off*jGap-(jPh?0:.22*jW)-(i-2)*(jPh?5:7),ry=(jPh?0:.05*jH)-(2-i)*(jPh?4:5);
         q.x.t=dd*rx;q.y.t=dd*ry;q.s.t=1-dd*.3*ad;q.r.t=dd*(cl(-off*3,-6,6)-R0[i]);
         q.el.style.zIndex=jd<.5?i+1:10-Math.round(Math.abs(off)*2);
+        // out once this poster sits in the middle (within an eighth of a year), back behind it before the next one comes;
+        // in their order, with a little hysteresis so a still scroll never flickers
+        var cw=q.el.offsetWidth,ch=q.el.offsetHeight,T=jd>.9?cl((.36-Math.abs(jc-i))/.24,0,1):0;
+        q.ob.forEach(function(e,k){var th=.15+k*.14;if(T>th)e.on=1;else if(T<th-.06)e.on=0;e.p.t=e.on;
+          var sx=jPh&&e.m?e.m[0]:e.d[0],sy=jPh&&e.m?e.m[1]:e.d[1],w=jPh?cl(e.d[2],.3,.42):e.d[2];
+          e.X=sx*cw;e.Y=sy*ch;e.R=e.d[3];e.W=w*cw});
       });
       JD.t=Math.round(jc);
     }
@@ -781,6 +806,13 @@ html .hero-info-sm{display:none;margin:4px 6px 0}
   function apply(){
     if(live){
       J.forEach(function(q){q.el.style.transform="translate(-50%,-50%) translate(calc("+(jPh?"0px":"22cqw")+" + (var(--i) - 2) * "+(jPh?5:7)+"px),calc((2 - var(--i)) * "+(jPh?4:5)+"px)) translate3d("+q.x.x.toFixed(2)+"px,"+q.y.x.toFixed(2)+"px,0) rotate(var(--r0)) rotate("+q.r.x.toFixed(2)+"deg) scale("+q.s.x.toFixed(4)+")"});
+      J.forEach(function(q){q.ob.forEach(function(e){var p=e.p.x,vis=p>.004||e.on;
+        if(vis!==e.vis){e.vis=vis;e.el.style.visibility=vis?"visible":""}
+        if(!vis)return;
+        // a short arc out of the poster's middle: it bows away from the axis, turns into its tilt and grows to size
+        var L=Math.sqrt(e.X*e.X+e.Y*e.Y)||1,b=Math.sin(Math.PI*cl(p,0,1))*.22*L,nx=-e.Y/L,ny=e.X/L;if(ny>0){nx=-nx;ny=-ny}
+        e.el.style.width=e.W.toFixed(1)+"px";
+        e.el.style.transform="translate3d("+(e.X*p+nx*b).toFixed(1)+"px,"+(e.Y*p+ny*b).toFixed(1)+"px,0) rotate("+(e.R*p-(1-p)*(e.X<0?-28:28)).toFixed(2)+"deg) scale("+(.45+.55*p).toFixed(4)+")"})});
       jText.style.opacity=(1-cl(jd*2.2,0,1)).toFixed(3);jText.style.transform="translate3d(0,"+(-jd*40).toFixed(1)+"px,0)";jText.style.visibility=jd>.46?"hidden":"";
       jNow.style.opacity=cl((jd-.55)*2.5,0,1).toFixed(3);
       jEd.forEach(function(e,i){e.style.setProperty("--o",cl(1-Math.abs(i-JD.x)*2.5,0,1).toFixed(3))});
