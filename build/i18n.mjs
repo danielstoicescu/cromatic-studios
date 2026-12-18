@@ -229,7 +229,8 @@ html.embed .cs-bar{display:none}
   }
   // TASK-122: entries made by the build itself (an ads landing's own "ro" fields, build/landings.mjs), added to the
   // dictionary for this run only; a block they do not cover is still listed in ro.missing.json like any other
-  function add(entries) { for (const [k, v] of Object.entries(entries)) if (v != null && v !== "") D.set(norm(k), v); }
+  // r607: keep = true adds only what the dictionary does not say yet (site/i18n/ro.json keeps the last word)
+  function add(entries, keep = false) { for (const [k, v] of Object.entries(entries)) if (v != null && v !== "" && !(keep && D.has(norm(k)))) D.set(norm(k), v); }
   let caseHeader = null; // r480: set by the build (it knows the logo); (html, enPath, lang, otherPath, otherLabel, otherName) => header HTML
   return { translate, alternates, saveMissing, sameAsEnglish, add, setCaseHeader: (f) => { caseHeader = f; }, keptEnglish: KEEP.size, size: D.size };
 }

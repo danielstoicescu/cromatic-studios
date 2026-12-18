@@ -33,7 +33,9 @@ const langOf = (t, who) => (who === "passenger" && t.lang === "ro" ? L.ro : L.en
 // r285 (TASK-122): where the lead came from (an ads landing page and its UTMs), for the studio's copy only
 // r561b: + the ask that opened the pass on a street page (lp_pos; the first one of the visit when it differs) and a
 // note when "Branding" was ticked by the page, not by the visitor
-const sourceOf = (t) => [t.lp ? "lp/" + t.lp + (t.lp_v ? " (" + t.lp_v + ")" : "") : "", t.lp_pos ? "ask: " + t.lp_pos + (t.lp_first_pos && t.lp_first_pos !== t.lp_pos ? " (first: " + t.lp_first_pos + ")" : "") : "", t.dreams_prefilled ? "Branding pre-ticked by the page" : "", Object.values(t.utm || {}).join(" / ")].filter(Boolean).join(" · ");
+// r607: a service page ticks its own chip (site/landings/svx.js); the three that are not "Branding", by their lp name
+const PRE = { "service-websites-apps": "Website / App", "service-video-production": "Video", "service-social-media-content": "Growth & Social" };
+const sourceOf = (t) => [t.lp ? "lp/" + t.lp + (t.lp_v ? " (" + t.lp_v + ")" : "") : "", t.lp_pos ? "ask: " + t.lp_pos + (t.lp_first_pos && t.lp_first_pos !== t.lp_pos ? " (first: " + t.lp_first_pos + ")" : "") : "", t.dreams_prefilled ? (PRE[t.lp] || "Branding") + " pre-ticked by the page" : "", Object.values(t.utm || {}).join(" / ")].filter(Boolean).join(" · ");
 export function passHtml(t, who) {
   const T = langOf(t, who);
   const legs = [["DRM", "The Dream"], ...t.stops.map(([c, n]) => [c, T.v(n)]), ["OLR", "Olari 9"]];

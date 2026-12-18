@@ -10,6 +10,7 @@ import { makeTm } from "./tm-case.mjs";
 import { makeLp } from "./lp-case.mjs";
 const HUBS = await import("./hubs.mjs").catch(() => ({}));
 const INDUSTRIES = HUBS.INDUSTRIES || [], SERVICE_PAGES = HUBS.SERVICE_PAGES || [], SERVICE_SUB = HUBS.SERVICE_SUBPAGES || []; // r494: secondary service pages
+const SERVICE_SALE = HUBS.SERVICE_SALE || {}; // r607: what a service page says on top of its own words, as a sales page
 
 const esc = (t) => String(t ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const strip = (h) => String(h).replace(/<[^>]+>/g, "");
@@ -939,7 +940,14 @@ ${header(false)}
 ${footer}`;
   }
 
-  function servicePage(slug, covers = {}) {
+  // r607 (Daniel 18 Dec: "hai sa refacem in acelasi fel si toate paginile astea"): a service page is a sales page, set
+  // on the street pages' own renderer (landingPublic) with the street pages' own words (site/landings/_shared.json,
+  // read by build/landings.mjs loadShared and handed in as SVX.words). Every word the page had is kept: its head and
+  // JSON-LD as they were, the h1 as the first line of the new one, the lead, the three paragraphs (the story, each one
+  // whole), what it includes, how we work, the case studies (all of them, in the bento), the industries, the FAQ and
+  // the other services. What is new is short and sits in SERVICE_SALE (site/hubs.mjs). "Start a project" became the
+  // street pages' "Get on board", which opens the pass in place with the service's own chip ticked
+  function servicePage(slug, covers = {}, SVX = {}) {
     const d = SERVICE_PAGES.find((x) => x.slug === slug) || SERVICE_SUB.find((x) => x.slug === slug);
     // r494 (Daniel 5 Dec: "paginile astea oricum vor fi doar pentru seo si indexare, nu le legam nicaieri din site"):
     // a secondary page links out to its parent and the other services; nothing on the site links in (sitemap, hreflang, llms.txt only)
@@ -953,23 +961,39 @@ ${footer}`;
       { "@type": "Service", "@id": `${SITE}${path}#service`, name: d.name, serviceType: d.name, description: d.desc, provider: { "@id": `${SITE}/#studio` }, areaServed: [{ "@type": "Country", name: "Romania" }, { "@type": "Place", name: "European Union" }],
         hasOfferCatalog: { "@type": "OfferCatalog", name: d.name, itemListElement: d.includes.map((x) => ({ "@type": "Offer", itemOffered: { "@type": "Service", name: x.t, description: strip(x.p) } })) } },
       listLd(path, d.cases, `${d.name}: case studies`), faqLd(path, d.faq)]);
-    return `${head({ title, desc: d.desc, path, ld })}
-${header(false)}
-<main id="main" class="case hub" style="--bc:${col};--bt:#111">
-  ${hubHero(d.eyebrow, d.h1, d.lead, col)}
-  <section class="wrap c2-lead hub-intro">${d.intro.map((x) => `<p>${x}</p>`).join("")}</section>
-  <section class="sec"><div class="wrap"><h2 class="eyebrow mono">What it includes</h2>${cards(d.includes, col)}</div></section>
-  <section class="sec sec-alt"><div class="wrap"><h2 class="eyebrow mono">How we work</h2>
-    <div class="chapters">${d.process.map((x, i) => `<article class="chap" style="--cc:${["#28C840", "#B098C8", "#119BFE", "#F65342"][i % 4]}"><span class="chap-k mono">${String(i + 1).padStart(2, "0")}</span><h3>${esc(x.t)}</h3><p>${x.p}</p></article>`).join("")}</div>
-  </div></section>
-  <section class="sec" id="work"><div class="wrap"><p class="eyebrow mono">${esc(d.name)} · ${d.cases.length} case studies</p>
-    <h2 class="ptitle">${pill("The work", col, -1.5)}</h2>${hubCases(d.cases, covers, col)}</div></section>
-  ${inds.length ? `<section class="sec sec-alt"><div class="wrap"><p class="eyebrow mono">Industries we know from the inside</p><div class="hub-links">${inds.map((x) => `<a href="/industries/${x.slug}/"><b>${esc(x.streetName)}</b><span>${esc(x.lead)}</span><i>→</i></a>`).join("")}</div></div></section>` : ""}
-  ${hubFaq(d.faq)}
-  <section class="sec"><div class="wrap"><p class="eyebrow mono">Other services</p><div class="more">${(par ? [par, ...SERVICE_PAGES.filter((x) => x.slug !== slug && x !== par), ...SERVICE_SUB.filter((x) => x.slug !== slug && x.parent === d.parent)] : [...SERVICE_SUB.filter((x) => x.parent === slug), ...SERVICE_PAGES.filter((x) => x.slug !== slug), ...SERVICE_SUB.filter((x) => x.parent !== slug)]).map((o) => `<a href="/services/${o.slug}/" style="--bc:#FED012;--bt:#111">${esc(o.name)} <i>→</i></a>`).join("")}</div></div></section>
-  ${hubEnd}
-</main>
-${footer}`;
+    const X = SERVICE_SALE[slug] || {}, W = SVX.words || {}, WP = W.pub || {};
+    const projects = d.cases.map((sl) => byPage(sl) || zdProj(sl)).filter(Boolean);
+    // the other services, in the order they had (r494, r547): its own children first, or its parent first
+    const others = par ? [par, ...SERVICE_PAGES.filter((x) => x.slug !== slug && x !== par), ...SERVICE_SUB.filter((x) => x.slug !== slug && x.parent === d.parent)] : [...SERVICE_SUB.filter((x) => x.parent === slug), ...SERVICE_PAGES.filter((x) => x.slug !== slug), ...SERVICE_SUB.filter((x) => x.parent !== slug)];
+    // the cases a paragraph links to, as small covers beside it
+    const linked = (html) => [...String(html).matchAll(/href="\/work\/([a-z0-9-]+)\/"/g)].map((m) => m[1]).filter((sl, n, all) => all.indexOf(sl) === n && byPage(sl));
+    // a Core sentence with its voice word marked, as build/landings.mjs sets it for a street page
+    const marked = (q, m) => { const h = esc(q), w = esc(m || ""), n = w ? h.indexOf(w) : -1; return n < 0 ? h : `${h.slice(0, n)}<em>${w}</em>${h.slice(n + w.length)}`; };
+    const afterBeats = inds.length ? `
+      <div class="svx-inds"><p class="eyebrow mono">Industries we know from the inside</p><ul class="svx-ind-l">${inds.map((x) => `<li><a href="/industries/${x.slug}/" data-lp-cta="hub-story"><b>${esc(x.streetName)}</b><span>${esc(x.lead)}</span>${LPX_ARROW}</a></li>`).join("")}</ul></div>` : "";
+    const L = {
+      ...W,
+      slug: `service-${slug}`, path, title, desc: d.desc, assets: SVX.assets,
+      // the chip of the pass an ask ticks: "Branding" is lpx.js's own (flags.prefill); the three others are svx.js's
+      sv: { slug, dream: X.dream && X.dream !== "Branding" ? X.dream : "" },
+      eyebrow: d.eyebrow, headA: d.h1, headB: strip(X.b || ""), headBHtml: X.b || "", h1Long: !!X.long,
+      lead: strip(d.lead), leadHtml: d.lead,
+      shots: X.shots, cases: d.cases, logos: projects.filter((p) => byPage(p.page)).slice(0, 6).map((p) => p.name),
+      casesEyebrow: `${d.name} · ${d.cases.length} case studies`, casesTitle: ["The work"],
+      benefitsEyebrow: "What it includes", benefitsTitle: X.getsTitle || [d.name], benefits: d.includes.map((x) => ({ t: x.t, pHtml: x.p })), art: X.art,
+      proofTitle: X.proofTitle || ["The work"], proof: (X.proof || []).map((x) => (x.q && x.mark ? { ...x, qHtml: marked(x.q, x.mark) } : x)), toy: X.toy,
+      intro: d.intro, beats: d.intro.map((html, n) => ({ k: n ? "row" : "open", html, cases: n ? linked(html) : [] })),
+      introEyebrow: "The long version", introTitle: X.storyTitle, story: X.story, hub: null, afterBeats,
+      stepsEyebrow: "How we work", steps: d.process.map((x) => ({ t: x.t, pHtml: x.p })),
+      servicesEyebrow: "Other services", servicesTitle: null,
+      drive: { href: W.drive?.href, cta: W.drive?.cta },
+      pub: { ...WP, visit: "card", reassure: "We answer within one working day. Or come straight to Olari 9.", workLine: X.ticket,
+        visitPh: [{ img: "m:vibe/window-seat", alt: "The window seat at the studio on Strada Olari 9" }, { img: "m:vibe/balcony", alt: "Lunch on the studio's balcony" }],
+        flags: { ...(WP.flags || {}), prefill: X.dream === "Branding" } }
+    };
+    // the "Other services" links keep the words they had as links (r494/r547: "Naming <i>→</i>", so the Romanian page
+    // still says "Identitate vizuală", "Audit de brand", "Design de ambalaj"); the arrow of the row is the drawn one
+    return landingPublic(L, covers, { col, projects, svcs: others.map((o) => ({ slug: o.slug, name: o.name, nameHtml: `${esc(o.name)} <i>→</i>`, chapter: o.chapter, includes: [] })), faq: d.faq, ld, TK: { ...W.talk, ...W.talkPublic, title: ["Your brand", "next?"] } });
   }
 
   function teamPage() {
@@ -1487,7 +1511,14 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     const dim = (a) => (a && a.w ? ` width="${a.w}" height="${a.h}"` : "");
     const pic = (name, p) => { const a = name && A(name); if (a) return a; const u = p && coverFor(p, covers); return u ? { src: u } : null; };
     const t2 = (t, tag = "h2") => `<${tag} class="ptitle">${pill(esc(t[0]), col, -1.5)}${t[1] ? ` ${pill(esc(t[1]), col2, 1)}` : ""}</${tag}>`;
-    const head2 = (eyebrow, t) => `<div class="lpx-head"><p class="eyebrow mono">${esc(eyebrow)}</p>${t2(t)}</div>`;
+    // r607: a service page (L.sv, from servicePage) is set on this same renderer. It keeps the headings its words had
+    // ("What it includes" and "How we work" stay the h2, the pills over them are a line of text: own = true), prints
+    // its own paragraphs as they are (leadHtml, pHtml: they carry links), and names its story "story". A street page
+    // sets none of these, and comes out as before
+    const SV = L.sv || null;
+    const head2 = (eyebrow, t, own) => own ? `<div class="lpx-head"><h2 class="eyebrow mono">${esc(eyebrow)}</h2>${t2(t, "p")}</div>` : `<div class="lpx-head"><p class="eyebrow mono">${esc(eyebrow)}</p>${t2(t)}</div>`;
+    // a picture beside a column of text may take its own frame (r: the ratio) and crop (pos)
+    const frame = (x) => (x && (x.r || x.pos) ? ` style="${x.r ? `--svx-r:${esc(x.r)};` : ""}${x.pos ? `--op:${esc(x.pos)}` : ""}"` : "");
     // an ask: a real link to the form (it gets there at once without a script; lpx.js opens the pass in place instead).
     // data-label is the quiet line it turns into for the rest of the session once a pass is sent
     const ask = (pos, label, { cls = "btn btn-y", ctx = "", v = "" } = {}) => `<a class="${cls}" href="#contact" data-lp-cta="${pos}"${ctx ? ` data-ctx="${ctx}"` : ""}${v ? ` data-v="${esc(v)}"` : ""} data-label="${sent}"><span>${esc(label)}</span></a>`;
@@ -1539,7 +1570,7 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
       <div class="lpx-hero-txt">
         <p class="eyebrow mono lpx-eye">${esc(L.eyebrow)}</p>
         <h1 class="lpx-h1${L.h1Long ? " is-long" : ""}"><span class="lpx-a">${esc(L.headA)}</span> <span class="lpx-b">${L.headBHtml || esc(L.headB)}</span></h1>
-        <p class="lpx-lead">${esc(L.lead)}</p>
+        <p class="lpx-lead">${L.leadHtml ?? esc(L.lead)}</p>
         <div class="lpx-asks">${ask("contact-hero", L.ctaPublic)}<a class="btn" href="#work" data-lp-cta="work-hero"><span>${esc(P.work)}</span></a></div>
         <p class="lpx-reassure">${esc(P.reassure || P.sticky)}</p>
         <a class="lpx-rate" href="#proof" data-lp-cta="google-hero"><b>${esc(G.score || "5.0")}</b>${stars}<span>${esc(FX.rating)}</span></a>
@@ -1580,12 +1611,13 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     ${WL ? `<div class="lpx-tk"><p class="lpx-tk-q">${esc(WL.t)}</p><i class="lpx-tk-cut" aria-hidden="true"></i><div class="lpx-tk-go">${ask("contact-cases", WL.go)}</div></div>` : ""}
   </div></section>`;
 
-    // ---- 3. what you get (no ask: the dock is there)
+    // ---- 3. what you get (no ask: the dock is there). A service page shows one real artefact of the service beside the list
+    const gArt = L.art && A(L.art.img);
     const gets = `<section class="lpx-sec lpx-gets" id="gets"><div class="wrap lpx-split">
-    <div class="lpx-side">${head2(L.benefitsEyebrow, L.benefitsTitle)}</div>
+    <div class="lpx-side">${head2(L.benefitsEyebrow, L.benefitsTitle, !!SV)}${gArt ? `<figure class="lpx-story-ph svx-art"${frame(L.art)}><img src="${gArt.src}"${dim(gArt)} alt="${esc(L.art.alt || "")}" sizes="(max-width: 899px) calc(100vw - 32px), 440px" loading="lazy" decoding="async">${L.art.cap ? `<figcaption class="mono">${esc(L.art.cap)}</figcaption>` : ""}</figure>` : ""}</div>
     <ul class="lpx-gets-l">${L.benefits.map((x, i) => {
       const a = x.img && A(x.img);
-      return `<li><i class="lpx-shape lpx-shape-${i % 3}" aria-hidden="true"></i><div class="lpx-gets-t"><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div>${a ? `<figure class="lpx-gets-ph"${x.pos || x.zoom ? ` style="${x.pos ? `--op:${esc(x.pos)};` : ""}${x.zoom ? `--oz:${+x.zoom || 1}` : ""}"` : ""}><img src="${a.src}"${dim(a)} alt="${esc(x.alt || "")}" sizes="${+x.zoom > 1 ? `(max-width: 759px) calc((100vw - 32px) * ${+x.zoom}), ${Math.round(420 * x.zoom)}px` : "(max-width: 759px) calc(100vw - 32px), 420px"}" loading="lazy" decoding="async"></figure>` : ""}</li>`;
+      return `<li><i class="lpx-shape lpx-shape-${i % 3}" aria-hidden="true"></i><div class="lpx-gets-t"><h3>${esc(x.t)}</h3><p>${x.pHtml ?? esc(x.p)}</p></div>${a ? `<figure class="lpx-gets-ph"${x.pos || x.zoom ? ` style="${x.pos ? `--op:${esc(x.pos)};` : ""}${x.zoom ? `--oz:${+x.zoom || 1}` : ""}"` : ""}><img src="${a.src}"${dim(a)} alt="${esc(x.alt || "")}" sizes="${+x.zoom > 1 ? `(max-width: 759px) calc((100vw - 32px) * ${+x.zoom}), ${Math.round(420 * x.zoom)}px` : "(max-width: 759px) calc(100vw - 32px), 420px"}" loading="lazy" decoding="async"></figure>` : ""}</li>`;
     }).join("")}</ul>
   </div></section>`;
 
@@ -1637,7 +1669,8 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
 
     // ---- 5. the story, in beats (build/landings.mjs cuts "intro" by sentence; nothing is typed twice): a stop or a
     // row carries the cases' covers as small links, cards face each other, the line that stands out is set in place
-    const thumbs = (list) => list.map((sl) => byPage(sl)).filter(Boolean).map((p) => { const a = pic(p.img, p); return `<a href="/work/${p.page}/" data-lp-cta="case-street">${a ? `<img src="${a.src}"${dim(a)} alt="${esc(p.name)}" sizes="64px" loading="lazy" decoding="async">` : `<b>${esc(p.name)}</b>`}</a>`; }).join("");
+    const sid = SV ? "story" : "street";
+    const thumbs = (list) => list.map((sl) => byPage(sl)).filter(Boolean).map((p) => { const a = pic(p.img, p); return `<a href="/work/${p.page}/" data-lp-cta="case-${sid}">${a ? `<img src="${a.src}"${dim(a)} alt="${esc(p.name)}" sizes="64px" loading="lazy" decoding="async">` : `<b>${esc(p.name)}</b>`}</a>`; }).join("");
     const beats = (() => {
       if (!L.beats) return (L.intro || []).map((x) => `<p class="lpx-beat lpx-beat-p">${esc(x)}</p>`).join("");
       const out = [];
@@ -1688,14 +1721,14 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     </div>
   </div></section>` : "";
     const sImg = S.img && A(S.img);
-    const story = (L.intro || []).length ? `<section class="lpx-sec lpx-story" id="street"><div class="wrap lpx-split">
+    const story = (L.intro || []).length ? `<section class="lpx-sec lpx-story" id="${sid}"><div class="wrap lpx-split">
     <div class="lpx-side">
       <div class="lpx-head"><p class="eyebrow mono">${esc(L.introEyebrow || L.streetName || "")}</p>${L.introTitle ? t2(L.introTitle) : ""}</div>
-      ${sImg ? `<figure class="lpx-story-ph"><img src="${sImg.src}"${dim(sImg)} alt="${esc(S.alt || "")}" sizes="(max-width: 899px) calc(100vw - 32px), 440px" loading="lazy" decoding="async">${S.cap ? `<figcaption class="mono">${esc(S.cap)}</figcaption>` : ""}</figure>` : ""}
+      ${sImg ? `<figure class="lpx-story-ph"${frame(SV && S)}><img src="${sImg.src}"${dim(sImg)} alt="${esc(S.alt || "")}" sizes="(max-width: 899px) calc(100vw - 32px), 440px" loading="lazy" decoding="async">${S.cap ? `<figcaption class="mono">${esc(S.cap)}</figcaption>` : ""}</figure>` : ""}
     </div>
     <div class="lpx-beats">
       ${beats}
-      ${L.hub ? `<p class="lpx-hub"><a href="${esc(L.hub.href)}" data-lp-cta="hub-street">${esc(L.hub.t)}</a></p>` : ""}
+      ${L.hub ? `<p class="lpx-hub"><a href="${esc(L.hub.href)}" data-lp-cta="hub-street">${esc(L.hub.t)}</a></p>` : ""}${L.afterBeats || ""}
       ${visitRow}
     </div>
   </div></section>` : "";
@@ -1704,14 +1737,14 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     // two chips open the pass with the answer ticked, the third offers the drive and the work)
     const CC = ["#28C840", "#B098C8", "#119BFE", "#F65342"];
     const chips = (ST.chips || []).map((c) => c.later
-      ? `<a class="lpx-chip" href="#drive" data-lp-cta="later-steps" data-v="${esc(c.v)}"><span>${esc(c.t)}</span></a>`
+      ? `<a class="lpx-chip" href="${SV ? "#work" : "#drive"}" data-lp-cta="later-steps" data-v="${esc(c.v)}"><span>${esc(c.t)}</span></a>`
       : `<a class="lpx-chip" href="#contact" data-lp-cta="contact-steps" data-v="${esc(c.v)}" data-ctx="steps"><span>${esc(c.t)}</span></a>`).join("");
     const steps = `<section class="lpx-sec lpx-steps" id="steps"><div class="wrap">
-    ${head2(L.stepsEyebrow, L.stepsTitle)}
-    <ol class="lpx-steps-l">${L.steps.map((x, i) => `<li style="--cc:${CC[i % 4]}"><span class="lpx-step-k mono" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(x.t)}</h3><p>${esc(x.p)}</p></div></li>`).join("")}</ol>
+    ${head2(L.stepsEyebrow, L.stepsTitle, !!SV)}
+    <ol class="lpx-steps-l">${L.steps.map((x, i) => `<li style="--cc:${CC[i % 4]}"><span class="lpx-step-k mono" aria-hidden="true">${String(i + 1).padStart(2, "0")}</span><div><h3>${esc(x.t)}</h3><p>${x.pHtml ?? esc(x.p)}</p></div></li>`).join("")}</ol>
     <div class="lpx-svcs">
-      <div class="lpx-head lpx-head-s"><p class="eyebrow mono">${esc(L.servicesEyebrow)}</p>${t2(L.servicesTitle, "h3")}</div>
-      <ul class="lpx-svc-l">${svcs.map((s) => `<li><a class="lpx-svc" href="/services/${s.slug}/" data-lp-cta="service-steps" style="--sc:${SVC_COL[s.chapter] || YEL}"><b>${esc(s.name)}</b><span class="lpx-svc-i">${s.includes.slice(0, 4).map((x) => `<span>${esc(x.t)}</span>`).join("")}</span>${LPX_ARROW}</a></li>`).join("")}</ul>
+      <div class="lpx-head lpx-head-s"><p class="eyebrow mono">${esc(L.servicesEyebrow)}</p>${L.servicesTitle ? t2(L.servicesTitle, "h3") : ""}</div>
+      <ul class="lpx-svc-l">${svcs.map((s) => `<li><a class="lpx-svc" href="/services/${s.slug}/" data-lp-cta="service-steps" style="--sc:${SVC_COL[s.chapter] || YEL}"><b>${s.nameHtml ?? esc(s.name)}</b><span class="lpx-svc-i">${s.includes.slice(0, 4).map((x) => `<span>${esc(x.t)}</span>`).join("")}</span>${LPX_ARROW}</a></li>`).join("")}</ul>
     </div>
     ${(ST.chips || []).length ? `<div class="lpx-tk lpx-stub">
       <div class="lpx-tk-a">${P.stepsLine ? `<p class="lpx-tk-pre">${esc(P.stepsLine.t)}</p>` : ""}<p class="lpx-tk-q" id="lpx-stub-q">${esc(ST.q)}</p></div>
@@ -1767,7 +1800,7 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     // ---- 10. the pass: the boarding pass as built (build/boarding.mjs fills the slot), with what happens next. The
     // hidden fields are the ads landings' own (lp, lp_v, utm_*) plus the ask that opened the pass (lp_pos, lp_first_pos;
     // empty, so not sent, when the form was reached by scrolling) and, behind flags.prefill, dreams_prefilled
-    const hidden = ["lp", "lp_v", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "lp_pos", "lp_first_pos", ...(FL.prefill ? ["dreams_prefilled"] : [])].map((n) => `<input type="hidden" name="${n}" data-lead${n === "lp" ? ` value="${esc(L.slug)}"` : ""}>`).join("");
+    const hidden = ["lp", "lp_v", "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content", "lp_pos", "lp_first_pos", ...(FL.prefill || SV?.dream ? ["dreams_prefilled"] : [])].map((n) => `<input type="hidden" name="${n}" data-lead${n === "lp" ? ` value="${esc(L.slug)}"` : ""}>`).join("");
     const pass = `<section class="lpx-sec lpx-pass" id="contact"><div class="wrap lpx-pass-in">
     <div class="lpx-pass-t">
       <p class="eyebrow mono">${esc(TK.eyebrow)}</p>
@@ -1806,7 +1839,7 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     return `${h}
 ${header(false)}
-<main id="main" class="lpx" style="--lc:${col};--lp:${plate}" data-lp="${esc(L.slug)}" data-hours="${STUDIO.hours.opens}-${STUDIO.hours.closes}" data-days="${STUDIO.hours.days.map((x) => WD.indexOf(x)).join("")}" data-closed="${esc((OP.closed || []).join(","))}"${FL.prefill ? ' data-prefill="1"' : ""}${FL.liveOpen ? ' data-open="1"' : ""}>
+<main id="main" class="lpx" style="--lc:${col};--lp:${plate}" data-lp="${esc(L.slug)}" data-hours="${STUDIO.hours.opens}-${STUDIO.hours.closes}" data-days="${STUDIO.hours.days.map((x) => WD.indexOf(x)).join("")}" data-closed="${esc((OP.closed || []).join(","))}"${FL.prefill ? ' data-prefill="1"' : ""}${FL.liveOpen ? ' data-open="1"' : ""}${SV ? ` data-svc="${esc(SV.slug)}"${SV.dream ? ` data-dream="${esc(SV.dream)}"` : ""}` : ""}>
   ${hero}
   ${work}
   ${gets}

@@ -514,3 +514,160 @@ export const SERVICE_SUBPAGES = [
   }
 ];
 
+
+// r607 (Daniel 18 Dec: "hai sa refacem in acelasi fel si toate paginile astea"): the service pages as sales pages, in
+// the street pages' own system (site/render.mjs servicePage -> landingPublic). Everything a service page said before
+// stays above, untouched; this is only what a page says on top of it, in English (the Romanian is in
+// site/i18n/ro.json under the same words):
+//   b         the second line of the H1, with the one emphasised word in <em> (the first line is the page's own h1)
+//   dream     the chip of the boarding pass the page ticks when an ask opens it ("What do you need?")
+//   shots     the three pictures of the hero pile: a case of the page and one picture of it (pos, zoom: the crop)
+//   ticket    the question under the work, and its ask
+//   getsTitle the two pills over "What it includes"; art: one real artefact of the service beside the list
+//   proof     figures and facts already said on the page, with the case they come from; toy: the street pages' own
+//             ("core": the Core sentence of three brands, "editions": Slow Coffee Festival's posters, both as approved there)
+//   storyTitle, story   the two pills and the picture beside the three paragraphs
+// No prices, no numbers that are not in the page's own text.
+const TEN = { n: "10", case: "two-minutes", t: "years with Two Minutes, our client, friends and our neighbours on Aricescu" };
+export const SERVICE_SALE = {
+  "brand-strategy": {
+    b: "Brand strategy that fits in one <em>sentence</em>.", long: true, dream: "Branding",
+    shots: [{ case: "toskani-med", img: "m:toskani/lines-sagrada" }, { case: "steam", img: "m:steam/dog-shop" }, { case: "patiline", img: "m:patiline/van" }],
+    ticket: { t: "Does your dream have a spine yet?", go: "Start with a coffee" },
+    getsTitle: ["The dream,", "on paper"],
+    art: { img: "m:unchain-festival/core", r: "16 / 9", alt: "A slide from Unchain Festival's strategy, titled Unchain's core: culture, clients, voice, feeling, impact, X factor and the sentence they add up to", cap: "Unchain Festival, the Core on one slide" },
+    proofTitle: ["One sentence,", "a whole brand"],
+    toy: { kind: "core", label: "The Core, one sentence per brand" },
+    proof: [
+      { case: "toskani-med", img: "m:toskani/pack-v1-colourways", mark: "expert", q: "“Toskani MED offers aesthetic non-invasive solutions to caring doctors in a family environment with an expert voice. Giving them efficacy and making them feel close to us.”", by: "Toskani MED · The Core, the unique value proposition" },
+      { case: "tracy-j", img: "m:tracy-j/range", mark: "joyous", q: "“Tracy J. Skincare provides skincare products to positive customers in a loving environment with a joyous voice. Helping them gain a healthy glow and feel inspired.”", by: "Tracy J · The Core, the value proposition" },
+      { case: "darya-hope", img: "m:darya-hope/rescue-range", mark: "knowledgeable & transparent", q: "“Darya Hope provides skincare products to conscious customers in a science based environment with a knowledgeable & transparent voice. Helping them transform their skin and feel confident.”", by: "Darya Hope · The Core, the value proposition" }
+    ],
+    storyTitle: ["Same method,", "different dreams"],
+    story: { img: "m:patiline/manifesto", r: "16 / 9", alt: "Patiline's brand manifesto on one page, under the line Măiestria de Mâine. Parteneriatul de Azi.", cap: "Patiline, the manifesto" }
+  },
+  "brand-identity": {
+    b: "Brand identity that holds up on a <em>cup</em>, a can and a van.", long: true, dream: "Branding",
+    shots: [{ case: "unde", img: "m:unde/sign-lit" }, { case: "casa-berero", img: "m:casa-berero/comm-can" }, { case: "antila", img: "m:antila/yellow" }],
+    ticket: { t: "What should people repeat about you?", go: "Tell us over a coffee" },
+    getsTitle: ["A voice", "you can see"],
+    art: { img: "m:pain-plaisir/mark", r: "10 / 7", alt: "A page from the Pain Plaisir brand book: the anemone mark, a four-lobed icon above the wordmark, on white and on black", cap: "Pain Plaisir, the combination mark" },
+    proofTitle: ["Years,", "not weeks"],
+    toy: { kind: "editions", proof: 0, label: "Slow Coffee Festival, year by year", items: [
+      { y: "2021", img: "m:scf/p21-slow", alt: "Slow Coffee Festival poster, 2021" }, { y: "2022", img: "m:scf/p22-slow", alt: "Slow Coffee Festival poster, 2022" },
+      { y: "2023", img: "m:scf/p23-seven", alt: "Slow Coffee Festival poster with the seven, 2023" }, { y: "2024", img: "m:scf/p24-slow", alt: "Slow Coffee Festival poster, 2024" },
+      { y: "2025", img: "m:scf/ph-25-posters", alt: "2025 posters pasted on a wall", wide: true }] },
+    proof: [
+      { n: "2021", case: "slow-coffee-festival", t: "the year we started on Slow Coffee Festival. We have upgraded its brand every edition since." },
+      TEN,
+      { n: "30+", t: "case studies on this site, from coffee shops and bakeries to clinics, banks and festivals" }
+    ],
+    storyTitle: ["From the idea", "to the street"],
+    story: { img: "m:tm3/hero-mosto-wide", alt: "A Two Minutes coffee box in deep purple, the Mosto edition", cap: "Two Minutes, a box to pick up" }
+  },
+  "websites-apps": {
+    b: "Digital experiences, designed and <em>built</em> in one studio.", long: true, dream: "Website / App",
+    shots: [{ case: "investimental", img: "m:cs/Investimental-Cromaticstudios-cover-1-1" }, { case: "the-aesthetic-court", img: "m:tac/m-hero" }, { case: "unchain-festival", img: "m:unchain-festival/site-hero" }],
+    ticket: { t: "Is the next place they walk into yours?", go: "Tell us what you are building" },
+    getsTitle: ["From research", "to code"],
+    art: { img: "m:craft-coffee/shop-desktop", r: "16 / 10", alt: "The Produsele noastre page of craftcoffee.ro, with four products in a row", cap: "craftcoffee.ro, the shop" },
+    proofTitle: ["Designed", "and built"],
+    proof: [
+      { n: "2", case: "investimental", t: "design systems behind Investimental's trading experience, in the browser and as a native app" },
+      { n: "40+", case: "unchain-festival", t: "countries the delegates come from. Unchain Festival's digital experience sells them their passes." },
+      { n: "1", case: "elithia", t: "tap to an appointment on Elithia's digital experience, with the doctors first" }
+    ],
+    storyTitle: ["The first room", "is a screen"],
+    story: { img: "m:esd/phone", alt: "The ESD digital experience on a phone, held over a desk with a coffee", cap: "ESD, on the phone" }
+  },
+  "video-production": {
+    b: "Video production where nobody explains the brief <em>twice</em>.", long: true, dream: "Video",
+    shots: [{ case: "pain-plaisir", img: "m:pain-plaisir/photo-25" }, { case: "steam", img: "m:steam/espresso-pour" }, { case: "routine-paris", img: "m:cs/ROUTINE_SHY-EXTREME-5-1" }],
+    ticket: { t: "What does your film have to say?", go: "Tell us the idea" },
+    getsTitle: ["From the idea", "to the last frame"],
+    art: { img: "m:pain-plaisir/making-of-poster", r: "4 / 5", pos: "50% 60%", alt: "On set for Pain Plaisir: a camera pointed at a plate of pastries, while two people check the frame on a tablet", cap: "Pain Plaisir, on set" },
+    proofTitle: ["Same roof,", "same brief"],
+    proof: [
+      { n: "2", case: "clinica-sante", t: "TV commercials, one for Clinica Sante and one for Help4Brain" },
+      { n: "1", t: "roof for the film, the photography, the post production and the sound design" },
+      TEN
+    ],
+    storyTitle: ["The camera", "gets hungry"],
+    story: { img: "m:casa-berero/beers-138", r: "4 / 5", alt: "A hand holding a can over a red crate of cans, on the grass", cap: "Berero, the red crate" }
+  },
+  "social-media-content": {
+    b: "Social media content that comes from <em>real life</em>.", dream: "Growth & Social",
+    shots: [{ case: "echo-school", img: "m:echo-school/campus-6" }, { case: "yoshi-izakaya", img: "m:yoshi-izakaya/ev-ramen" }, { case: "steam", img: "m:steam/founders-wall" }],
+    ticket: { t: "Who should we bring in?", go: "Tell us about them" },
+    getsTitle: ["Planned, shot,", "posted"],
+    art: { img: "m:help-4-brain/phone-facts", r: "4 / 5", pos: "50% 0%", alt: "A Help 4 Brain post on a phone, Multitasking-ul este imposibil, with a drawing of a man with six arms", cap: "Help 4 Brain, education first" },
+    proofTitle: ["Real life,", "in the feed"],
+    proof: [
+      { n: "2", case: "echo-school", t: "years of Instagram for Echo School: posts, stories, carousels, reels and campaigns" },
+      { n: "1", case: "steam", t: "full season of shooting at Steam, in the shop" },
+      { n: "2", case: "printoteca", t: "song reels for Printoteca, filmed in the atelier, among the printers" }
+    ],
+    storyTitle: ["A world with", "people in it"],
+    story: { img: "m:steam/dog-shop", r: "4 / 5", alt: "A dog looking up, inside the Steam coffee shop", cap: "Steam, one of the regulars" }
+  },
+  rebranding: {
+    b: "A rebrand your customers still <em>recognise</em>.", long: true, dream: "Branding",
+    shots: [{ case: "bepco", img: "m:cs/Bepco-web" }, { case: "steam", img: "m:steam/cup-finger" }, { case: "techventures-bank", img: "m:techventures-bank/sign" }],
+    ticket: { t: "What would you keep, and what would you fix?", go: "Tell us over a coffee" },
+    getsTitle: ["What stays,", "what changes"],
+    art: { img: "m:esd/book-logo", r: "10 / 7", alt: "A spread from ESD's brand book, the logo guides: the red ESD logo, how it is built and what not to do with it", cap: "ESD, the logo guides" },
+    proofTitle: ["Kept,", "on purpose"],
+    proof: [
+      { n: "1", case: "bepco", t: "hexagon, the one Bepco kept, refreshed and animated" },
+      { n: "1", case: "steam", t: "steaming cup, the one Steam's guests recognise. It stayed where it was." },
+      { n: "4", case: "esd", t: "brands ESD used to speak through: Samsung, Huawei, Philips and Sony. The rebrand gave it a voice of its own." }
+    ],
+    storyTitle: ["Not starting", "from zero"],
+    story: { img: "m:patiline/stand", r: "16 / 9", alt: "Patiline's trade fair stand, with the line Always fresh. Forever the same. on its back wall", cap: "Patiline, the trade fair stand" }
+  },
+  "packaging-design": {
+    b: "Packaging design for the box people <em>keep</em>.", dream: "Branding",
+    shots: [{ case: "two-minutes", img: "m:tm3/stack-wide" }, { case: "casa-berero", img: "m:casa-berero/beers-017" }, { case: "tracy-j", img: "m:tracy-j/range" }],
+    ticket: { t: "Is the next box on the shelf yours?", go: "Tell us what goes inside" },
+    getsTitle: ["Boxes, cans,", "labels"],
+    art: { img: "m:darya-hope/rescue-dielines", alt: "Flat dielines of the Darya Hope Rescue Drops boxes, laid out for print", cap: "Darya Hope, the dielines" },
+    proofTitle: ["One system,", "a whole shelf"],
+    proof: [
+      { n: "7", case: "tracy-j", t: "product categories for Tracy J, from the box to the jars and bottles" },
+      { n: "5", case: "darya-hope", t: "colours for Darya Hope's Rescue Drops, and the same system on its shampoos and conditioners" },
+      TEN
+    ],
+    storyTitle: ["A second", "on the shelf"],
+    story: { img: "m:tracy-j/boxes-open", alt: "Two Tracy J boxes standing open, one orange and one teal", cap: "Tracy J, the boxes" }
+  },
+  naming: {
+    b: "Brand naming for a name that already <em>sounds</em> like you.", long: true, dream: "Branding",
+    shots: [{ case: "patiline", img: "m:patiline/sub-brands" }, { case: "pain-plaisir", img: "m:pain-plaisir/xmas-box" }, { case: "two-minutes", img: "m:tm3/hero-mosto-wide" }],
+    ticket: { t: "Does it have a name yet?", go: "Tell us what you are building" },
+    getsTitle: ["From the brief", "to the mark"],
+    art: { img: "m:venevo/gl-concept", r: "4 / 5", pos: "50% 0%", alt: "The Venevo wordmark in white on black, with handwritten notes on its letter alternatives", cap: "Venevo, a name becoming a mark" },
+    proofTitle: ["Said", "out loud"],
+    proof: [
+      { n: "3", case: "patiline", t: "sub-brands named for Patiline, one for each channel: Urban Bun, Sandwich+ and Primo" },
+      { n: "14", case: "venevo", t: "letter alternatives in the dynamic logo the Venevo name grew into" },
+      { n: "2", t: "languages every candidate is read aloud in, Romanian and English" }
+    ],
+    storyTitle: ["The part people", "carry home"],
+    story: { img: "m:patiline/catalogue", alt: "An open Patiline catalogue: burger and hot dog buns, under the Urban Bun name", cap: "Patiline, Urban Bun in the catalogue" }
+  },
+  "brand-audit": {
+    b: "A brand audit you can read over <em>one coffee</em>.", long: true, dream: "Branding",
+    shots: [{ case: "investimental", img: "m:cs/Investimental-Cromaticstudios-cover-1-1" }, { case: "steam", img: "m:steam/espresso-pour" }, { case: "esd", img: "m:esd/van-back" }],
+    ticket: { t: "Not sure what to keep?", go: "Ask for an honest look" },
+    getsTitle: ["The whole brand,", "on the table"],
+    art: { img: "m:esd/book-strategy", r: "10 / 7", alt: "A spread from ESD's brand book, on brand strategy: an archetype that is a mix of hero and ruler", cap: "ESD, the strategy on paper" },
+    proofTitle: ["Listen first,", "then decide"],
+    proof: [
+      { n: "3", case: "investimental", t: "personas for Investimental, defined before a single screen was designed" },
+      { n: "4", case: "esd", t: "brands ESD had spent years speaking through, Samsung, Huawei, Philips and Sony" },
+      { n: "1", case: "steam", t: "steaming cup, the one Steam's guests recognise. The refresh kept it." }
+    ],
+    storyTitle: ["Look first,", "draw later"],
+    story: { img: "m:steam/cups-sun", alt: "Two Steam takeaway cups on a wooden table, in the sun", cap: "Steam, the cup that stayed" }
+  }
+};

@@ -788,6 +788,14 @@ const caseEnd = (raw, slug) => {
 };
 const { makeSiteFooter } = await import("./sitehdr.mjs");
 const SITE_FTR_CSS = makeSiteFooter({ siteCss }); // r480b
+// r561b, r607: the sheet the boarding pass opens in and the dock sit outside <main> on a page set on landingPublic (the
+// street pages, the service pages); they are the pass's words, not the page's (llms-full.txt, the last-modified date).
+// A page without them comes back as it is
+const passOut = (h) => h.replace(/<dialog class="lpx-sheet"[\s\S]*?<\/dialog>/, "").replace(/<div class="lpx-dock"[\s\S]*?(?=<footer class="ftr")/, "");
+// r561b: in Romanian a word with a hyphen in it stays whole, with the comma or full stop after it ("n-ai",
+// "skincare-ul", "într-o"): no line of a street page (r607: or of a service page) ends in "n-". Only the text of the
+// page's own <main>, never inside a tag, a script or a drawing
+const whole = (h) => h.replace(/(<main id="main"[^>]*>)([\s\S]*?)(<\/main>)/, (m, a, body, z) => a + body.replace(/(<(script|style|noscript|svg|textarea|select|template)\b[\s\S]*?<\/\2>|<[^>]+>)|((?<![\p{L}\d-])[(„]*[\p{L}\d]+(?:-[\p{L}\d]+)+[.,;:!?)”]*)/gu, (x, tag, n, w) => (tag ? tag : `<span class="lpx-nb">${w}</span>`)) + z);
 const page = (path, raw) => {
   raw = ytFacade(raw, ytPoster);
   if (path.startsWith("work/")) raw = raw.replace("</head>", `${variantCaseCss(raw)}\n</head>`); // r481: the type variant's reading CSS
@@ -798,13 +806,13 @@ const page = (path, raw) => {
   if (path.startsWith("work/")) { raw = caseEnd(raw, path.slice(5)); let block = hubLinks(path.slice(5)); if (block && raw.includes('<main id="main" class="theme-tm tm3"')) block = `<div class="page tm-street">${block}</div>`; if (block && raw.includes("</main>")) { const i = raw.lastIndexOf("</main>"); raw = raw.slice(0, i) + block + "\n" + raw.slice(i); } else console.warn(`[build] ${path}: no </main>, no shared ending`); }
   const p = `/${path}/`, slug = path.replace(/^work\//, "");
   if (GF_CSS) raw = raw.replace(/<link rel="preconnect" href="https:\/\/fonts\.googleapis\.com">\n?/, "").replace(/<link rel="preload" as="style" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*"[^>]*>\n?<noscript><link rel="stylesheet" href="https:\/\/fonts\.googleapis\.com\/css2[^"]*"><\/noscript>/, `<style>${GF_CSS}</style>`);
-  const text = pageText(raw);
+  const text = pageText(passOut(raw));
   const lastmod = LASTMOD.get(p, text, srcOf(path));
   const project = PROJ_ALL.find((x) => x.page === slug); // TASK-074: + the Zdrovit brands' pages
   const r = seoPage(raw, { path: p, SITE: SITE_URL, project, media: mediaDims, lastmod, wp: wpLocal, dg: { cs: CS_CSS, flex: GS.latin } }); // r481
   // r139c: the films a visitor can play on the page, as VideoObject in its JSON-LD
   const html = videoSources(videoLd(wpMirror(r.html), { path: p, SITE: SITE_URL, pub, name: project?.name || r.title.split(/ · |: /)[0] })); // beta 3.48 r217: + the MP4 twins
-  PAGES[p] = { path: p, title: r.title, desc: r.desc, fullDesc: r.fullDesc, images: r.images, lastmod, text: pageText(html) };
+  PAGES[p] = { path: p, title: r.title, desc: r.desc, fullDesc: r.fullDesc, images: r.images, lastmod, text: pageText(passOut(html)) };
   mkdirSync(join(pub, path), { recursive: true }); writeFileSync(join(pub, path, "index.html"), html);
   const m = path.match(/^work\/([\w-]+)$/);
   if (m) {
@@ -931,7 +939,23 @@ writeFileSync(join(pub, "covers.json"), JSON.stringify(COVERS));
 page("site", R.home(COVERS));
 // r131: industry hubs (the map's streets), service pages and the team
 for (const sl of R.industrySlugs) page(`industries/${sl}`, R.industryPage(sl, COVERS));
-for (const sl of R.serviceSlugs) page(`services/${sl}`, R.servicePage(sl, COVERS));
+// r607 (Daniel 18 Dec: "hai sa refacem in acelasi fel si toate paginile astea"): the service pages are sales pages on
+// the street pages' own renderer (site/render.mjs servicePage -> landingPublic). They take the street pages' shared
+// words (site/landings/_shared.json, through build/landings.mjs loadShared) and the street pages' layer exactly as
+// those pages inline it (lpx.css, lpx.js, untouched), with their own thin layer after it (svx.css, svx.js)
+const SVX = await (async () => {
+  const { loadShared } = await import("./landings.mjs");
+  const S = loadShared(root), rd = (f) => readFileSync(join(root, "site", "landings", f), "utf8");
+  let css = "", js = "";
+  try {
+    css = `${rd("lpx.css")}\n${rd("svx.css")}`; js = `${rd("lpx.js")}\n${rd("svx.js")}`;
+    const { transformSync } = await import("esbuild");
+    css = ["lpx.css", "svx.css"].map((f) => transformSync(rd(f), { loader: "css", minify: true }).code.trim()).join("");
+    js = ["lpx.js", "svx.js"].map((f) => transformSync(rd(f), { minify: true, target: "es2017", legalComments: "none" }).code.trim()).join("\n");
+  } catch (e) { console.warn("[svx] lpx / svx layer:", e.message.split("\n")[0]); }
+  return { words: S.words, ro: S.ro, assets: { css, js } };
+})();
+for (const sl of R.serviceSlugs) page(`services/${sl}`, R.servicePage(sl, COVERS, SVX));
 page("work", R.workPage(COVERS)); // r480: the /work/ hub (and /ro/proiecte/)
 page("team", R.teamPage());
 // r136: the privacy policy (EN here, RO through the dictionary)
@@ -990,18 +1014,22 @@ try {
       return SITE_HDR.css + SITE_HDR.html({ lang, other, label, name, crumb }) + SITE_HDR.js;
     });
   }
+  // r607: the service pages speak the street pages' shared words; their Romanian comes from the same file, and only
+  // where site/i18n/ro.json has nothing to say
+  I18N.add(SVX.ro, true);
   const enPaths = new Set(["/site/", ...hubPaths, ...workPaths].filter((p) => PAGES[p]));
   const linkPaths = new Set([...enPaths, ...PUBLIC_LP]); // r492: links to the street landings get their Romanian twin
   for (const p of enPaths) {
     const file = join(pub, p, "index.html");
     const en = readFileSync(file, "utf8");
-    const ro = I18N.alternates(I18N.translate(en, p, SITE_URL, linkPaths), p, SITE_URL, "ro");
+    const svc = en.includes('<main id="main" class="lpx"'); // r607: a service page
+    const ro = svc ? whole(I18N.alternates(I18N.translate(en, p, SITE_URL, linkPaths), p, SITE_URL, "ro")) : I18N.alternates(I18N.translate(en, p, SITE_URL, linkPaths), p, SITE_URL, "ro");
     const rp = roPath(p);
     mkdirSync(join(pub, rp), { recursive: true });
     writeFileSync(join(pub, rp, "index.html"), ro);
     writeFileSync(file, I18N.alternates(en, p, SITE_URL, "en"));
     const t = /<title>([^<]*)<\/title>/.exec(ro)?.[1] || "", d = /<meta name="description" content="([^"]*)"/.exec(ro)?.[1] || "";
-    PAGES[rp] = { path: rp, title: t, desc: d, fullDesc: d, images: PAGES[p].images, lastmod: PAGES[p].lastmod, text: pageText(ro) };
+    PAGES[rp] = { path: rp, title: t, desc: d, fullDesc: d, images: PAGES[p].images, lastmod: PAGES[p].lastmod, text: pageText(passOut(ro)) };
     roPaths.push(rp);
   }
   // r514: the journal's Romanian articles, from the page built at their English address (header, footer and the
@@ -1053,10 +1081,7 @@ try {
     // r561b: a street page's own words, for llms-full.txt and its last-modified date: the mega menu (written into these
     // pages before their text is read, unlike the rest of the site) and the pass's sheet and dock are not its text
     const ownText = (h) => h.replace(/<div class="mm" id="mm"[\s\S]*?(?=<main id="main")/, "").replace(/<dialog class="lpx-sheet"[\s\S]*?<\/dialog>/, "").replace(/<div class="lpx-dock"[\s\S]*?(?=<footer class="ftr")/, "");
-    // r561b: in Romanian a word with a hyphen in it stays whole, with the comma or full stop after it ("n-ai",
-    // "skincare-ul", "într-o"): no line of a street page ends in "n-". Only the text of the page's own <main>, never
-    // inside a tag, a script or a drawing
-    const whole = (h) => h.replace(/(<main id="main"[^>]*>)([\s\S]*?)(<\/main>)/, (m, a, body, z) => a + body.replace(/(<(script|style|noscript|svg|textarea|select|template)\b[\s\S]*?<\/\2>|<[^>]+>)|((?<![\p{L}\d-])[(„]*[\p{L}\d]+(?:-[\p{L}\d]+)+[.,;:!?)”]*)/gu, (x, tag, n, w) => (tag ? tag : `<span class="lpx-nb">${w}</span>`)) + z);
+    // r561b: whole() (above, shared with the service pages since r607) keeps a Romanian word with a hyphen in it on one line
     for (const lp of LPS) {
       for (const n of lp.L.drive?.stills || []) if (!existsSync(join(root, "site", "onboarding", "media", `${n}.webp`))) console.warn(`[lp] ${lp.slug}: drive still "${n}" not in site/onboarding/media`);
       let en = R.landingPage({ ...lp.L, assets: lp.L.public ? LPX_ASSETS : LP_ASSETS }, COVERS);
@@ -1282,7 +1307,7 @@ if (PT_SITE) try { const { transformSync } = await import("esbuild"); PT_MIN = {
   // r481: (the regular weights' own preload is gone: one Flex file carries every weight, preloaded above)
   // r139d: and on the brand canvases (eyebrow, meta and the drag hint in mono, first screen): found late through the
   // stylesheet it lengthened the chain to the board's first paint and could move the header (CLS 0.002)
-  if (/\.html$/.test(f) && (n2.includes('class="c-hero c2-hero hub-hero"') || n2.includes('class="case cv-page"'))) { const jb = gfAssets.find(([rel]) => /gf-jetbrains-mono-latin-[0-9a-f]+\.woff2$/.test(rel)); if (jb && !n2.includes(`rel="preload" href="/${jb[0]}"`)) n2 = n2.replace(/(<link rel="preload" href="\/assets\/fonts\/google-sans-flex-latin[^>]*>)/, `$1\n<link rel="preload" href="/${jb[0]}" as="font" type="font/woff2" crossorigin>`); }
+  if (/\.html$/.test(f) && (n2.includes('class="c-hero c2-hero hub-hero"') || n2.includes('class="case cv-page"') || n2.includes('<main id="main" class="lpx" style="') && n2.includes(' data-svc="'))) { const jb = gfAssets.find(([rel]) => /gf-jetbrains-mono-latin-[0-9a-f]+\.woff2$/.test(rel)); if (jb && !n2.includes(`rel="preload" href="/${jb[0]}"`)) n2 = n2.replace(/(<link rel="preload" href="\/assets\/fonts\/google-sans-flex-latin[^>]*>)/, `$1\n<link rel="preload" href="/${jb[0]}" as="font" type="font/woff2" crossorigin>`); }
   // r459 (mods): the constellation world sets its type in Poppins; its head script preloads these when the mod is on
   if (/\.html$/.test(f) && n2.includes('"__MKF__"')) { const ro = /<html lang="ro"/.test(n2), all = gfAssets.map(([rel]) => "/" + rel), pf = (re) => all.filter((u) => re.test(u)); n2 = n2.replace('"__MKF__"', JSON.stringify(pf(/gf-poppins-(400|700)-latin-[0-9a-f]+\.woff2$/).concat(ro ? pf(/gf-poppins-(400|700)-latin-ext-[0-9a-f]+\.woff2$/) : []).join(","))); }
   // nothing is fetched from Google Fonts any more: no early connection to it either

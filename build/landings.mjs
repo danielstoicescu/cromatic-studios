@@ -16,6 +16,53 @@ const isText = (v) => v && typeof v === "object" && !Array.isArray(v) && "en" in
 const isObj = (v) => v && typeof v === "object" && !Array.isArray(v) && !isText(v);
 const merge = (a, b) => { const o = { ...a }; for (const [k, v] of Object.entries(b)) o[k] = isObj(v) && isObj(a[k]) ? merge(a[k], v) : v; return o; };
 
+// the English words for the renderer, and the Romanian ones for the dictionary (ro): every { en, ro } in a config,
+// wherever it sits; a two-pill title (a key ending in "title"/"Title" holding two texts) also as "A | B"
+const resolver = (hasRo, ro, missingRo) => {
+  const T = (v, where) => {
+    if (hasRo) {
+      if (!v.ro) missingRo.push(where);
+      else { ro[esc(v.en)] = esc(v.ro); ro[v.en] = esc(v.ro); }
+    }
+    return v.en;
+  };
+  const R = (v, where) => {
+    if (isText(v)) return T(v, where);
+    if (Array.isArray(v)) {
+      if (/title$/i.test(where) && v.length && v.every(isText)) {
+        const en = v.map((x, i) => T(x, `${where}[${i}]`));
+        if (v.length > 1 && v.every((x) => x.ro)) ro[en.map(esc).join(" | ")] = v.map((x) => esc(x.ro)).join(" | ");
+        return en;
+      }
+      return v.map((x, i) => R(x, `${where}[${i}]`));
+    }
+    if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !k.startsWith("_")).map(([k, x]) => [k, R(x, where ? `${where}.${k}` : k)]));
+    return v;
+  };
+  return R;
+};
+// the flight strip on the dock ("YOU ··· OLR"; [from (en), from (ro), to]) as [English, Romanian], and a line set a
+// word to a span
+const flyPair = (fly) => (Array.isArray(fly) && fly.length === 3 ? [`<b>${esc(fly[0])}</b><i></i><b>${esc(fly[2])}</b>`, `<b>${esc(fly[1])}</b><i></i><b>${esc(fly[2])}</b>`] : null);
+const wordSpans = (t) => String(t || "").split(/\s+/).filter(Boolean).map((w) => `<span>${esc(w)}</span>`).join(" ");
+
+// r607 (Daniel 18 Dec: "hai sa refacem in acelasi fel si toate paginile astea"): the nine service pages are sales pages
+// like the street pages, and wear the same shared words (_shared.json: the asks, the visit, the take-off stub, the
+// pass, the dock). They are rendered with the rest of the website, before the landings, so the shared words are read
+// on their own here: the English for site/render.mjs servicePage, the Romanian pairs for the dictionary.
+export function loadShared(root) {
+  let shared = {};
+  try { shared = JSON.parse(readFileSync(join(root, "site", "landings", "_shared.json"), "utf8")); } catch (e) { console.warn("[lp] _shared.json:", e.message); }
+  const ro = {}, missingRo = [];
+  const words = resolver(true, ro, missingRo)(shared, "");
+  const fly = flyPair(shared.pub?.fly);
+  if (fly) { words.flyHtml = fly[0]; ro[fly[0]] = fly[1]; }
+  const stk = shared.pub?.sticky;
+  if (stk?.en) { words.dockHtml = wordSpans(stk.en); if (stk.ro) ro[words.dockHtml] = wordSpans(stk.ro); }
+  if (missingRo.length) console.warn(`[lp] _shared.json: no Romanian for: ${missingRo.join(", ")}`);
+  return { words, ro };
+}
+
 export function loadLandings(root, { PROJECTS, INDUSTRIES = [], SERVICE_PAGES = [], ZD_PAGES = new Set(), workPaths = [] }) {
   const dir = join(root, "site", "landings");
   let files = [];
@@ -55,26 +102,7 @@ export function loadLandings(root, { PROJECTS, INDUSTRIES = [], SERVICE_PAGES = 
     // the English words for the renderer, and the Romanian ones for the dictionary: every { en, ro } in the config,
     // wherever it sits; a two-pill title (a key ending in "title"/"Title" holding two texts) also as "A | B"
     const ro = {}, missingRo = [];
-    const T = (v, where) => {
-      if (langs.includes("ro")) {
-        if (!v.ro) missingRo.push(where);
-        else { ro[esc(v.en)] = esc(v.ro); ro[v.en] = esc(v.ro); }
-      }
-      return v.en;
-    };
-    const R = (v, where) => {
-      if (isText(v)) return T(v, where);
-      if (Array.isArray(v)) {
-        if (/title$/i.test(where) && v.length && v.every(isText)) {
-          const en = v.map((x, i) => T(x, `${where}[${i}]`));
-          if (v.length > 1 && v.every((x) => x.ro)) ro[en.map(esc).join(" | ")] = v.map((x) => esc(x.ro)).join(" | ");
-          return en;
-        }
-        return v.map((x, i) => R(x, `${where}[${i}]`));
-      }
-      if (v && typeof v === "object") return Object.fromEntries(Object.entries(v).filter(([k]) => !k.startsWith("_")).map(([k, x]) => [k, R(x, where ? `${where}.${k}` : k)]));
-      return v;
-    };
+    const R = resolver(langs.includes("ro"), ro, missingRo);
     const { campaign, cases: _c, caseFilter: _f, services: _s, ...words } = c;
     // r492: "public": { "path": "/x/", "ro": "/ro/y/" } makes it a page of the site (indexed, in the sitemap), not an ads landing
     const pub = c.public && /^\/[a-z0-9-]+\/$/.test(c.public.path || "") && /^\/ro\/[a-z0-9-]+\/$/.test(c.public.ro || "") ? c.public : null;
@@ -113,12 +141,11 @@ export function loadLandings(root, { PROJECTS, INDUSTRIES = [], SERVICE_PAGES = 
         for (const lang of hasRo ? ["en", "ro"] : ["en"]) { const all = S[lang].flatMap((ss, k) => ss.map((_, j) => `${k}.${j}`)); if (all.join() !== used[lang].join()) warn(`beats (${lang}) must use every sentence of the story once, in order: got ${used[lang].join(" ")}, the story has ${all.join(" ")}`); }
       } else L.beats = null;
       // the flight strip on the dock: "YOU ··· OLR", one block of its own (a bare "YOU" in the dictionary would catch other pages)
-      const fly = c.pub?.fly;
-      if (Array.isArray(fly) && fly.length === 3) L.flyHtml = pair(`<b>${esc(fly[0])}</b><i></i><b>${esc(fly[2])}</b>`, `<b>${esc(fly[1])}</b><i></i><b>${esc(fly[2])}</b>`);
+      const fly = flyPair(c.pub?.fly);
+      if (fly) L.flyHtml = pair(fly[0], fly[1]);
       // the dock's line, a word to a span: it breaks between words only (never inside "într-o") and can still balance
-      const words = (t) => String(t || "").split(/\s+/).filter(Boolean).map((w) => `<span>${esc(w)}</span>`).join(" ");
       const stk = c.pub?.sticky || shared.pub?.sticky;
-      if (stk?.en) L.dockHtml = pair(words(stk.en), words(stk.ro));
+      if (stk?.en) L.dockHtml = pair(wordSpans(stk.en), wordSpans(stk.ro));
       // the work cards' own list on the page: the page's cases in another order, and any other case of the site
       // (one with a card and a /work/ page, never a Zdrovit page); the JSON-LD list stays cases[]. A long grid may fold
       // on a phone: pub.workFirst cards, then one button, whose words say how many more ("{n}", counted here)

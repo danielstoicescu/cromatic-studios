@@ -1,0 +1,64 @@
+/* r607 (Daniel 18 Dec: "hai sa refacem in acelasi fel si toate paginile astea"): the service pages are set in the street
+   pages' layer (site/landings/lpx.css, untouched; the build inlines this file after it, on the service pages only:
+   <main class="lpx" data-svc="...">). Only what a service page has and a street page has not. */
+
+/* a heading the page already had ("What it includes", "How we work") stays the h2, set as the small label; the pills
+   over it are a line of text */
+.lpx[data-svc] .lpx-head h2.eyebrow { margin: 0 0 12px; }
+.lpx[data-svc] .lpx-head p.ptitle { margin: 0; font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
+
+/* a picture beside a column of text may take its own frame and crop (--svx-r, --op: set on the figure by the page;
+   --r is the site's red, so the ratio has a name of its own) */
+.lpx[data-svc] .lpx-story-ph img { aspect-ratio: var(--svx-r, 4 / 3); object-position: var(--op, 50% 50%); }
+/* one real artefact of the service, under the title of what it includes */
+.svx-art { margin: 0 0 6px; }
+
+/* the story: the first paragraph opens it, the two others are rows, each with the covers of the cases it names */
+.lpx-beat-open { font-size: clamp(19px, 5.1vw, 22px); line-height: 1.45; letter-spacing: -.01em; color: var(--ink); }
+.lpx[data-svc] .lpx-rows li.has-m { grid-template-columns: minmax(0, 1fr); grid-template-areas: "p" "marks"; row-gap: 14px; }
+.lpx[data-svc] .lpx-rows .lpx-marks { flex-direction: row; flex-wrap: wrap; }
+
+/* the industries the service is at home in, as link rows at the end of the story */
+.svx-inds { margin-top: 34px; }
+.svx-inds .eyebrow { margin: 0 0 12px; }
+.svx-ind-l { list-style: none; margin: 0; padding: 0; border-top: var(--o); }
+.svx-ind-l a { display: grid; grid-template-columns: minmax(0, 1fr) 28px; align-items: center; gap: 3px 12px; min-height: 64px; padding: 13px 4px 13px 0; border-bottom: var(--o); color: var(--ink); text-decoration: none; }
+.svx-ind-l b { grid-column: 1; font-size: var(--fs-4); line-height: 1.2; letter-spacing: -.01em; }
+.svx-ind-l span { grid-column: 1; font-size: var(--fs-3); line-height: 1.4; color: var(--muted); }
+.svx-ind-l svg { grid-column: 2; grid-row: 1 / 3; width: 20px; height: 20px; transition: transform .2s var(--eoq); }
+
+/* the other services: their names only, slim rows (the name keeps the old link's words, its text arrow included: the
+   row draws its own) */
+.lpx[data-svc] .lpx-svc { grid-template-columns: minmax(0, 1fr) 28px; min-height: 56px; padding-top: 10px; padding-bottom: 10px; }
+.lpx[data-svc] .lpx-svc-i, .lpx[data-svc] .lpx-svc b i { display: none; }
+.lpx[data-svc] .lpx-svc svg { grid-column: 2; grid-row: 1; }
+
+/* the pass on the narrowest phones. Its stub (gate, seat, boarding, the barcode) is one line of 336 px in Romanian,
+   wider than a 320 to 360 px window less the page's margins: the pass ran past its column (cut at 320, no right margin
+   at 360). Here the barcode gives up its width first, so the pass keeps both margins. The pass sits in the page
+   (#contact) or in the sheet, the dialog after <main>. The street pages have the same line: not touched here */
+@media (max-width: 379px) {
+  .lpx[data-svc] .czp-stub, .lpx[data-svc] ~ .lpx-sheet .czp-stub { grid-template-columns: auto minmax(0, 96px); column-gap: 10px; }
+  .lpx[data-svc] .czp-sks, .lpx[data-svc] ~ .lpx-sheet .czp-sks { column-gap: 10px; }
+  .lpx[data-svc] .czp-code, .lpx[data-svc] ~ .lpx-sheet .czp-code { width: auto; grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (min-width: 760px) {
+  .lpx-beat-open { font-size: clamp(20px, 1.75vw, 24px); }
+  .lpx[data-svc] .lpx-rows li, .lpx[data-svc] .lpx-rows li.has-m { grid-template-columns: minmax(0, 1fr); grid-template-areas: "p" "marks"; align-items: start; }
+  .svx-ind-l a:hover svg { transform: translateX(4px); }
+  .svx-ind-l b { font-size: var(--fs-5); }
+  .svx-ind-l span { font-size: var(--fs-4); }
+  .lpx[data-svc] .lpx-svc-l { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(24px, 4vw, 56px); border-top: 0; }
+  .lpx[data-svc] .lpx-svc-l li:nth-child(-n+2) .lpx-svc { border-top: var(--o); }
+  .lpx[data-svc] .lpx-svc { grid-template-columns: minmax(0, 1fr) 28px; min-height: 60px; }
+}
+@media (min-width: 900px) {
+  .svx-art { margin-bottom: 0; }
+  /* the title and the picture stay in view beside the text: a tall picture gives up some height before the column
+     outgrows a short window */
+  .lpx[data-svc] .lpx-side .lpx-story-ph img { max-height: max(260px, calc(100svh - 356px)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .svx-ind-l svg { transition: none; }
+}
