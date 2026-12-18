@@ -44,7 +44,7 @@
    "p": { "en": "Strategy, identity, packaging, digital experiences, photo and film, made by one team, so the brand looks like itself wherever people meet it.", "ro": "Strategie, identitate, ambalaje, experiențe digitale, foto și film, făcute de aceeași echipă, ca brandul să arate la fel oriunde îl întâlnesc oamenii." }
   }
  ],
- "casesEyebrow": { "en": "Branding in Bucharest · six cases", "ro": "Branding în București · șase studii de caz" },
+ "casesEyebrow": { "en": "Branding in Bucharest · case studies", "ro": "Branding în București · studii de caz" },
  "casesTitle": [
   { "en": "Made", "ro": "Făcut" },
   { "en": "in Bucharest", "ro": "în București" }
@@ -63,11 +63,12 @@
  "drive": { "stills": ["map-olari", "map-tm", "map-welcome", "drive-fork"] },
  "public": { "path": "/branding-bucharest/", "ro": "/ro/branding-bucuresti/" },
  "city": "Bucharest",
- "_shots": "r561: the hero's three pictures, a case and one of its pictures each. pos and zoom crop a picture in the pile on a phone, posD and zoomD in the desktop fan. The Pain Plaisir picture is a deck page: both crops keep to the stone slab (no heading, no white margin), and in the fan the mark on the box stays whole behind the second card instead of being cut by it",
+ "_shots": "r561d (Daniel 18 Dec: \"la branding bucuresti as vrea sa se vada sus: two min, cu video cu logo, oma, slow coffee, berero, in cardurile de sus\"): the hero's four pictures, a case and one of its pictures each, in his order. The first is the Two Minutes logo film (the phone render of the case's own header, site/media/tm3, the 1x files): its still is the film's last frame on a wider white sheet (covers/two-minutes-logo, a WebP kept as it is, so its size is said here: size), the card is white and the film's paper is lifted to white (lpx-more.css), so the logo sits clean in a wide frame too. The sheet is wider than the film so the still covers the whole card on a phone: the first picture of the page stays its largest one (LCP), whatever loads behind it later. Each of the other three shows another picture than its card in the grid below (OMA's cup, the festival's posters, a Berero can). pos and zoom crop a picture in the pile on a phone, posD and zoomD in the desktop fan",
  "shots": [
-  { "case": "pain-plaisir", "img": "m:pain-plaisir/box", "pos": "74% 74%", "zoom": 1.26, "posD": "48% 76%", "zoomD": 1.36 },
-  { "case": "steam", "img": "m:steam/espresso-pour" },
-  { "case": "elithia", "img": "m:elithia/team" }
+  { "case": "two-minutes", "img": "m:covers/two-minutes-logo", "size": [1200, 1592], "c": "#fff", "film": { "av1": "m:tm3/tm-genesis-phone-1x.av1.mp4", "mp4": "m:tm3/tm-genesis-phone-1x.h264.mp4" } },
+  { "case": "oma-coffee", "img": "m:oma/cup" },
+  { "case": "slow-coffee-festival", "img": "m:scf/ph-25-posters" },
+  { "case": "casa-berero", "img": "m:casa-berero/unity-can", "pos": "50% 100%" }
  ],
  "story": {
   "img": "m:vibe/from-the-stairs",
@@ -80,6 +81,10 @@
    "t": { "en": "Is the next shop front on the street yours?", "ro": "Următoarea vitrină de pe stradă e a ta?" },
    "go": { "en": "Tell us about it", "ro": "Povestește-ne despre ea" }
   },
+  "_workOrder": "r561d (Daniel 18 Dec: \"pe pagina, punem si arca asetto, craft cofee, artisan, antila unde, pe langa cele de mai sus, care mai apar o data\"): the grid's own list, fifteen cards. cases[] above stays the six of the JSON-LD list. The order follows the bento's rows (site/render.mjs bentoPlan): the two 4:3 films (Craft Coffee, Artisan Coffee Gear), Antila's oval and Assetto's wordmark sit in 4:3 slots on a desktop and on a phone, OMA, Slow Coffee Festival (its tram loop, r605, is made for the whole row and keeps its poster in a phone's 4:3) and Elithia take whole rows, the pictures with their subject in the middle (Sip, The Aesthetic Court) take the narrow ones. The ninth and tenth cards are a phone's pair of half-width 3:4 cards: two short names with the subject in the middle (UNDÉ, ARCA Resort, two brands of the same group), since a long name wraps to three lines there at 360 px and covers the picture (The Aesthetic Court's mark, when it sat there). On a phone the first workFirst cards show (his four brands among them) and one button opens the rest ({n} is counted by the build)",
+  "workOrder": ["two-minutes", "pain-plaisir", "oma-coffee", "casa-berero", "yoshi-izakaya", "slow-coffee-festival", "sip-coffee-wine", "craft-coffee", "unde", "arca-resort", "elithia", "antila", "the-aesthetic-court", "artisan-coffee-gear", "assetto"],
+  "workFirst": 6,
+  "workMore": { "en": "+ {n} more projects", "ro": "+ încă {n} proiecte" },
   "visit": "card",
   "_visitPh": "r561b: the two pictures on the visit card, both of the studio itself (site/media/vibe; the site's own captions are 'The window seat' and 'Lunch on the balcony')",
   "visitPh": [

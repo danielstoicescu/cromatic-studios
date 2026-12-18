@@ -1041,6 +1041,15 @@ try {
       const { transformSync } = await import("esbuild");
       LPX_ASSETS = { css: transformSync(css, { loader: "css", minify: true }).code.trim(), js: transformSync(js, { minify: true, target: "es2017", legalComments: "none" }).code.trim() };
     } catch (e) { console.warn("[lp] lpx.css / lpx.js:", e.message.split("\n")[0]); }
+    // r561d: what only some street pages use (a stack of four with a film on its first card, a work grid folded on a
+    // phone: site/landings/lpx-more.css, lpx-more.js) is inlined after the layer above on the pages that use it and
+    // on no other (site/render.mjs landingPublic), so the other street pages stay as they were to the byte
+    try {
+      const css = readFileSync(join(root, "site", "landings", "lpx-more.css"), "utf8"), js = readFileSync(join(root, "site", "landings", "lpx-more.js"), "utf8");
+      LPX_ASSETS.more = { css, js };
+      const { transformSync } = await import("esbuild");
+      LPX_ASSETS.more = { css: transformSync(css, { loader: "css", minify: true }).code.trim(), js: transformSync(js, { minify: true, target: "es2017", legalComments: "none" }).code.trim() };
+    } catch (e) { console.warn("[lp] lpx-more.css / lpx-more.js:", e.message.split("\n")[0]); }
     // r561b: a street page's own words, for llms-full.txt and its last-modified date: the mega menu (written into these
     // pages before their text is read, unlike the rest of the site) and the pass's sheet and dock are not its text
     const ownText = (h) => h.replace(/<div class="mm" id="mm"[\s\S]*?(?=<main id="main")/, "").replace(/<dialog class="lpx-sheet"[\s\S]*?<\/dialog>/, "").replace(/<div class="lpx-dock"[\s\S]*?(?=<footer class="ftr")/, "");

@@ -1496,19 +1496,33 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     // so build/projlinks.mjs still links the first mention of the name in the text
     const more = (slug) => { const p = slug && byPage(slug); return p ? `<span class="lpx-more-w"><a class="lpx-more" href="/work/${p.page}/" data-lp-cta="case-proof"><span>${esc(P.caseGo)}</span> <span class="lpx-sr">${esc(p.name)}</span></a></span>` : ""; };
 
-    // ---- 1. hero: the stack (three pictures from the work, one pile on a phone, a fan on a desktop), the clients' rail
-    const shots = (L.shots || L.cases.slice(0, 3).map((c) => ({ case: c }))).slice(0, 3).map((s) => ({ s, p: byPage(s.case) })).filter((x) => x.p).map((x) => ({ ...x, a: pic(x.s.img || x.p.img, x.p) })).filter((x) => x.a);
+    // ---- 1. hero: the stack (three or four pictures from the work, one pile on a phone, a fan on a desktop), the
+    // clients' rail. The first card may carry a film (shots[0].film: { av1, mp4 }, a portrait one: Two Minutes' logo,
+    // 434 x 796): its still is the card's picture and the page's first paint, the film itself gets its sources from
+    // lpx-more.js after the page has loaded (never with reduced motion, Save-Data or 2g) and has one pause button
+    const shots = (L.shots || L.cases.slice(0, 3).map((c) => ({ case: c }))).slice(0, 4).map((s) => ({ s, p: byPage(s.case) })).filter((x) => x.p).map((x) => ({ ...x, a: pic(x.s.img || x.p.img, x.p) })).filter((x) => x.a);
+    const film0 = shots[0]?.s.film ? { av1: A(shots[0].s.film.av1), mp4: A(shots[0].s.film.mp4) } : null;
+    const filmOn = !!(film0 && (film0.av1 || film0.mp4));
     const stack = shots.map(({ s, p, a }, i) => {
+      const f = i === 0 && filmOn;
       // on a phone a card is never asked for wider than 320px (the 960 copy on a dense screen, not the 1600 one), and
-      // the two pictures behind are only an edge under the first: they load small (150px: the 480 copy on any phone,
+      // the pictures behind are only an edge under the first: they load small (150px: the 480 copy on any phone,
       // enough for the half-width they have without a script) and lpx.js asks for the sharp copy when the pile is
       // first touched
-      const sizes = i === 0 ? "(max-width: 380px) calc(100vw - 60px), (max-width: 759px) 320px, (max-width: 1099px) 34vw, 420px" : "(max-width: 759px) 150px, (max-width: 1099px) 24vw, 300px";
-      const st = `--sc:${p.c || col};${s.pos ? `--op:${esc(s.pos)};` : ""}${s.zoom ? `--oz:${+s.zoom || 1};` : ""}${s.posD ? `--opd:${esc(s.posD)};` : ""}${s.zoomD ? `--ozd:${+s.zoomD || 1};` : ""}`; // posD, zoomD: the crop in the desktop fan, when its 4:3 frame needs another one
-      return `<li class="lpx-card" data-p="${i}" style="${st}"><div class="lpx-card-in"><a class="lpx-card-a" href="/work/${p.page}/" data-lp-cta="case-hero-${i + 1}"><img src="${a.src}"${dim(a)} alt="" sizes="${sizes}"${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"><span class="lpx-card-n"><span>${esc(p.name)}</span>${LPX_ARROW}</span></a></div></li>`;
+      const sizes = f ? "(max-width: 759px) 270px, 300px" : i === 0 ? "(max-width: 380px) calc(100vw - 60px), (max-width: 759px) 320px, (max-width: 1099px) 34vw, 420px" : "(max-width: 759px) 150px, (max-width: 1099px) 24vw, 300px";
+      // the film's still is the film's frame on a wider sheet, set by the film's height (lpx-more.css): its size, for
+      // the tag and for the card (--fa). The build reads no size from a WebP kept as it is, so the page says it (size)
+      const fz = f ? (a.w ? [a.w, a.h] : Array.isArray(s.size) && +s.size[0] > 0 && +s.size[1] > 0 ? [+s.size[0], +s.size[1]] : null) : null;
+      const st = `--sc:${s.c || p.c || col};${s.pos ? `--op:${esc(s.pos)};` : ""}${s.zoom ? `--oz:${+s.zoom || 1};` : ""}${s.posD ? `--opd:${esc(s.posD)};` : ""}${s.zoomD ? `--ozd:${+s.zoomD || 1};` : ""}${fz ? `--fa:${fz[0]} / ${fz[1]};` : ""}`; // posD, zoomD: the crop in the desktop fan, when its 4:3 frame needs another one
+      const fv = f ? `<video class="lpx-cv" muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true" tabindex="-1"${film0.av1 ? ` data-av1="${film0.av1.src}"` : ""}${film0.mp4 ? ` data-mp4="${film0.mp4.src}"` : ""}></video>` : "";
+      const fp = f ? `<button type="button" class="lpx-cpp" aria-pressed="false" hidden>${LPX_PAUSE}<span class="lpx-sr">${esc(P.pause)}</span></button>` : "";
+      // the film's still may be one small WebP (the image pass makes no copies of it): no sizes attribute then, which
+      // is only valid beside a srcset
+      const fd = fz ? ` width="${fz[0]}" height="${fz[1]}"` : dim(a), one = f && /\.(webp|avif)$/i.test(a.src);
+      return `<li class="lpx-card${f ? " lpx-card-f" : ""}" data-p="${i}" style="${st}"><div class="lpx-card-in"><a class="lpx-card-a" href="/work/${p.page}/" data-lp-cta="case-hero-${i + 1}"><img src="${a.src}"${fd} alt=""${one ? "" : ` sizes="${sizes}"`}${i === 0 ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">${fv}<span class="lpx-card-n"><span>${esc(p.name)}</span>${LPX_ARROW}</span></a>${fp}</div></li>`;
     }).join("");
     const art = shots.length ? `<div class="lpx-art">
-          <ol class="lpx-stack">${stack}</ol>
+          <ol class="lpx-stack${shots.length === 4 ? " lpx-stack-4" : ""}">${stack}</ol>
           ${shots.length > 1 ? `<button type="button" class="lpx-flip" aria-label="${esc(P.stack?.next)}"><span class="mono" aria-hidden="true">1/${shots.length}</span>${LPX_ARROW}</button>
           <p class="lpx-sr lpx-live" aria-live="polite"></p>` : ""}
         </div>` : "";
@@ -1546,14 +1560,23 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     // (data-full: the image pass keeps that one file as it is, so no new copy is made)
     const WL = P.workLine;
     // the cards may take their own order on a page (pub.workOrder, case slugs), when a card's film or picture is made
-    // for another slot of the bento (a 4:3 film cut to the whole-row slot loses half of itself). Cases it does not name
-    // follow in the order of cases[]; the list in the page's JSON-LD keeps the order of cases[]
+    // for another slot of the bento (a 4:3 film cut to the whole-row slot loses half of itself). It may also name
+    // cases beyond cases[] (any case with a card and a page: build/landings.mjs drops the rest): the page then shows
+    // more work than its JSON-LD lists. Cases it does not name follow in the order of cases[]; the list in the page's
+    // JSON-LD keeps cases[], in its order. On a phone a long grid shows its first cards (pub.workFirst) and one
+    // button for the rest: every card is in the page either way, the step only folds them (lpx-more.css, lpx-more.js)
     const WO = Array.isArray(P.workOrder) ? P.workOrder : [];
-    const cards = WO.length ? [...WO.map((sl) => projects.find((p) => p.page === sl)).filter(Boolean), ...projects.filter((p) => !WO.includes(p.page))] : projects;
-    const grid = bentoGrid(cards, covers, ` style="--dc:${col}"`).replace(/(<video class="lv [^>]*?)\sposter="(\/assets\/[^"]+\.webp)"([^>]*><\/video>)/g, (m, v, src, rest) => `<noscript><img src="${src}" alt="" loading="lazy" decoding="async" data-full></noscript>${v} poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-poster="${src}"${rest}`);
+    const cards = WO.length ? [...WO.map((sl) => projects.find((p) => p.page === sl) || byPage(sl)).filter(Boolean), ...projects.filter((p) => !WO.includes(p.page))] : projects;
+    const WF = L.workMoreHtml && +P.workFirst > 0 && cards.length > +P.workFirst ? +P.workFirst : 0;
+    // what only some street pages use has a layer of its own (site/landings/lpx-more.css, lpx-more.js), inlined after
+    // lpx.css and lpx.js on a page that uses it: a stack of four, a film on its first card, a folded grid
+    const MORE = shots.length === 4 || filmOn || WF > 0;
+    const grid0 = bentoGrid(cards, covers, ` style="--dc:${col}"`).replace(/(<video class="lv [^>]*?)\sposter="(\/assets\/[^"]+\.webp)"([^>]*><\/video>)/g, (m, v, src, rest) => `<noscript><img src="${src}" alt="" loading="lazy" decoding="async" data-full></noscript>${v} poster="data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==" data-poster="${src}"${rest}`);
+    let fk = 0; // the cards a phone folds away carry data-fold (they keep their place among the grid's children, so its rhythm by position holds)
+    const grid = WF ? grid0.replace(/<(a|article) class="bcard /g, (m, t) => (++fk > WF ? `<${t} data-fold class="bcard ` : m)) : grid0;
     const work = `<section class="lpx-sec lpx-work" id="work"><div class="wrap">
     ${head2(L.casesEyebrow, L.casesTitle)}
-    ${grid}
+    ${grid}${WF ? `\n    <p class="lpx-work-more"><button type="button" class="btn lpx-work-b">${L.workMoreHtml}</button></p>` : ""}
     ${WL ? `<div class="lpx-tk"><p class="lpx-tk-q">${esc(WL.t)}</p><i class="lpx-tk-cut" aria-hidden="true"></i><div class="lpx-tk-go">${ask("contact-cases", WL.go)}</div></div>` : ""}
   </div></section>`;
 
@@ -1779,7 +1802,7 @@ ss("si-vt",u.pathname);ss("si-vt-from",location.pathname);if(ss("si-vt")!==u.pat
     // lpx-js arms the script-only layouts (the pile, the toys) before the first paint and stands down if the script
     // never ran; lpx-sent keeps the asks quiet on the session's later pages
     const boot = `<script>(function(){var c=document.documentElement.classList;c.add("lpx-js");setTimeout(function(){if(!window.__lpxOk)c.remove("lpx-js")},4000);try{if(sessionStorage.getItem("lpx-sent"))c.add("lpx-sent")}catch(e){}})();</script>`;
-    const h = head({ title: L.title, desc: L.desc, path: L.path, ld, preload: `${boot}\n${LPX_VT}\n<style id="lpx-css">${L.assets?.css || ""}</style>` });
+    const h = head({ title: L.title, desc: L.desc, path: L.path, ld, preload: `${boot}\n${LPX_VT}\n<style id="lpx-css">${L.assets?.css || ""}${MORE ? L.assets?.more?.css || "" : ""}</style>` });
     const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
     return `${h}
 ${header(false)}
@@ -1797,7 +1820,7 @@ ${header(false)}
 </main>
 ${sheet}
 ${dock}
-${footer.replace(/<\/body><\/html>\s*$/, () => `<script>${L.assets?.js || ""}</script>\n</body></html>`)}`;
+${footer.replace(/<\/body><\/html>\s*$/, () => `<script>${L.assets?.js || ""}</script>${MORE && L.assets?.more?.js ? `\n<script>${L.assets.more.js}</script>` : ""}\n</body></html>`)}`;
   }
   return { footerBlock: footer.replace(/<\/body><\/html>\s*$/, ""), workStreets, home, casePage, canvasPage, industryPage, workPage, servicePage, teamPage, privacyPage, journalArticle, journalIndex, landingPage, industrySlugs: INDUSTRIES.map((x) => x.slug), serviceSlugs: [...SERVICE_PAGES, ...SERVICE_SUB].map((x) => x.slug), slugs: Object.keys(CASES), canvasSlugs: Object.keys(CANVASES).filter((k) => canvases[k]) };
 }

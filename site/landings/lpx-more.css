@@ -1,0 +1,78 @@
+/* r561d: what only some street pages use, on top of lpx.css. The build inlines this file after lpx.css on the pages
+   that use it (site/render.mjs landingPublic: a hero stack of four, a film on its first card, a work grid folded on a
+   phone) and on no other, so the other street pages stay as they were to the byte. Same tokens, same rules: flat
+   colour, black outlines, nothing over 200 ms, nothing that moves with reduced motion. */
+
+/* ---- the stack of four. Without a script: two rows of two */
+.lpx-stack-4 .lpx-card:first-child { grid-column: auto; }
+.lpx-stack-4 .lpx-card:first-child .lpx-card-in { aspect-ratio: 4 / 3; }
+
+/* ---- the first card as a film (Two Minutes' logo: a portrait film, 434 x 796, drawn on squared paper). A white
+   card; the film and its still are set by height and centred, so the logo is whole in a wide frame too and clears the
+   name under it. The paper is lifted to white (its tint drifts along the film, a filter holds it there) and the
+   sheet's margin line, left of the logo, is cut away: the film sits on the card with no edge of its own. --fh is the
+   film's height and --ft its top, both in card heights. The still is the film's last frame on a wider white sheet
+   (--fa, its own proportions): as tall as the film and centred like it, so the two match to the pixel, and wide
+   enough to cover a 4:3 card, so the page's first picture is also its largest (LCP) */
+.lpx-card.lpx-card-f .lpx-card-in { background: #fff; }
+.lpx-card.lpx-card-f img, .lpx-card-f .lpx-cv { position: absolute; left: 50%; top: var(--ft, -55.6%); width: auto; max-width: none; height: var(--fh, 185%); object-fit: fill; transform: translateX(-50%); filter: brightness(1.2) contrast(1.2); }
+.lpx-card.lpx-card-f img { aspect-ratio: var(--fa, 434 / 796); }
+.lpx-card-f .lpx-cv { aspect-ratio: 434 / 796; clip-path: inset(0 0 0 13%); opacity: 0; transition: opacity .2s linear; }
+.lpx-card-f .lpx-cv.is-on { opacity: 1; }
+/* its one control, there once the film runs (the band's pause button, on the card's corner) */
+.lpx-cpp { position: absolute; top: 8px; right: 8px; z-index: 2; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: var(--o); border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lpx-cpp[hidden] { display: none; }
+.lpx-cpp svg { width: 15px; height: 15px; }
+.lpx-cpp .lpx-i-play, .lpx-cpp[aria-pressed="true"] .lpx-i-pause { display: none; }
+.lpx-cpp[aria-pressed="true"] .lpx-i-play { display: inline; }
+
+@media (max-width: 759px) {
+  /* the pile: the top card at 4:3 (a portrait logo needs the height), the fourth card waits behind the third */
+  html.lpx-js .lpx-stack-4 { aspect-ratio: 343 / 282; }
+  html.lpx-js .lpx-card[data-p="3"] { z-index: 0; transform: translateY(20px) scale(.9) rotate(-1.4deg); }
+}
+
+@media (min-width: 760px) {
+  /* the fan of four: two rows of two that overlap. A card is only ever covered at its top or on its right side, so
+     every name (bottom left) stays in view: the lower row lies under the upper one, a left card under its right one */
+  .lpx-stack-4::before { inset: 10% 5% 4% 9%; }
+  .lpx-stack-4 .lpx-card:nth-child(1) { left: 0; top: 4%; width: 43%; z-index: 3; transform: rotate(-2.2deg); }
+  .lpx-stack-4 .lpx-card:nth-child(1) .lpx-card-in { aspect-ratio: 4 / 5; }
+  .lpx-stack-4 .lpx-card:nth-child(1) .lpx-card-n { max-width: calc(100% - 20px); }
+  .lpx-stack-4 .lpx-card:nth-child(2) { right: 0; top: 0; width: 60%; z-index: 4; transform: rotate(2.2deg); }
+  .lpx-stack-4 .lpx-card:nth-child(2) .lpx-card-in { aspect-ratio: 4 / 3; }
+  .lpx-stack-4 .lpx-card:nth-child(3) { left: 3%; bottom: 0; width: 50%; z-index: 1; transform: rotate(-3deg); }
+  .lpx-stack-4 .lpx-card:nth-child(4) { right: 2%; bottom: 1%; width: 37%; z-index: 2; transform: rotate(3.2deg); }
+  .lpx-stack-4 .lpx-card:nth-child(4) .lpx-card-in { aspect-ratio: 4 / 5; }
+  .lpx-stack-4 .lpx-card:hover, .lpx-stack-4 .lpx-card:focus-within { z-index: 5; transform: rotate(0deg) translateY(-4px); }
+  .lpx-card.lpx-card-f { --fh: 146.7%; --ft: -29.8%; } /* the film as wide as its 4:5 card */
+  /* the card's right side lies under the second card: its button keeps left, above the logo, drawn at 36 px (the card
+     is small) and still 44 px to a finger */
+  .lpx-cpp { top: 8px; right: auto; left: 8px; width: 36px; height: 36px; }
+  .lpx-cpp::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; } /* from inside its 2 px outline: 44 px */
+  .lpx-cpp svg { width: 13px; height: 13px; }
+}
+@media (min-width: 760px) and (max-width: 1099px) {
+  /* a small fan (a tablet, a narrow window): the card is too small for a film and its button, so it keeps its still
+     (lpx-more.js holds the film back too) and the logo sits higher, clear of a name on two lines */
+  .lpx-card.lpx-card-f { --ft: -41%; }
+  .lpx-cpp, .lpx-card-f .lpx-cv { display: none; }
+}
+
+/* ---- a long work grid on a phone: its first cards, then one button for the rest. The cards are in the page all
+   along and keep their places among the grid's children (its rhythm goes by position); without a script all show */
+.lpx-work-more { display: none; margin: 0; }
+/* Assetto's wordmark begins where a card's name sits (bottom left): its picture moves right, clear of the name */
+.lpx-work .bcard[href$="/assetto/"] img { object-position: 6% 50%; }
+@media (max-width: 700px) {
+  /* Elithia's picture is a page of its site, words on the left: a phone's square cut them mid-line, so it keeps to the
+     picture's right side (the woman, the scan, the menu whole) */
+  .lpx-work .bcard[href$="/elithia/"] img { object-position: 92% 50%; }
+  html.lpx-js .lpx-work:not(.is-all) .bcard[data-fold] { display: none; }
+  html.lpx-js .lpx-work:not(.is-all) .lpx-work-more { display: block; margin-top: 20px; }
+  .lpx .lpx-work-b { width: 100%; justify-content: center; min-height: 52px; font: inherit; font-weight: 800; cursor: pointer; }
+}
+@media (min-width: 341px) and (max-width: 700px) {
+  /* ARCA's tin in a phone's pair (half a row, 3:4): its lid whole, where the middle of the picture cut its left side */
+  .lpx-work .bcard[href$="/arca-resort/"] img { object-position: 32% 50%; }
+}

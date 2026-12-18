@@ -119,8 +119,23 @@ export function loadLandings(root, { PROJECTS, INDUSTRIES = [], SERVICE_PAGES = 
       const words = (t) => String(t || "").split(/\s+/).filter(Boolean).map((w) => `<span>${esc(w)}</span>`).join(" ");
       const stk = c.pub?.sticky || shared.pub?.sticky;
       if (stk?.en) L.dockHtml = pair(words(stk.en), words(stk.ro));
-      // the work cards' own order on the page names cases of the page only
-      for (const sl of Array.isArray(c.pub?.workOrder) ? c.pub.workOrder : []) if (!cases.includes(sl)) warn(`pub.workOrder: "${sl}" is not one of the page's cases, left out`);
+      // the work cards' own list on the page: the page's cases in another order, and any other case of the site
+      // (one with a card and a /work/ page, never a Zdrovit page); the JSON-LD list stays cases[]. A long grid may fold
+      // on a phone: pub.workFirst cards, then one button, whose words say how many more ("{n}", counted here)
+      if (L.pub && Array.isArray(c.pub?.workOrder)) {
+        L.pub.workOrder = c.pub.workOrder.filter((sl, i, all) => {
+          if (all.indexOf(sl) !== i) { warn(`pub.workOrder: "${sl}" is there twice, kept once`); return false; }
+          if (cases.includes(sl)) return true;
+          if (ZD_PAGES.has(sl) || sl === "zdrovit") { warn(`pub.workOrder: "${sl}" is a Zdrovit page, left out`); return false; }
+          if (!work.has(sl) || !PROJECTS.some((p) => p.page === sl)) { warn(`pub.workOrder: "${sl}" has no /work/ page or no portfolio card, left out`); return false; }
+          return true;
+        });
+        const first = +c.pub.workFirst || 0, n = L.pub.workOrder.length + cases.filter((sl) => !L.pub.workOrder.includes(sl)).length, wm = c.pub.workMore;
+        if (first > 0 && n > first) {
+          if (!wm?.en || !wm.en.includes("{n}") || (hasRo && !(wm.ro || "").includes("{n}"))) warn(`pub.workFirst needs pub.workMore, a text with "{n}" in both languages; the grid is not folded`);
+          else L.workMoreHtml = pair(esc(wm.en.replace("{n}", n - first)), hasRo ? esc(wm.ro.replace("{n}", n - first)) : "");
+        }
+      }
       // a title that sits in a side column (what you get, the story, the questions) holds pills of 18 letters at most
       for (const k of ["benefitsTitle", "introTitle", "faqTitle"]) for (const t of c[k] || []) for (const lang of hasRo ? ["en", "ro"] : ["en"]) if (String(t?.[lang] || "").length > 18) warn(`${k} (${lang}): "${t[lang]}" is longer than 18 letters and will not fit its column on a laptop`);
     }
