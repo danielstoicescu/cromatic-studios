@@ -86,6 +86,7 @@
       if (!k) {
         k = { el: el, img: el.querySelector("img"), x: 0, y: 0, z: 0, rz: 0, ry: 0, rx: 0, s: 1, vx: 0, vy: 0, vz: 0, vrz: 0, vry: 0, vrx: 0, vs: 0,
           a: 0, ready: false, born: -1, h: 0, ht: 0, held: false, lt: "", zi: "", jit: rnd(), side: 1, gx: 0, gy: 0, gz: 0, gr: 0, gry: 0, grx: 0, gs: 1, gd: 0.3, ord: null };
+        k.fu = k.jit < 0.5 ? -1 : 1; k.fv = (k.jit * 7) % 1 < 0.5 ? -1 : 1; // (round 7: which way it flutters in the gather)
         byEl.set(el, k);
         k.fresh = true;
       }
@@ -155,12 +156,12 @@
   }
   // the endings from Ilinca's measure: the heart's cells (re-dealt here so no two flights cross: a least-total-distance
   // assignment), the hand's places and order as she lays them
-  var mode = "heart", bcx = 0, bcy = 0, bby = 0, bmx = 0, bmy = 0, bhw = 1, bhh = 1, yF = 1, secTop = 0, clr = 0, ride = 0;
+  var mode = "heart", bcx = 0, bcy = 0, bby = 0, bmx = 0, bmy = 0, bhw = 1, bhh = 1, yF = 1, secTop = 0, clr = 0, ride = 0, hm = null, FRg = null;
   function readEndings() {
     var h = HK();
     if (!h || !live) return;
     var at = h.at(), C = h.C(), cs = [];
-    mode = at.mode; bcx = at.bcx; bcy = at.bcy; bby = at.bby != null ? at.bby : at.bcy; yF = Math.max(1, at.yF); secTop = at.secTop; clr = at.clr || 0;
+    mode = at.mode; bcx = at.bcx; bcy = at.bcy; bby = at.bby != null ? at.bby : at.bcy; yF = Math.max(1, at.yF); secTop = at.secTop; clr = at.clr || 0; hm = at.mask || null;
     K.forEach(function (k) { var c = null; for (var i = 0; i < C.length; i++) if (C[i].el === k.el) { c = C[i]; break; } k.c = c; if (c) cs.push(c); });
     if (!K.length || cs.length !== K.length) return;
     var cw = cs[0].cw;
@@ -230,7 +231,7 @@
   var VS_C = "#version 300 es\n" +
     "layout(location=0) in vec2 a_uv;layout(location=1) in vec4 a_p;layout(location=2) in vec4 a_r;layout(location=3) in vec4 a_m;layout(location=4) in vec4 a_e;\n" +
     "uniform vec4 u_view;uniform vec2 u_o;\n" +
-    "out vec2 v_uv;out vec2 v_q;out vec2 v_h;out vec3 v_n;out float v_l;out float v_a;out float v_z;out float v_f;out float v_w;out float v_s;\n" +
+    "out vec2 v_uv;out vec2 v_q;out vec2 v_h;out vec3 v_n;out float v_l;out float v_a;out float v_z;out float v_f;out float v_w;out float v_s;out float v_m;\n" +
     // a card: its own pixels (y down, as the stylesheet), a sag across its width, then the stylesheet's own order
     // (scale, rotateX, rotateY, rotate), then the stage's perspective; w carries the depth so the picture is mapped
     // in perspective
@@ -240,13 +241,25 @@
     "mat3 rx=mat3(1.,0.,0.,0.,cx,sx,0.,-sx,cx);mat3 ry=mat3(cy,0.,-sy,0.,1.,0.,sy,0.,cy);mat3 rz=mat3(cz,sz,0.,-sz,cz,0.,0.,0.,1.);\n" +
     "mat3 m=rz*ry*rx;l=m*l;v_n=m*n;vec3 w=a_p.xyz+l;float wc=(u_view.z-w.z)/u_view.z;vec2 s=u_o+(w.xy-u_o)/wc;\n" +
     "gl_Position=vec4((s.x/u_view.x*2.-1.)*wc,(1.-s.y/u_view.y*2.)*wc,0.,wc);\n" +
-    "v_uv=a_uv;v_q=q;v_h=hs;v_l=a_m.z;v_a=a_m.w;v_z=a_p.z;v_f=a_e.x;v_w=a_e.y;v_s=a_e.z;}";
+    "v_uv=a_uv;v_q=q;v_h=hs;v_l=a_m.z;v_a=a_m.w;v_z=a_p.z;v_f=a_e.x;v_w=a_e.y;v_s=a_e.z;v_m=a_e.w;}";
   var FS_C = "#version 300 es\nprecision highp float;precision highp sampler2DArray;\n" +
-    "in vec2 v_uv;in vec2 v_q;in vec2 v_h;in vec3 v_n;in float v_l;in float v_a;in float v_z;in float v_f;in float v_w;in float v_s;\n" +
-    "uniform sampler2DArray u_tex;uniform sampler2D u_film;uniform vec4 u_film4;uniform vec3 u_paper;uniform vec3 u_light;uniform vec4 u_look;uniform float u_ia;\n" +
+    "in vec2 v_uv;in vec2 v_q;in vec2 v_h;in vec3 v_n;in float v_l;in float v_a;in float v_z;in float v_f;in float v_w;in float v_s;in float v_m;\n" +
+    "uniform sampler2DArray u_tex;uniform sampler2D u_film;uniform vec4 u_film4;uniform vec3 u_paper;uniform vec3 u_light;uniform vec4 u_look;uniform float u_ia;uniform vec4 u_hm;\n" +
     "out vec4 o;\n" +
     "float box(vec2 p,vec2 b,float r){vec2 q=abs(p)-b+r;return length(max(q,0.))+min(max(q.x,q.y),0.)-r;}\n" +
-    "void main(){float d=box(v_q,v_h,u_look.x);float fw=max(fwidth(d),1e-3);float cov=clamp(.5-d/fw,0.,1.)*v_a;if(cov<=0.)discard;\n" +
+    // round 7, the phone's one heart: its outline as a distance (two circles on a square turned 45 degrees, the tip at the
+    // origin, y up; the same shape as hero-cards.js outline())
+    "float dot2(vec2 v){return dot(v,v);}\n" +
+    "float heart(vec2 p){p.x=abs(p.x);if(p.y+p.x>1.)return sqrt(dot2(p-vec2(.25,.75)))-.35355339;return sqrt(min(dot2(p-vec2(0.,1.)),dot2(p-.5*max(p.x+p.y,0.))))*sign(p.x-p.y);}\n" +
+    // e: how far out of the card this pixel is, in device pixels (the card's rounded box; on a heart's tile, also the
+    // heart's outline, u_hm: its tip and a unit in device pixels; v_m - 1: how far the outline is let out for this tile,
+    // in device pixels, 0 once it has landed), so the outline's edge is as soft and as rimmed as a card's.
+    // Round 8 (Daniel: "fără linie între ele"): as a tile lands (L, over its last 24 device pixels) its corners go square
+    // and its rim follows the heart's outline only (er), so the pieces meet as one picture; the tiles overlap by 2 px,
+    // so a tile's soft edge always lies on its neighbour, never on the paper
+    "void main(){float L=v_m>0.?1.-clamp((v_m-1.)/24.,0.,1.):0.;float d=box(v_q,v_h,u_look.x*(1.-L));float fw=max(fwidth(d),1e-3);float e=d/fw;float er=e;\n" +
+    "if(v_m>0.){float eh=heart((gl_FragCoord.xy-u_hm.xy)/u_hm.z)*u_hm.z-(v_m-1.);e=max(e,eh);er=mix(e,eh,L);}\n" +
+    "float cov=clamp(.5-e,0.,1.)*v_a;if(cov<=0.)discard;\n" +
     // the picture (the playing film for its own card, cut to the card like object-fit: cover)
     // (round 5: the card is 4:3, the cover wider: cut at the sides, or fitted to the width with its edge rows repeated
     // above and below for a cover whose words run to its sides, v_w)
@@ -255,7 +268,7 @@
     // key light: darker as the face turns from the upper left (at most 18%), never brighter; the rim: 14% darker over
     // the last pixel and a third; haze: far cards go toward the paper, never see-through
     "float lit=dot(normalize(v_n),u_light)/u_light.z;c*=1.-.18*(1.-v_s)*(1.-smoothstep(.35,1.,lit));\n" +
-    "c*=1.-.14*(1.-smoothstep(0.,u_look.w,-d/fw));\n" +
+    "c*=1.-.14*(1.-smoothstep(0.,u_look.w,-er));\n" +
     "c=mix(c,u_paper,u_look.y*(1.-v_s)*smoothstep(200.,1100.,-v_z));\n" +
     // under the words, in flight, the whole card goes pale (Tudor's QA, M1/M2: never a card cut in two by a light)
     "c=mix(c,u_paper,.86*v_f);\n" +
@@ -319,7 +332,7 @@
   function setup() {
     progC = prog(VS_C, FS_C); progL = prog(VS_L, FS_L);
     if (!linked(progC) || !linked(progL)) return false;
-    ["u_view", "u_o", "u_tex", "u_film", "u_film4", "u_paper", "u_light", "u_look", "u_ia"].forEach(function (n) { U["c" + n] = gl.getUniformLocation(progC, n); });
+    ["u_view", "u_o", "u_tex", "u_film", "u_film4", "u_paper", "u_light", "u_look", "u_ia", "u_hm"].forEach(function (n) { U["c" + n] = gl.getUniformLocation(progC, n); });
     ["u_cards", "u_res", "u_c", "u_ring", "u_edge", "u_hole", "u_paper", "u_occ", "u_n", "u_eye", "u_eyr"].forEach(function (n) { U["l" + n] = gl.getUniformLocation(progL, n); });
     // the sheet: a strip across the width (the sag bends it along x only)
     var GX = 12, v = [], ix = [], i;
@@ -455,6 +468,10 @@
     if (k.held) return;
     var u = clamp((sp - k.gd) / 0.56, 0, 1), gp = live ? S(u) : 0, gr = S(Math.min(1, 1.6 * u)), gs = S((u - 0.15) / 0.85);
     k.u = u; k.gp = gp;
+    // round 7: landing while the page is scrolled down, it is pressed into its place, harder the faster the scroll, and
+    // rocks once on its own axis (the springs give it back: one small settle, so it lands, it does not just stop)
+    if (live && gp >= 0.999 && !k.landed) { k.landed = 1; if (vS > 30) { var kick = clamp(120 + 0.3 * vS, 0, 480); k.vz -= kick; k.vrx += kick * 0.12 * k.fv; } }
+    else if (gp < 0.9) k.landed = 0;
     // the air at the card's place, in screen pixels, then into the card's own depth
     var amp = AIR * (0.5 + 0.5 * k.near) * (0.75 + 0.25 * Math.sin(2 * Math.PI * t / 23 + gustP)) * (live ? 1 : 0);
     var dx = 0, dy = 0, dz = 0, ty = 0, tx = 0, roll = 0;
@@ -487,15 +504,23 @@
     }
     // the entrance: thrown out of the light at the centre along its ray
     // the gather: carried on an arc and laid into its place in the ending (rotation leads, size lags)
+    // Round 7 (Daniel, 18 Dec: "mai multă mișcare când se adună"): round 4's arc to one side gives way to the vortex
+    // (hero-cards.js swirl: carried clockwise round the ending's middle, turning with it, unwinding into its place); the
+    // toss is higher (a card comes up to 190 px toward you mid-flight, the near ones 110, and lands back on the table:
+    // 10 to 16% bigger at the top of its flight); it flutters as paper does (up to 22 degrees about its upright, 12 about
+    // its width, each card its own way); and it banks harder while it flies (below)
+    var fly = 0;
     if (gp > 0) {
-      var ax = k.gx - k.hx, ay = k.gy - k.hy, arc = Math.sin(Math.PI * gp) * Math.min(90, 0.12 * k.dist) * k.side;
-      txw = mix(txw, ax, gp) + k.apx * arc; tyw = mix(tyw, ay + ride, gp) + k.apy * arc;
-      tzw = mix(tzw, k.gz + 26 * h, gp) + Math.sin(Math.PI * gp) * (k.front ? 70 : 110);
-      trz = mix(trz, mix(k.gr, k.gr * 0.15, h), gr); try_ = mix(try_, k.gry * (1 - h), gr); trx = mix(trx, k.grx * (1 - h), gr); ts = mix(ts, k.gs * (1 + 0.18 * h), gs);
+      var ax = k.gx - k.hx, ay = k.gy - k.hy, hk = HK(), sw = [0, 0, 0];
+      fly = Math.sin(Math.PI * gp);
+      txw = mix(txw, ax, gp); tyw = mix(tyw, ay + ride, gp);
+      if (hk && hk.swirl) { sw = hk.swirl(k.hx + txw, k.hy + tyw, gp, bmx, bmy); txw += sw[0]; tyw += sw[1]; }
+      tzw = mix(tzw, k.gz + 26 * h, gp) + fly * (k.front ? 110 : 190);
+      trz = mix(trz, mix(k.gr, k.gr * 0.15, h), gr) + sw[2]; try_ = mix(try_, k.gry * (1 - h), gr) + k.fu * 22 * fly * (1 - h); trx = mix(trx, k.grx * (1 - h), gr) + k.fv * 12 * fly * (1 - h); ts = mix(ts, k.gs * (1 + 0.18 * h), gs);
     }
-    // banking: a card leans into its own velocity (not the one under the pointer)
-    var bank = 1 - h;
-    trz += clamp(k.vx * 0.008, -5, 5) * bank; try_ += clamp(k.vx * 0.018, -9, 9) * bank; trx += clamp(-k.vy * 0.018, -9, 9) * bank;
+    // banking: a card leans into its own velocity (not the one under the pointer); round 7: up to twice as far in flight
+    var bank = 1 - h, bf = 1 + 1.2 * fly;
+    trz += clamp(k.vx * 0.008 * bf, -5 * bf, 5 * bf) * bank; try_ += clamp(k.vx * 0.018 * bf, -9 * bf, 9 * bf) * bank; trx += clamp(-k.vy * 0.018 * bf, -9 * bf, 9 * bf) * bank;
     // springs: period 1.5 s x sqrt(size) and damping 0.72 in the air; stiffer as it lands (k 165, 0.56); critically damped
     // at 0.42 s under the pointer
     var om = 2 * Math.PI / (1.5 * k.mass), kk = om * om, ze = 0.72;
@@ -520,7 +545,14 @@
       if (qd > 4) { var f2 = (1 - 4 / qd) / dq; k.x -= qx * f2; k.y -= qy * f2; k.vx *= 0.5; k.vy *= 0.5; }
     }
   }
-  function proj(k) { var d = P / Math.max(80, P - k.z); k.sx = ox + (k.hx + k.x - ox) * d; k.sy = oy + (k.hy + k.y - oy) * d; k.sd = d; }
+  // round 7: a landed card is drawn in the heart's frame (raised and grown inside the stage, hero-cards.js frameAt):
+  // fx, fy, fs are where it is drawn and how big; the canvas, the links and every test of where a card is use them
+  function fpos(k) {
+    var X = k.hx + k.x, Y = k.hy + k.y, S0 = k.s, w = k.gp || 0, F = FRg;
+    if (F && w > 0 && (F.G !== 1 || F.r)) { var G = 1 + (F.G - 1) * w; X = F.cx + (X - F.cx) * G; Y = F.cy + (Y - F.cy) * G - F.r * w; S0 *= G; }
+    k.fx = X; k.fy = Y; k.fs = S0;
+  }
+  function proj(k) { fpos(k); var d = P / Math.max(80, P - k.z); k.sx = ox + (k.fx - ox) * d; k.sy = oy + (k.fy - oy) * d; k.sd = d; }
 
   // the order the sheets are drawn in (and the links stacked in), per stage: a pair that overlaps never swaps (no pop);
   // a pair that does not takes the depth order, so a card lifted in its flight draws over the ones it passes. The hand's
@@ -538,7 +570,7 @@
     });
     return changed;
   }
-  function radius(k) { return 0.5 * Math.hypot(k.w0, k.h0) * k.sd * k.s; }
+  function radius(k) { return 0.5 * Math.hypot(k.w0, k.h0) * k.sd * (k.fs || k.s); }
   function overlap(a, b) { var r = radius(a) + radius(b); return Math.abs(a.sx - b.sx) < r && Math.abs(a.sy - b.sy) < r && Math.hypot(a.sx - b.sx, a.sy - b.sy) < r; }
 
   // ---- drawing ----------------------------------------------------------------------------------------------------
@@ -549,6 +581,8 @@
   function draw(sp) {
     if (!gl || lost || !fbo) return;
     var n = 0, m = 0, filmL = -1, filmY = 1, fx, fy, eyeK = null, nowB = performance.now(), hb = HK(), bon = beaten && hb && hb.beat;
+    // (round 7: the heart hangs from its notch as it is now, raised and grown in the stage)
+    var Bx = bcx, By = FRg ? FRg.cy + (bby + ride - FRg.cy) * FRg.G - FRg.r : bby + ride;
     ORD[0].concat(ORD[1]).forEach(function (k) {
       if (!k.ready || k.a <= 0.002 || n >= 32) return;
       if (k.eye) eyeK = k;
@@ -561,11 +595,17 @@
       // dome (26 px at its middle at the lub's peak, 8 px at its rim), as a swelling volume would. The card under the
       // pointer stays still; the heart around it beats.
       var bb = bon && k.gp > 0.99 ? hb.beat.at(nowB, hb.beat.wave * Math.hypot(k.gx - bcx, k.gy - bby)) * k.gp * (1 - clamp(k.h * 2, 0, 1)) : 0, bdm = 0;
-      if (bb && mode === "heart") { var qx = (k.gx - bmx) / bhw, qy = (k.gy - bmy) / bhh; bdm = bb / (hb.beat.amp || 0.07) * (8 + 18 * (1 - Math.min(1, qx * qx + qy * qy))); }
+      // (round 7: the dome at 40% too, 10 px at the middle at the lub's peak, 3 px at the rim)
+      if (bb && mode === "heart") { var qx = (k.gx - bmx) / bhw, qy = (k.gy - bmy) / bhh; bdm = bb / (hb.beat.amp || 0.022) * 0.4 * (8 + 18 * (1 - Math.min(1, qx * qx + qy * qy))); }
       var o = n * 16;
-      idata[o] = k.hx + k.x + (k.hx + k.x - bcx) * bb; idata[o + 1] = k.hy + k.y + (k.hy + k.y - bby - ride) * bb; idata[o + 2] = k.z + bdm; idata[o + 3] = k.s * (1 + bb);
+      if (k.fx == null) fpos(k);
+      idata[o] = k.fx + (k.fx - Bx) * bb; idata[o + 1] = k.fy + (k.fy - By) * bb; idata[o + 2] = k.z + bdm; idata[o + 3] = k.fs * (1 + bb);
       idata[o + 4] = k.rz * R2D; idata[o + 5] = k.ry * R2D; idata[o + 6] = k.rx * R2D; idata[o + 7] = k.bend || 0;
       idata[o + 8] = k.w0; idata[o + 9] = k.h0; idata[o + 10] = k.layer; idata[o + 11] = k.a; idata[o + 12] = k.fd || 0; idata[o + 13] = k.fw; idata[o + 14] = clamp(k.h, 0, 1);
+      // (round 7: the heart's outline closes on a tile over the last quarter of its flight; until it has landed it is let
+      // out by the tile's own distance from its place too, so a tile still on its way is never cut where it is)
+      var hmk = hm ? S(((k.gp || 0) - 0.75) / 0.25) : 0;
+      idata[o + 15] = hmk > 0 ? 1 + ((1 - hmk) * 0.6 * hm.h + Math.hypot(k.fx - k.gx, k.fy - k.gy - ride)) * dpr : 0;
       n++;
       if (k.vid) { filmL = k.layer; filmY = k.vid.ar; }
       if (m < 24) { var r = radius(k) * 1.04 + 2; occ[m * 4] = k.sx * dpr; occ[m * 4 + 1] = (shh - k.sy) * dpr; occ[m * 4 + 2] = r * dpr; m++; }
@@ -581,6 +621,12 @@
       gl.uniform4f(U.cu_look, phone ? 8 : 10, phone ? 0.3 : 0.38, 0, 1.35 * dpr); gl.uniform1f(U.cu_ia, texW / Math.max(1, texH));
       fx = filmY > 1 ? 1 / filmY : 1; fy = filmY < 1 ? filmY : 1;
       gl.uniform4f(U.cu_film4, filmL, fy, fx, 0);
+      // round 7: the phone's heart outline (hero-cards.js one()): its tip and a unit, in device pixels; it swells with the
+      // beat, from the notch
+      if (hm) {
+        var b0 = bon ? hb.beat.at(nowB, 0) : 0, tipY = By + (hm.top + 1.1036 * hm.u + ride - By) * (1 + b0);
+        gl.uniform4f(U.cu_hm, Bx * dpr, (shh - tipY) * dpr, hm.u * (1 + b0) * dpr, 0);
+      } else gl.uniform4f(U.cu_hm, 0, 0, 1, 0);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.uniform1i(U.cu_tex, 0);
       gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, film); gl.uniform1i(U.cu_film, 1);
       gl.bindBuffer(gl.ARRAY_BUFFER, ibuf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, idata, 0, n * 16);
@@ -643,7 +689,8 @@
 
   // ---- the links follow the drawn cards ----------------------------------------------------------------------------
   function sync(k, force) {
-    var s = "translate3d(" + k.x.toFixed(1) + "px," + k.y.toFixed(1) + "px," + k.z.toFixed(1) + "px) rotate(" + k.rz.toFixed(2) + "deg) rotateY(" + k.ry.toFixed(2) + "deg) rotateX(" + k.rx.toFixed(2) + "deg) scale(" + k.s.toFixed(4) + ")";
+    fpos(k);
+    var s = "translate3d(" + (k.fx - k.hx).toFixed(1) + "px," + (k.fy - k.hy).toFixed(1) + "px," + k.z.toFixed(1) + "px) rotate(" + k.rz.toFixed(2) + "deg) rotateY(" + k.ry.toFixed(2) + "deg) rotateX(" + k.rx.toFixed(2) + "deg) scale(" + k.fs.toFixed(4) + ")";
     if (s !== k.lt || force) { k.lt = s; k.el.style.transform = s; stats.writes++; }
   }
   function stack() {
@@ -686,6 +733,7 @@
     // Formed, beating, nobody touching the page and nothing settling: only the beat moves, so the frame is the beat and
     // the draw (the springs are at rest; the links stay where they are)
     var hb = HK(), hv = beaten && hb && hb.heartVis && hb.heartVis();
+    FRg = hb && hb.frame ? hb.frame() : null; // (round 7)
     if (hv && calm && !hov && !held && !playing && now - lastIn > 400) { last = now; if (hb.beat) hb.beat.tick(now); draw(sp0); stats.beatF = (stats.beatF || 0) + 1; raf = requestAnimationFrame(frame); return; }
     var formed = live && K.length > 0, moving = false, stirring = false;
     for (var i = 0; i < K.length; i++) {
@@ -720,10 +768,10 @@
       else {
         var lo = hk1.lift ? hk1.lift() : 0, ky = k.sy - lo; // (the stages' lift, round 5)
         var hw2 = k.w0 * k.sd * k.s / 2, hh2 = k.h0 * k.sd * k.s / 2, fl2 = Math.min(1, Math.min(k.gp || 0, 1 - (k.gp || 0)) * 6 + (k.entry || 0)), sh2 = live ? SY - secTop : 0;
-        var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, hk1.under(k.sx + k.vx * k.sd * T, ky + k.vy * k.sd * T, hw2, hh2, k.rz, WB, clamp(sh2 + vS * T, 0, Dst), fl2)); return m; };
+        var ahead = function () { var m = 0; for (var T = 0.2; T < 0.5; T += 0.2) m = Math.max(m, hk1.under(k.sx + k.vx * k.sd * T, ky + k.vy * k.sd * T, hw2, hh2, k.rz, WB, clamp(sh2 + vS * T, 0, Dst), fl2)); return m; };
         ft = hk1.pale(k, hk1.under(k.sx, ky, hw2, hh2, k.rz, WB, clamp(sh2, 0, Dst), fl2), t, ahead);
       }
-      var fd0 = k.fd || 0; k.fd = fd0 + (ft - fd0) * (1 - Math.exp(-dt / (ft > fd0 ? 0.04 : 0.12))); // pale fast, back slowly
+      var fd0 = k.fd || 0; k.fd = fd0 + (ft - fd0) * (1 - Math.exp(-dt / (ft > fd0 ? 0.04 : 0.07))); // pale fast, back a little slower (round 7: 0.07 s, was 0.12)
       if (Math.abs(k.fd - ft) > 0.01 || k.pP) stirring = true;
       if (!(k.u >= 0.999)) formed = false;
       var spd = Math.abs(k.vx) + Math.abs(k.vy) + Math.abs(k.vz) * 0.5 + Math.abs(k.vs) * 100;

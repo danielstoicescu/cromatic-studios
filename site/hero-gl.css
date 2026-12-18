@@ -19,3 +19,6 @@
    no haze, no misregistration); the canvas leaves it out once this is in, and draws it again as it goes */
 .hk.hk-gl .hk-c img { transition: opacity .2s cubic-bezier(.4, 0, .6, 1); }
 .hk.hk-gl .hk-c.hk-sharp img, .hk.hk-gl .hk-c.hk-sharp video.on { opacity: 1 !important; transition: opacity .2s cubic-bezier(.2, .7, .2, 1); }
+/* round 7: the phone's one heart is cut by the canvas itself; the DOM fold's clip (site/hero-cards.js) is for the DOM
+   fold only */
+.hk.hk-gl .hk-stage { clip-path: none !important; }

@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Slow Coffee Festival: a visual history — Cromatic Studios</title>
+<title>Slow Coffee Festival: a visual history. Cromatic Studios</title>
 <meta name="description" content="Slow Coffee Festival: a visual history. Five years of posters, merch, stages and digital for Romania's biggest coffee community, by Cromatic Studios.">
 <link rel="canonical" href="%%SITE_URL%%/work/slow-coffee-festival/">
 <meta property="og:type" content="article">
-<meta property="og:title" content="Slow Coffee Festival: a visual history — Cromatic Studios">
+<meta property="og:title" content="Slow Coffee Festival: a visual history. Cromatic Studios">
 <meta property="og:description" content="Slow Coffee Festival: a visual history. Five years of posters, merch, stages and digital for Romania's biggest coffee community, by Cromatic Studios.">
 <meta property="og:url" content="%%SITE_URL%%/work/slow-coffee-festival/">
 <meta property="og:image" content="m:scf/ph-25-posters">
@@ -22,11 +22,12 @@
   history rebuilt as a timeline. The five editions open the page side by side, each in its own colour; every year is
   then a card in that colour with the same parts (its facts and palette held at the side; posters, the festival,
   merch, social, stickers), and the line of the timeline runs between the cards, from one year's colour into the
-  next, carrying what we learned on the way. All the words and pictures of r138a/r474 are kept; the two AI films of
-  2025 (v-digital, v-system) are gone at Daniel's request (18 Dec), their captions stay.
+  next, carrying what we learned on the way.
   r601 (Daniel 18 Dec, round 2): the opening is a journey along a time axis (the posters pasted, then dealt and
   scrubbed by the scroll); the ticket is tucked to its stub with the years' circles under it, in place of the
   tape counter; the page takes the tint of the year you are in.
+  r603 (Daniel 18 Dec): our stand at SCF25 in its own box after 2025, bigger, in the festival's 2025 colours; the
+  ticket's fast-forward lands on it.
 -->
 <style>
 :root{
@@ -150,9 +151,6 @@ figcaption,.cap{margin-top:8px;font-size:var(--fs-small);line-height:1.15;font-w
 .say img{width:clamp(80px,10vw,140px);height:auto}
 .say--sys{grid-template-columns:minmax(0,1fr)!important;background:linear-gradient(90deg,var(--sage) 0 33.4%,var(--lav) 33.4% 66.7%,var(--gold) 66.7%);padding:0;overflow:hidden}
 .say--sys p{background:var(--white);margin:clamp(14px,2vw,28px);padding:clamp(20px,3vw,48px);border-radius:14px;max-width:none}
-.stand{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:var(--gutter)}
-.stand .frame{aspect-ratio:.563;max-height:none}
-.stand-h{font-size:var(--fs-h2);line-height:.92;padding:0 4px}
 
 /* between the years: the line of the timeline, from one year's colour into the next, and what we learned on the way */
 .br{position:relative;overflow-x:clip;display:grid;justify-items:center;gap:22px;padding:clamp(40px,6vw,96px) 0 clamp(34px,4vw,60px);text-align:center}
@@ -181,7 +179,6 @@ figcaption,.cap{margin-top:8px;font-size:var(--fs-small);line-height:1.15;font-w
   .yr-idx{display:flex;flex-wrap:wrap;gap:4px 18px}
   .pillars{grid-template-columns:minmax(0,1fr)}
   .brew,.mani{grid-template-columns:minmax(0,1fr)}
-  .stand{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media (max-width:640px){
   :root{--radius-l:26px;--radius-m:14px}
@@ -195,7 +192,6 @@ figcaption,.cap{margin-top:8px;font-size:var(--fs-small);line-height:1.15;font-w
   .sw3{grid-template-columns:minmax(0,1fr)}
   .sw3>div{min-height:110px}
   .say{grid-template-columns:minmax(0,1fr)}
-  .stand{grid-template-columns:repeat(2,minmax(0,1fr))}
   .yr-n{font-size:clamp(4rem,22vw,6rem)}
   .br-t{font-size:clamp(1.6rem,7.4vw,2.2rem)}
 }
@@ -203,6 +199,27 @@ figcaption,.cap{margin-top:8px;font-size:var(--fs-small);line-height:1.15;font-w
   html{scroll-behavior:auto}
   .yr-idx a::before{transition:none}
   .stk{cursor:auto}
+}
+
+/* r603 (Daniel 18 Dec): our stand at SCF25 in its own box, bigger, in the festival's 2025 colours (sage, the
+   ticket that points here; lavender and gold in the details), the films and photos in three staggered columns */
+.stand-box{background:var(--sage);padding:var(--pad);display:grid;gap:clamp(24px,3.4vw,56px);scroll-margin-top:80px}
+.stand-box:focus{outline:none}
+.stand-top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,22em);gap:var(--gutter) clamp(24px,4vw,64px);align-items:end}
+.stand-h{font-size:clamp(2.8rem,1.2rem + 6.2vw,7.4rem);line-height:.86;letter-spacing:-.035em;max-width:7em}
+.stand-p{margin:0;text-wrap:pretty;font-size:var(--fs-lead);line-height:1.15;font-weight:700;padding:14px 18px 16px;border-radius:14px;background:var(--gold)}
+.stand{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.6vw,24px);padding-bottom:clamp(40px,7vw,110px)}
+.stand figure{margin:0}
+.stand .frame{aspect-ratio:.563;max-height:none;border-radius:var(--radius-m);background:var(--lav)}
+.stand .frame img,.stand .frame video{width:100%;height:100%;object-fit:cover}
+.stand figure:nth-child(3n+2){translate:0 clamp(40px,7vw,110px)}
+@media (max-width:640px){
+  .stand-top{grid-template-columns:minmax(0,1fr)}
+  .stand-p{justify-self:start}
+  .stand{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(var(--pad) * -1);padding:0 var(--pad) 4px;scroll-padding-inline:var(--pad);scrollbar-width:none}
+  .stand::-webkit-scrollbar{display:none}
+  .stand figure{flex:0 0 76%;scroll-snap-align:start}
+  .stand figure:nth-child(3n+2){translate:none}
 }
 /* r474: the fast-forward tab to SCF25 and its run */
 .ffw{position:fixed;right:0;top:0;translate:0 var(--fy,268px);--fy0:268px;--fyst:72px;z-index:40;display:block;color:var(--ink);text-decoration:none;-webkit-tap-highlight-color:transparent;
@@ -644,21 +661,24 @@ html .hero-info-sm{display:none;margin:4px 6px 0}
         <figure><div class="frame" style="--r:1.543"><img src="m:scf/ph-25-romexpo" alt="The festival stage at Romexpo" width="1600" height="1037" loading="lazy" decoding="async"></div><figcaption class="cap-big">Stage and venue design that immerses visitors in <b><i>craft</i></b> and <b><i>ritual.</i></b></figcaption></figure>
       </div>
 
-      <div class="blk" id="scf25" tabindex="-1">
-        <h2 class="stand-h">Cromatic Studios @ SCF25</h2>
-        <div class="stand">
-          <figure><div class="frame"><img src="m:scf/st25-stand" alt="Two visitors at our stand, under the Cromatic Studios wall and its menu board" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
-          <figure><div class="frame" role="img" aria-label="A visitor turns round to show a white tee printed with Good strategy, slow brew and a filter cone"><video src="m:scf/st25-v-tee" poster="m:scf/st25-v-tee-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
-          <figure><div class="frame"><img src="m:scf/st25-tee" alt="The back of a white tee: Slow pour, strong ideas, round a coffee pot pouring into a mug" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
-          <figure><div class="frame" role="img" aria-label="A visitor waves from the table at our stand, the wall text behind her"><video src="m:scf/st25-v-wave" poster="m:scf/st25-v-wave-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
-          <figure><div class="frame"><img src="m:scf/st25-card" alt="A hand holds up our card: You have 3 seconds to stop the scroll. Use them wisely." width="788" height="1400" loading="lazy" decoding="async"></div></figure>
-          <figure><div class="frame" role="img" aria-label="Two people talk at a high table in front of our stand, the festival hall around them"><video src="m:scf/st25-v-talk" poster="m:scf/st25-v-talk-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
-        </div>
-      </div>
-
       <div class="blk">
         <div class="say say--sys"><p>The system is <b><i>sustainable</i></b>, designed to grow with the festival and remain relevant for years, with only minor adjustments as the festival evolves.</p></div>
       </div>
+    </div>
+  </section>
+
+  <section class="card stand-box" id="scf25" tabindex="-1" aria-labelledby="scf25-h">
+    <div class="stand-top">
+      <h2 class="stand-h" id="scf25-h">Cromatic Studios @ SCF25</h2>
+      <p class="stand-p">Our own stand at the 9th edition, Romexpo, 3 to 5 October.</p>
+    </div>
+    <div class="stand">
+      <figure class="st-vwave"><div class="frame" role="img" aria-label="A visitor waves from the table at our stand, the wall text behind her"><video src="m:scf/st25-v-wave" poster="m:scf/st25-v-wave-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
+      <figure class="st-stand"><div class="frame"><img src="m:scf/st25-stand" alt="Two visitors at our stand, under the Cromatic Studios wall and its menu board" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
+      <figure class="st-vtee"><div class="frame" role="img" aria-label="A visitor turns round to show a white tee printed with Good strategy, slow brew and a filter cone"><video src="m:scf/st25-v-tee" poster="m:scf/st25-v-tee-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
+      <figure class="st-card"><div class="frame"><img src="m:scf/st25-card" alt="A hand holds up our card: You have 3 seconds to stop the scroll. Use them wisely." width="788" height="1400" loading="lazy" decoding="async"></div></figure>
+      <figure class="st-vtalk"><div class="frame" role="img" aria-label="Two people talk at a high table in front of our stand, the festival hall around them"><video src="m:scf/st25-v-talk" poster="m:scf/st25-v-talk-poster" muted loop playsinline preload="none" aria-hidden="true"></video></div></figure>
+      <figure class="st-tee"><div class="frame"><img src="m:scf/st25-tee" alt="The back of a white tee: Slow pour, strong ideas, round a coffee pot pouring into a mug" width="788" height="1400" loading="lazy" decoding="async"></div></figure>
     </div>
   </section>
 

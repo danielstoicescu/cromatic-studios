@@ -14,10 +14,10 @@
 //     as they arrive, so they lock with one small overshoot. The ending is laid out under the end of the title: when it
 //     is whole, "experiences" and the offer stand right above it and the three are centred on the screen. On a desktop
 //     the ending is the heart of twenty, which beats when the last card lands (lub-dub, then once more, softer). On a
-//     phone the six are dealt into a hand, fanned from a point below it, the way prints are shown across a table (Daniel,
-//     3 Dec: "pe telefon inima nu arată bine doar din 6"): one big card on top, the five under it fanned out, the whole
-//     hand on the screen; the beat spreads the hand a little and it closes again. ?phone=sheet shows the runner-up (the
-//     six laid out as prints, two by three, each a hair off square), ?phone=deck a squared deck.
+//     phone (round 7, Daniel, 18 Dec: "pe mobile ar trebui să găsim o cu totul altă soluție ... evantaiul acela nu spune
+//     nimic") the six become one heart: they land as tiles, two columns of three, and the heart's own outline closes on
+//     them as they land, so six pictures read as one shape (site/hero-gl.js cuts them in its canvas; the DOM fold clips
+//     its two stages). ?phone=fan shows the round 6 hand, ?phone=sheet the six as prints, ?phone=deck a squared deck.
 // Speed shows as misregistration: two flat plates under each card, Cromatic yellow and blue, slip out of register along
 // the card's velocity and lock back as it settles (a print that moved on the press), our answer to an RGB fringe.
 // No card sits on the offer or the buttons (a soft wall pushes them off), so those words stay readable.
@@ -193,9 +193,15 @@
   // pass under them again (ahead(): where the card and the words will be in a fifth, two fifths and three fifths of a
   // second at their present speeds), so passing under a title line and then the offer is one pale passage, not two
   // blinks; o keeps the state, now is in seconds
+  // Round 7 (Daniel, 18 Dec: "mai multă mișcare când se adună"): in the gather every card crosses the offer once (the
+  // words scroll up through the field while the cards fly down to the heart), and the quarter second of waiting, the
+  // look three fifths of a second ahead and the slow return kept most of them washed out for half a second after they
+  // were clear: about half the gather was paper. Now a card comes back once it has been clear for an eighth of a second
+  // and will not pass under them again within two fifths of one (the look ahead stops at 0.4 s); it still goes pale the
+  // moment any of it is under a word, so the words read exactly as before.
   function pale(o, ov, now, ahead) {
     if (ov >= 0.03) { o.pOn = true; o.pT = now; }
-    else if (o.pOn) { if (ov >= 0.01 || (ahead && ahead() >= 0.03)) o.pT = now; else if (now - o.pT > 0.25) o.pOn = false; }
+    else if (o.pOn) { if (ov >= 0.01 || (ahead && ahead() >= 0.03)) o.pT = now; else if (now - o.pT > 0.12) o.pOn = false; }
     o.pP = o.pOn && ov < 0.01; // clear, waiting to come back: the loops keep running until it has (o.pP)
     return o.pOn ? 1 : 0;
   }
@@ -329,8 +335,8 @@
   var all = [].slice.call(sec.querySelectorAll(".hk-c")), C = [];
   var HEART = [".XX.XX.", "XXXXXXX", ".XXXXX.", "..XXX..", "...X..."];
   var AR = 3 / 4; // round 5 (Daniel: "proporția cardurilor poate să fie puțin mai înaltă ... mai un 4x3"): every card is 4:3, so the heart stands taller
-  var PH = ((/[?&]phone=(fan|sheet|deck)\b/.exec(location.search) || [])[1]) || "fan";
-  var hold = { y0: 1, SL: 1, A: 0, Sh: 1, vd: 0, c: 0, L1: 0, R: 1, top: 0, bot: 0, off: -1, gap: 45 };
+  var PH = ((/[?&]phone=(fan|sheet|deck)\b/.exec(location.search) || [])[1]) || "one";
+  var hold = { y0: 1, SL: 1, A: 0, Sh: 1, vd: 0, c: 0, L1: 0, R: 1, top: 0, bot: 0, off: -1, so: -1, gap: 45, Gm: 1, rE: 0, q0: 0, cx: 0, cy: 0, Ws: 0, mask: null };
   var bby = 0, clr = 0, ride = 0, sv = 0, P = 1200, ox = 0, oy = 0, secTop = 0, D = 1, yF = 1, phone = false, bcx = 0, bcy = 0, sayR = null;
   var t = 0, last = 0, raf = 0, vis = true, lastY = 0, beaten = false, hovC = null, ZREAD = -195, gh = 0;
   var pm = { x: 0, y: 0, vx: 0, vy: 0, nx: 0, ny: 0, sx: 0, sy: 0, on: false, at: 0 };
@@ -379,6 +385,34 @@
     out.h = ch + 30;
     return out;
   }
+  // round 7, the phone's one heart. The outline is two circles on a square turned 45 degrees (a heart that comes from
+  // two shapes, drawn the same way by the canvas's shader and by the DOM fold's clip): with the tip at the origin and y
+  // up, the square's corners are (0, 0), (+-0.5, 0.5), (0, 1), the circles sit at (+-0.25, 0.75) with radius 0.3536.
+  // It is 1.2071 units wide and 1.1036 tall, the notch between the lobes 0.1036 under its top.
+  var HW = 1.2071, HH = 1.1036;
+  // The six land as tiles under it: two columns of three rows. Round 8 (Daniel, 18 Dec: "inima din bucăți, fără linie
+  // între ele"): no seam; the columns overlap by 2 px (each tile's soft edge lies on its neighbour's picture, never on
+  // the paper), and a landed tile loses its corners and its rim (hero-gl.js; the DOM fold below), so the pieces meet as
+  // one picture and only the heart's own outline has an edge. 4:3 tiles do not stack to a heart's height, so the rows overlap: the lobes' row starts at the
+  // heart's top, the tip's row ends at its tip, the middle row sits halfway and over both. The middle row is the two
+  // near cards (Steam, Pain Plaisir: the front stage, which paints over the back one), so the leads are whole in the
+  // middle of the heart; the lobes and the tip are cut from the far ones. Tip first, then the middle, the lobes last.
+  function one(top, cw) {
+    var g = -2, Wd = 2 * cw + g, Hd = Wd * HH / HW, ch = cw * AR, out = [];
+    var rows = [top + ch / 2, top + Hd / 2, top + Hd - ch / 2], up = [1, 0.45, 0];
+    for (var r = 0; r < 3; r++) for (var c2 = 0; c2 < 2; c2++) out.push({ x: vw / 2 + (c2 - 0.5) * (cw + g), y: rows[r], r: 0, up: up[r], row: r, col: c2 });
+    out.h = Hd; out.w = Wd; out.g = g;
+    return out;
+  }
+  // the outline as a polygon (n points a side), y down, its top centre at (cx, top), u px a unit, inflated by k about
+  // its middle (the DOM fold's clip; the canvas has its own exact distance)
+  function outline(cx, top, u, k, n) {
+    var pts = [], my = top + HH * u / 2, P2 = function (x, y) { pts.push([cx + x * u * k, my + (top + (HH - y) * u - my) * k]); };
+    P2(0, 0);
+    for (var i = 0; i <= n; i++) { var a = (-45 + 180 * i / n) * R2D; P2(0.25 + 0.35355 * Math.cos(a), 0.75 + 0.35355 * Math.sin(a)); }
+    for (i = n; i >= 0; i--) { var b = (-45 + 180 * i / n) * R2D; P2(-(0.25 + 0.35355 * Math.cos(b)), 0.75 + 0.35355 * Math.sin(b)); }
+    return "polygon(" + pts.map(function (p) { return p[0].toFixed(1) + "px " + p[1].toFixed(1) + "px"; }).join(",") + ")";
+  }
 
   // ---- round 5: the hold and the heartbeat (shared with site/hero-gl.js through sec.hk) ----------------------------
   var stages = [].slice.call(sec.querySelectorAll(".hk-stage"));
@@ -398,33 +432,58 @@
     var v = Math.min(1, (s - h.A) / Math.max(1, h.Sh));
     return h.L1 + h.vd * h.A + h.Sh * (h.vd * v + (1 - h.vd) * I5(v));
   }
+  // Round 7 (Daniel, 18 Dec: "inima pe desktop să fie mai mare, poate de la început imaginile mai mari"): on a desktop the
+  // heart is brought toward you as it rises. It forms under the words at the size the room there allows (as before),
+  // then, while the words leave and it rises to the middle, it grows to about 1.3 times that (the most the screen takes
+  // with the sound switch under it: hold.Gm), so alone in the middle it fills most of the screen. One screen-tall stage
+  // cannot hold a heart that big where it forms (its canvas would cut the tip), so the rise is split: the heart is raised
+  // inside the stage first (r, up to where the hand-over starts) and the stage itself only moves for the hand-over (the
+  // translate, liftAt - r). The heart sees one rise, the same C2 profile as round 6; only who carries it changes.
+  // The growth runs over the lift's scroll (a C2 smoothstep, from hold.q0 of it, which measure() pushes later if growing
+  // earlier would bring the heart's top closer to the leaving words than the gather left it), so it ends as the heart
+  // arrives in the middle.
+  // frameAt(y): { G: the growth, r: the raise inside the stage }; a landed card is drawn at
+  // (cx + (x - cx) G, cy + (y - cy) G - r), scaled G (site/hero-gl.js and draw() below; the links follow it).
+  var S5 = function (u) { u = clamp(u, 0, 1); return u * u * u * (10 - 15 * u + 6 * u * u); };
+  var FR = { G: 1, r: 0, cx: 0, cy: 0 };
+  function frameAt(y) {
+    var h = hold, l = liftAt(y);
+    if (!(h.Gm > 1) || !(y > h.y0)) return { G: 1, r: 0, cx: h.cx, cy: h.cy };
+    var r = Math.min(l, h.rE), q = (y - h.y0) / Math.max(1, h.SL);
+    return { G: 1 + (h.Gm - 1) * S5((q - h.q0) / (1 - h.q0)), r: r, cx: h.cx, cy: h.cy };
+  }
   // the stages carry the lift (both at once, a transform on two elements: the canvas, the links and the DOM cards move
   // together and nothing inside them restyles), on whole device pixels so the canvas stays sharp where it stops
   function lifted(force) {
-    var dp = W.devicePixelRatio || 1, o = Math.round(liftAt(SY - secTop) * dp) / dp;
-    if (o === hold.off && !force) return;
-    hold.off = o;
+    var dp = W.devicePixelRatio || 1, y = SY - secTop, l = liftAt(y), f = frameAt(y), o = Math.round((l - f.r) * dp) / dp;
+    FR = f;
+    if (o === hold.so && Math.round(l * dp) / dp === hold.off && !force) return;
+    hold.so = o; hold.off = Math.round(l * dp) / dp;
     var tr = o ? "translate3d(0," + (-o) + "px,0)" : "";
     stages.forEach(function (el) { el.style.transform = tr; });
-    sl.style.transform = tr; // (the sound switch rides with the heart; the beat does not move it)
+    sl.style.transform = hold.off ? "translate3d(0," + (-hold.off) + "px,0)" : ""; // (the sound switch rides with the heart; the beat does not move it)
   }
   // In the DOM fold the beat is the stages' own scale (the CSS property, so it composes with the lift's transform) about
   // the ending's middle: every card goes out along its own radius and grows by the same fraction. It is baked into one
   // Web Animation, thirteen beats long (three breaths), from the same pulse and started on the same clock, so the
   // compositor plays it and the main thread does nothing while it beats. The drawn fold beats inside its canvas.
-  var beatAnim = null;
+  var beatAnim = null, bOrg = "";
   function domBeat(on) {
-    if (on && !beatAnim && bt0 >= 0 && stages[0].animate) {
+    if (on && bt0 >= 0 && stages[0].animate) {
+      // (round 7: where the heart hangs now that it rises and grows inside the stage)
+      var org = bcx.toFixed(1) + "px " + (FR.cy + (bby + ride - FR.cy) * FR.G - FR.r).toFixed(1) + "px";
+      if (org !== bOrg) { bOrg = org; stages.forEach(function (el) { el.style.transformOrigin = org; }); }
+      if (beatAnim) return;
       var dur = bOnset(13), kf = [];
       for (var i = 0, n = Math.round(dur * 60); i <= n; i++) kf.push({ scale: (1 + bAmp * pulse(i / 60)).toFixed(5) });
       bi = 0;
-      stages.forEach(function (el) { el.style.transformOrigin = bcx.toFixed(1) + "px " + (bby + ride).toFixed(1) + "px"; });
       beatAnim = stages.map(function (el) { var a = el.animate(kf, { duration: dur * 1000, iterations: Infinity }); a.startTime = bt0; return a; });
     } else if (!on && beatAnim) { beatAnim.forEach(function (a) { a.cancel(); }); beatAnim = null; }
   }
   // is any of the ending on the screen? (the stage sticks to the top until the section's end lets it go)
   function heartVis() {
-    var y = SY - secTop, st = Math.max(-y, Math.min(0, hold.secH - y - vh)), top = st + hold.top - hold.off, bot = st + hold.bot - hold.off;
+    var y = SY - secTop, st = Math.max(-y, Math.min(0, hold.secH - y - vh)), f = frameAt(y), l = liftAt(y);
+    var top = st + hold.cy - l - f.G * (hold.cy - hold.top), bot = st + hold.cy - l + f.G * (hold.bot - hold.cy);
     return bot > 0 && top < vh && !document.hidden;
   }
   // The beat: a resting heart, 68 a minute, breathing in it (the interval shortens on the in-breath and lengthens on the
@@ -438,10 +497,12 @@
   // only the far edges, about 24 px for a sixth of a second. Now it swells from its base (bby), 7%, and its middle comes
   // forward a little (hero-gl.js): the tip moves about 35 px, the middle about 15 px and grows. The contraction travels
   // a little faster (0.15 ms a pixel), so each beat lands as one thump, not a ripple.
-  var BEAT = { bpm: 68, s2: 0.32, a2: 0.62, amp: 0.07, wave: 0.00015 };
+  // Round 7 (Daniel, 18 Dec: "când bate să bată mai lite, acum se mișcă mult prea tare, cam la 40%"): 2.2% instead of 7%.
+  // The heart he saw alone was 536 px tall at 1440 x 900 and its tip moved about 34 px on a lub; it is now about 700 px
+  // tall there, so 2.2% moves the tip about 14 px: 40% of what it did, on the screen, where it counts. The same 2.2% on a
+  // phone's heart (its tip moves about 6 px). Rhythm, lub-dub, the tissue spring and the wave are unchanged.
+  var BEAT = { bpm: 68, s2: 0.32, a2: 0.62, amp: 0.022, wave: 0.00015, amp0: 0.07 };
   (function () { var m = /[?&]beat-amp=([\d.]+)/.exec(location.search); if (m && +m[1] > 0 && +m[1] < 0.2) BEAT.amp = +m[1]; })(); // (a dev shortcut, for A/B films)
-  // a phone's hand spans the screen: it swells 6.5% (its fit leaves room for that, see measure), so its lub stays inside
-  // the edges
   var bAmp = BEAT.amp;
   var bOn = [], bi = 0, BZ = 0.5, BW = 2 * Math.PI / 0.34, BWD = BW * Math.sqrt(1 - BZ * BZ);
   var BN = (function () { var tp = Math.atan(BWD / (BZ * BW)) / BWD; return 1 / (Math.exp(-BZ * BW * tp) * Math.sin(BWD * tp)); })();
@@ -456,7 +517,7 @@
     return v;
   }
   var bt0 = -1;
-  function beatStart(now) { if (bt0 < 0) { bt0 = now; bi = 0; sndShow(); } }
+  function beatStart(now) { if (bt0 < 0) { bt0 = now; bi = 0; sndShow(); ringsWake(); } }
   function beatStop() { bt0 = -1; snd.stop(); domBeat(false); sndShow(); }
   // the swell (a fraction of the size) at now (ms), delay seconds later for a card further from the middle
   function beatAt(now, delay) { return bt0 < 0 ? 0 : bAmp * pulse((now - bt0) / 1000 - (delay || 0)); }
@@ -572,12 +633,84 @@
   function sndShow() {
     var y = SY - secTop, st = Math.max(-y, Math.min(0, hold.secH - y - vh)), tipB = st + hold.sb + 44 - hold.off;
     var svT = hold.secH - hold.pull - y; // where the services' top is on the screen
-    var v = bt0 >= 0 && !document.hidden && heartVis() && tipB < vh - 4 && svT > tipB + 12 && y > hold.y0 + hold.Wl - 12; // (once the words, the offer and its links have left: one underlined line at a time)
+    var v = bt0 >= 0 && !document.hidden && heartVis() && tipB < vh - 4 && svT > tipB + 12 && y > hold.y0 + hold.Ws - 12; // (once the words, the offer and its links have left: one underlined line at a time; round 7: and the heart has grown)
     if (v === sbShown) return;
     sbShown = v; sb.classList.toggle("on", v); sb.tabIndex = v ? 0 : -1;
     if (!v && document.activeElement === sb) sb.blur();
   }
   function beatTick(now) { snd.tick(now, bt0 >= 0 && vis && heartVis()); }
+
+  // ---- round 8: the phone's heart radiates ------------------------------------------------------------------------
+  // Daniel, 18 Dec: "să radieze cu outline-uri galbene, care ies din ecran, când bate, pe mobile". Each valve sends one
+  // wave out of the heart: the lub a strong one, the dub (0.32 s later) a lighter one, so the rings leave in pairs, as
+  // the sound does. A ring is the heart's own outline, born on it at the swell's peak (64 ms after the valve) and carried
+  // out about the heart's middle by a push that air slows (quadratic drag: dv/dt = -c v^2, so its size grows as
+  // ln(1 + c v0 t) / c: fast off the heart, easing out, never stopping, out of the screen in about a second). It keeps
+  // the ink it was born with spread along a longer line, so its stroke thins as 1/size, and it fades as the push dies
+  // (e^-t/0.62 s). Cromatic yellow, a flat stroke, no glow. It lives on its own canvas, sticky like the stages, between
+  // the back stage and the words: the type, the offer, the switch and the services all paint over it, and the heart is
+  // cut out of it (the heart covers its own rings). Phone and "one" only; the desktop heart does not radiate; reduced
+  // motion never gets here (no heart, no rings).
+  var RING = { v0: 5.2, c: 0.5, w: 5, a: 0.92, tau: 0.62, born: 0.064, life: 1.6 };
+  var RG = null, RU = [];
+  if (PH === "one") {
+    (function () {
+      var rl = document.createElement("div"), rc = document.createElement("canvas");
+      rl.className = "hk-rl"; rl.setAttribute("aria-hidden", "true"); rc.className = "hk-rc"; rl.appendChild(rc);
+      back.parentNode.insertBefore(rl, back.nextSibling);
+      RG = { c: rc, x: null, cw: 0, ch: 0, dp: 1, raf: 0, dirty: false };
+      // the outline in units (tip at the origin, y up), 24 points a lobe: the same shape as outline()
+      RU.push([0, 0]);
+      for (var i = 0; i <= 24; i++) { var a = (-45 + 180 * i / 24) * R2D; RU.push([0.25 + 0.35355 * Math.cos(a), 0.75 + 0.35355 * Math.sin(a)]); }
+      for (i = 24; i >= 0; i--) { var b = (-45 + 180 * i / 24) * R2D; RU.push([-(0.25 + 0.35355 * Math.cos(b)), 0.75 + 0.35355 * Math.sin(b)]); }
+    })();
+  }
+  // the heart's outline as a distance (units, tip at the origin, y up; < 0 inside), as hero-gl.js draws it
+  function hDist(x, y) {
+    x = Math.abs(x);
+    if (y + x > 1) return Math.hypot(x - 0.25, y - 0.75) - 0.35355;
+    var t = Math.max(x + y, 0) / 2;
+    return Math.sqrt(Math.min(x * x + (y - 1) * (y - 1), (x - t) * (x - t) + (y - t) * (y - t))) * (x > y ? 1 : -1);
+  }
+  // the outline on the canvas: its unit point (px, py) goes to (ox + px k, oy - py k)
+  function hPath(x, ox, oy, k) { for (var i = 0; i < RU.length; i++) { var p = RU[i]; if (i) x.lineTo(ox + p[0] * k, oy - p[1] * k); else x.moveTo(ox + p[0] * k, oy - p[1] * k); } x.closePath(); }
+  function ringsWake() { if (RG && !RG.raf && bt0 >= 0) RG.raf = requestAnimationFrame(ringsLoop); }
+  function ringsLoop(now) { RG.raf = 0; if (ringsDraw(now)) RG.raf = requestAnimationFrame(ringsLoop); }
+  function ringsDraw(now) {
+    var R = RG, M = hold.mask, x = R.x;
+    if (!(phone && M && bt0 >= 0 && !document.hidden && heartVis())) {
+      if (R.dirty) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, R.c.width, R.c.height); R.dirty = false; }
+      return false;
+    }
+    var dp = Math.min(2, W.devicePixelRatio || 1), cw = Math.round(vw * dp), ch = Math.round(vh * dp);
+    if (!x || cw !== R.cw || ch !== R.ch) { R.c.width = R.cw = cw; R.c.height = R.ch = ch; R.x = x = R.c.getContext("2d"); R.dp = dp; }
+    x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, cw, ch); R.dirty = true;
+    x.setTransform(dp, 0, 0, dp, 0, 0);
+    // where the heart is on this layer (the stages' place, less their lift), and its swell now, from the notch
+    var y = SY - secTop, rd = Math.max(0, yF - clamp(y, 0, yF) - clr), u = M.u, top = M.top + rd - hold.so;
+    var cx = M.cx, cy = top + HH * u / 2, ny = top + (HH - 1) * u, b = beatAt(now, 0), tipY = ny + (top + HH * u - ny) * (1 + b);
+    // the heart covers its own rings (all but its outline cut out, the even-odd way), and they stop at the services'
+    // top edge as those come up, so the next section reads on clean paper
+    var st0 = Math.max(-y, Math.min(0, hold.secH - y - vh)), svB = Math.min(vh, hold.secH - hold.pull - y - st0);
+    x.save(); x.beginPath(); x.rect(0, 0, vw, Math.max(0, svB)); hPath(x, cx, tipY, u * (1 + b)); x.clip("evenodd");
+    x.strokeStyle = "#FED012"; x.lineJoin = "round";
+    var s = (now - bt0) / 1000; pulse(s);
+    for (var i = bi + 1; i >= Math.max(0, bi - 3); i--) for (var v = 0; v < 2; v++) {
+      var st = v ? BEAT.a2 : 1, t = s - bOnset(i) - (v ? BEAT.s2 : 0) - RING.born;
+      if (t < 0 || t > RING.life) continue;
+      var v0 = RING.v0 * (0.8 + 0.2 * st), k = 1 + bAmp * st + Math.log(1 + RING.c * v0 * t) / RING.c;
+      // gone once all four corners of the screen are inside it
+      var ku = u * k, oy = cy + HH * ku / 2, out = true;
+      for (var q = 0; q < 4 && out; q++) out = hDist(((q & 1) * vw - cx) / ku, (oy - (q >> 1) * vh) / ku) * ku < -RING.w;
+      if (out) continue;
+      var al = RING.a * Math.sqrt(st) * Math.exp(-t / RING.tau) * Math.min(1, t / 0.05);
+      if (al < 0.01) continue;
+      x.globalAlpha = al; x.lineWidth = RING.w * st / k;
+      x.beginPath(); hPath(x, cx, oy, ku); x.stroke();
+    }
+    x.restore();
+    return true;
+  }
 
   function measure() {
     phone = phoneQ.matches;
@@ -632,6 +765,10 @@
       // round 5 (Daniel, 4 Dec: "inima cu 15-20% mai mare"): 18% over the room under the words; the lift brings it to
       // the middle alone, so it may reach past that room while it forms (never more than 92% of the screen's height)
       cw = Math.max(64, Math.min(vw * 0.084 * 1.18, 163, room / unit * 1.18, vh * 0.92 / unit)); H = cw * unit;
+    } else if (mode === "one") {
+      // round 7: as wide as the screen allows with room for its beat (20 px a side), as tall as the room under the words
+      cw = Math.min((vw - 40 - 3) / 2, 240); H = one(0, cw).h;
+      if (H > room) { cw *= room / H; H = room; }
     } else if (mode === "fan") {
       cw = Math.min(vw * 0.52, 250); var f0 = fan(0, cw);
       if (f0.w > vw - 44) cw *= (vw - 44) / f0.w; // the whole hand on the screen (round 6: 22 px a side, so the lub stays inside it too)
@@ -650,16 +787,23 @@
     yF = Math.max(yF, 1);
     var eTop = top0 + block;
     if (mode === "heart" && eTop + H > vh * 0.97) { cw = Math.max(64, (vh * 0.97 - eTop) / unit); H = cw * unit; } // (and where the gather must stay long, it gives back size instead)
-    cells = mode === "heart" ? heart(eTop, cw) : mode === "fan" ? fan(eTop, cw) : mode === "sheet" ? sheet(eTop, cw) : deck(eTop, cw);
+    cells = mode === "heart" ? heart(eTop, cw) : mode === "one" ? one(eTop, cw) : mode === "fan" ? fan(eTop, cw) : mode === "sheet" ? sheet(eTop, cw) : deck(eTop, cw);
     // where the beat swells from: the ending's own middle (round 5: a hand too, so it pulses in place instead of hopping
     // away from its fan point)
     bcx = vw / 2; bcy = eTop + H / 2;
     // round 6: and where it is hung from. The heart swells from its base (the notch between the two lobes, where a real
     // heart is held by its vessels), so its tip and its middle move on every beat, not only its edges: swollen from
     // its own middle, the middle (where you look, and where the pointer rests) never moved at all. A hand still swells
-    // from its own middle (it would hop otherwise).
-    bby = mode === "heart" ? eTop + H * 0.1 : bcy;
-    bAmp = mode === "heart" ? BEAT.amp : Math.min(BEAT.amp, 0.065);
+    // from its own middle (it would hop otherwise). Round 7: the phone's one heart hangs from its notch too.
+    bby = mode === "heart" ? eTop + H * 0.1 : mode === "one" ? eTop + H * (HH - 1) / HH : bcy;
+    bAmp = BEAT.amp;
+    // round 7: the phone's heart outline, for the canvas's cut and the DOM fold's clip (its top centre, px a unit)
+    hold.mask = mode === "one" ? { cx: vw / 2, top: eTop, u: cells.w / HW, h: H } : null;
+    // round 7: how much the desktop heart grows as it rises (see frameAt): 1.8 times at most (the Romanian title is taller
+    // and leaves a smaller heart under it, so it grows more and arrives as big as the English one), to 80% of the screen's height, 90%
+    // of its width, and with room under its tip for the sound switch (its gap, 44 px, and the drift's 20 px)
+    var Gm = 1;
+    if (mode === "heart") Gm = Math.max(1, Math.min(1.8, vw * 0.9 / (cw * (7 + 6 * 0.09)), vh * 0.8 / H, (vh / 2 - 70) / (0.54 * H)));
     // round 5 (Daniel: "după ce se strâng în inimă, inima să rămână singură pe mijlocul ecranului la scroll și să rămână
     // bătând"): the hold. Once the gather is done the section goes on a little; the stages stay where they stick while
     // the words scroll away, the ending rises to the middle of the screen as they go, stays there alone, then eases into
@@ -674,8 +818,10 @@
     //   it is alone (no words, no services on the screen) for 14% of a screen (at least 100 px: about one wheel notch);
     // - the hand-over takes 22% of a screen, the speed going vd to 1 on the same smooth curve.
     // The services come in under the heart when the alone stretch ends: they follow it at the same distance as before.
+    // (round 7: measured on the heart as it is once grown, GH)
+    var GH = Gm * H;
     var gap = Math.max(24, vh * 0.05), L = Math.max(0, eTop + H / 2 - vh / 2), Wl = Math.max(0, sBot - yF);
-    var SL = Math.max(Wl, L * 1.25, vh * 0.12), Sh = vh * 0.22, aloneT = Math.max(100, vh * 0.14), gapB = vh - (vh / 2 + H / 2) - gap;
+    var SL = Math.max(Wl, L * 1.25, vh * 0.12), Sh = vh * 0.22, aloneT = Math.max(100, vh * 0.14), gapB = vh - (vh / 2 + GH / 2) - gap;
     var vd = 0.18, A = 0;
     for (var it = 0; it < 3; it++) {
       A = Math.max(vh * 0.05, (aloneT + gapB - Sh * (1 - vd) / 2 - (SL - Wl)) / (1 - vd / 2));
@@ -685,21 +831,51 @@
     }
     hold.y0 = yF; hold.Wl = Wl; hold.SL = SL; hold.A = A; hold.Sh = Sh; hold.vd = vd; hold.L1 = L - vd * A / 2; hold.c = Math.max(0, hold.L1 / SL - vd / 2); hold.gap = gap;
     hold.R = SL + A + Sh;
+    // round 7: the frame (frameAt): the raise inside the stage goes as far as the rise at the start of the hand-over (rE),
+    // the growth starts at q0 of the lift. q0 is the earliest that keeps the heart's top as far from the leaving words as
+    // the gather left it (less the pale test's 12 px) and the whole heart inside the stage's canvas; if no start does,
+    // the growth is cut by 15% and tried again
+    hold.cx = bcx; hold.cy = eTop + H / 2; hold.Gm = Gm; hold.rE = hold.L1 + vd * A; hold.q0 = 0;
+    if (Gm > 1) {
+      var fits = false;
+      for (var tr = 0; tr < 10 && !fits; tr++) {
+        for (var q0 = 0; q0 < 0.75 && !fits; q0 += 0.05) {
+          hold.q0 = q0; fits = true;
+          for (var s = 0; s <= SL + A && fits; s += 4) {
+            var yy = yF + s, f = frameAt(yy), wB = sBot - yy, hT = hold.cy - liftAt(yy) - f.G * H / 2;
+            if (wB > -60 && hT - wB < clr - 0.5) fits = false;
+            if (hold.cy - f.r + f.G * H / 2 > vh - 1) fits = false;
+          }
+        }
+        if (!fits) hold.Gm = Gm = 1 + (Gm - 1) * 0.85;
+      }
+      if (!fits) { hold.Gm = Gm = 1; hold.q0 = 0; }
+      GH = Gm * H;
+    }
     var dWant = Math.round(hold.y0 + hold.R);
     if (Math.abs(dWant - D) > 2) { sec.style.setProperty("--hk-d", dWant + "px"); D = Math.max(1, sec.offsetHeight - vh); }
     // the services follow the ending at the same distance on every screen: the empty paper under the ending (where the
     // stage lets it go, raised by the whole lift) is taken back by pulling the next section up over it
-    hold.pull = Math.max(0, Math.round(vh - (eTop + H - liftAt(hold.y0 + hold.R)) - gap));
+    hold.pull = Math.max(0, Math.round(vh - (hold.cy + GH / 2 - liftAt(hold.y0 + hold.R)) - gap));
     sec.style.setProperty("--hk-pull", hold.pull + "px");
     hold.top = eTop; hold.bot = eTop + H; hold.secH = sec.offsetHeight;
-    // the sound switch: under the tip, clear of how far the tip swells on a beat
-    hold.sb = Math.round(eTop + H + Math.max(22, H * (mode === "heart" ? 0.075 : 0.05)));
+    // the sound switch: under the tip (of the grown heart), clear of how far the tip swells on a beat; it shows once the
+    // words have gone and, on a desktop, the heart has grown (Ws)
+    hold.sb = Math.round(hold.cy + GH / 2 + Math.max(22, GH * (mode === "heart" ? 0.04 : 0.05)));
+    hold.Ws = Gm > 1 ? Math.max(Wl, SL) : Wl;
     sb.style.top = hold.sb + "px";
     lifted(true); sndUI(); sndShow();
     C.forEach(function (c) { c.cw = cw; c.cx = c.hx; c.cy = c.hy - vh; c.delay = 0.3; c.cr = c.ht0; c.ord = null; });
-    if (mode === "fan" || mode === "deck") {
+    var byX = function (a, b) { return a.hx - b.hx; };
+    var byZ = C.slice().sort(function (a, b) { return b.z0 - a.z0; }), near2 = byZ.slice(0, 2).sort(byX), far4 = byZ.slice(2).sort(function (a, b) { return a.hy - b.hy; });
+    if (mode === "one" && C.length === 6) {
+      // round 7: the near two (the nearest at rest: Steam and Pain Plaisir) take the middle row, the far four the lobes
+      // (the higher two) and the tip (the lower two), each pair left to right; the order on the table: lobes, tip, then
+      // the middle over both
+      var put = function (list, row, o0) { list.sort(byX).forEach(function (c, i) { var cell = cells[row * 2 + i]; c.cx = cell.x; c.cy = cell.y; c.cr = 0; c.ord = o0 + i; c.delay = cell.up * 0.34 + c.jit * 0.04; }); };
+      put(far4.slice(0, 2), 0, 0); put(far4.slice(2), 2, 2); put(near2, 1, 4);
+    } else if (mode === "fan" || mode === "deck" || mode === "one") {
       // a hand and a deck have an order on the table: the back stage's cards first, each stage left to right
-      var byX = function (a, b) { return a.hx - b.hx; };
       var order = C.filter(function (c) { return !c.front; }).sort(byX).concat(C.filter(function (c) { return c.front; }).sort(byX));
       order.forEach(function (c, i) { var cell = cells[i]; if (!cell) return; c.cx = cell.x; c.cy = cell.y; c.cr = cell.r; c.ord = i; c.delay = cell.up * 0.34 + c.jit * 0.04; });
     } else {
@@ -716,6 +892,18 @@
     }
   }
 
+  // Round 7 (Daniel, 18 Dec: "mai multă mișcare când se adună"): the gather as a vortex. On its way each card is carried
+  // round the heart's middle (cx, cy), clockwise, the way everything drawn into one centre turns about it: it swings
+  // early in its flight (the turn peaks a third of the way, 6.75 g (1 - g)^2, at g the card's own progress) and unwinds
+  // into its place, so it lands square. Carried round, it also turns by the same angle (a body swung about a far point
+  // turns with it). The turn is at most 38 degrees and never carries a card more than VX px off its straight path (a far
+  // card turns less), so the field reads as one turning gesture, not twenty loose ones. Returns [dx, dy, turn in degrees].
+  function swirl(px, py, g, cx, cy) {
+    var dx = px - cx, dy = py - cy, rr = Math.hypot(dx, dy);
+    if (rr < 1 || !(g > 0 && g < 1)) return [0, 0, 0];
+    var VX = clamp(vw * 0.17, 70, 280), th = Math.min(38 * R2D, VX / rr) * 6.75 * g * (1 - g) * (1 - g), co = Math.cos(th), si = Math.sin(th);
+    return [dx * co - dy * si - dx, dx * si + dy * co - dy, th / R2D];
+  }
   function step(c, dt, g) {
     if (c.held) return; // pressed: not a hair of movement until the button is up
     var tt = t, gi = 1 - g, h = c.h;
@@ -747,6 +935,8 @@
     // the ending
     tx = mix(tx, c.cx - c.hx, g); ty = mix(ty, c.cy - c.hy + ride, g); tz = mix(tz, h * 30, g);
     trz = mix(trz, c.cr, g); try_ *= gi; trx *= gi;
+    // round 7: carried round the heart's middle on the way, and tossed toward you (see swirl and site/hero-gl.js)
+    if (g > 0 && g < 1) { var sw = swirl(c.hx + tx, c.hy + ty, g, bcx, bcy); tx += sw[0]; ty += sw[1]; trz += sw[2]; tz += Math.sin(Math.PI * g) * (c.front ? 110 : 190); }
     // banking into the motion (not for the card under the pointer)
     var bank = 1 - h;
     trz += clamp(c.vx * 0.016, -12, 12) * bank; try_ += clamp(c.vx * 0.03, -24, 24) * bank; trx += clamp(-c.vy * 0.024, -20, 20) * bank;
@@ -783,14 +973,17 @@
 
   function draw(c, g) {
     if (c.held) return;
-    c.el.style.transform = "translate3d(" + c.x.toFixed(1) + "px," + c.y.toFixed(1) + "px," + c.z.toFixed(1) + "px) rotate(" + c.rz.toFixed(2) + "deg) rotateY(" + c.ry.toFixed(2) + "deg) rotateX(" + c.rx.toFixed(2) + "deg) scale(" + c.s.toFixed(4) + ")";
+    // round 7: a landed card is drawn in the heart's frame (raised and grown inside the stage, frameAt)
+    var x = c.x, y = c.y, s = c.s;
+    if (g > 0 && (FR.G !== 1 || FR.r)) { var G = 1 + (FR.G - 1) * g; x = FR.cx + (c.hx + x - FR.cx) * G - c.hx; y = FR.cy + (c.hy + y - FR.cy) * G - FR.r * g - c.hy; s *= G; }
+    c.el.style.transform = "translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px," + c.z.toFixed(1) + "px) rotate(" + c.rz.toFixed(2) + "deg) rotateY(" + c.ry.toFixed(2) + "deg) rotateX(" + c.rx.toFixed(2) + "deg) scale(" + s.toFixed(4) + ")";
     var op = Math.max(0.62, Math.min(1, 1 + c.z / (phone ? 2000 : 2600)));
     // in flight, a card under the words goes pale as a whole (over the paper)
-    var pr = proj(c), hw = c.w0 * pr[2] * c.s / 2, hh = c.h0 * pr[2] * c.s / 2, fl = Math.min(1, Math.min(g, 1 - g) * 6);
-    pr[1] -= Math.max(0, hold.off); // the stages' lift (round 5)
-    var ahead = function () { var m = 0; for (var T = 0.2; T < 0.7; T += 0.2) m = Math.max(m, under(pr[0] + c.vx * pr[2] * T, pr[1] + c.vy * pr[2] * T, hw, hh, c.rz, WB, clamp(lastY + sv * T, 0, D), fl)); return m; };
+    var d0 = P / Math.max(80, P - c.z), pr = [ox + (c.hx + x - ox) * d0, oy + (c.hy + y - oy) * d0, d0], hw = c.w0 * pr[2] * s / 2, hh = c.h0 * pr[2] * s / 2, fl = Math.min(1, Math.min(g, 1 - g) * 6);
+    pr[1] -= Math.max(0, hold.so); // the stages' lift (round 5; round 7: what the stage itself carries)
+    var ahead = function () { var m = 0; for (var T = 0.2; T < 0.5; T += 0.2) m = Math.max(m, under(pr[0] + c.vx * pr[2] * T, pr[1] + c.vy * pr[2] * T, hw, hh, c.rz, WB, clamp(lastY + sv * T, 0, D), fl)); return m; };
     var ft = c.h > 0.5 ? (c.pOn = false, 0) : pale(c, under(pr[0], pr[1], hw, hh, c.rz, WB, clamp(lastY, 0, D), fl), t, ahead);
-    c.ft = ft; c.fd += (ft - c.fd) * (ft > c.fd ? 0.45 : 0.15);
+    c.ft = ft; c.fd += (ft - c.fd) * (ft > c.fd ? 0.45 : 0.25); // (round 7: back a little faster)
     op = Math.min(op, 1 - 0.86 * c.fd);
     if (Math.abs(op - c.op) > 0.012) { c.op = op; c.el.style.opacity = op.toFixed(3); }
     // a hand or a deck lies in its own order once the cards are on their way there
@@ -832,9 +1025,15 @@
     // scroll has not reached the end of the gather), the cards that have landed wait just under them, and rise with
     // them: a card that has landed never sits under the words, so it never stays pale (Tudor's QA 2, N1)
     ride = Math.max(0, yF - clamp(y, 0, yF) - clr);
+    var gmin = 1;
     for (var i = 0; i < C.length; i++) {
       var c = C[i], g = smooth(clamp((sp - c.delay) / 0.56, 0, 1));
       if (g < 0.999) formed = false;
+      gmin = Math.min(gmin, g);
+      // round 7: a card that lands while the page is scrolled down is pressed into its place, harder the faster the
+      // scroll (the springs give it back: one small settle, so it lands, it does not just stop)
+      if (g >= 0.999 && !c.landed) { c.landed = 1; if (sv > 30) c.vz -= clamp(120 + 0.3 * sv, 0, 480); }
+      else if (g < 0.9) c.landed = 0;
       c.h += (c.ht - c.h) * Math.min(1, dt * 9);
       // the scroll's push (before the ending takes them)
       if (dy && g < 1 && !c.held) c.vy -= clamp(dy, -60, 60) * 9 * (1 - g) * (1 - c.h);
@@ -857,6 +1056,15 @@
     }
     if (formed && !beaten) { beaten = true; beatStart(now); sec.classList.add("hk-formed"); }
     if (sp < 0.9 && beaten) { beaten = false; beatStop(); sec.classList.remove("hk-formed"); }
+    // round 7: the phone's one heart. The outline closes on the six as they land (over the last quarter of the last one's
+    // way, inflated about its middle down to its own size), clipping both stages; the canvas cuts its own (hero-gl.js)
+    if (hold.mask) {
+      var mk = S5((gmin - 0.75) / 0.25), M = hold.mask, cp = mk > 0.001 ? outline(M.cx, M.top + ride, M.u, 1 + 1.4 * (1 - mk), 20) : "";
+      if (cp !== clipS) { clipS = cp; stages.forEach(function (el) { el.style.clipPath = cp; }); }
+      // (round 8: a landed tile's corners go square as the outline closes, so the pieces meet without a notch)
+      var cr = (8 * (1 - mk)).toFixed(1) + "px";
+      if (cr !== clipR) { clipR = cr; C.forEach(function (c) { if (c.ord != null) c.el.style.borderRadius = mk > 0.001 ? cr : ""; }); }
+    }
     var hv = beaten && heartVis();
     domBeat(hv);
     beatTick(now);
@@ -867,22 +1075,24 @@
     if (still && !hv && now - lastIn > 1200 && !hovC && !held) return;
     raf = requestAnimationFrame(frame);
   }
-  var odd = false, lastIn = 0, held = 0, fi = 16.7, lastF = 0, bNow = 0, calmD = false;
+  var clipS = "", clipR = "", odd = false, lastIn = 0, held = 0, fi = 16.7, lastF = 0, bNow = 0, calmD = false;
   var go = function () { if (!raf && vis) { last = performance.now(); raf = requestAnimationFrame(frame); } };
   var poke = function () { lastIn = performance.now(); go(); };
 
   // the scroll position comes from the scroll event (read there, where layout is clean); read inside the frame, after
   // the last frame's writes, it would force a style pass of its own every frame
   var SY = W.scrollY;
-  W.addEventListener("scroll", function () { SY = W.scrollY; lifted(); sndShow(); poke(); }, { passive: true });
+  W.addEventListener("scroll", function () { SY = W.scrollY; lifted(); sndShow(); ringsWake(); poke(); }, { passive: true });
   measure();
   lastY = SY - secTop;
   C.forEach(function (c) { draw(c, 0); }); // the same picture the stylesheet drew, now written by the script
   // hero-gl (round 4): while site/hero-gl.js draws the fold in WebGL (.hk-gl), this loop stands by; it keeps measuring
   // (the endings, the section's length) and hands its cards over, with their endings
-  sec.hk = { words: function () { return WB; }, clear: clear, rest: rest, under: under, pale: pale, heldSpot: heldSpot, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, bby: bby, mode: phone ? PH : "heart", clr: clr }; }, measure: measure, poke: poke,
+  sec.hk = { words: function () { return WB; }, clear: clear, rest: rest, under: under, pale: pale, heldSpot: heldSpot, C: function () { return C; }, at: function () { return { yF: yF, secTop: secTop, bcx: bcx, bcy: bcy, bby: bby, mode: phone ? PH : "heart", clr: clr, mask: hold.mask }; }, measure: measure, poke: poke,
     // round 5: the hold (the stages' lift now, in px) and the beat, one clock for both folds
-    lift: function () { return Math.max(0, hold.off); }, hold: hold, heartVis: heartVis, beat: { start: beatStart, stop: beatStop, at: beatAt, tick: beatTick, wave: BEAT.wave, get amp() { return bAmp; }, render: bakeBeat, sleep: function () { snd.sleep(); } } };
+    // (round 7: lift() is what the stages themselves carry; frame() the heart's raise and growth inside them; swirl the
+    // gather's vortex)
+    lift: function () { return Math.max(0, hold.so); }, frame: function () { return FR; }, frameAt: frameAt, swirl: swirl, hold: hold, heartVis: heartVis, beat: { start: beatStart, stop: beatStop, at: beatAt, tick: beatTick, wave: BEAT.wave, get amp() { return bAmp; }, render: bakeBeat, sleep: function () { snd.sleep(); } } };
   // the pointer (a mouse; touch has the scroll's push instead)
   sec.addEventListener("pointermove", function (e) {
     if (e.pointerType !== "mouse") return;

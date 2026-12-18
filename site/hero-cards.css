@@ -69,6 +69,11 @@ html[lang="ro"] .hk-h { --fl: clamp(44px, min(6.6vw, 12svh), 120px); }
 .hk a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
 /* round 6: the heart's sound switch (site/hero-cards.js). A sticky layer that rides with the heart (the lift, never the
    beat) holds one underlined line of text under its tip, set like "or drive in the Cromatic City": no box, no icon */
+/* round 8: the phone heart's rings (site/hero-cards.js): a sticky canvas between the back stage and the words, so the
+   type, the offer, the switch and the services paint over it; desktop never shows it */
+.hk-rl { position: sticky; top: 0; z-index: 1; height: 100svh; margin-top: -100svh; pointer-events: none; }
+.hk-rc { display: block; width: 100%; height: 100%; }
+@media (min-width: 701px) { .hk-rl { display: none; } }
 .hk-sl { position: sticky; top: 0; z-index: 3; height: 100svh; margin-top: -100svh; pointer-events: none; }
 .hk-snd { position: absolute; left: 50%; top: 0; translate: -50% 0; min-height: 44px; margin: 0; padding: 0 6px; border: 0; background: none; color: var(--ink); font: inherit; font-size: var(--fs-3); font-weight: 700; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 4px; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent;
   opacity: 0; visibility: hidden; transition: opacity .22s cubic-bezier(.4, 0, 1, 1), visibility 0s .22s; }
