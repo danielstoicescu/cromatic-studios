@@ -6,8 +6,8 @@ index caee1260..f48e1d17 100644
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
  // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
--const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.24"; // live 5.24 (r606, Daniel 18 Dec: "live, da.") = live 5.23 + r605 Slow Coffee card plays the tram loop v3 (vidPos keeps the poster in the phone crop)
-+const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.24 β"; // live 5.24 (r606, Daniel 18 Dec: "live, da.") = live 5.23 + r605 Slow Coffee card plays the tram loop v3 (vidPos keeps the poster in the phone crop)
+-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.25"; // live 5.25 (r561e, Daniel 18 Dec: "Live") = live 5.24 + r561d Bucharest street page: Two Minutes logo film, OMA, Slow Coffee Festival and Berero on the hero cards, fifteen projects in the grid
++const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.25 β"; // live 5.25 (r561e, Daniel 18 Dec: "Live") = live 5.24 + r561d Bucharest street page: Two Minutes logo film, OMA, Slow Coffee Festival and Berero on the hero cards, fifteen projects in the grid
  const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
  const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
  const GS = {};
