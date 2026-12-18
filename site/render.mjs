@@ -217,7 +217,8 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     // the card's pill already says the name: a cover with the same alt is read twice (Lighthouse image-redundant-alt)
     const media0 = p.vid ? vid(p.vid, p.vidPoster || p.img) : own ? `<img src="${own}" alt="" loading="lazy" decoding="async">` : p.img ? img(p.img, "") : (() => { const u = coverFor(p, covers); return u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : ""; })();
     // r582 (Daniel, 17 Dec: "poza pain plaisir sa fie crop pe centru, nu de sus"): a card may say where its picture is cropped (pos)
-    const media1 = p.pos && media0 ? media0.replace(/<img\b/, `<img style="object-position:${esc(p.pos)}"`) : media0;
+    const media1a = p.pos && media0 ? media0.replace(/<img\b/, `<img style="object-position:${esc(p.pos)}"`) : media0;
+    const media1 = p.vidPos && media1a ? media1a.replace(/<video\b/, `<video style="object-position:${esc(p.vidPos)}"`) : media1a; // r605: a card film may be cropped too (vidPos)
     const size = p.wip ? "full" : plan || SIZES[i % SIZES.length]; // r360 (Daniel, 28 Oct): a work in progress (Lapterra) spans the whole row, with a WIP tag
     const media = media1 && /^<img\b(?![^>]*\bsizes=)[^>]*\bloading="lazy"/.test(media1) ? media1.replace(/^<img\b/, `<img sizes="${cardSizes(size, i, n)}"`) : media1; // r397: the card says its width (cardSizes)
     // TASK-067: the name on a pill at the bottom (for a case, its way in: a circle in the street's colour, drawn by the
