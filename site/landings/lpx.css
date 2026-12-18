@@ -566,3 +566,13 @@ html.lpx-sent .lpx-dock-t::after { content: attr(data-label); }
 @media (prefers-reduced-motion: reduce) {
   .lpx *, .lpx *::after, .lpx-dock, .lpx-dock *, .lpx-sheet, .lpx-sheet * { transition: none !important; animation: none !important; }
 }
+
+/* r607 (Daniel 18 Dec: "da la toate"): the pass on the narrowest phones. Its stub (gate, seat, boarding, the barcode) is
+   one line of 336 px in Romanian, wider than a 320 to 360 px window less the page's margins: the pass ran past its
+   column (cut at 320, no right margin at 360). Here the barcode gives up its width first, so the pass keeps both margins.
+   The pass sits in the page (#contact) or in the sheet, the dialog after <main>. Street and service pages alike */
+@media (max-width: 379px) {
+  .lpx .czp-stub, .lpx ~ .lpx-sheet .czp-stub { grid-template-columns: auto minmax(0, 96px); column-gap: 10px; }
+  .lpx .czp-sks, .lpx ~ .lpx-sheet .czp-sks { column-gap: 10px; }
+  .lpx .czp-code, .lpx ~ .lpx-sheet .czp-code { width: auto; grid-template-columns: minmax(0, 1fr); }
+}

@@ -33,16 +33,6 @@
 .lpx[data-svc] .lpx-svc-i, .lpx[data-svc] .lpx-svc b i { display: none; }
 .lpx[data-svc] .lpx-svc svg { grid-column: 2; grid-row: 1; }
 
-/* the pass on the narrowest phones. Its stub (gate, seat, boarding, the barcode) is one line of 336 px in Romanian,
-   wider than a 320 to 360 px window less the page's margins: the pass ran past its column (cut at 320, no right margin
-   at 360). Here the barcode gives up its width first, so the pass keeps both margins. The pass sits in the page
-   (#contact) or in the sheet, the dialog after <main>. The street pages have the same line: not touched here */
-@media (max-width: 379px) {
-  .lpx[data-svc] .czp-stub, .lpx[data-svc] ~ .lpx-sheet .czp-stub { grid-template-columns: auto minmax(0, 96px); column-gap: 10px; }
-  .lpx[data-svc] .czp-sks, .lpx[data-svc] ~ .lpx-sheet .czp-sks { column-gap: 10px; }
-  .lpx[data-svc] .czp-code, .lpx[data-svc] ~ .lpx-sheet .czp-code { width: auto; grid-template-columns: minmax(0, 1fr); }
-}
-
 @media (min-width: 760px) {
   .lpx-beat-open { font-size: clamp(20px, 1.75vw, 24px); }
   .lpx[data-svc] .lpx-rows li, .lpx[data-svc] .lpx-rows li.has-m { grid-template-columns: minmax(0, 1fr); grid-template-areas: "p" "marks"; align-items: start; }
