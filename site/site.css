@@ -1550,6 +1550,10 @@ html.embed .dk { display: none; }
    now and then a pair of portrait ones, never a mosaic); the Zdrovit brands are one tidy block, not a stack of cards */
 .zd-park { margin-top: 40px; padding-top: 22px; border-top: 1.5px solid var(--ink); }
 .zd-h { margin: 0 0 22px; font-size: var(--fs-1); letter-spacing: .16em; text-transform: uppercase; opacity: .62; }
+/* r611 (Daniel, 21 Dec): Zdrovit is the title over its brands, set like a street's title (.sh-sub), its card gone */
+.zd-head { margin: 0 0 26px; }
+.zd-t { margin: 0; font: 800 var(--fs-7)/1 var(--f); letter-spacing: -.035em; color: #e30613; }
+.zd-sub { margin: 10px 0 0; max-width: 62ch; font: 500 clamp(17px, 1.45vw, 20px)/1.42 var(--f); color: color-mix(in srgb, var(--ink) 78%, transparent); text-wrap: pretty; }
 .zd-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 22px 32px; }
 .zd-list li { min-width: 0; }
 .zd { position: relative; display: grid; gap: 4px; padding-left: 22px; color: var(--ink); text-decoration: none; }
@@ -1581,6 +1585,7 @@ a.zd:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-
   .sh-more { margin-top: 30px; }
   .zd-park { margin-top: clamp(64px, 6vw, 96px); padding-top: 40px; }
   .zd-h { margin-bottom: 36px; }
+  .zd-head { margin-bottom: 40px; }
   .zd-list { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 36px clamp(32px, 3.6vw, 56px); }
   .zd { gap: 6px; }
 }

@@ -177,7 +177,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     // r366 (Daniel, 28 Oct, on a phone: "puncte roșii și numele brandului subliniat... să se alinieze mult mai bine unele
     // sub altele"): one tidy block instead of a stack of red cards: a grid of the brands, each a red dot, its name
     // underlined as the link to its case, the category as a quiet second line; a brand without a case is plain
-    return `<div class="zd-park"><p class="mono zd-h">In Zdrovit · Beauty &amp; Supplement Park</p><ul class="zd-list">${list.map((b) => `<li>${b.page ? `<a class="zd" href="/work/${b.page}/"><b>${esc(b.name)}</b><small>${esc(b.line)}</small></a>` : `<span class="zd zd-off"><b>${esc(b.name)}</b><small>${esc(b.line)}</small></span>`}</li>`).join("")}</ul></div>`;
+    return `<div class="zd-park">${/* r611 (Daniel, 21 Dec): Zdrovit is the title over its brands, in place of its card with the city picture */""}<div class="zd-head"><h4 class="zd-t">Zdrovit</h4><p class="zd-sub">Beauty &amp; Supplement Park. The Zdrovit brands we work for.</p></div><ul class="zd-list">${list.map((b) => `<li>${b.page ? `<a class="zd" href="/work/${b.page}/"><b>${esc(b.name)}</b><small>${esc(b.line)}</small></a>` : `<span class="zd zd-off"><b>${esc(b.name)}</b><small>${esc(b.line)}</small></span>`}</li>`).join("")}</ul></div>`;
   };
   const placeId = (name) => "w-" + name.replace(/\W+/g, "").toLowerCase();
   const coverFor = (p, covers) => (MAP_ID[p.name] && covers["place:" + MAP_ID[p.name]]) || covers["place:" + placeId(p.name)] || (p.page && covers[p.page]) || null;
@@ -193,6 +193,10 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     for (let i = 0; i < list.length;) {
       if (list[i].wip) { out.push("full"); i++; continue; }
       if (list[i].span === 12) { out.push("full"); i++; continue; } // r528: a card that asks for a whole row (OMA) takes it like a work in progress does (b-full: 12/5 on a desktop, 16/10 across a phone), the rows' rhythm unchanged
+      // r611 (Daniel, 21 Dec): a card may ask for its width (dw, of 12 columns) when a card follows it; that row sits
+      // outside the rhythm, so the rows after it keep theirs (Elithia 7 + Sofmedica 5, then Medcity and Dr. K a pair)
+      const nx = list[i + 1];
+      if (list[i].dw && nx && !nx.wip && nx.span !== 12) { out.push("d" + list[i].dw, "d" + (12 - list[i].dw)); i += 2; continue; }
       let row = ROWS[r % ROWS.length];
       r++;
       // the cards before the next full-width work (or the end) decide whether this row fits
@@ -236,7 +240,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     return p.page ? `<a class="${cls}" href="/work/${p.page}/" style="${st}">${inner}</a>` : `<article class="${cls}" style="${st}">${inner}</article>`;
   };
   const workByDomain = (covers) => DOMAINS.map((d) => {
-    const list = PROJECTS.filter((p) => !p.small && (DOMAIN_OF[p.name] || "brand") === d.k)
+    const list = PROJECTS.filter((p) => !p.small && !p.noCard && (DOMAIN_OF[p.name] || "brand") === d.k)
       .map((p) => ({ p, w: (p.rank ? 10000 - p.rank * 100 : 0) + (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
       .sort((a, b) => b.w - a.w).map((x) => x.p);
     const small = d.k === "brand";
@@ -261,7 +265,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
   // r325: a street's projects in the website's order (cases first, then those with a picture), shared by the portfolio
   // below and by the internal process deck (workStreets, build/prezentare.mjs), so the deck always lists what the site does
   // r517: a freshly delivered project (p.fresh) leads its street
-  const streetList = (k, covers) => PROJECTS.filter((p) => p.street === k && !p.small)
+  const streetList = (k, covers) => PROJECTS.filter((p) => p.street === k && !p.small && !p.noCard) /* r611: noCard = shown another way (Zdrovit: the title over its brands) */
     .map((p) => ({ p, w: (p.rank ? 10000 - p.rank * 100 : 0) + (p.fresh ? 10 : 0) + (p.page ? 2 : 0) + (p.img || p.vid || coverFor(p, covers) ? 1 : 0) }))
     .sort((a, b) => b.w - a.w).map((x) => x.p);
   const zdSorted = () => ZDROVIT_BRANDS.slice().sort((a, b) => (a.page ? 0 : 1) - (b.page ? 0 : 1) || a.name.localeCompare(b.name));
