@@ -224,16 +224,19 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     // r612 (Daniel, 21 Dec: "la elithia un card care sa fie mult mai bine incadrat, si in care sa se vada cat mai bine si
     // brandingul"): a card may bring a picture composed for the 4:3 cards (card). It is used where the card is 4:3 on a
     // wide screen (d7, d6); on a phone, where the card at this place in the street is a square or a portrait
-    // (site.css, r367), the phone gets the old picture instead, so nothing in the composition is cut
+    // (site.css, r367), the phone gets the old picture instead, so nothing in the composition is cut.
+    // r613 (Daniel, 21 Dec: "lasam doar partea de sus la eltithia cu logo"): the card may also bring its own phone
+    // framing (cardM, a 3:4 picture that also fills a square), used before the old picture; and a 12:5 card (d12)
+    // takes the card picture too, since its middle band holds the whole composition
     const k6 = i % 6, ph43 = !(k6 === 0 || k6 === 4) && (!(k6 === 2 || k6 === 3) || (k6 === 2 && (i === n - 1 || (plan && plan[i + 1] === "full"))) || (k6 === 3 && plan && plan[i - 1] === "full"));
-    const useCard = p.card && !p.vid && !own && /^d(6|7)$/.test(size0);
+    const useCard = p.card && !p.vid && !own && /^d(6|7|12)$/.test(size0);
     const media0 = p.vid ? vid(p.vid, p.vidPoster || p.img) : own ? `<img src="${own}" alt="" loading="lazy" decoding="async">` : useCard ? img(p.card, "") : p.img ? img(p.img, "") : (() => { const u = coverFor(p, covers); return u ? `<img src="${u}" alt="" loading="lazy" decoding="async">` : ""; })();
     // r582 (Daniel, 17 Dec: "poza pain plaisir sa fie crop pe centru, nu de sus"): a card may say where its picture is cropped (pos)
     const media1a = p.pos && media0 ? media0.replace(/<img\b/, `<img style="object-position:${esc(p.pos)}"`) : media0;
     const media1 = p.vidPos && media1a ? media1a.replace(/<video\b/, `<video style="object-position:${esc(p.vidPos)}"`) : media1a; // r605: a card film may be cropped too (vidPos)
     const size = size0; // r360 (Daniel, 28 Oct): a work in progress (Lapterra) spans the whole row, with a WIP tag
     const media2 = media1 && /^<img\b(?![^>]*\bsizes=)[^>]*\bloading="lazy"/.test(media1) ? media1.replace(/^<img\b/, `<img sizes="${cardSizes(size, i, n)}"`) : media1; // r397: the card says its width (cardSizes)
-    const phOld = useCard && !ph43 && p.img && A(p.img);
+    const phOld = useCard && !ph43 && (p.cardM || p.img) && A(p.cardM || p.img);
     const media = phOld ? `<picture><source media="(max-width: 700px)" srcset="${phOld.src}" sizes="${cardSizes(size, i, n).replace(/^auto, /, "")}">${media2}</picture>` : media2;
     // TASK-067: the name on a pill at the bottom (for a case, its way in: a circle in the street's colour, drawn by the
     // pill itself), the category on a chip at the top, the brief on a paper note that opens under the
