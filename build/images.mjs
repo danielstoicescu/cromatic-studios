@@ -195,7 +195,7 @@ export async function optimizeImages(pub, root, log = console.log) {
     next = next.replace(PHONE_SRC, (m, media, src, b) => {
       const v = out.get(src);
       if (!v || v.webpOrig) return m;
-      return `<source media="${media}" type="image/webp" srcset="${v.set.map((x) => `${x.src} ${x.w}w`).join(", ")}" sizes="100vw"${b}>`;
+      return `<source media="${media}" type="image/webp" srcset="${v.set.map((x) => `${x.src} ${x.w}w`).join(", ")}"${/\bsizes=/.test(b) ? "" : ' sizes="100vw"'}${b}>`; // r612: a source that says its own width keeps it
     });
     // r139a: a film's poster: its tiny preview inline while the page loads, then the WebP copy for the screen (960 px
     // wide, the 1600 one on a wide or dense screen) once it has loaded; with no preview, the WebP copy straight away
