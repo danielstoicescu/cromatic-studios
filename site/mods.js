@@ -630,7 +630,7 @@
     function reset(full) {
       var k, red = mq.matches, seen = false; try { seen = sessionStorage.getItem("cz-heart") === "1"; } catch (e) {}
       auto = !!(seen || red || full);
-      s = -1; f = b = 0; cur = -1; lit = false; doneT = 1e9; drag = null; pend = null; pxy = null; kickT = -99; lv = 0; sigB = null;
+      s = -1; f = b = 0; cur = -1; lit = false; doneT = 1e9; drag = null; pend = null; pxy = null; mp = null; H.classList.remove("mk-tr"); tl = null; kickT = -99; lv = 0; sigB = null;
       for (k = 0; k < N; k++) { eT[k] = 1e9; eD[k] = 1; eG[k] = 0; fT[k] = -9; }
       H.classList.remove("mk-heart");
       /* drawn before in this visit (or motion is off): it builds itself and is lit at once */
@@ -722,14 +722,21 @@
     function idx(el) { return btns.indexOf(el && el.closest ? el.closest(".mk-star") : null); }
     function at(cx, cy) { pxy = [Math.round((cx + W.scrollX) * dpr - L.x0), Math.round((cy + W.scrollY) * dpr - L.y0)]; }
     /* the finger (or the mouse) is at cx, cy: the line follows it, and a star it comes near is reached */
+    /* r618b · the way the pointer came since the last event: a fast stroke crosses a star between two events, so a star
+       is reached if the path passed within R of it, not only the point where the event landed (Daniel: a fast drag
+       dropped the tree). A stroke may pass two stars in one event: each is reached in turn */
+    var tl = null;
+    function segD(n, ax, ay, bx, by) { var vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy, u = l ? Math.max(0, Math.min(1, ((n.x - ax) * vx + (n.y - ay) * vy) / l)) : 0, dx = ax + vx * u - n.x, dy = ay + vy * u - n.y; return dx * dx + dy * dy; }
     function trace(cx, cy) {
-      var X = cx + W.scrollX, Y = cy + W.scrollY, R = OPEN && ph ? 22 : Math.max(22, S * 0.13), k, n;
+      var X = cx + W.scrollX, Y = cy + W.scrollY, R = OPEN && ph ? 22 : Math.max(22, S * 0.13), k, n, a = tl || [X, Y], hit = true, g = 0;
       at(cx, cy); idleT = clock();
       /* the tree: only the star that comes next listens to the finger (44 px round it on a phone), so the two close stars
          of the trunk never catch a line meant for the other */
-      for (k = 0; k < N; k++) { n = nodes[k]; if (OPEN && s >= 0 && k !== s + f + 1 && k !== s - b - 1) continue; if (k !== cur && (n.x - X) * (n.x - X) + (n.y - Y) * (n.y - Y) < R * R) { reach(k); break; } }
-      wake();
+      while (hit && g++ < N) { hit = false; for (k = 0; k < N; k++) { n = nodes[k]; if (OPEN && s >= 0 && k !== s + f + 1 && k !== s - b - 1) continue; if (k !== cur && segD(n, a[0], a[1], X, Y) < R * R) { reach(k); hit = true; break; } } }
+      tl = [X, Y]; wake();
     }
+    /* while a line is drawn nothing on the page is selected (the headline turned yellow under a fast stroke) */
+    function hold(v) { H.classList.toggle("mk-tr", !!v); if (v) { try { var sl = W.getSelection(); if (sl && sl.rangeCount) sl.removeAllRanges(); } catch (er) {} } else tl = null; }
     /* how well a movement from star k heads for one of its two neighbours (cosine of the angle, the better one) */
     function toward(k, dx, dy) {
       var a = nodes[k], m = Math.sqrt(dx * dx + dy * dy) || 1, best = -1;
@@ -746,9 +753,26 @@
     box.addEventListener("pointerdown", function (e) {
       var k = idx(e.target); if (!on || k < 0 || e.button || mq.matches || !e.isPrimary || drag !== null || pend) return;
       if (TOUCH && e.pointerType === "touch") return;
+      if (e.cancelable) e.preventDefault();
       drag = e.pointerId; lastTouch = false; try { btns[k].setPointerCapture(e.pointerId); } catch (er) {}
-      reach(k); at(e.clientX, e.clientY); wake();
+      reach(k); at(e.clientX, e.clientY); tl = [e.clientX + W.scrollX, e.clientY + W.scrollY]; hold(1); wake();
     });
+    /* r618b · a mouse pressed near the tree but not on a star: no text selection starts there, and the line begins at
+       the first star the pressed mouse reaches (the press is not lost) */
+    var mp = null;
+    W.addEventListener("pointerdown", function (e) {
+      if (!on || !OPEN || e.pointerType !== "mouse" || e.button || !e.isPrimary || drag !== null || mq.matches || lit || idx(e.target) >= 0 || !nodes.length) return;
+      if (e.target.closest && e.target.closest("a, button, input, textarea, select, label, [contenteditable]")) return;
+      var X = e.clientX + W.scrollX, Y = e.clientY + W.scrollY, x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9, m = 40;
+      nodes.forEach(function (n) { x0 = Math.min(x0, n.x); y0 = Math.min(y0, n.y); x1 = Math.max(x1, n.x); y1 = Math.max(y1, n.y); });
+      if (X < x0 - m || X > x1 + m || Y < y0 - m || Y > y1 + m) return;
+      if (e.cancelable) e.preventDefault(); mp = e.pointerId; tl = [X, Y]; hold(1);
+    }, true);
+    function mStart(e) {
+      var X = e.clientX + W.scrollX, Y = e.clientY + W.scrollY, R = Math.max(22, S * 0.13), k, a = tl || [X, Y];
+      for (k = 0; k < N; k++) { if (s >= 0 && k !== s + f + 1 && k !== s - b - 1) continue; if (segD(nodes[k], a[0], a[1], X, Y) < R * R) { mp = null; drag = e.pointerId; reach(k); at(e.clientX, e.clientY); tl = [nodes[k].x, nodes[k].y]; trace(e.clientX, e.clientY); return; } }
+      tl = [X, Y];
+    }
     box.addEventListener("touchstart", function (e) {
       var tc = e.changedTouches[0], k = idx(e.target); if (!on || k < 0 || mq.matches || drag !== null || pend || e.touches.length > 1 || !tc) return;
       pend = { tid: tc.identifier, k: k, x: tc.clientX, y: tc.clientY, t: performance.now() }; idleT = clock(); lastTouch = true; wake();
@@ -759,7 +783,7 @@
         tc = tfind(e.touches, pend.tid); if (!tc) return;
         dx = tc.clientX - pend.x; dy = tc.clientY - pend.y;
         if (dx * dx + dy * dy < 9) return; /* not a movement yet */
-        if (performance.now() - pend.t >= 160 || Math.abs(dx) >= 0.8 * Math.abs(dy) || toward(pend.k, dx, dy) >= 0.82) { drag = "touch"; tid = pend.tid; reach(pend.k); pend = null; }
+        if (performance.now() - pend.t >= 160 || Math.abs(dx) >= 0.8 * Math.abs(dy) || toward(pend.k, dx, dy) >= 0.82) { drag = "touch"; tid = pend.tid; reach(pend.k); tl = [nodes[pend.k].x, nodes[pend.k].y]; hold(1); pend = null; }
         else { pend = null; wake(); return; }
       }
       if (drag !== "touch" || !(tc = tfind(e.touches, tid))) return;
@@ -768,12 +792,12 @@
     }, { passive: false });
     ["touchend", "touchcancel"].forEach(function (ev) { box.addEventListener(ev, function (e) {
       if (pend && tfind(e.changedTouches, pend.tid)) { if (ev === "touchend") reach(pend.k); pend = null; wake(); }
-      if (drag === "touch" && tfind(e.changedTouches, tid)) { drag = null; pxy = null; idleT = clock(); wake(); }
+      if (drag === "touch" && tfind(e.changedTouches, tid)) { drag = null; pxy = null; hold(0); idleT = clock(); wake(); }
     }); });
     /* the mouse is followed on the window: a capture that is lost does not end the line, only the button coming up does */
-    function drop() { drag = null; pxy = null; idleT = clock(); wake(); }
-    W.addEventListener("pointermove", function (e) { if (!on || drag !== e.pointerId) return; if (e.pointerType === "mouse" && !e.buttons) { drop(); return; } trace(e.clientX, e.clientY); });
-    ["pointerup", "pointercancel"].forEach(function (ev) { W.addEventListener(ev, function (e) { if (drag === e.pointerId) drop(); }); });
+    function drop() { drag = null; pxy = null; mp = null; hold(0); idleT = clock(); wake(); }
+    W.addEventListener("pointermove", function (e) { if (on && mp === e.pointerId && drag === null) { if (!e.buttons) { drop(); return; } mStart(e); return; } if (!on || drag !== e.pointerId) return; if (e.pointerType === "mouse" && !e.buttons) { drop(); return; } trace(e.clientX, e.clientY); });
+    ["pointerup", "pointercancel"].forEach(function (ev) { W.addEventListener(ev, function (e) { if (drag === e.pointerId || mp === e.pointerId) drop(); }); });
     box.addEventListener("pointerover", function (e) { if (e.pointerType === "mouse") { hov = idx(e.target); wake(); } });
     box.addEventListener("pointerout", function () { if (hov >= 0) { hov = -1; wake(); } });
     box.addEventListener("focusin", function (e) { hov = idx(e.target); wake(); });
@@ -787,8 +811,8 @@
     this.measure = function () { measure(); };
     this.start = function () { shape(); t0 = born = performance.now(); fresh = !mq.matches; reset(); self.live = true; };
     /* leaving is the build played backwards and faster: the fill and the lines retract, then the stars streak away */
-    this.leave = function () { if (lv || mq.matches) return 0; lv = performance.now(); drag = null; pend = null; wake(); return 400; };
-    this.stop = function () { H.classList.remove("mk-heart"); if (box.parentNode) { box.parentNode.removeChild(box); say.parentNode.removeChild(say); } L.park(true); hz = null; strs = []; bulbs = []; };
+    this.leave = function () { if (lv || mq.matches) return 0; lv = performance.now(); drag = null; pend = null; mp = null; H.classList.remove("mk-tr"); wake(); return 400; };
+    this.stop = function () { H.classList.remove("mk-heart", "mk-tr"); if (box.parentNode) { box.parentNode.removeChild(box); say.parentNode.removeChild(say); } L.park(true); hz = null; strs = []; bulbs = []; };
     this.park = function () { L.park(); fLo = fHi = null; hz = null; }; this.unpark = function () { L.off = false; };
     this.frame = frame;
     this.lit = function () { return lit; };
@@ -818,6 +842,16 @@
     var col = COL.acc, core = COL.acc, nodes = [], field = [], t0 = 0, done = false, self = this, FLY = 0.6, F2 = 0.38, BEAT = 0.117, TE = 2, it = [], cyD = 0, bt = 0, ph = hash(key.charCodeAt(0) || 0, 7, 51) * 6.28, dx = 0, dyD = 0, want = -1, jt = 0, seed = (key.charCodeAt(0) || 0) * 7, wb = [], wbx = null, wrip = [], wcel = -99, wkt = 0;
     var plot = function (i, j, I, c) { dot(L, i, j, I, c); };
     this.el = stage; this.live = false; dom._mkFig = this;
+    /* r618b · where the figure stands, in page px (the same sums as measure), for winter's stamps to keep clear of it */
+    this.box = function () {
+      var r = band.getBoundingClientRect(), vw = H.clientWidth, wide = vw >= 900, hr = head ? head.getBoundingClientRect() : null, wl = hr ? hr.left : 20, c, w, h, fw;
+      if (r.width < 40 || r.height < 40) return null;
+      c = wide && hr ? [hr.right + 40, r.top + 40, vw - Math.max(40, wl), r.bottom - 40] : [44, r.top + 24, vw - 28, r.bottom - 24];
+      if (c[2] - c[0] < 120 || c[3] - c[1] < 120) c = [r.left + 24, r.top + 24, r.right - 24, r.bottom - 24];
+      w = c[2] - c[0]; h = c[3] - c[1]; fw = Math.max(Math.min(100, w), Math.min(w, h * F.ar, wide ? 560 : 340));
+      var fh = fw / F.ar, bx = c[0] + (w - fw) / 2, by = c[1] + (h - fh) / 2 + W.scrollY;
+      return [bx, by, bx + fw, by + fh];
+    };
     function measure() {
       L.fit(); nodes = []; field = []; it = [];
       col = (getComputedStyle(dom).getPropertyValue("--dc") || "").trim() || COL.acc; core = mix(col, 0.55);
@@ -1614,7 +1648,9 @@
       sv.lastChild.textContent = p2(d.getDate()) + "." + p2(d.getMonth() + 1) + "." + String(d.getFullYear()).slice(2);
       sv.style.setProperty("--pr", (Math.round(hash(pmN, 3, 7) * 40) - 20) + "deg");
       el.appendChild(sv);
-      if (!red()) { el.classList.remove("mk-thump"); void el.offsetWidth; el.classList.add("mk-thump"); }
+      /* r618b · the strike runs on the lights' own clock (stampStep), not as a CSS animation: the paper gives under the
+         hand for 0.22 s while the cancel lands from a little above, 1.35 to 1 in 65 ms, with one small rebound (a damped spring) */
+      if (!red()) { o.pmT = T; o.pm = sv; o.pin = el.querySelector(".mk-st-in"); sv.style.opacity = "0"; self.wake(); }
     }
     function place(o) {
       var s = o.el.style, v = "translate(" + Math.round((o.X - o.w / 2) * 10) / 10 + "px," + Math.round((o.Y - (o.mode === "rest" ? o.h : 0)) * 10) / 10 + "px) rotate(" + Math.round(o.th * 1000) / 1000 + "rad)";
@@ -1652,9 +1688,10 @@
           words.push(o);
         });
       });
-      /* the strings between the sections: hooks off both edges, one to three scallops, each a little different */
+      /* the strings between the sections: hooks off both edges, one to three scallops, each a little different (r618b: three
+         short ones on a phone, shallow, so a small stamp can hang from the two hooks between them) */
       bnd.forEach(function (bd, q) {
-        var hgt = bd[1] - bd[0], n = vw > 1100 ? (q % 2 ? 2 : 3) : vw > 700 ? 2 : 1, pins = [], sags = [], i, y, hk = Math.min(18, hgt * 0.2), sg;
+        var hgt = bd[1] - bd[0], n = vw > 1100 ? (q % 2 ? 2 : 3) : vw > 700 ? 2 : 3, pins = [], sags = [], i, y, hk = Math.min(18, hgt * 0.2), sg;
         for (i = 0; i <= n; i++) { y = bd[0] + hk + (i % 2 ? 6 : 0) + (hash(q, i, 5) - 0.5) * 10; pins.push([i === 0 ? -10 : i === n ? vw + 10 : Math.round(vw * (i / n + (hash(q, i, 6) - 0.5) * 0.12)), Math.max(bd[0] + 4, y)]); }
         sg = Math.min(hgt - hk - 28, (vw / n) * 0.16, ph ? 56 : 84);
         if (sg < 14) return;
@@ -1662,21 +1699,27 @@
         var R = Rope(pins, sags, { sp: ph ? 28 : 36, bs: ph ? 26 : 32, r: ph ? 3.6 : 4.4, seed: q + 3, dir: q % 2 ? -1 : 1 });
         R.band = bd; R.on = keep[Math.round(R.y0 / 40)] != null ? keep[Math.round(R.y0 / 40)] : -1; ropes.push(R);
       });
-      /* two stamps clipped to two strings, where a string runs high enough over its band for a stamp to hang free */
-      var sh = ph ? 120 : 150, deep = [];
+      /* two stamps clipped to two strings, where a string runs high enough over its band for a stamp to hang free, and
+         never over a figure of lights or the tree (r618b, Daniel: the hat covered the Shortcut's first stars at 390).
+         The upper one hangs right of the middle, the lower one left, so they answer each other down the page */
+      /* on a phone the page is dense (no free run over 135 px outside the hero): the hanging stamps there are small ones,
+         picture and title only, 60 by 78 */
+      var sh = ph ? 80 : 150, hw = (ph ? 60 : 110) / 2 + (ph ? 10 : 14), mg = ph ? 6 : 14, obs = [], deep = [];
+      mods.forEach(function (f) { var bb = f instanceof Figure && f.box(); if (bb) obs.push([bb[0] - 10, bb[1] - 10, bb[2] + 10, bb[3] + 10]); });
+      if (tn.length) { var tb = [1e9, 1e9, -1e9, -1e9]; tn.forEach(function (n) { tb = [Math.min(tb[0], n.x), Math.min(tb[1], n.y), Math.max(tb[2], n.x), Math.max(tb[3], n.y)]; }); obs.push([tb[0] - 30, tb[1] - 30, tb[2] + 30, tb[3] + 30]); }
+      var free = function (x0, y0, x1, y1) { return !obs.some(function (o2) { return x0 < o2[2] && x1 > o2[0] && y0 < o2[3] && y1 > o2[1]; }); };
       ropes.forEach(function (R) {
-        if (R.hero || !R.band) return; var best = null, bc = 0;
-        /* the bulb with room under it nearest the middle (desktop: between a street's title and its figure), or on a phone a third of the way in, from the right on one string and the left on the next */
-        var tg = ph ? vw * (deep.length % 2 ? 0.3 : 0.7) : vw * 0.5, hw = (ph ? 90 : 110) / 2 + 14, bd2 = 1e9;
-        R.b.forEach(function (b) { var p0 = pt(R, b.s, b.f), cl = R.band[1] - p0[1] - 14; if (p0[0] - hw < 0 || p0[0] + hw > vw || cl < sh) return; var d0 = Math.abs(p0[0] - tg); if (d0 < bd2) { bd2 = d0; best = b; bc = cl; } });
-        if (best && bc >= sh) deep.push({ R: R, b: best, c: bc });
+        if (R.hero || !R.band) return; var ok2 = [], bc = 0;
+        R.b.forEach(function (b) { var p0 = pt(R, b.s, b.f), cl = R.band[1] - p0[1] - mg; if (p0[0] - hw < 0 || p0[0] + hw > vw || cl < sh || !free(p0[0] - hw, p0[1], p0[0] + hw, p0[1] + sh + 4)) return; ok2.push({ b: b, x: p0[0] }); bc = Math.max(bc, cl); });
+        if (ok2.length) deep.push({ R: R, ok: ok2, c: bc });
       });
       deep = deep.sort(function (a, b2) { return b2.c - a.c; }).slice(0, 2).sort(function (a, b2) { return a.R.y0 - b2.R.y0; });
+      deep.forEach(function (d, q) { var tg = vw * (q ? (ph ? 0.28 : 0.4) : (ph ? 0.72 : 0.6)), bd2 = 1e9; d.ok.forEach(function (c2) { var d0 = Math.abs(c2.x - tg); if (d0 < bd2) { bd2 = d0; d.b = c2.b; } }); });
       ["coarne", "caciula"].forEach(function (key, q) {
         var o = stamps.filter(function (s) { return s.key === key; })[0], R = deep[q] && deep[q].R, b;
         if (!R) { if (o) o.el.hidden = true; return; }
         if (!o) o = stamp(key, "mk-st-hang");
-        o.el.hidden = false; b = deep[q].b;
+        o.el.classList.toggle("mk-st-sm", ph); o.el.hidden = false; b = deep[q].b;
         o.R = R; o.b = b; b.clip = true; o.mode = "hang"; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; o.L = o.h * 0.55 + 6; o.c = 1.5; o.set = "";
         var p = pt(R, b.s, b.f); o.X = p[0]; o.Y = p[1] + 2; place(o);
       });
@@ -1697,7 +1740,11 @@
       if (ft) { tw2 = D.createTreeWalker(ft, 4, null); while ((nn = tw2.nextNode())) { if (!/\S/.test(nn.nodeValue)) continue; rg2.selectNodeContents(nn); rr = rg2.getBoundingClientRect(); if (rr.height) { fy0 = Math.min(fy0, rr.top + W.scrollY); break; } }
         [].forEach.call(ft.querySelectorAll("img, svg"), function (el) { var r3 = el.getBoundingClientRect(); if (r3.height) fy0 = Math.min(fy0, r3.top + W.scrollY); }); }
       if (ft && fy0 < 1e8) {
-        var gy = fy0 - (ph ? 22 : 34), ds = ph ? 0.5 : 0.74;
+        /* r618b · bigger (Daniel: too small): 1.3 on a wide screen, 0.85 on a phone, as long as the antlers stay clear of the
+           form above (it is 120 units from hoof to antler tip); never smaller than it was */
+        var gy = fy0 - (ph ? 22 : 34), ds = ph ? 0.85 : 1.3, ab = 0, ct = D.querySelector("#contact") || (ft.previousElementSibling);
+        if (ct) [].forEach.call(ct.querySelectorAll("p, h2, h3, label, input, textarea, button, a, li"), function (el2) { var r4 = el2.getBoundingClientRect(); if (r4.height && r4.bottom + W.scrollY < gy) ab = Math.max(ab, r4.bottom + W.scrollY); });
+        if (ab) ds = Math.max(ph ? 0.5 : 0.74, Math.min(ds, (gy - ab - 14) / 122));
         if (!deer) deer = { st: "out", x: 0, y: 0, ph: 0, g: 0, hd: 0, rear: 0, v: 0, flip: -1, t: 0, seen: -99, look: 0 };
         deer.y = gy; deer.sc = ds; deer.home = vw * (ph ? 0.66 : 0.78); deer.vw = vw;
         if (red()) { deer.st = "idle"; deer.x = deer.home; deer.hd = 0; }
@@ -1741,7 +1788,7 @@
     function legP(jx, jy, ls, as) { var o = [jx, jy], a = 0, q; for (q = 0; q < ls.length; q++) { a += as[q]; jx += Math.sin(a) * ls[q]; jy += Math.cos(a) * ls[q]; o.push(jx, jy); } o.push(jx + 2.5, jy); return o; }
     /* a reindeer's pose: gait phase ph, g 0 walk .. 1 gallop, st 0 moving .. 1 standing, hd the head (+ down), rear 0..1 */
     function deerDraw(o, sc, flip, ox, oy, ang, al, bir, seed) {
-      var ph = o.ph, g = o.g, st = o.st || 0, s, q, legs = [], tau = 6.2832, mv = 1 - st, sp = 7.2 / Math.min(1, sc * 1.25), r = Math.max(1.3, 2.2 * Math.min(1, sc * 1.15));
+      var ph = o.ph, g = o.g, st = o.st || 0, s, q, legs = [], tau = 6.2832, mv = 1 - st, sp = sc >= 1 ? 8.2 / sc : 7.2 / Math.min(1, sc * 1.25), r = sc >= 1 ? 2.8 : Math.max(1.3, 2.2 * Math.min(1, sc * 1.15));
       /* fore and hind, far and near: walk is four-beat, the gallop transverse (hind far, hind near, fore far, fore near) */
       var LG = [[1, 1, 0.75, 0.52], [1, 0, 0.25, 0.42], [0, 1, 0.5, 0.1], [0, 0, 0, 0]], bob = mv * ((1 - g) * -1.3 * Math.cos(2 * tau * ph) + g * -5 * Math.sin(tau * ph + 0.6));
       var pitch = mv * g * 0.09 * Math.cos(tau * ph + 0.2) - (o.rear || 0) * 0.5;
@@ -1756,12 +1803,14 @@
       tf(sc, ang, flip, ox, oy + bob * sc);
       /* two joints: the neck turns about the withers, the head about the top of the neck. Grazing (hd 1) the neck goes
          down past the horizontal and the head hangs nose to the snow, antlers forward; looking up (hd < 0) both lift */
-      var parts = [], N = [26, -16], TP = [38, -42], gz = Math.max(0, hd), nk = hd < 0 ? hd * 0.6 : 2.05 * gz, hr = hd < 0 ? hd : 1.28 * gz;
+      var parts = [], N = [26, -16], TP = [38, -42], gz = Math.max(0, hd), nk = hd < 0 ? hd * 0.6 : 1.55 * gz, hr = hd < 0 ? hd : 1.25 * gz;
       var HD = function (pl, ex) { return rot(rot(pl, TP[0], TP[1], hr - nk + (ex || 0)), N[0], N[1], nk); };
       legs.forEach(function (l) { if (l.far) parts.push([l.p, 0.5]); });
-      DR.ant.forEach(function (a) { var b = a.slice(); for (q = 0; q < b.length; q += 2) { b[q] -= 4; b[q + 1] += 1; } parts.push([HD(b), 0.5]); });
+      /* r618b · a cleaner silhouette grazing (Daniel: it read as a cluster): the far antler fades as the head goes down,
+         and the throat keeps its root at the chest, only its top follows the neck */
+      if (gz < 0.6) DR.ant.forEach(function (a) { var b = a.slice(); for (q = 0; q < b.length; q += 2) { b[q] -= 4; b[q + 1] += 1; } parts.push([HD(b), 0.5 * (1 - gz / 0.6)]); });
       parts.push([DR.body, 1], [DR.tail, 1]);
-      DR.neck.forEach(function (n) { parts.push([rot(n, N[0], N[1], nk), 1]); });
+      parts.push([rot(DR.neck[0], N[0], N[1], nk), 1], [[DR.neck[1][0], DR.neck[1][1]].concat(rot([DR.neck[1][2], DR.neck[1][3]], N[0], N[1], nk)), 1]);
       parts.push([HD(DR.head), 1], [HD(DR.ear, o.ear || 0), 1]);
       DR.ant.forEach(function (a) { parts.push([HD(a), 1]); });
       legs.forEach(function (l) { if (!l.far) parts.push([l.p, 1]); });
@@ -1797,7 +1846,7 @@
       return true;
     }
     function deerPaint() {
-      var d = deer; if (!d || d.st === "out" || d.st === "gone" || d.y < top - 120 || d.y - 120 > bot) return;
+      var d = deer; if (!d || d.st === "out" || d.st === "gone" || d.y < top - 60 || d.y - 220 > bot) return;
       deerDraw({ ph: d.ph, g: d.g, st: d.st0 == null ? 1 : d.st0, hd: d.hd, rear: d.rear || 0, ear: d.ear || 0 }, d.sc, d.flip, d.x, d.y - 40 * d.sc, 0, 1, null, 3);
       /* a drift of points under it, the ground of the hero, only as wide as it is */
       var q, xx, w = 70 * d.sc; for (q = -w; q <= w; q += 6) { xx = d.x + q; blit(bs(CREAM, 4, Math.max(1, k * 0.9)), xx, d.y + 3 + Math.round(hash(Math.round(xx / 6), 1, 9) * 2) * 3, 0.22 + 0.25 * (1 - Math.abs(q) / w)); }
@@ -1871,6 +1920,14 @@
       var mv = false;
       stamps.forEach(function (o) {
         if (o.el.hidden || (gift && o === gift.o && gift.st !== "rest")) return;
+        if (o.pmT != null && o.pmT >= 0) {
+          var u0 = T - o.pmT, sq, k2;
+          if (u0 < 0.32 && !red()) {
+            sq = u0 < 0.22 ? Math.sin(Math.PI * u0 / 0.22) : 0; o.pin.style.transform = "scale(" + (1 - 0.045 * sq).toFixed(4) + "," + (1 - 0.035 * sq).toFixed(4) + ")";
+            k2 = 1 + 0.35 * Math.exp(-14 * u0) * Math.cos(24 * u0);
+            o.pm.style.transform = "rotate(var(--pr, -12deg)) scale(" + k2.toFixed(4) + ")"; o.pm.style.opacity = Math.min(0.94, u0 / 0.08).toFixed(3); mv = true;
+          } else { o.pin.style.transform = ""; o.pm.style.transform = ""; o.pm.style.opacity = ""; o.pmT = -1; }
+        }
         if (!red() && (o.Y + 260 < top || o.Y - 260 > bot)) { o.pvx = o.pvy = null; return; }
         if (red()) { if (o.mode === "hang" && o.R) { var p0 = pt(o.R, o.b.s, o.b.f); o.X = p0[0]; o.Y = p0[1] + 2; } o.th = o.rest; place(o); return; }
         var a, n = 3, h = dt / n, q, p, v;
@@ -2000,7 +2057,7 @@
     this.wake = function () { if (!ok) return; self.live = true; if (red()) self.frame(performance.now()); else kick(); };
     this.ok = function () { return ok; };
     this.strNodes = function () { return words.length; };
-    this.state = function () { return { ok: ok, ropes: ropes.map(function (R) { return { y: Math.round(R.y0), y1: Math.round(R.y1), n: R.X.length, b: R.b.length, sleep: R.sleep, on: R.on >= 0, hero: R.hero }; }), words: words.length, stamps: stamps.map(function (o) { return o.key + (o.el.hidden ? ":hidden" : ""); }), deer: deer && { st: deer.st, x: Math.round(deer.x), y: Math.round(deer.y) }, ride: !!ride, gift: gift && gift.st, w: c.width, h: c.height, top: top }; };
+    this.state = function () { return { ok: ok, ropes: ropes.map(function (R) { return { y: Math.round(R.y0), y1: Math.round(R.y1), n: R.X.length, b: R.b.length, sleep: R.sleep, on: R.on >= 0, hero: R.hero, band: R.band }; }), words: words.length, stamps: stamps.map(function (o) { return o.key + (o.el.hidden ? ":hidden" : ""); }), deer: deer && { st: deer.st, x: Math.round(deer.x), y: Math.round(deer.y) }, ride: !!ride, gift: gift && gift.st, w: c.width, h: c.height, top: top }; };
     /* the pointer: kept in document px with its velocity; a tap anywhere is offered to the strings, words, reindeer */
     W.addEventListener("pointermove", function (e) {
       if (!ok) return; var X = e.clientX + W.scrollX, Y = e.clientY + W.scrollY, tt = performance.now() / 1000, d = Math.max(0.008, tt - (ptr.tt || tt - 0.016));
@@ -2337,7 +2394,7 @@
       if (nearIO) nearIO.disconnect();
       [].forEach.call(D.querySelectorAll(".mk-near"), function (b) { b.classList.remove("mk-near"); });
       [].forEach.call(D.querySelectorAll(".mk-em"), function (b) { b.classList.remove("mk-em"); });
-      H.classList.remove("mk-heart", "mk-out", "mk-3d"); H.style.removeProperty("--m-sky"); H.style.removeProperty("--m-snow");
+      H.classList.remove("mk-heart", "mk-out", "mk-3d", "mk-tr"); H.style.removeProperty("--m-sky"); H.style.removeProperty("--m-snow");
     }
   }
   /* the switch. Off: the lines retract, the page steps out as points, the normal site is cut in. On: the sky is

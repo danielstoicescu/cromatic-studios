@@ -570,10 +570,6 @@ html.m-sky.m-winter .mk-st-gift { transform-origin: 50% 100%; }
 /* the postmark: the party's round cancel, redrawn (ring, the street round it, today's date), struck where it lands */
 .mk-pm { position: absolute; right: -8px; top: 26px; width: 76px; height: 76px; z-index: 2; transform: rotate(var(--pr, -12deg)); opacity: .94; pointer-events: none; }
 .mk-pm text { font-family: var(--wd, sans-serif); font-weight: 700; }
-html.m-sky.m-winter .mk-thump .mk-pm { animation: mk-pm .2s cubic-bezier(.3, 1.4, .6, 1) both; }
-html.m-sky.m-winter .mk-thump .mk-st-in { animation: mk-sq .22s cubic-bezier(.2, .8, .3, 1); }
-@keyframes mk-pm { from { transform: rotate(var(--pr, -12deg)) scale(1.4); opacity: 0; } }
-@keyframes mk-sq { 35% { transform: scale(.955, .965); } }
 @media (max-width: 900px) {
   html.m-sky.m-winter .mk-stamp { width: 90px; height: 120px; }
   .mk-st-in { padding: 6px 6px 7px; }
@@ -582,4 +578,12 @@ html.m-sky.m-winter .mk-thump .mk-st-in { animation: mk-sq .22s cubic-bezier(.2,
   .mk-st-ln { font-size: 9.5px; }
   .mk-pm { width: 62px; height: 62px; right: -6px; top: 20px; }
 }
-@media (prefers-reduced-motion: reduce) { html.m-sky.m-winter :is(.mk-thump .mk-pm, .mk-thump .mk-st-in) { animation: none; } }
+/* r618b · while a line is drawn on the tree, nothing on the page is selected */
+html.m-sky.mk-tr, html.m-sky.mk-tr * { -webkit-user-select: none !important; user-select: none !important; }
+/* r618b · the small hanging stamp of a phone: picture and title, no post line */
+html.m-sky.m-winter .mk-stamp.mk-st-sm { width: 60px; height: 78px; }
+.mk-st-sm .mk-st-in { padding: 5px 5px 6px; }
+.mk-st-sm .mk-st-pic { height: 41px; }
+.mk-st-sm .mk-st-in > b { margin-top: 4px; font-size: 10px; line-height: 1; }
+.mk-st-sm .mk-st-ln { display: none; }
+.mk-st-sm .mk-pm { width: 46px; height: 46px; right: -6px; top: 12px; }
