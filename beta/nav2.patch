@@ -1,13 +1,13 @@
 diff --git a/build/build.mjs b/build/build.mjs
-index 85a29823..18f050fb 100644
+index 0850d2a5..605cf798 100644
 --- a/build/build.mjs
 +++ b/build/build.mjs
-@@ -617,7 +617,7 @@ const DG = {};
+@@ -619,7 +619,7 @@ const DG = {};
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
  // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
--const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.27"; // live 5.27 (r614, Daniel 22 Dec: "da. deploy.") = live 5.26 + r611 Zdrovit as the title over its brands, Elithia 7 / Sofmedica 5 on /work/ + r612/r613 Elithia card: the ribbon wordmark alone
-+const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.27 β"; // live 5.27 (r614, Daniel 22 Dec: "da. deploy.") = live 5.26 + r611 Zdrovit as the title over its brands, Elithia 7 / Sofmedica 5 on /work/ + r612/r613 Elithia card: the ribbon wordmark alone
+-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.28"; // live 5.28 (r616, Daniel 22 Dec: "direct live.") = live 5.27 + r615 the Stellar mod (light + dark) back on the home page, brought up to 5.27; Chroma stays on hold
++const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.28 β"; // live 5.28 (r616, Daniel 22 Dec: "direct live.") = live 5.27 + r615 the Stellar mod (light + dark) back on the home page, brought up to 5.27; Chroma stays on hold
  const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
  const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
  const GS = {};
