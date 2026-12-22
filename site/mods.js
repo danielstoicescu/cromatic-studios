@@ -25,7 +25,7 @@
   var winter = function () { return H.classList.contains(WT); };
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var on = false, dpr = 1, P = 6, mods = [], raf = 0, sprites = {}, lw = 1;
-  var STEP = 50, B1 = 67, B2 = 133, MO = "mk-mo", lastSt = -1, fx = null, hero = null, svc = null, formM = null, route = null, space = null, warned = false;
+  var STEP = 50, B1 = 67, B2 = 133, MO = "mk-mo", lastSt = -1, fx = null, hero = null, svc = null, formM = null, route = null, space = null, wl = null, warned = false;
   var COL = { dot: "#fbfaf5", acc: "#FED012", fill: "#FED012", field: "#0d0c09", hl: "" };
   var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
   var ease = function (v) { v = clamp(v); return 1 - (1 - v) * (1 - v) * (1 - v); };
@@ -448,7 +448,7 @@
     /* in winter the canvas covers the whole fold: the string of lights the headline hangs from, and the snow at its foot */
     var host = wall.querySelector(".f5-wall") || wall, L = new Layer(host, "mk-hero", 96, function () { if (!winter()) return null; var r = wall.getBoundingClientRect(); return [0, r.top + W.scrollY, H.clientWidth, r.bottom + W.scrollY]; }), self = this, N = SHAPE.length;
     var ro = /^ro/i.test(H.lang || ""), box = D.createElement("div"), say = D.createElement("p"), btns = [];
-    var PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false;
+    var auto = false, PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false;
     var nodes = [], segs = [], cells = [], cx = 0, cy = 0, rmax = 1, S = 100, t0 = 0, ph = false, bb = null, fLo = null, fHi = null, fO = [0, 0], fG = 0.6, wallH = 800;
     var eT = [], eD = [], eG = [], fT = [], s = -1, f = 0, b = 0, cur = -1, doneT = 1e9, lit = false, idleT = 0, autoT = 0, drag = null, pend = null, pxy = null, hov = -1, kickT = -99, lv = 0, gh = 0, sigB = null, sigI = -2, fresh = false, born = 0;
     var BEAT = 1.28, FLY = 0.6, TL = 1.2, HINT = 1.5, AUTO = 6.8, CYC = 1.6, CY2 = 2.4;
@@ -530,12 +530,13 @@
     function scenery() {
       var h1 = D.getElementById("pw-h"), ws = h1 ? h1.querySelectorAll(".mk-hang") : [], rg = D.createRange(), rows = {}, keys = [], vw = H.clientWidth, sx = W.scrollX, sy0 = W.scrollY, n = 0;
       [].forEach.call(ws, function (w) {
+        w.style.translate = w.style.rotate = ""; /* r618: the lights swing the words; they are measured at rest */
         rg.selectNodeContents(w); var b = rg.getClientRects()[0], cs = getComputedStyle(w), fs = parseFloat(cs.fontSize) || 40, dr = parseFloat((cs.translate || "").split(" ")[1]) || 0, t0, k;
         if (!b || b.width < 1) return;
         t0 = b.top + sy0 - dr; k = Math.round(t0 / (fs * 0.6));
         if (!rows[k]) { rows[k] = { t: t0, l: 1e9, r: -1e9, fs: fs, w: [] }; keys.push(k); }
         rows[k].t = Math.min(rows[k].t, t0); rows[k].l = Math.min(rows[k].l, b.left + sx); rows[k].r = Math.max(rows[k].r, b.right + sx);
-        rows[k].w.push({ x: b.left + sx + Math.min(b.width * 0.3, fs * 0.22), y: b.top + sy0 + fs * 0.1, n: n++ });
+        rows[k].w.push({ x: b.left + sx + Math.min(b.width * 0.3, fs * 0.22), y: b.top + sy0 + fs * 0.1, n: n++, el: w });
       });
       keys.sort(function (a, c) { return a - c; }).forEach(function (k, q) {
         var o = rows[k], fs = o.fs, xl = q ? Math.max(0, o.l - fs * 0.7) : 0, xr = Math.min(vw, o.r + fs * 0.8);
@@ -559,7 +560,8 @@
     function scene(t, red, back) {
       var x = L.x, o = (lw % 2) / 2, k, q, st, w, cx2, cy2, u, col, i, j;
       if (hz) { x.globalAlpha = back; x.drawImage(hz, 0, hzY); }
-      for (k = 0; k < strs.length; k++) {
+      /* r618: the strings themselves (wire, bulbs, the threads of the words) are drawn by the lights (Winter), as ropes */
+      for (k = 0; k < strs.length && !(wl && wl.ok()); k++) {
         st = strs[k];
         /* the wire comes first, drawn from the edge in 300 ms; then the bulbs light one by one, a beat apart */
         u = red ? 1 : clamp((t - 0.1 - 0.12 * k) / 0.3); if (u <= 0) continue;
@@ -621,9 +623,13 @@
       tab(); if (route) route.poke();
       /* the tree: the word it stands for lights in the headline; a finger that closed it feels it */
       if (OPEN) { titles.forEach(function (t) { if (t.hero) t.repaint(); }); if (lastTouch && !mq.matches && W.navigator && navigator.vibrate) try { navigator.vibrate(28); } catch (e) {} }
+      /* r618 · the reward: a sleigh leaves the top star and drops a stamp (only when it was lit now, by the visitor or by
+         the tree drawing itself; lit before in this visit, the stamp is simply there) */
+      if (OPEN && wl) wl.reward(!auto);
     }
     function reset(full) {
       var k, red = mq.matches, seen = false; try { seen = sessionStorage.getItem("cz-heart") === "1"; } catch (e) {}
+      auto = !!(seen || red || full);
       s = -1; f = b = 0; cur = -1; lit = false; doneT = 1e9; drag = null; pend = null; pxy = null; kickT = -99; lv = 0; sigB = null;
       for (k = 0; k < N; k++) { eT[k] = 1e9; eD[k] = 1; eG[k] = 0; fT[k] = -9; }
       H.classList.remove("mk-heart");
@@ -786,6 +792,9 @@
     this.park = function () { L.park(); fLo = fHi = null; hz = null; }; this.unpark = function () { L.off = false; };
     this.frame = frame;
     this.lit = function () { return lit; };
+    this.strs = function () { return strs; };
+    /* the tree's stars in document px, trunk first, the top star last */
+    this.trees = function () { return OPEN && nodes.length === N ? nodes.map(function (n) { return { x: n.x, y: n.y }; }) : []; };
     this.tip = function () { return nodes.length ? nodes[OPEN ? 0 : 5] : null; };
     this.state = function () { return { s: s, f: f, b: b, cur: cur, lit: lit, gh: gh, S: Math.round(S), stars: nodes.map(function (n) { return [Math.round(n.x - W.scrollX), Math.round(n.y - W.scrollY)]; }) }; };
     this.seek = function (sec) { fresh = false; t0 = performance.now() - sec * 1000; };
@@ -806,7 +815,7 @@
   function Figure(stage, key) {
     var F = FIGS[key] || FIGS.C, dom = stage.closest(".dom-street") || stage, band = stage.closest(".street-band") || stage, head = dom.querySelector(".street-head");
     var L = new Layer(stage, "mk-fig", 0, function () { var a = band.getBoundingClientRect(), b = head ? head.getBoundingClientRect() : a; return [0, Math.min(a.top, b.top) + W.scrollY - 30, H.clientWidth, Math.max(a.bottom, b.bottom) + W.scrollY + 30]; });
-    var col = COL.acc, core = COL.acc, nodes = [], field = [], t0 = 0, done = false, self = this, FLY = 0.6, F2 = 0.38, BEAT = 0.117, TE = 2, it = [], cyD = 0, bt = 0, ph = hash(key.charCodeAt(0) || 0, 7, 51) * 6.28, dx = 0, dyD = 0, want = -1, jt = 0, seed = (key.charCodeAt(0) || 0) * 7;
+    var col = COL.acc, core = COL.acc, nodes = [], field = [], t0 = 0, done = false, self = this, FLY = 0.6, F2 = 0.38, BEAT = 0.117, TE = 2, it = [], cyD = 0, bt = 0, ph = hash(key.charCodeAt(0) || 0, 7, 51) * 6.28, dx = 0, dyD = 0, want = -1, jt = 0, seed = (key.charCodeAt(0) || 0) * 7, wb = [], wbx = null, wrip = [], wcel = -99, wkt = 0;
     var plot = function (i, j, I, c) { dot(L, i, j, I, c); };
     this.el = stage; this.live = false; dom._mkFig = this;
     function measure() {
@@ -842,6 +851,42 @@
         for (k = 0; ok && k < nodes.length; k++) if (Math.abs(nodes[k].i - i) < 3 && Math.abs(nodes[k].j - j) < 3) ok = false;
         if (ok) field.push(i, j, 0.12 + 0.6 * hash(i, j, 22) * hash(i, j, 25), hash(i, j, 23) < 0.55 ? 1 : 0, hash(i, j, 24));
       }
+      /* r618 · winter: the figure is a sculpture of string lights (Daniel: the cup, the cross, made of lights too). A wire
+         on its frame, a bulb every 12 px, the corners bigger, every third bulb warm white. It lights as the build reaches
+         it; built, it runs a slow chase. The mouse (or a finger) paints the bulbs in the party's colours as it passes, a
+         tap sends a ring of colour through it; all painted, it celebrates, and twelve seconds on goes back to its colour */
+      wb = []; wbx = null;
+      if (winter()) {
+        var spw = wide ? 12 : 10, gg = 0, cX = function (n) { return (n.i * P + P / 2) / dpr; }, cY = function (n) { return (n.j * P + P / 2) / dpr; };
+        it.forEach(function (e) { var ax = cX(e.a), ay = cY(e.a), bx2 = cX(e.b), by2 = cY(e.b), len = Math.sqrt((bx2 - ax) * (bx2 - ax) + (by2 - ay) * (by2 - ay)), n = Math.max(1, Math.round(len / spw)), q; for (q = 1; q < n; q++) wb.push({ x: ax + (bx2 - ax) * q / n, y: ay + (by2 - ay) * q / n, ton: e.at - BEAT + BEAT * q / n, g: gg++, cr: q % 3 === 0, p: -1, r: wide ? 2.6 : 2.1 }); });
+        nodes.forEach(function (n) { wb.push({ x: cX(n), y: cY(n), ton: n.at, g: gg++, cr: false, p: -1, r: wide ? 3.8 : 3.1 }); });
+        wb.forEach(function (b) { wbx = wbx ? [Math.min(wbx[0], b.x), Math.min(wbx[1], b.y), Math.max(wbx[2], b.x), Math.max(wbx[3], b.y)] : [b.x, b.y, b.x, b.y]; });
+      }
+    }
+    function lights(t, now) {
+      var x = L.x, ts = (now || 0) / 1000, red = mq.matches, k, b, L2, e, u, d, q, idle = t > TE && !red && now > 0, pX = PTR.x / dpr, pY = PTR.y / dpr, all = true, cb, r, X2, Y2, s2, A, B, ax, ay, bx2, by2;
+      /* the wire on its frame, as the build reaches it */
+      x.strokeStyle = CREAM; x.lineWidth = lw;
+      for (k = 0; k < it.length; k++) { e = it[k]; u = red || t > 1e8 ? 1 : clamp((t - e.at + BEAT) / BEAT); if (u <= 0) continue; A = e.a; B = e.b; ax = px(L, A.i); ay = py(L, A.j); bx2 = px(L, B.i); by2 = py(L, B.j); x.globalAlpha = 0.4; x.beginPath(); x.moveTo(ax, ay); x.lineTo(ax + (bx2 - ax) * u, ay + (by2 - ay) * u); x.stroke(); }
+      for (k = 0; k < wb.length; k++) {
+        b = wb[k]; u = red || t > 1e8 ? 9 : t - b.ton; if (u < 0) { all = false; continue; }
+        L2 = red ? 1 : u < 0.1 ? 1.5 : idle ? 0.84 + ((b.g + Math.floor(ts * 8)) % 6 === 0 ? 0.32 : 0) : 1;
+        if (idle) {
+          d = Math.sqrt((b.x - pX) * (b.x - pX) + (b.y - pY) * (b.y - pY));
+          if (d < 80) L2 += 0.6 * (1 - d / 80) * (1 - d / 80);
+          if (d < 24 && b.p < 0 && wcel < 0) b.p = ts;
+          for (q = 0; q < wrip.length; q++) { d = Math.abs(Math.sqrt((b.x - wrip[q][0]) * (b.x - wrip[q][0]) + (b.y - wrip[q][1]) * (b.y - wrip[q][1])) - (ts - wrip[q][2]) * 560); if (d < 26) { L2 += 0.7 * (1 - d / 26); if (b.p < 0 && wcel < 0) b.p = ts; } }
+          if (wcel > 0 && ts - wcel < 1.8) L2 = (b.g + Math.floor(ts * 14)) % 3 === 0 ? 1.45 : 0.7;
+        }
+        if (b.p < 0) all = false;
+        cb = b.p >= 0 ? GSEQ[b.g % 4] : b.cr ? CREAM : col; r = b.r * dpr; X2 = Math.round(b.x * dpr - L.x0); Y2 = Math.round(b.y * dpr - L.y0);
+        if (L2 > 1.03) { s2 = HSP(cb, r, Math.max(2, Math.round(2.2 * dpr))); x.globalAlpha = Math.min(1, (L2 - 1) * 2.4); x.drawImage(s2, X2 - (s2.width >> 1), Y2 - (s2.height >> 1)); }
+        s2 = BS(cb, lvOf(L2), r); x.globalAlpha = 1; x.drawImage(s2, X2 - (s2.width >> 1), Y2 - (s2.height >> 1));
+      }
+      if (all && wcel < 0 && idle) wcel = ts;
+      /* back to the street's colour: a sweep, bulb by bulb, in the order they were built */
+      if (wcel > 0 && ts - wcel > 12) { u = (ts - wcel - 12) * 60; wb.forEach(function (b2) { if (b2.g < u) b2.p = -1; }); if (u > wb.length) wcel = -99; }
+      wrip = wrip.filter(function (w) { return ts - w[2] < 1.6; });
     }
     /* r465 · the galaxy lives in the moving space: it is a plane a little behind the page (it lags the scroll by a
        tenth, at most 32 px either way, and is level with the page, and with the route, when it is mid-screen), it
@@ -860,6 +905,7 @@
       if (!nodes.length || t < 0) return;
       /* the field steps in while the figure is built; built, it twinkles, its coloured stars breathing slower */
       for (k = 0; k < field.length; k += 5) if (t >= field[k + 4] * TE) dot(L, field[k], field[k + 1] + fs, field[k + 2] * (t - field[k + 4] * TE < 0.07 ? 1.6 : 1), field[k + 3] ? col : null);
+      if (wb.length && winter()) { lights(t, now); x.globalAlpha = 1; return; }
       var W2 = Math.max(2, Math.round(1.5 * dpr));
       for (k = 0; k < it.length; k++) { e = it[k]; u = clamp((t - e.at + BEAT) / BEAT); if (u <= 0) continue; if (e.dt) dots(plot, e.a.v || e.a, e.b.v || e.b, u, 0.5, col); else hair(L, e.a.v || e.a, e.b.v || e.b, u, col, 1, 1.7, W2); }
       for (k = 0; k < nodes.length; k++) {
@@ -900,6 +946,13 @@
       if (!done) { var t = (now - t0) / 1000; draw(t, now); if (t > TE + 0.4) { done = true; draw(99, now); } return; }
       /* built: it breathes, ten pictures a second, while it is on screen */
       if (mq.matches || !self.vis || L.off) { self.live = false; return; }
+      /* r618 · winter: a sculpture of lights does not step aside; near the pointer, a ripple or the celebration it is
+         repainted every step, otherwise ten pictures a second for the chase */
+      if (wb.length && winter()) {
+        var ts = now / 1000, pX = PTR.x / dpr, pY = PTR.y / dpr, nr = wbx && pX > wbx[0] - 100 && pX < wbx[2] + 100 && pY > wbx[1] - 100 && pY < wbx[3] + 100, kx, ky;
+        if (PTR.kt > wkt) { wkt = PTR.kt; kx = PTR.kx / dpr; ky = PTR.ky / dpr; if (wbx && kx > wbx[0] - 60 && kx < wbx[2] + 60 && ky > wbx[1] - 60 && ky < wbx[3] + 60) wrip.push([kx, ky, ts]); }
+        if (!nr && !wrip.length && !(wcel > 0) && now - bt < 100) return; bt = now; draw(99, now); return;
+      }
       /* the pointer near it: every step (the stars spring back); otherwise ten pictures a second */
       var mv = jig(nodes, Math.min(0.06, Math.max(0.016, (now - (jt || now - 50)) / 1000)), 0, 0); jt = now;
       if (!mv && now - bt < 100) return; bt = now;
@@ -1334,14 +1387,646 @@
     ["printing", "busy", "hello", "sent", "fix", "passenger"].forEach(function (k) { if (!s[k] || !(k in T)) return; var old = T[k]; T[k] = s[k]; cpy.push(function () { T[k] = old; }); });
   }
 
+  /* ── r618 · Winter mode (Daniel renamed Stellar winter), round two (Daniel, 22 Dec: more Christmas, more to play with, everything made of lights).
+     One canvas over the part of the page on screen (it follows the page by transform, like the transients) holds every
+     light of this world that moves: the strings of the headline and the strings hung between the sections (real ropes:
+     Verlet at 180 Hz, inextensible, pinned at their hooks, a breeze now and then, the page's own scroll felt as inertia),
+     the reindeer at the foot of the page and the sleigh that leaves the tree once it is lit. Bulbs hang from the wire on
+     short sockets and swing on their own (a pendulum on a moving pivot); the words of the headline hang the same way,
+     as DOM (rotate/translate only). The stamps of the party (Posta Cromatic) are DOM: two clipped to the strings, one
+     at the studio's address, one the sleigh drops. Nothing here takes a click from a link: the canvas has no pointer
+     events, the stamps sit only in empty bands. With reduced motion everything is lit and still. ── */
+  var NAVY = "#16295A", CREAM = "#F4EDE0", RED = "#F65342", BLUE = "#119BFE", GSEQ = ["#F65342", "#FED012", "#F4EDE0", "#119BFE"];
+  var mixc = {};
+  function mixTo(a, b, t) {
+    var key = a + b + t, m = mixc[key]; if (m) return m;
+    var A = parseInt(a.slice(1), 16), B = parseInt(b.slice(1), 16), f = function (s) { return Math.round(((A >> s) & 255) * (1 - t) + ((B >> s) & 255) * t); };
+    return (mixc[key] = "rgb(" + f(16) + "," + f(8) + "," + f(0) + ")");
+  }
+  /* the reindeer, in its own units (about 100 from tail to nose, y down, facing +x, origin between shoulder and hip) */
+  var DR = {
+    body: [34, -4, 30, -16, 20, -22, 0, -21, -24, -22, -34, -18, -38, -10, -34, 0, -24, 6, 0, 8, 22, 6, 32, 2, 34, -4],
+    tail: [-36, -17, -43, -22, -41, -13],
+    neck: [[24, -18, 38, -42], [33, -4, 47, -32]],
+    head: [38, -42, 47, -47, 59, -41, 64, -35, 58, -30, 48, -31, 46, -33],
+    ear: [41, -45, 33, -51, 40, -47],
+    ant: [[45, -47, 43, -59, 38, -69, 30, -77], [42, -61, 50, -68], [39, -68, 43, -79], [44, -53, 51, -57]]
+  };
+  /* the sleigh, Santa in it and his sack (origin under the runner, facing +x) */
+  var SL = (function () {
+    var ring = function (cx, cy, r, n) { var o = [], q; for (q = 0; q <= n; q++) o.push(cx + r * Math.cos(q / n * 6.2832), cy + r * Math.sin(q / n * 6.2832)); return o; };
+    return [
+      { p: [-52, 0, 38, 0, 50, -5, 53, -13, 48, -18, 43, -15], c: CREAM },
+      { p: [-38, 0, -38, -8], c: CREAM }, { p: [22, 0, 22, -8], c: CREAM },
+      { p: [-50, -8, -52, -30, -57, -38, -52, -42, -46, -36, -42, -20, 24, -20, 34, -26, 40, -24, 38, -12, 30, -8, -50, -8], c: RED },
+      { p: [-44, -20, -49, -38, -42, -50, -33, -45, -35, -30], c: BLUE },
+      { p: ring(-22, -31, 10, 9), c: RED },
+      { p: ring(-17, -47, 6, 7), c: CREAM },
+      { p: [-23, -45, -21, -37, -15, -36, -11, -42], c: CREAM },
+      { p: [-23, -51, -15, -64, -7, -61, -11, -53], c: RED },
+      { p: [-14, -30, -2, -31, 6, -35], c: RED }
+    ];
+  })();
+  /* the party's stamps, as this site's own (Posta Cromatic): picture, title, the post's line; RO is written, not translated */
+  var STAMPS = {
+    olari: { src: "%%m:winter/olari.svg%%", en: "Strada Olari 9", ro: "Strada Olari 9", en2: "Cromatic Post", ro2: "Poșta Cromatic", v: "2026" },
+    coarne: { src: "%%m:winter/coarne.svg%%", en: "Reindeer antlers", ro: "Coarne de ren", en2: "Cromatic Post", ro2: "Poșta Cromatic", v: "Olari 9" },
+    caciula: { src: "%%m:winter/caciula.svg%%", en: "Santa's hat", ro: "Căciula de Moș", en2: "Cromatic Post", ro2: "Poșta Cromatic", v: "Olari 9" },
+    festiv: { src: "%%m:winter/festiv.svg%%", en: "Merry Christmas", ro: "Crăciun fericit", en2: "You lit the tree", ro2: "Ai aprins bradul", v: "Olari 9" }
+  };
+  /* bulbs: flat discs (the party's poster), five steps of light; past full, a halftone of points round them (the light
+     of every star in this mod). r and the halftone's pitch in device px; shared by the strings and the street figures */
+  var BSP = {};
+  function BS(col, lv, r) {
+    r = Math.max(1, Math.round(r * 2) / 2); var key = col + lv + ":" + r, s = BSP[key], d, g; if (s) return s;
+    d = Math.ceil(r * 2 + 2); s = D.createElement("canvas"); s.width = s.height = d; g = s.getContext("2d");
+    g.fillStyle = lv >= 4 ? col : mixTo(col, NAVY, [0.74, 0.56, 0.38, 0.18][lv]); g.beginPath(); g.arc(d / 2, d / 2, r, 0, 6.2832); g.fill();
+    return (BSP[key] = s);
+  }
+  function HSP(col, r, p) {
+    r = Math.max(1, Math.round(r * 2) / 2); var key = "h" + col + r + ":" + p, s = BSP[key], R = r * 3.4, d, g, i, j, q, a; if (s) return s;
+    d = Math.ceil(R * 2); s = D.createElement("canvas"); s.width = s.height = d; g = s.getContext("2d"); g.fillStyle = col;
+    for (j = p / 2; j < d; j += p) for (i = p / 2; i < d; i += p) { q = Math.sqrt((i - d / 2) * (i - d / 2) + (j - d / 2) * (j - d / 2)); if (q < r * 1.2 || q > R) continue; a = 1 - (q - r) / (R - r); g.beginPath(); g.arc(i, j, p * 0.44 * a + 0.25, 0, 6.2832); g.fill(); }
+    return (BSP[key] = s);
+  }
+  function lvOf(L) { return L >= 0.97 ? 4 : Math.max(0, Math.min(3, Math.floor(L * 4))); }
+  function Winter() {
+    var c = D.createElement("canvas"), x = c.getContext("2d"), self = this, ro = /^ro/i.test(H.lang || "");
+    c.className = "mk mk-lights"; c.setAttribute("aria-hidden", "true"); c.width = c.height = 0;
+    this.el = c; this.fixed = true; this.vis = true; this.live = false; this.smooth = true;
+    var k = 1, top = -1, bot = -1, cw = 0, box = null, full = true, ok = false, t0 = 0, T = 0, lastF = 0, lastQ = -1;
+    var ropes = [], words = [], stamps = [], deer = null, ride = null, gift = null, taps = [], spr = {};
+    var ptr = { x: -1e9, y: -1e9, vx: 0, vy: 0, t: -9, m: false }, sc = { y: 0, v: 0, a: 0 }, G = 900, HS = 1 / 180;
+    var red = function () { return mq.matches; };
+    /* ── the canvas: the window of the page on screen and a margin, moved by transform ── */
+    function fit() {
+      var vh = W.innerHeight, m = Math.round(vh * 0.3), dh = Math.max(H.scrollHeight, vh), t = Math.max(0, Math.floor(W.scrollY - m)), b = Math.min(dh, Math.ceil(W.scrollY + vh + m)), w = H.clientWidth, w2, h2;
+      if (!c.parentNode) D.body.appendChild(c);
+      w2 = Math.round(w * k); h2 = Math.round((b - t) * k);
+      if (c.width !== w2) c.width = w2; if (c.height !== h2) c.height = h2; else x.clearRect(0, 0, w2, h2);
+      c.style.transform = "translate(0," + t + "px)"; c.style.width = w + "px"; c.style.height = (b - t) + "px";
+      top = t; bot = b; cw = w; box = null; full = true;
+    }
+    function need() { var y = W.scrollY, vh = W.innerHeight; return top < 0 || (y < top + 40 && top > 0) || (y + vh > bot - 40 && bot < H.scrollHeight - 2) || cw !== H.clientWidth; }
+    /* ── bulbs: flat discs (the party's poster), five steps of light; past full a halftone of points round them ── */
+    function bs(col, lv, r) { return BS(col, lv, r); }
+    function hs(col, r) { return HSP(col, r, Math.max(2, Math.round(2.2 * k))); }
+    var nb = null;
+    function grow(X, Y, r) { if (!nb) nb = [X - r, Y - r, X + r, Y + r]; else { if (X - r < nb[0]) nb[0] = X - r; if (Y - r < nb[1]) nb[1] = Y - r; if (X + r > nb[2]) nb[2] = X + r; if (Y + r > nb[3]) nb[3] = Y + r; } }
+    function blit(s, X, Y, al) { if (Y < top - 60 || Y > bot + 60) return; x.globalAlpha = al; x.drawImage(s, Math.round(X * k - s.width / 2), Math.round((Y - top) * k - s.height / 2)); grow(X, Y, s.width / 2 / k + 1); }
+    /* L: 0 dark glass, 1 lit, above 1 brighter than lit (the halftone round it) */
+    function bulb(X, Y, col, L, r) {
+      var lv = lvOf(L);
+      if (L > 1.03) blit(hs(col, r * k), X, Y, Math.min(1, (L - 1) * 2.4));
+      blit(bs(col, lv, r * (L > 1.03 ? 1 + Math.min(0.18, (L - 1) * 0.3) : 1) * k), X, Y, 1);
+    }
+    function line(pts, al, w, col) {
+      var q; if (pts.length < 4) return; x.globalAlpha = al; x.strokeStyle = col || CREAM; x.lineWidth = Math.max(1, w * k); x.lineJoin = "round"; x.beginPath();
+      for (q = 0; q < pts.length; q += 2) { if (q) x.lineTo(pts[q] * k, (pts[q + 1] - top) * k); else x.moveTo(pts[q] * k, (pts[q + 1] - top) * k); grow(pts[q], pts[q + 1], w + 1); }
+      x.stroke();
+    }
+    /* ── a string of lights: a rope between hooks (pins), scallop by scallop, at rest on its own weight ── */
+    function Rope(pins, sags, o) {
+      var R = { X: [], Y: [], PX: [], PY: [], pin: [], L: [], b: [], rip: [], gust: null, nextG: 0, calm: 0, sleep: false, on: -1, dir: o.dir || 1, seed: o.seed || 0, hero: !!o.hero, row: o.row || 0, side: 0, y0: 1e9, y1: -1e9, x0: 1e9, x1: -1e9, r: o.r, plk: [] };
+      var s, q, n, a, b2, sp = o.sp, u;
+      for (s = 0; s < pins.length - 1; s++) {
+        a = pins[s]; b2 = pins[s + 1]; n = Math.max(3, Math.round(Math.abs(b2[0] - a[0]) / sp));
+        for (q = 0; q < n; q++) { u = q / n; R.X.push(a[0] + (b2[0] - a[0]) * u); R.Y.push(a[1] + (b2[1] - a[1]) * u + 4 * sags[s] * u * (1 - u)); R.pin.push(q ? 0 : 1); }
+      }
+      a = pins[pins.length - 1]; R.X.push(a[0]); R.Y.push(a[1]); R.pin.push(1);
+      for (q = 0; q < R.X.length; q++) { R.PX.push(R.X[q]); R.PY.push(R.Y[q]); if (q) R.L.push(Math.sqrt((R.X[q] - R.X[q - 1]) * (R.X[q] - R.X[q - 1]) + (R.Y[q] - R.Y[q - 1]) * (R.Y[q] - R.Y[q - 1])) * 0.998); }
+      /* bulbs every bs px of wire, by arc length; each knows the segment it rides and where on it */
+      var acc = 0, seg = 0, len = R.L.reduce(function (m, v) { return m + v; }, 0), at = o.bs * 0.5, cnt = 0;
+      for (seg = 0; seg < R.L.length; seg++) {
+        while (at <= acc + R.L[seg]) { R.b.push({ s: seg, f: (at - acc) / R.L[seg], col: GSEQ[(cnt + (o.seed | 0)) % 4], th: 0, om: 0, vx: 0, vy: 0, q: cnt, r: o.r }); cnt++; at += o.bs; }
+        acc += R.L[seg];
+      }
+      R.len = len; R.dp = Math.exp(-1.15 * HS);
+      for (q = 0; q < R.X.length; q++) { R.y0 = Math.min(R.y0, R.Y[q]); R.y1 = Math.max(R.y1, R.Y[q]); R.x0 = Math.min(R.x0, R.X[q]); R.x1 = Math.max(R.x1, R.X[q]); }
+      /* settle on its own weight, out of sight, so it never drops when it is first seen */
+      if (!red()) for (q = 0; q < 220; q++) sim(R, 0, null);
+      R.nextG = 4 + 9 * hash(R.seed, 3, 41);
+      return R;
+    }
+    function relax(R) {
+      var X = R.X, Y = R.Y, pin = R.pin, n = X.length, it, i, dx, dy, d, df, a, b2, j, st, en, dd;
+      for (it = 0; it < 6; it++) {
+        /* both ways in turn (Gauss-Seidel), so a long string is not stretched by its own weight */
+        st = it & 1 ? n - 2 : 0; en = it & 1 ? -1 : n - 1; dd = it & 1 ? -1 : 1;
+        for (i = st; i !== en; i += dd) {
+          j = i + 1; dx = X[j] - X[i]; dy = Y[j] - Y[i]; d = Math.sqrt(dx * dx + dy * dy); if (!d) continue;
+          df = (d - R.L[i]) / d; a = pin[i]; b2 = pin[j]; if (a && b2) continue;
+          if (a) { X[j] -= dx * df; Y[j] -= dy * df; } else if (b2) { X[i] += dx * df; Y[i] += dy * df; } else { df *= 0.5; X[i] += dx * df; Y[i] += dy * df; X[j] -= dx * df; Y[j] -= dy * df; }
+        }
+      }
+    }
+    function sim(R, fy, gu) {
+      var X = R.X, Y = R.Y, PX = R.PX, PY = R.PY, n = X.length, i, vx, vy, dp = R.dp, h2 = HS * HS, fx, env, tt;
+      for (i = 0; i < n; i++) {
+        if (R.pin[i]) continue;
+        fx = 0;
+        if (gu) { tt = T - gu.t - (gu.a > 0 ? X[i] - R.x0 : R.x1 - X[i]) / 700; if (tt > 0 && tt < gu.d) { env = Math.sin(Math.PI * tt / gu.d); fx = gu.a * env * env * (0.75 + 0.25 * Math.sin(X[i] / 90 + T * 3)); } }
+        vx = (X[i] - PX[i]) * dp; vy = (Y[i] - PY[i]) * dp; PX[i] = X[i]; PY[i] = Y[i];
+        X[i] += vx + fx * h2; Y[i] += vy + (G + fy - Math.abs(fx) * 0.25) * h2;
+      }
+      relax(R);
+    }
+    function pt(R, s, f) { return [R.X[s] + (R.X[s + 1] - R.X[s]) * f, R.Y[s] + (R.Y[s + 1] - R.Y[s]) * f]; }
+    function vel(R, s, f) { return [((R.X[s] - R.PX[s]) * (1 - f) + (R.X[s + 1] - R.PX[s + 1]) * f) / HS, ((R.Y[s] - R.PY[s]) * (1 - f) + (R.Y[s + 1] - R.PY[s + 1]) * f) / HS]; }
+    /* a push on the wire (a finger, a tap, the mouse brushing it): velocity added to the nodes near it */
+    function push(R, X, Y, rad, dvx, dvy) {
+      var i, d, w; for (i = 0; i < R.X.length; i++) { if (R.pin[i]) continue; d = Math.sqrt((R.X[i] - X) * (R.X[i] - X) + (R.Y[i] - Y) * (R.Y[i] - Y)); if (d > rad) continue; w = 1 - d / rad; w *= w; R.PX[i] -= dvx * w * HS; R.PY[i] -= dvy * w * HS; }
+      R.sleep = false; R.calm = 0;
+    }
+    /* the mouse brushing it: the nodes near it are dragged towards the mouse's own velocity (a fraction of it) */
+    function brush(R, X, Y, rad, vx, vy, gain) {
+      var i, d, w, nv; for (i = 0; i < R.X.length; i++) { if (R.pin[i]) continue; d = Math.sqrt((R.X[i] - X) * (R.X[i] - X) + (R.Y[i] - Y) * (R.Y[i] - Y)); if (d > rad) continue; w = (1 - d / rad) * gain;
+        nv = (R.X[i] - R.PX[i]) / HS; R.PX[i] -= (vx - nv) * w * HS; nv = (R.Y[i] - R.PY[i]) / HS; R.PY[i] -= (vy - nv) * w * HS; }
+      R.sleep = false; R.calm = 0;
+    }
+    function nearest(R, X, Y) { var best = -1, bd = 1e9, q, p, d; for (q = 0; q < R.b.length; q++) { p = pt(R, R.b[q].s, R.b[q].f); d = (p[0] - X) * (p[0] - X) + (p[1] - Y) * (p[1] - Y); if (d < bd) { bd = d; best = q; } } return [best, Math.sqrt(bd)]; }
+    /* the light pattern of a string at rest: mostly steady; now and then a chase, a wave, a twinkle (stepped, 20 a second) */
+    function patt(R, b, tq) {
+      var cy = (tq + R.seed * 7.3) % 34, q = b.q;
+      if (cy < 14) return 1;
+      if (cy < 18) return (q + Math.floor(tq * 7)) % 4 === 0 ? 1.18 : 0.72;
+      if (cy < 24) return 1;
+      if (cy < 28) return 0.74 + 0.4 * Math.max(0, Math.sin(q * 0.5 - tq * 5));
+      if (cy < 31) return hash(q, Math.floor(tq * 4), R.seed + 9) < 0.22 ? 0.56 : 1;
+      return 1;
+    }
+    function levelOf(R, b, tq, X, Y) {
+      if (red()) return 1;
+      var L, u, d, k2, rp;
+      if (R.on < 0) return 0.06;
+      u = T - R.on - (R.dir > 0 ? b.q : R.b.length - 1 - b.q) * (R.hero ? 0.045 : 0.032); if (u < 0) return 0.06;
+      L = u < 0.09 ? 1.45 : patt(R, b, tq);
+      for (k2 = 0; k2 < R.rip.length; k2++) { rp = R.rip[k2]; u = T - rp.t; d = Math.abs(b.q - rp.q) - u * 26; L += 0.75 * Math.exp(-d * d / 2.2) * Math.max(0, 1 - u / 1.6); }
+      if (ptr.m || T - ptr.t < 0.7) { d = Math.sqrt((X - ptr.x) * (X - ptr.x) + (Y - ptr.y) * (Y - ptr.y)); if (d < 90) L += 0.55 * (1 - d / 90) * (1 - d / 90); }
+      return L;
+    }
+    /* ── where strings can hang: bands of the page with no text and nothing with a face across the whole width ── */
+    function bands() {
+      var blk = {}, m = D.querySelector("main"), f = D.querySelector("footer"), tw, n, rg = D.createRange(), rs, q, sy = W.scrollY, mark = function (r) { if (!r || r.width < 2 || r.height < 2) return; for (var y = Math.floor((r.top + sy - 6) / 4); y <= Math.ceil((r.bottom + sy + 6) / 4); y++) blk[y] = 1; };
+      var pw = D.querySelector(".pwall.pw-first"); if (pw) mark(pw.getBoundingClientRect());
+      [m, f].forEach(function (root) {
+        if (!root) return; tw = D.createTreeWalker(root, 4, null);
+        while ((n = tw.nextNode())) { if (!/\S/.test(n.nodeValue) || !n.parentElement || n.parentElement.closest(".mk-say, .mk-stars, .mk-stamp")) continue; rg.selectNodeContents(n); rs = rg.getClientRects(); for (q = 0; q < rs.length; q++) mark(rs[q]); }
+        [].forEach.call(root.querySelectorAll("img, video, picture, svg, .bcard, .btn, .sh-more, input, textarea, .czp-chip, .czp-go, .crew li, .photos figure, .streets-nav, iframe"), function (el) { if (!el.closest(".mk-stamp")) mark(el.getBoundingClientRect()); });
+      });
+      var cands = [], out = [];
+      [].forEach.call(D.querySelectorAll("#services, .dom-street, #studio, #faq, #contact"), function (el) { var r = el.getBoundingClientRect(); if (r.height > 40) cands.push(r.top + sy); });
+      /* the footer's edge is the reindeer's: no string there, it walks on that snow */
+      cands.forEach(function (cy) {
+        var y = Math.round(cy / 4), a, b2;
+        /* the free run of rows nearest the edge of the section, within 140 px of it */
+        for (q = 0; q < 35 && blk[y]; q++) { if (!blk[y + q]) { y += q; break; } if (!blk[y - q]) { y -= q; break; } }
+        if (blk[y]) return;
+        a = y; while (!blk[a - 1] && a > y - 80) a--; b2 = y; while (!blk[b2 + 1] && b2 < y + 80) b2++;
+        if ((b2 - a) * 4 >= 64) out.push([a * 4, b2 * 4]);
+      });
+      /* here and there, not everywhere: at least most of a screen between two strings (and below the headline's) */
+      var vh = W.innerHeight, last = (D.querySelector(".pwall.pw-first") || D.body).getBoundingClientRect().bottom + sy;
+      return out.filter(function (bd) { if (bd[0] - last < vh * 0.95) return false; last = bd[1]; return true; });
+    }
+    /* ── the stamps (DOM): a cream paper with perforations, the picture, the title, the post's line ── */
+    function stamp(key, cls) {
+      var s = STAMPS[key], el = D.createElement("div"), im = new Image();
+      el.className = "mk-stamp " + (cls || ""); el.setAttribute("aria-hidden", "true");
+      el.innerHTML = "<i class=\"mk-pin\"></i><div class=\"mk-st-in\"><span class=\"mk-st-pic\"></span><b></b><span class=\"mk-st-ln\"><em></em><em></em></span></div>";
+      im.alt = ""; im.decoding = "async"; im.loading = "lazy"; im.src = s.src; el.querySelector(".mk-st-pic").appendChild(im);
+      el.querySelector("b").textContent = ro ? s.ro : s.en; var ems = el.querySelectorAll("em"); ems[0].textContent = ro ? s.ro2 : s.en2; ems[1].textContent = s.v;
+      D.body.appendChild(el);
+      var o = { el: el, key: key, th: 0, om: 0, X: 0, Y: 0, w: 0, h: 0, mode: "hang", K: 0, c: 2, rest: 0, R: null, b: null, hov: false, set: "" };
+      el.addEventListener("pointerenter", function (e) { if (e.pointerType === "mouse") { o.om += (e.movementX || 4) > 0 ? 1.6 : -1.6; o.hov = true; self.wake(); } });
+      el.addEventListener("pointerleave", function () { o.hov = false; });
+      el.addEventListener("click", function (e) { var r = el.getBoundingClientRect(); o.om += (e.clientX < r.left + r.width / 2 ? -1 : 1) * (o.mode === "hang" ? 2.4 : 3.2); postmark(o); self.wake(); });
+      stamps.push(o); return o;
+    }
+    /* a tap cancels the stamp: today's date, struck where the finger was (the party's postmark, redrawn for the site) */
+    var pmN = 0;
+    function postmark(o) {
+      var el = o.el, old = el.querySelector(".mk-pm"), d = new Date(), id = "mkpm" + (++pmN), p2 = function (v) { return (v < 10 ? "0" : "") + v; };
+      if (old) old.parentNode.removeChild(old);
+      var sv = D.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "mk-pm"); sv.setAttribute("viewBox", "0 0 100 100"); sv.setAttribute("aria-hidden", "true");
+      sv.innerHTML = "<defs><path id=\"" + id + "\" d=\"M50 50m-35 0a35 35 0 1 1 70 0a35 35 0 1 1-70 0\"/></defs><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"#F65342\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"50\" r=\"25\" fill=\"none\" stroke=\"#F65342\" stroke-width=\"2\"/><text font-size=\"12.5\" fill=\"#F65342\" letter-spacing=\".5\"><textPath href=\"#" + id + "\" startOffset=\"2%\"></textPath></text><text x=\"50\" y=\"55\" text-anchor=\"middle\" font-size=\"15\" fill=\"#F65342\"></text>";
+      sv.querySelector("textPath").textContent = (ro ? "București" : "Bucharest") + " · Strada Olari 9 ·";
+      sv.lastChild.textContent = p2(d.getDate()) + "." + p2(d.getMonth() + 1) + "." + String(d.getFullYear()).slice(2);
+      sv.style.setProperty("--pr", (Math.round(hash(pmN, 3, 7) * 40) - 20) + "deg");
+      el.appendChild(sv);
+      if (!red()) { el.classList.remove("mk-thump"); void el.offsetWidth; el.classList.add("mk-thump"); }
+    }
+    function place(o) {
+      var s = o.el.style, v = "translate(" + Math.round((o.X - o.w / 2) * 10) / 10 + "px," + Math.round((o.Y - (o.mode === "rest" ? o.h : 0)) * 10) / 10 + "px) rotate(" + Math.round(o.th * 1000) / 1000 + "rad)";
+      if (v !== o.set) { s.transform = v; o.set = v; }
+    }
+    /* ── measure: the strings of the headline (from the hero's own layout) and the strings between the sections ── */
+    function measure() {
+      if (!on || !winter()) { off(); return; }
+      ok = true; k = Math.min(dpr, 2); if (need()) fit(); full = true;
+      var vw = H.clientWidth, ph = vw < 900, hs2 = hero && hero.strs ? hero.strs() : [], tn = hero && hero.trees ? hero.trees() : [], bnd = bands(), keep = {};
+      ropes.forEach(function (R) { if (R.on >= 0) keep[R.hero ? "h" + R.row : Math.round(R.y0 / 40)] = R.on; });
+      ropes = []; words = [];
+      /* the headline: the first string from the page's edge to the tree (on a wide screen) or across the page */
+      hs2.forEach(function (st, q) {
+        var xl = q === 0 || st.xl < 2 ? -8 : st.xl, xr = st.xr, yr = st.y0, tg = null;
+        if (!ph && tn.length) { tn.forEach(function (n) { if (n.x > st.xr + 40 && (!tg || Math.abs(n.y - st.y0 - 10) < Math.abs(tg.y - st.y0 - 10))) tg = n; }); if (tg && Math.abs(tg.y - st.y0) < 160) { xr = tg.x - 9; yr = tg.y - 2; } }
+        if (ph || !tg || Math.abs(tg.y - st.y0) >= 160) { xr = vw + 8; yr = st.y0 + 4; }
+        var y0 = st.y0 - st.fs * 0.1, span = xr - xl, sag = Math.min(st.fs * 0.36, Math.max(st.sag, span * 0.028)), R = Rope([[xl, y0], [xr, yr - st.fs * 0.1]], [sag], { sp: ph ? 26 : 34, bs: ph ? 24 : 30, r: ph ? 3 : 3.8, hero: true, row: q, seed: q * 2 + 1 });
+        /* no small bulb right above a word: the words hang in the gaps the small ones leave */
+        var wr = st.w.map(function (w) { if (!w.el) return [0, 0]; w.el.style.translate = ""; w.el.style.rotate = ""; var r0 = w.el.getBoundingClientRect(); return [r0.left + W.scrollX - 6, r0.right + W.scrollX + 6]; });
+        R.b = R.b.filter(function (b) { var p0 = pt(R, b.s, b.f); return !wr.some(function (a) { return p0[0] > a[0] && p0[0] < a[1]; }); });
+        R.on = keep["h" + q] != null ? keep["h" + q] : -1; ropes.push(R);
+        st.w.forEach(function (w) {
+          if (!w.el) return;
+          var s0 = 0, f0 = 0, bd = 1e9, i, p, r, o;
+          for (i = 0; i < R.L.length; i++) if (R.X[i] <= w.x && R.X[i + 1] >= w.x) { s0 = i; f0 = (w.x - R.X[i]) / (R.X[i + 1] - R.X[i] || 1); break; }
+          /* the word's own bulb: bigger, the colour r617 gave it; the nearest small bulb gives way */
+          R.b.forEach(function (b, bi) { var pp = pt(R, b.s, b.f), dd = Math.abs(pp[0] - w.x); if (dd < bd) { bd = dd; p = bi; } });
+          if (p != null && bd < (ph ? 14 : 18)) R.b.splice(p, 1);
+          var wb = { s: s0, f: f0, col: ["#F65342", "#FED012", "#F4EDE0", "#119BFE"][w.n % 4], th: 0, om: 0, vx: 0, vy: 0, q: 0, r: (ph ? 4.4 : 5.6), word: true };
+          R.b.push(wb); R.b.sort(function (a, b2) { return a.s - b2.s || a.f - b2.f; }); R.b.forEach(function (b, bi) { b.q = bi; });
+          w.el.style.translate = ""; w.el.style.rotate = ""; r = w.el.getBoundingClientRect(); p = pt(R, s0, f0);
+          o = { el: w.el, R: R, s: s0, f: f0, b: wb, p0: p, top: w.y, ox: p[0] - (r.left + W.scrollX), oy: p[1] - (r.top + W.scrollY), cx: r.left + W.scrollX + r.width / 2, cy: r.top + W.scrollY + r.height / 2, bx: [r.left + W.scrollX, r.top + W.scrollY, r.right + W.scrollX, r.bottom + W.scrollY], th: 0, om: 0, set: "" };
+          o.L = Math.max(30, o.cy - p[1]); w.el.style.transformOrigin = o.ox.toFixed(1) + "px " + o.oy.toFixed(1) + "px";
+          words.push(o);
+        });
+      });
+      /* the strings between the sections: hooks off both edges, one to three scallops, each a little different */
+      bnd.forEach(function (bd, q) {
+        var hgt = bd[1] - bd[0], n = vw > 1100 ? (q % 2 ? 2 : 3) : vw > 700 ? 2 : 1, pins = [], sags = [], i, y, hk = Math.min(18, hgt * 0.2), sg;
+        for (i = 0; i <= n; i++) { y = bd[0] + hk + (i % 2 ? 6 : 0) + (hash(q, i, 5) - 0.5) * 10; pins.push([i === 0 ? -10 : i === n ? vw + 10 : Math.round(vw * (i / n + (hash(q, i, 6) - 0.5) * 0.12)), Math.max(bd[0] + 4, y)]); }
+        sg = Math.min(hgt - hk - 28, (vw / n) * 0.16, ph ? 56 : 84);
+        if (sg < 14) return;
+        for (i = 0; i < n; i++) sags.push(sg * (0.82 + 0.3 * hash(q, i, 7)));
+        var R = Rope(pins, sags, { sp: ph ? 28 : 36, bs: ph ? 26 : 32, r: ph ? 3.6 : 4.4, seed: q + 3, dir: q % 2 ? -1 : 1 });
+        R.band = bd; R.on = keep[Math.round(R.y0 / 40)] != null ? keep[Math.round(R.y0 / 40)] : -1; ropes.push(R);
+      });
+      /* two stamps clipped to two strings, where a string runs high enough over its band for a stamp to hang free */
+      var sh = ph ? 120 : 150, deep = [];
+      ropes.forEach(function (R) {
+        if (R.hero || !R.band) return; var best = null, bc = 0;
+        /* the bulb with room under it nearest the middle (desktop: between a street's title and its figure), or on a phone a third of the way in, from the right on one string and the left on the next */
+        var tg = ph ? vw * (deep.length % 2 ? 0.3 : 0.7) : vw * 0.5, hw = (ph ? 90 : 110) / 2 + 14, bd2 = 1e9;
+        R.b.forEach(function (b) { var p0 = pt(R, b.s, b.f), cl = R.band[1] - p0[1] - 14; if (p0[0] - hw < 0 || p0[0] + hw > vw || cl < sh) return; var d0 = Math.abs(p0[0] - tg); if (d0 < bd2) { bd2 = d0; best = b; bc = cl; } });
+        if (best && bc >= sh) deep.push({ R: R, b: best, c: bc });
+      });
+      deep = deep.sort(function (a, b2) { return b2.c - a.c; }).slice(0, 2).sort(function (a, b2) { return a.R.y0 - b2.R.y0; });
+      ["coarne", "caciula"].forEach(function (key, q) {
+        var o = stamps.filter(function (s) { return s.key === key; })[0], R = deep[q] && deep[q].R, b;
+        if (!R) { if (o) o.el.hidden = true; return; }
+        if (!o) o = stamp(key, "mk-st-hang");
+        o.el.hidden = false; b = deep[q].b;
+        o.R = R; o.b = b; b.clip = true; o.mode = "hang"; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; o.L = o.h * 0.55 + 6; o.c = 1.5; o.set = "";
+        var p = pt(R, b.s, b.f); o.X = p[0]; o.Y = p[1] + 2; place(o);
+      });
+      /* the studio's own stamp, beside its address */
+      var addr = D.querySelector(".ftr .ftr-street"), so = stamps.filter(function (s) { return s.key === "olari"; })[0];
+      if (addr) {
+        if (!so) so = stamp("olari", "mk-st-olari");
+        /* in the gap right of the address's own words, before the next column (or the page's edge); no room, no stamp */
+        var ar = addr.getBoundingClientRect(), col = addr.closest(".ftr-addr") || addr.parentElement, nx = col.nextElementSibling, rg3 = D.createRange(), tr, right;
+        rg3.selectNodeContents(col); tr = rg3.getBoundingClientRect();
+        right = nx && nx.getBoundingClientRect().left > tr.right ? nx.getBoundingClientRect().left - 16 : vw - 16;
+        so.w = so.el.offsetWidth; so.h = so.el.offsetHeight; so.mode = "stuck"; so.K = 160; so.c = 7; so.set = "";
+        var lx = tr.right + 26;
+        if (lx + so.w > right) { so.el.hidden = true; } else { so.el.hidden = false; so.X = Math.min(right - so.w, lx + (right - lx - so.w) * 0.35) + so.w / 2; so.Y = ar.top + W.scrollY - 10; so.rest = -0.07; so.th = so.th || so.rest; place(so); }
+      }
+      /* the reindeer at the foot of the page: it stands on the line above the footer's first words */
+      var ft = D.querySelector("footer"), fr = ft ? ft.getBoundingClientRect() : null, fy0 = 1e9, tw2, nn, rr, rg2 = D.createRange();
+      if (ft) { tw2 = D.createTreeWalker(ft, 4, null); while ((nn = tw2.nextNode())) { if (!/\S/.test(nn.nodeValue)) continue; rg2.selectNodeContents(nn); rr = rg2.getBoundingClientRect(); if (rr.height) { fy0 = Math.min(fy0, rr.top + W.scrollY); break; } }
+        [].forEach.call(ft.querySelectorAll("img, svg"), function (el) { var r3 = el.getBoundingClientRect(); if (r3.height) fy0 = Math.min(fy0, r3.top + W.scrollY); }); }
+      if (ft && fy0 < 1e8) {
+        var gy = fy0 - (ph ? 22 : 34), ds = ph ? 0.5 : 0.74;
+        if (!deer) deer = { st: "out", x: 0, y: 0, ph: 0, g: 0, hd: 0, rear: 0, v: 0, flip: -1, t: 0, seen: -99, look: 0 };
+        deer.y = gy; deer.sc = ds; deer.home = vw * (ph ? 0.66 : 0.78); deer.vw = vw;
+        if (red()) { deer.st = "idle"; deer.x = deer.home; deer.hd = 0; }
+        else if (deer.st === "idle") deer.x = deer.home;
+      }
+      /* the stamp the sleigh dropped stays where it fell */
+      if (gift && gift.o) { var gp = giftSpot(); gift.o.X = gp[0]; gift.o.Y = gp[1]; if (gift.st === "rest") place(gift.o); }
+      self.wake();
+    }
+    /* where the dropped stamp lands: on the snow at the foot of the fold, beside the tree */
+    function giftSpot() {
+      var tn = hero && hero.trees ? hero.trees() : [], wall = D.querySelector(".pwall.pw-first"), r = wall ? wall.getBoundingClientRect() : null, vw = H.clientWidth, mx = 0, n;
+      if (!tn.length || !r) return [vw / 2, 600];
+      for (n = 0; n < tn.length; n++) mx += tn[n].x; mx /= tn.length;
+      /* on a phone: on the snow right of the trunk, its top below the lowest branch tip (never over a star you can touch) */
+      var rx = 0; for (n = 0; n < tn.length; n++) rx = Math.max(rx, tn[n].x);
+      return vw < 900 ? [Math.min(vw - 59, rx + 55), tn[0].y + 46] : [mx - 230, r.bottom + W.scrollY - 34];
+    }
+    /* ── the sculptures (reindeer, sleigh): wire and bulbs along polylines given in their own units ── */
+    var TF = [1, 0, 0, 1, 0, 0];
+    function tf(sc, ang, flip, ox, oy) { var cs = Math.cos(ang), sn = Math.sin(ang); TF[0] = flip * cs * sc; TF[1] = sn * sc; TF[2] = -flip * sn * sc; TF[3] = cs * sc; TF[4] = ox; TF[5] = oy; }
+    function wp(lx, ly) { return [TF[0] * lx + TF[2] * ly + TF[4], TF[1] * lx + TF[3] * ly + TF[5]]; }
+    /* the bulbs ride the parts: their count on a piece is fixed by its own length, so they never slide along it */
+    function sculpt(pl, col, al, sp, r, bir, seed) {
+      var w = [], q, n, i, ax, ay, bx, by, len, p, L, cnt = 0, lit;
+      for (q = 0; q < pl.length; q += 2) { p = wp(pl[q], pl[q + 1]); w.push(p[0], p[1]); }
+      line(w, 0.42 * al, 1, col === CREAM ? CREAM : col);
+      for (q = 0; q + 3 < pl.length; q += 2) {
+        ax = pl[q]; ay = pl[q + 1]; bx = pl[q + 2]; by = pl[q + 3]; len = Math.sqrt((bx - ax) * (bx - ax) + (by - ay) * (by - ay)); n = Math.max(1, Math.round(len / sp));
+        for (i = 0; i < n; i++) {
+          p = wp(ax + (bx - ax) * i / n, ay + (by - ay) * i / n); cnt++;
+          lit = bir ? clamp((bir[2] - Math.sqrt((p[0] - bir[0]) * (p[0] - bir[0]) + (p[1] - bir[1]) * (p[1] - bir[1]))) / 24) : 1; if (lit <= 0) continue;
+          L = red() ? 1 : (0.9 + ((cnt + seed + Math.floor(T * 9)) % 9 === 0 ? 0.3 : 0)) * lit;
+          bulb(p[0], p[1], col, L * al + (al < 1 ? 0 : 0), r);
+        }
+      }
+      p = wp(pl[pl.length - 2], pl[pl.length - 1]); if (bir ? bir[2] > 0 : true) bulb(p[0], p[1], col, (red() ? 1 : 0.9) * al, r);
+    }
+    function rot(pl, cx, cy, a) { var o = [], cs = Math.cos(a), sn = Math.sin(a), q, dx, dy; for (q = 0; q < pl.length; q += 2) { dx = pl[q] - cx; dy = pl[q + 1] - cy; o.push(cx + dx * cs - dy * sn, cy + dx * sn + dy * cs); } return o; }
+    /* a leg from its joint: angles from the vertical, forward positive; the hind leg's hock bends the other way */
+    function legP(jx, jy, ls, as) { var o = [jx, jy], a = 0, q; for (q = 0; q < ls.length; q++) { a += as[q]; jx += Math.sin(a) * ls[q]; jy += Math.cos(a) * ls[q]; o.push(jx, jy); } o.push(jx + 2.5, jy); return o; }
+    /* a reindeer's pose: gait phase ph, g 0 walk .. 1 gallop, st 0 moving .. 1 standing, hd the head (+ down), rear 0..1 */
+    function deerDraw(o, sc, flip, ox, oy, ang, al, bir, seed) {
+      var ph = o.ph, g = o.g, st = o.st || 0, s, q, legs = [], tau = 6.2832, mv = 1 - st, sp = 7.2 / Math.min(1, sc * 1.25), r = Math.max(1.3, 2.2 * Math.min(1, sc * 1.15));
+      /* fore and hind, far and near: walk is four-beat, the gallop transverse (hind far, hind near, fore far, fore near) */
+      var LG = [[1, 1, 0.75, 0.52], [1, 0, 0.25, 0.42], [0, 1, 0.5, 0.1], [0, 0, 0, 0]], bob = mv * ((1 - g) * -1.3 * Math.cos(2 * tau * ph) + g * -5 * Math.sin(tau * ph + 0.6));
+      var pitch = mv * g * 0.09 * Math.cos(tau * ph + 0.2) - (o.rear || 0) * 0.5;
+      LG.forEach(function (l) {
+        var fore = l[0], far = l[1], off = (1 - g) * l[2] + g * l[3]; s = tau * (ph - off);
+        var A = (1 - g) * (fore ? 0.3 : 0.28) + g * (fore ? 0.72 : 0.62), sw = Math.sin(s) * A * mv, fl = Math.max(0, Math.cos(s)) * mv, a;
+        if (fore) { a = [sw + g * 0.08, -((1 - g) * 0.7 + g * 1.5) * Math.pow(fl, 1.3)]; if (o.rear) { a[0] = a[0] * (1 - o.rear) + 0.95 * o.rear; a[1] = a[1] * (1 - o.rear) - 1.7 * o.rear; } legs.push({ far: far, p: legP(fore ? (far ? 19 : 23) : 0, 2, [18, 21], a) }); }
+        else { a = [0.36 + sw, -0.78 - ((1 - g) * 0.45 + g * 0.8) * fl, 0.42 + 0.2 * fl]; legs.push({ far: far, p: legP(far ? -29 : -25, 0, [15, 16, 13], a) }); }
+      });
+      var hd = o.hd + mv * ((1 - g) * 0.05 * Math.sin(2 * tau * ph) - g * 0.13 * Math.sin(tau * ph + 1.4)) + (o.rear || 0) * -0.25;
+      /* rearing turns the whole animal about its hind hooves; the gallop rocks it about its middle */
+      tf(sc, ang, flip, ox, oy + bob * sc);
+      /* two joints: the neck turns about the withers, the head about the top of the neck. Grazing (hd 1) the neck goes
+         down past the horizontal and the head hangs nose to the snow, antlers forward; looking up (hd < 0) both lift */
+      var parts = [], N = [26, -16], TP = [38, -42], gz = Math.max(0, hd), nk = hd < 0 ? hd * 0.6 : 2.05 * gz, hr = hd < 0 ? hd : 1.28 * gz;
+      var HD = function (pl, ex) { return rot(rot(pl, TP[0], TP[1], hr - nk + (ex || 0)), N[0], N[1], nk); };
+      legs.forEach(function (l) { if (l.far) parts.push([l.p, 0.5]); });
+      DR.ant.forEach(function (a) { var b = a.slice(); for (q = 0; q < b.length; q += 2) { b[q] -= 4; b[q + 1] += 1; } parts.push([HD(b), 0.5]); });
+      parts.push([DR.body, 1], [DR.tail, 1]);
+      DR.neck.forEach(function (n) { parts.push([rot(n, N[0], N[1], nk), 1]); });
+      parts.push([HD(DR.head), 1], [HD(DR.ear, o.ear || 0), 1]);
+      DR.ant.forEach(function (a) { parts.push([HD(a), 1]); });
+      legs.forEach(function (l) { if (!l.far) parts.push([l.p, 1]); });
+      parts.forEach(function (pp, q2) { var pl = pp[0]; if (pitch) pl = o.rear ? rot(pl, -27, 40, pitch) : rot(pl, 0, 0, pitch); sculpt(pl, CREAM, pp[1] * al, sp, r * (pp[1] < 1 ? 0.85 : 1), bir, seed + q2 * 5); });
+    }
+    /* ── the reindeer at the foot of the page: it comes in from the edge when the footer comes up, grazes, looks up;
+       the mouse near it (or a tap) and it rears and gallops away; it comes back the next time the footer comes up ── */
+    function deerStep(dt) {
+      var d = deer, vh = W.innerHeight, sy = W.scrollY, inV = d.y > sy + vh * 0.15 && d.y < sy + vh * 0.97, near, dx, tg, sp;
+      if (!d || red()) return false;
+      /* far off screen a grazing or walking reindeer simply waits */
+      if ((d.st === "idle" || d.st === "in") && (d.y + 200 < sy || d.y - 300 > sy + vh)) return false;
+      if (d.st === "out") { if (inV && T - d.seen > 6) { d.st = "in"; d.flip = -1; d.x = d.vw + 90 * d.sc; d.t = T; d.g = 0; d.v = 0; } else return false; }
+      near = ptr.m && T - ptr.t < 2 && Math.abs(ptr.x - d.x) < 110 * d.sc + 40 && Math.abs(ptr.y - (d.y - 20 * d.sc)) < 90 * d.sc + 30;
+      if (d.st === "in") {
+        dx = d.x - d.home; tg = Math.min(130, Math.max(0, dx * 1.6)); d.v += (tg - d.v) * Math.min(1, dt * 3); d.x -= d.v * dt;
+        d.ph = (d.ph + dt * d.v / (d.sc * 80)) % 1; d.st0 = clamp(1 - d.v / 30);
+        if (dx < 1.5 && d.v < 4) { d.st = "idle"; d.t = T; d.st0 = 1; }
+        if (near && T - d.t > 0.6) { d.st = "rear"; d.t = T; }
+      } else if (d.st === "idle") {
+        d.st0 = 1; var u = (T - d.t) % 7.5;
+        /* grazes (head down), lifts its head and looks (2 s), an ear flicks */
+        tg = u < 4.2 ? 1 : u < 4.6 ? 1 - (u - 4.2) / 0.4 * 1.1 : u < 6.6 ? -0.1 : -0.1 + (u - 6.6) / 0.9 * 1.1;
+        d.hd += (tg - d.hd) * Math.min(1, dt * (tg < d.hd ? 9 : 3.2)); d.ear = u > 5 && u < 5.15 ? -0.5 : 0;
+        if (near) { d.st = "rear"; d.t = T; }
+      } else if (d.st === "rear") {
+        u = T - d.t; d.rear = u < 0.18 ? ease(u / 0.18) : u < 0.42 ? 1 : 1 - clamp((u - 0.42) / 0.16); d.hd += (-0.2 - d.hd) * Math.min(1, dt * 10); d.st0 = 1 - clamp((u - 0.4) / 0.2);
+        if (u > 0.58) { d.st = "flee"; d.t = T; d.rear = 0; d.flip = -1; d.v = 40; d.g = 1; }
+      } else if (d.st === "flee") {
+        d.v = Math.min(620, d.v + dt * 900); d.x -= d.v * dt; d.g = 1; d.ph = (d.ph + dt * Math.max(1.6, d.v / (d.sc * 190))) % 1; d.st0 = 0;
+        if (d.x < -140 * d.sc) { d.st = "gone"; d.seen = T; }
+      } else if (d.st === "gone") { if (!inV) d.st = "out"; return false; }
+      return true;
+    }
+    function deerPaint() {
+      var d = deer; if (!d || d.st === "out" || d.st === "gone" || d.y < top - 120 || d.y - 120 > bot) return;
+      deerDraw({ ph: d.ph, g: d.g, st: d.st0 == null ? 1 : d.st0, hd: d.hd, rear: d.rear || 0, ear: d.ear || 0 }, d.sc, d.flip, d.x, d.y - 40 * d.sc, 0, 1, null, 3);
+      /* a drift of points under it, the ground of the hero, only as wide as it is */
+      var q, xx, w = 70 * d.sc; for (q = -w; q <= w; q += 6) { xx = d.x + q; blit(bs(CREAM, 4, Math.max(1, k * 0.9)), xx, d.y + 3 + Math.round(hash(Math.round(xx / 6), 1, 9) * 2) * 3, 0.22 + 0.25 * (1 - Math.abs(q) / w)); }
+    }
+    /* ── the reward: the tree is lit, and a sleigh pulled by two reindeer leaves its star; it drops a stamp ── */
+    function path(a, b2, c2, d2) {
+      var pts = [], q, u, v, xx, yy, L = 0, lx = a[0], ly = a[1];
+      for (q = 0; q <= 240; q++) { u = q / 240; v = 1 - u; xx = v * v * v * a[0] + 3 * v * v * u * b2[0] + 3 * v * u * u * c2[0] + u * u * u * d2[0]; yy = v * v * v * a[1] + 3 * v * v * u * b2[1] + 3 * v * u * u * c2[1] + u * u * u * d2[1]; L += Math.sqrt((xx - lx) * (xx - lx) + (yy - ly) * (yy - ly)); pts.push(xx, yy, L); lx = xx; ly = yy; }
+      return { p: pts, L: L };
+    }
+    function at(pa, s) {
+      var p = pa.p, lo = 0, hi = p.length / 3 - 1, m, f;
+      if (s <= 0) return [p[0], p[1], Math.atan2(p[4] - p[1], p[3] - p[0])];
+      if (s >= pa.L) { var n = p.length - 3; return [p[n] + (s - pa.L) * Math.cos(Math.atan2(p[n + 1] - p[n - 2], p[n] - p[n - 3])), p[n + 1] + (s - pa.L) * Math.sin(Math.atan2(p[n + 1] - p[n - 2], p[n] - p[n - 3])), Math.atan2(p[n + 1] - p[n - 2], p[n] - p[n - 3])]; }
+      while (hi - lo > 1) { m = (lo + hi) >> 1; if (p[m * 3 + 2] < s) lo = m; else hi = m; }
+      f = (s - p[lo * 3 + 2]) / ((p[hi * 3 + 2] - p[lo * 3 + 2]) || 1);
+      return [p[lo * 3] + (p[hi * 3] - p[lo * 3]) * f, p[lo * 3 + 1] + (p[hi * 3 + 1] - p[lo * 3 + 1]) * f, Math.atan2(p[hi * 3 + 1] - p[lo * 3 + 1], p[hi * 3] - p[lo * 3])];
+    }
+    this.reward = function (anim) {
+      var tn = hero && hero.trees ? hero.trees() : [], vw = H.clientWidth, s, ph = vw < 900, gp = giftSpot(), o;
+      if (!on || !winter() || !tn.length) return;
+      s = tn[tn.length - 1];
+      if (!gift) { o = stamp("festiv", "mk-st-gift"); gift = { o: o, st: "rest" }; o.mode = "rest"; o.K = 160; o.c = 7; o.rest = ph ? 0.08 : 0.12; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
+      var pa = ph ? path([s.x, s.y], [s.x + 70, s.y - 150], [vw * 0.86, s.y - 230], [vw + 380, s.y - 300]) : path([s.x, s.y], [s.x - 110, Math.max(140, s.y - 50)], [s.x * 0.5, 150], [-420, 175]);
+      var sc0 = ph ? 0.46 : 0.78;
+      /* with reduced motion (or a tree lit before, in this visit) there is no flight: the stamp is simply there, and with
+         reduced motion the sleigh too, still, on the first stretch of its way */
+      if (!anim || red()) { gift.st = "rest"; gift.o.X = gp[0]; gift.o.Y = gp[1]; gift.o.th = gift.o.rest; gift.o.el.hidden = false; place(gift.o); ride = red() ? { pa: pa, red: true, s: pa.L * 0.42 + 160 * sc0, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, star: [s.x, s.y] } : null; if (ride) [0, 1, 2].forEach(function (q) { var p = at(pa, ride.s - q * 78 * sc0 - (q === 2 ? 46 * sc0 : 0)); ride.a[q] = ride.flip < 0 ? Math.atan2(Math.sin(Math.PI - p[2]), Math.cos(Math.PI - p[2])) : p[2]; }); self.wake(); return; }
+      gift.o.el.hidden = true; gift.st = "wait";
+      ride = { pa: pa, t: T, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, dur: ph ? 3.2 : 4.6, drop: false, star: [s.x, s.y] };
+      self.wake();
+    };
+    function rideStep(dt) {
+      var r = ride; if (!r || !r.pa || r.red) return false;
+      var u = (T - r.t) / r.dur, gap = 78 * r.sc, tot = r.pa.L + 260 * r.sc + 400, sl;
+      /* it takes off slowly and leaves fast: the arc length goes as an ease-in */
+      sl = tot * (0.18 * u + 0.82 * u * u);
+      r.s = sl; r.ph = (r.ph + dt * 2.4) % 1;
+      [0, 1, 2].forEach(function (q) { var p = at(r.pa, sl - q * gap - (q === 2 ? 46 * r.sc : 0)), a = r.flip < 0 ? Math.PI - p[2] : p[2], ka = q === 2 ? 5 : 9; a = Math.atan2(Math.sin(a), Math.cos(a)); r.a[q] += Math.atan2(Math.sin(a - r.a[q]), Math.cos(a - r.a[q])) * Math.min(1, dt * ka); });
+      /* the stamp leaves the sleigh a third of the way */
+      if (!r.drop && u > (r.flip < 0 ? 0.3 : 0.24) && gift) { var sp = at(r.pa, sl - 2 * gap - 46 * r.sc); r.drop = true; gift.st = "fall"; gift.t = T; gift.x0 = sp[0]; gift.y0 = sp[1] - 20; gift.o.el.hidden = false; }
+      if (u > 1.05) { ride = null; return false; }
+      return true;
+    }
+    function ridePaint() {
+      var r = ride; if (!r) return;
+      var gap = 78 * r.sc, bir = r.red ? null : [r.star[0], r.star[1], (T - r.t) * 260 + 10], q, p, P2 = [];
+      for (q = 0; q < 2; q++) { p = at(r.pa, r.s - q * gap); P2.push(p); if (r.s - q * gap < 0) continue; deerDraw({ ph: (r.ph + q * 0.37) % 1, g: 1, st: r.red ? 0.6 : 0, hd: 0 }, r.sc, r.flip, p[0], p[1], r.a[q], 1, bir, q * 11); }
+      p = at(r.pa, r.s - 2 * gap - 46 * r.sc);
+      if (r.s - 2 * gap - 46 * r.sc > -20) {
+        tf(r.sc * 0.95, r.a[2], r.flip, p[0], p[1] + 26 * r.sc);
+        var hand = wp(6, -35), har = P2[1];
+        tf(r.sc, r.a[1], r.flip, har[0], har[1]); var chest = wp(32, -4);
+        line([hand[0], hand[1], chest[0], chest[1]], 0.5, 1);
+        tf(r.sc * 0.95, r.a[2], r.flip, p[0], p[1] + 26 * r.sc);
+        SL.forEach(function (pl, q2) { sculpt(pl.p, pl.c, 1, 7 / Math.min(1, r.sc * 1.3), Math.max(1.3, 2 * r.sc * 1.6), bir, q2 * 3); });
+        var pp = wp(-7, -61); bulb(pp[0], pp[1], "#FED012", 1.2, 2.6);
+      }
+    }
+    /* a stamp falling: paper, so it sways and turns as it drops (drag, not a straight fall), and lands on the snow */
+    function giftStep(dt) {
+      var g = gift; if (!g || g.st !== "fall") return false;
+      var o = g.o, u = (T - g.t) / 2.6, gp = giftSpot(), e = u < 1 ? u : 1, sw = Math.sin((T - g.t) * 4.6) * (1 - e);
+      o.mode = "rest"; o.X = g.x0 + (gp[0] - g.x0) * (e * e * (3 - 2 * e)) + 38 * sw; o.Y = g.y0 + (gp[1] - g.y0) * (0.25 * e + 0.75 * e * e) + o.h;
+      o.th = 0.55 * Math.sin((T - g.t) * 4.6 + 1.1) * (1 - e) + o.rest * e;
+      if (u >= 1) { g.st = "rest"; o.X = gp[0]; o.Y = gp[1]; o.om = -1.2; o.th = o.rest; }
+      place(o); return true;
+    }
+    /* ── stamps: a pendulum hanging from its clip, or a spring about its rest (stuck, or lying on the snow) ── */
+    function stampStep(dt) {
+      var mv = false;
+      stamps.forEach(function (o) {
+        if (o.el.hidden || (gift && o === gift.o && gift.st !== "rest")) return;
+        if (!red() && (o.Y + 260 < top || o.Y - 260 > bot)) { o.pvx = o.pvy = null; return; }
+        if (red()) { if (o.mode === "hang" && o.R) { var p0 = pt(o.R, o.b.s, o.b.f); o.X = p0[0]; o.Y = p0[1] + 2; } o.th = o.rest; place(o); return; }
+        var a, n = 3, h = dt / n, q, p, v;
+        if (o.mode === "hang" && o.R) {
+          p = pt(o.R, o.b.s, o.b.f); v = vel(o.R, o.b.s, o.b.f); a = [(v[0] - (o.pvx || 0)) / dt, (v[1] - (o.pvy || 0)) / dt]; o.pvx = v[0]; o.pvy = v[1];
+          for (q = 0; q < n; q++) { o.om += (-(Math.max(-0.95 * G, Math.min(4 * G, G + sc.f - a[1])) * Math.sin(o.th) + -a[0] * Math.cos(o.th)) / o.L - o.c * o.om) * h; o.th += o.om * h; }
+          o.th = Math.max(-1, Math.min(1, o.th)); o.X = p[0]; o.Y = p[1] + 2;
+        } else {
+          for (q = 0; q < n; q++) { o.om += (-o.K * Math.sin(o.th - o.rest) - o.c * o.om) * h; o.th += o.om * h; }
+        }
+        if (Math.abs(o.om) > 0.01 || Math.abs(o.th - (o.mode === "hang" ? 0 : o.rest)) > 0.004) mv = true; else if (o.mode !== "hang") { o.om = 0; o.th = o.rest; }
+        place(o);
+      });
+      return mv;
+    }
+    /* ── one frame (every display frame while anything is moving; 20 a second while only the light patterns run) ── */
+    this.frame = function (now) {
+      if (!ok) { self.live = false; return; }
+      var tt = now / 1000, dt = Math.min(1 / 20, Math.max(1 / 240, tt - (lastF || tt - 1 / 60))), q, R, i, moving = false, vis = false, tq, vh = W.innerHeight, sy = W.scrollY, b, p, v, a, n, L;
+      lastF = tt; T = (now - t0) / 1000;
+      if (need()) fit();
+      /* the page's scroll, felt by the strings as the inertia of what they hang from (smoothed, clamped) */
+      v = (sy - sc.y) / dt; if (Math.abs(v) > 30000) v = 0; sc.a += ((v - sc.v) / dt - sc.a) * Math.min(1, dt * 14); sc.v = v; sc.y = sy;
+      sc.f = red() ? 0 : Math.max(-1600, Math.min(1600, sc.a * 0.22));
+      q = Math.floor(now / STEP); var stepCh = q !== lastQ; lastQ = q; tq = q * STEP / 1000;
+      /* taps: a string near the finger is plucked and a ripple of light runs along it; a word is pushed */
+      var tp = taps.splice(0);
+      for (i = 0; i < ropes.length; i++) {
+        R = ropes[i];
+        if (R.y1 + 40 < top || R.y0 - 40 > bot) continue;
+        vis = true;
+        if (R.on < 0 && (red() || (R.y0 < sy + vh * 0.86 && R.y1 > sy + vh * 0.05))) { R.on = red() ? -9 : T; if (!red()) { push(R, (R.x0 + R.x1) / 2, R.y1, 9999, 0, 40); } }
+        if (red()) continue;
+        tp.forEach(function (t2) { var nb2 = nearest(R, t2[0], t2[1]); if (nb2[1] < 52) { R.rip.push({ q: nb2[0], t: T }); push(R, t2[0], t2[1], 110, 0, 230); } });
+        /* the mouse brushing the wire: it drags it a little, and crossing it sets off a ripple */
+        if (ptr.m && T - ptr.t < 0.08 && ptr.x > R.x0 && ptr.x < R.x1) {
+          var nb3 = nearest(R, ptr.x, ptr.y), pp = pt(R, R.b[nb3[0]].s, R.b[nb3[0]].f), side = ptr.y < pp[1] ? -1 : 1;
+          if (nb3[1] < 46) brush(R, ptr.x, ptr.y, 60, Math.max(-900, Math.min(900, ptr.vx)), Math.max(-900, Math.min(900, ptr.vy)), 0.12);
+          if (R.side && side !== R.side && nb3[1] < 40 && T - (R.lr || 0) > 0.25) { R.rip.push({ q: nb3[0], t: T }); R.lr = T; }
+          R.side = side;
+        } else if (T - ptr.t > 0.3) R.side = 0;
+        /* now and then a breeze crosses it, from one side, its front travelling along the wire */
+        if (!R.gust && T > R.nextG && R.on >= 0) { R.gust = { t: T, d: 2.4 + 1.6 * hash(R.seed, Math.floor(T), 2), a: (hash(R.seed, Math.floor(T), 3) < 0.5 ? -1 : 1) * (R.hero ? 22 : 42) }; R.sleep = false; }
+        if (R.gust && T - R.gust.t > R.gust.d + (R.x1 - R.x0) / 700) { R.gust = null; R.nextG = T + 7 + 9 * hash(R.seed, Math.floor(T), 4); }
+        if (Math.abs(sc.f) > 12) R.sleep = false;
+        if (!R.sleep) {
+          n = Math.max(1, Math.min(9, Math.round(dt / HS)));
+          for (var s2 = 0; s2 < n; s2++) sim(R, sc.f, R.gust);
+          var mx = 0; for (var j = 0; j < R.X.length; j++) { var dv = Math.abs(R.X[j] - R.PX[j]) + Math.abs(R.Y[j] - R.PY[j]); if (dv > mx) mx = dv; }
+          R.calm = mx / HS < 3 && !R.gust ? R.calm + dt : 0; if (R.calm > 0.7) R.sleep = true;
+        }
+        /* each bulb swings on its socket: a pendulum on a pivot that moves with the wire */
+        var anyb = false;
+        for (j = 0; j < R.b.length; j++) {
+          b = R.b[j]; if (b.clip) continue; v = vel(R, b.s, b.f); a = [(v[0] - b.vx) / dt, (v[1] - b.vy) / dt]; b.vx = v[0]; b.vy = v[1]; L = b.r * 1.3 + 2;
+          if (R.sleep && Math.abs(b.om) < 0.02 && Math.abs(b.th) < 0.005) { b.th = b.om = 0; continue; }
+          for (var s3 = 0; s3 < 2; s3++) { b.om += ((-a[0] * Math.cos(b.th) - Math.max(0, G + sc.f - a[1]) * Math.sin(b.th)) / (L * 3) - 2.6 * b.om) * dt / 2; b.th += b.om * dt / 2; }
+          b.th = Math.max(-1.1, Math.min(1.1, b.th)); anyb = true;
+        }
+        R.rip = R.rip.filter(function (rp) { return T - rp.t < 1.7; });
+        if (!R.sleep || anyb || R.rip.length || (R.on >= 0 && T - R.on < R.b.length * 0.05 + 0.2) || (ptr.m && T - ptr.t < 0.8 && ptr.y > R.y0 - 100 && ptr.y < R.y1 + 100)) moving = true;
+      }
+      /* the words of the headline: each a pendulum from its bulb; the mouse passing through one pushes it */
+      for (i = 0; i < words.length; i++) {
+        var w = words[i], R2 = w.R, pv, vv, aw, hit;
+        /* off screen the words wait where they are (nothing to see, nothing to pay for) */
+        if (R2.y1 + 200 < top || R2.y0 - 200 > bot) continue;
+        pv = pt(R2, w.s, w.f); vv = vel(R2, w.s, w.f);
+        if (red()) { if (w.set) { w.el.style.translate = ""; w.el.style.rotate = ""; w.set = ""; } continue; }
+        aw = [(vv[0] - (w.pvx || 0)) / dt, (vv[1] - (w.pvy || 0)) / dt]; w.pvx = vv[0]; w.pvy = vv[1];
+        hit = ptr.x > w.bx[0] && ptr.x < w.bx[2] && ptr.y > w.bx[1] && ptr.y < w.bx[3];
+        if (ptr.m && T - ptr.t < 0.06 && hit) w.om = Math.max(-1.6, Math.min(1.6, w.om + Math.max(-0.3, Math.min(0.3, ptr.vx * 0.0008))));
+        tp.forEach(function (t2) { if (t2[0] > w.bx[0] - 8 && t2[0] < w.bx[2] + 8 && t2[1] > w.bx[1] - 8 && t2[1] < w.bx[3] + 8) w.om += (t2[0] < w.cx ? -1 : 1) * 1.7; });
+        for (var s4 = 0; s4 < 3; s4++) { w.om += ((-aw[0] * Math.cos(w.th) - Math.max(0, G + sc.f - aw[1]) * Math.sin(w.th)) / w.L - 1.35 * w.om) * dt / 3; w.th += w.om * dt / 3; }
+        w.th = Math.max(-0.32, Math.min(0.32, w.th));
+        var dx2 = pv[0] - w.p0[0], dy2 = pv[1] - w.p0[1], tv = dx2.toFixed(2) + "px calc(var(--dr, 0px) + " + dy2.toFixed(2) + "px)", rv = w.th.toFixed(4) + "rad";
+        if (tv + rv !== w.set) { w.el.style.translate = tv; w.el.style.rotate = rv; w.set = tv + rv; }
+        if (Math.abs(w.om) > 0.004 || Math.abs(w.th) > 0.002) moving = true;
+      }
+      /* taps on the reindeer startle it as the mouse does */
+      if (deer && tp.length) tp.forEach(function (t2) { if ((deer.st === "idle" || deer.st === "in") && Math.abs(t2[0] - deer.x) < 90 * deer.sc + 30 && Math.abs(t2[1] - (deer.y - 30 * deer.sc)) < 90 * deer.sc + 30) { deer.st = "rear"; deer.t = T; } });
+      if (deer && deerStep(dt)) moving = true;
+      if (rideStep(dt)) moving = true;
+      if (giftStep(dt)) moving = true;
+      if (stampStep(dt)) moving = true;
+      if (deer && deer.st === "idle" && deer.y > top && deer.y < bot) vis = true;
+      /* repaint: every frame while something moves, otherwise only when the light pattern steps */
+      if (moving || full || (vis && stepCh)) paint(tq);
+      self.live = moving || vis || !!ride;
+    };
+    function paint(tq) {
+      var i, j, R, b, p, L, w, ox;
+      if (box) x.clearRect(Math.floor(box[0] * k) - 2, Math.floor((box[1] - top) * k) - 2, Math.ceil((box[2] - box[0]) * k) + 4, Math.ceil((box[3] - box[1]) * k) + 4);
+      if (full) { x.clearRect(0, 0, c.width, c.height); full = false; }
+      nb = null; x.setTransform(1, 0, 0, 1, 0, 0);
+      for (i = 0; i < ropes.length; i++) {
+        R = ropes[i]; if (R.y1 + 40 < top || R.y0 - 40 > bot) continue;
+          /* the wire is always there; the light comes on along it, bulb by bulb, when it is first seen */
+        var pts = []; for (j = 0; j < R.X.length; j++) pts.push(R.X[j], R.Y[j]);
+        line(pts, 0.5, R.hero ? 1.1 : 1.2);
+        for (j = 0; j < R.b.length; j++) {
+          b = R.b[j]; p = pt(R, b.s, b.f); L = levelOf(R, b, tq, p[0], p[1]);
+          var l2 = b.r * 1.3 + 1.5, cx = p[0] + Math.sin(b.th) * l2, cy = p[1] + Math.cos(b.th) * l2;
+          /* the socket, then the glass */
+          x.globalAlpha = 0.75; x.strokeStyle = CREAM; x.lineWidth = Math.max(1, 1.6 * k); x.beginPath(); x.moveTo(p[0] * k, (p[1] - top) * k); x.lineTo((p[0] + Math.sin(b.th) * (l2 - b.r * 0.6)) * k, (p[1] + Math.cos(b.th) * (l2 - b.r * 0.6) - top) * k); x.stroke();
+          if (b.clip) { x.fillStyle = CREAM; x.globalAlpha = 0.9; x.fillRect(Math.round((p[0] - 2) * k), Math.round((p[1] - 3 - top) * k), Math.round(4 * k), Math.round(7 * k)); continue; }
+          bulb(cx, cy, b.col, L, b.r);
+        }
+      }
+      /* the threads the words hang by, turning with them */
+      for (i = 0; i < words.length; i++) {
+        w = words[i]; p = pt(w.R, w.s, w.f); var a2 = red() ? 0 : w.th, dy = w.top - w.p0[1], l3 = w.b.r * 1.3 + 1.5;
+        line([p[0] + Math.sin(a2) * l3 * 2, p[1] + Math.cos(a2) * l3 * 2, p[0] - Math.sin(a2) * dy, p[1] + Math.cos(a2) * dy], 0.55, 1);
+      }
+      deerPaint(); ridePaint();
+      x.globalAlpha = 1; box = nb;
+    }
+    function off() {
+      ok = false; self.live = false; if (c.parentNode) c.parentNode.removeChild(c); c.width = c.height = 0; top = bot = -1; box = null;
+      words.forEach(function (w) { w.el.style.translate = ""; w.el.style.rotate = ""; w.el.style.transformOrigin = ""; });
+      ropes = []; words = []; deer = null; ride = null; gift = null; taps = [];
+      stamps.forEach(function (o) { if (o.el.parentNode) o.el.parentNode.removeChild(o.el); }); stamps = [];
+    }
+    this.measure = measure;
+    this.start = function () { if (!winter()) return; t0 = performance.now(); lastF = 0; sc.y = W.scrollY; sc.v = sc.a = 0; ropes.forEach(function (R) { R.on = -1; }); };
+    this.stop = off;
+    this.wake = function () { if (!ok) return; self.live = true; if (red()) self.frame(performance.now()); else kick(); };
+    this.ok = function () { return ok; };
+    this.strNodes = function () { return words.length; };
+    this.state = function () { return { ok: ok, ropes: ropes.map(function (R) { return { y: Math.round(R.y0), y1: Math.round(R.y1), n: R.X.length, b: R.b.length, sleep: R.sleep, on: R.on >= 0, hero: R.hero }; }), words: words.length, stamps: stamps.map(function (o) { return o.key + (o.el.hidden ? ":hidden" : ""); }), deer: deer && { st: deer.st, x: Math.round(deer.x), y: Math.round(deer.y) }, ride: !!ride, gift: gift && gift.st, w: c.width, h: c.height, top: top }; };
+    /* the pointer: kept in document px with its velocity; a tap anywhere is offered to the strings, words, reindeer */
+    W.addEventListener("pointermove", function (e) {
+      if (!ok) return; var X = e.clientX + W.scrollX, Y = e.clientY + W.scrollY, tt = performance.now() / 1000, d = Math.max(0.008, tt - (ptr.tt || tt - 0.016));
+      if (e.pointerType === "touch") return;
+      ptr.vx = ptr.m ? (X - ptr.x) / d : 0; ptr.vy = ptr.m ? (Y - ptr.y) / d : 0; ptr.x = X; ptr.y = Y; ptr.tt = tt; ptr.t = T; ptr.m = true; self.wake();
+    }, { passive: true });
+    D.addEventListener("mouseleave", function () { ptr.m = false; ptr.x = ptr.y = -1e9; }, { passive: true });
+    W.addEventListener("pointerdown", function (e) {
+      if (!ok || red()) return; var X = e.clientX + W.scrollX, Y = e.clientY + W.scrollY;
+      taps.push([X, Y]);
+      if (e.pointerType === "touch") { ptr.x = X; ptr.y = Y; ptr.t = T; ptr.m = false; ptr.vx = ptr.vy = 0; }
+      self.wake();
+    }, { passive: true });
+    W.addEventListener("scroll", function () { if (ok) self.wake(); }, { passive: true });
+  }
+
   /* ── the loop: only what is on screen and has something to move ── */
   function tick(now) {
     raf = 0; if (!on || asleep()) return;
     var any = false, t = performance.now(), st = Math.floor(now / STEP), k;
     /* the step clock: 20 pictures a second, like the reel; the frames in between cost nothing */
-    if (st === lastSt) { for (k = 0; k < mods.length; k++) if (mods[k].vis && mods[k].live) { kick(); break; } return; }
+    /* r618 · a mod marked smooth (winter's lights: ropes, pendulums, the gallop) is given every display frame; the rest
+       keep the step clock */
+    if (st === lastSt) { var lv0 = false; for (k = 0; k < mods.length; k++) { var m0 = mods[k]; if (m0.vis && m0.live) { lv0 = true; if (m0.smooth) { try { m0.frame(t); } catch (e) { m0.live = false; if (!warned) { warned = true; if (W.console && console.warn) console.warn("[mod] frame", e); } } } } } if (lv0) kick(); return; }
     lastSt = st; now = st * STEP;
-    for (k = 0; k < mods.length; k++) { var m = mods[k]; if (m.vis && m.live) { try { m.frame(now); any = true; } catch (e) { m.live = false; if (!warned) { warned = true; if (W.console && console.warn) console.warn("[mod] frame", e); } } } }
+    for (k = 0; k < mods.length; k++) { var m = mods[k]; if (m.vis && m.live) { try { m.frame(m.smooth ? t : now); any = true; } catch (e) { m.live = false; if (!warned) { warned = true; if (W.console && console.warn) console.warn("[mod] frame", e); } } } }
     if (any) { var d = performance.now() - t, s = W.__czMod; s.n++; s.ms += (d - s.ms) / Math.min(s.n, 60); if (d > s.max) s.max = d; kick(); }
   }
   function asleep() { return D.hidden || D.visibilityState === "hidden"; }
@@ -1376,6 +2061,7 @@
     if (hero) mods.push(route = new Route(figs));
     [].forEach.call(D.querySelectorAll("#pw-h, .ss-name, h2.sv5-h, h2.ptitle"), function (h) { mods.push(new Title(h)); });
     mods.push(space = new Space(figs));
+    mods.push(wl = new Winter());
     mods.forEach(function (m) { if (m.fixed) return; m.vis = !io; });
     /* r467 · the pointer, for the stars that step aside (jig) */
     W.addEventListener("pointermove", function (e) { if (!on || e.pointerType === "touch") return; PTR.x = (e.clientX + W.scrollX) * dpr; PTR.y = (e.clientY + W.scrollY) * dpr; kick(); }, { passive: true });
@@ -1401,7 +2087,7 @@
   function hang(v) {
     var h = D.getElementById("pw-h"), ws, e = -1;
     if (!h) return;
-    [].forEach.call(h.querySelectorAll(".mk-hang"), function (w) { w.classList.remove("mk-hang"); w.style.removeProperty("--dr"); });
+    [].forEach.call(h.querySelectorAll(".mk-hang"), function (w) { w.classList.remove("mk-hang"); w.style.removeProperty("--dr"); w.style.translate = w.style.rotate = w.style.transformOrigin = ""; });
     if (!v) return;
     ws = words(h);
     [].forEach.call(ws, function (w, k) { if (e < 0 && (w.classList.contains("mk-em") || w.closest(".mk-em"))) e = k; });
@@ -1704,11 +2390,12 @@
   }
   /* r466 · MODS: the one way in, next to the city, the same place and size in every mod. It opens the list of
      worlds; the normal site is one of them. More mods are more rows here. */
+  /* r618 (Daniel, 22 Dec: "o punem prima în listă") · winter leads the list; the URLs stay as they were */
   var WORLDS = [
-    { id: "off", en: "The normal site", ro: "Site-ul normal", en2: "Paper and colour", ro2: "Hârtie și culoare" },
+    { id: "skywinter", en: "Winter mode", ro: "Modul de iarnă", en2: "Lights and snow at night", ro2: "Lumini și zăpadă, noaptea" },
     { id: "sky", en: "Stellar dark", ro: "Stelar dark", en2: "Points of light", ro2: "Puncte de lumină" },
     { id: "skywhite", en: "Stellar light", ro: "Stelar light", en2: "Ink points on paper", ro2: "Puncte de tuș pe hârtie" },
-    { id: "skywinter", en: "Stellar winter", ro: "Stelar de iarnă", en2: "Lights and snow at night", ro2: "Lumini și zăpadă, noaptea" }
+    { id: "off", en: "The normal site", ro: "Site-ul normal", en2: "Paper and colour", ro2: "Hârtie și culoare" }
   ];
   (function () {
     /* r470 (Daniel, option B): two ways in, the same list. Desktop: the header's MODS, the list floats under it.

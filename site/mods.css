@@ -544,3 +544,42 @@ html.m-sky.m-winter .czp-f :is(input, textarea) { border-bottom-color: rgba(244,
 html.m-sky.m-winter .czp-f :is(input, textarea):-webkit-autofill { -webkit-text-fill-color: #F4EDE0; box-shadow: 0 0 0 40px #16295A inset; caret-color: #F4EDE0; }
 html.m-sky.m-winter .czp.mk-ready .czp-go { color: #16295A; }
 @media (min-width: 901px) { html.m-sky.m-winter .f5c .pw-h .pw-l { display: inline; } }
+
+/* ── r618 · Winter mode (Daniel renamed Stellar winter), round two. The lights' canvas (one, over the part of the page on screen, moved by transform)
+   and the party's stamps (Posta Cromatic), laid on the page by mods.js: two clipped to the strings of lights, one beside
+   the studio's address, one the sleigh drops by the tree. A stamp is a cream paper with perforations (a mask: a grid of
+   holes, the inside filled back), its picture, its title in Young Serif and the post's line in Big Shoulders. A tap
+   cancels it with today's date. Decorative: aria-hidden, never over a word or a link. ── */
+.mk-stamp { display: none; }
+html.m-sky.m-winter .mk-lights { z-index: 2; will-change: transform; contain: strict; }
+html.m-sky.m-winter .mk-stamp { display: block; position: absolute; left: 0; top: 0; z-index: 3; width: 110px; height: 150px; transform-origin: 50% 0; will-change: transform; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html.m-sky.m-winter .mk-stamp[hidden] { display: none; }
+html.m-sky.m-winter .mk-st-gift { transform-origin: 50% 100%; }
+.mk-st-in { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100%; padding: 7px 7px 8px; background: #F4EDE0; color: #16295A;
+  -webkit-mask: radial-gradient(circle at center, #0000 3px, #000 3.5px) -5px -5px / 10px 10px, linear-gradient(#000 0 0) content-box; -webkit-mask-composite: source-over;
+  mask: radial-gradient(circle at center, #0000 3px, #000 3.5px) -5px -5px / 10px 10px, linear-gradient(#000 0 0) content-box; mask-composite: add; }
+.mk-st-pic { display: block; flex: none; height: 80px; overflow: hidden; background: #16295A; }
+.mk-st-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mk-st-in > b { display: block; margin-top: 6px; font: 400 14px/1.05 var(--ws, Georgia, serif); letter-spacing: -.01em; color: #16295A; text-wrap: balance; }
+.mk-st-ln { display: flex; justify-content: space-between; gap: 4px; margin-top: auto; font: 400 11px/1 var(--wd, sans-serif); letter-spacing: .02em; white-space: nowrap; }
+.mk-st-ln em { font-style: normal; color: #F65342; }
+.mk-st-ln em + em { color: #16295A; }
+/* the clip it hangs by on a string: a small peg, flat red */
+.mk-pin { display: none; }
+.mk-st-hang .mk-pin { display: block; position: absolute; left: 50%; top: -9px; z-index: 1; width: 7px; height: 17px; margin-left: -3.5px; background: #F65342; }
+/* the postmark: the party's round cancel, redrawn (ring, the street round it, today's date), struck where it lands */
+.mk-pm { position: absolute; right: -8px; top: 26px; width: 76px; height: 76px; z-index: 2; transform: rotate(var(--pr, -12deg)); opacity: .94; pointer-events: none; }
+.mk-pm text { font-family: var(--wd, sans-serif); font-weight: 700; }
+html.m-sky.m-winter .mk-thump .mk-pm { animation: mk-pm .2s cubic-bezier(.3, 1.4, .6, 1) both; }
+html.m-sky.m-winter .mk-thump .mk-st-in { animation: mk-sq .22s cubic-bezier(.2, .8, .3, 1); }
+@keyframes mk-pm { from { transform: rotate(var(--pr, -12deg)) scale(1.4); opacity: 0; } }
+@keyframes mk-sq { 35% { transform: scale(.955, .965); } }
+@media (max-width: 900px) {
+  html.m-sky.m-winter .mk-stamp { width: 90px; height: 120px; }
+  .mk-st-in { padding: 6px 6px 7px; }
+  .mk-st-pic { height: 62px; }
+  .mk-st-in > b { margin-top: 5px; font-size: 12px; }
+  .mk-st-ln { font-size: 9.5px; }
+  .mk-pm { width: 62px; height: 62px; right: -6px; top: 20px; }
+}
+@media (prefers-reduced-motion: reduce) { html.m-sky.m-winter :is(.mk-thump .mk-pm, .mk-thump .mk-st-in) { animation: none; } }
