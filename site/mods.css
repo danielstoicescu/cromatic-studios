@@ -240,7 +240,14 @@ html.m-sky .mk-route { z-index: -1; }
 /* before the script has run: the header and the sentence wait (3 s at most), so nothing shows and then hides
    again. The headline does not wait: it is painted dim from the first frame and lights when its points land. */
 @keyframes mk-pre { 0%, 100% { opacity: 0; } }
-html.m-sky.mk-pre :is(.hdr-in, .pw-first .f5-say) { animation: mk-pre 3s steps(1, end); }
+html.m-sky.mk-pre .hdr-in { animation: mk-pre 3s steps(1, end); }
+/* r620: the first sentence is there from the first frame too, dim, so a phone paints it at once (LCP 3.8 s -> FCP);
+   it lights in place when its turn comes, never going back to nothing */
+@keyframes mk-pre-dim { 0%, 100% { opacity: .42; } }
+@keyframes mk-cap0 { 0% { opacity: .42; translate: 0 2px; } 45%, 100% { opacity: .42; translate: 0 0; } }
+html.m-sky.mk-pre .pw-first .f5-say { animation: mk-pre-dim 3s steps(1, end); }
+html.m-sky.m-sky.m-sky.mk-mo .pw-first .f5-say .mk-p:not(.mk-in) { opacity: .42; }
+html.m-sky.mk-mo .pw-first .f5-say .mk-p.mk-in { animation-name: mk-cap0; }
 html.m-sky.mk-pre .pw-first .pw-h { color: var(--m-dim); }
 /* the site's own reveals rest: nothing slides, tilts or fades here */
 html.m-sky.m-sky .rv:not(.in), html.m-sky.m-sky .bento:not(.in) .bcard, html.m-sky.m-sky .dom-street:not(.in) :is(.street-sign, .sh-sub, .sh-lead, .sh-more), html.m-sky.m-sky.m-sky .crew li { opacity: 1; transform: none; translate: none; }
@@ -449,3 +456,7 @@ html.m-sky.m-white .czp-legs { border-color: rgba(13,12,9,.18); }
 html.m-sky.m-white .czp-legs .hop { color: var(--ink); }
 html.m-sky.m-white.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] svg { fill: var(--ink); }
 html.m-sky.m-white.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] path { stroke: var(--ink); }
+
+/* r619 (QA 22 Dec): FAQ answers and the skip link stay readable in Stellar */
+html.m-sky .qa details p { color: var(--muted); }
+html.m-sky .skip { color: #0d0c09; }

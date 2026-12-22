@@ -1568,8 +1568,8 @@
      worlds; the normal site is one of them. More mods are more rows here. */
   var WORLDS = [
     { id: "off", en: "The normal site", ro: "Site-ul normal", en2: "Paper and colour", ro2: "Hârtie și culoare" },
-    { id: "sky", en: "Stellar dark", ro: "Stelar dark", en2: "Points of light", ro2: "Puncte de lumină" },
-    { id: "skywhite", en: "Stellar light", ro: "Stelar light", en2: "Ink points on paper", ro2: "Puncte de tuș pe hârtie" }
+    { id: "sky", en: "Stellar dark", ro: "Stelar întunecat", en2: "Points of light", ro2: "Puncte de lumină" },
+    { id: "skywhite", en: "Stellar light", ro: "Stelar luminos", en2: "Ink points on paper", ro2: "Puncte de tuș pe hârtie" }
   ];
   (function () {
     /* r470 (Daniel, option B): two ways in, the same list. Desktop: the header's MODS, the list floats under it.
@@ -1587,9 +1587,10 @@
     D.body.appendChild(pan);
     btns.forEach(function (b) { b.setAttribute("aria-controls", "mods-menu"); });
     function cur() { return mod; }
-    function mark() {
-      items.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-w") === cur() ? "true" : "false"); });
-      var c = mb && mb.querySelector(".mods-cur"), w = WORLDS.filter(function (x) { return x.id === cur(); })[0];
+    function mark(to) {
+      var k = typeof to === "string" ? to : cur(); /* r619: the world just picked, before the switch has finished */
+      items.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-w") === k ? "true" : "false"); });
+      var c = mb && mb.querySelector(".mods-cur"), w = WORLDS.filter(function (x) { return x.id === k; })[0];
       if (c && w) c.textContent = ro ? w.ro : w.en;
     }
     function inNav() { return by === mb && mb; }
@@ -1625,7 +1626,7 @@
       if (fromNav && w !== cur()) { close(false); shut(); if (burger) burger.focus({ preventScroll: true }); }
       else close(true);
       if (w !== cur()) toggle(here(), w);
-      mark();
+      mark(w);
     });
     pan.addEventListener("keydown", function (e) {
       var k = items.indexOf(D.activeElement), d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;

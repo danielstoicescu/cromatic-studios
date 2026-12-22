@@ -619,7 +619,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.28"; // live 5.28 (r616, Daniel 22 Dec: "direct live.") = live 5.27 + r615 the Stellar mod (light + dark) back on the home page, brought up to 5.27; Chroma stays on hold
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.29"; // live 5.29 (r619) = live 5.28 + Stellar QA fixes: FAQ answers and skip link readable in dark, MODS label follows the pick, RO names Stelar întunecat / luminos
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};
