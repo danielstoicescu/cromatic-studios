@@ -43,7 +43,8 @@ function walk(node, out) {
     if (!tag) continue;
     // beta 3.48 r217 (Daniel, QA round 2): a film or a frame keeps its insides, but its own label is read out: translated
     if (el.getAttribute?.("data-i18n") === "skip") continue; // r514: written in Romanian already (the journal's articles)
-    if (SKIP.has(tag)) { if (tag === "video" || tag === "iframe") for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v && hasWords(v)) out.push({ el, attr: a, key: norm(v) }); } continue; }
+    // stellar-527: the TVs fold kept in <template id="hk-tvs"> is the Stellar mod's hero (and ?hero=tvs): read in Romanian too
+    if (SKIP.has(tag) && !(tag === "template" && el.getAttribute?.("id") === "hk-tvs")) { if (tag === "video" || tag === "iframe") for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v && hasWords(v)) out.push({ el, attr: a, key: norm(v) }); } continue; }
     for (const a of ATTRS) { const v = el.getAttribute?.(a); if (v && hasWords(v)) out.push({ el, attr: a, key: norm(v) }); }
     const kids = el.childNodes.filter((c) => c.nodeType === 1);
     // hero-cards: an element marked data-i18n="block" is one block whatever its children (the home's title: three spans,

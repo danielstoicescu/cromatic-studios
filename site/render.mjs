@@ -75,7 +75,7 @@ export function makeRender({ SITE, A, cssHref, jsHref, hkHref = "", tmc = null, 
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preload" as="style" href="${fonts}" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link rel="stylesheet" href="${fonts}"></noscript>
-<script>document.documentElement.classList.add("js")</script>${/* r356b: before the first paint (site.js set it, deferred): the wall of work was laid out without it first, a 0.78 CLS on desktop */ ""}
+<script>document.documentElement.classList.add("js")</script>${/* r455: mods (worlds). The mode is on <html> before the first paint (no flash); only where a mod applies, never on the work pages */ ""}<script>(function(d,l){try{if(!/^\\/(ro\\/)?$/.test(l.pathname))return;d.classList.add("mods-ok");var m=/[?&]mod=([a-z]+)/.exec(l.search),v=m?m[1]:(sessionStorage.getItem("cz-mod")||localStorage.getItem("cz-mod"));if(v==="sky"||v==="skywhite"){d.classList.add("m-sky");if(v==="skywhite")d.classList.add("m-white");"__MKF__".split(",").forEach(function(u){if(u.charAt(0)!=="/")return;var k=document.createElement("link");k.rel="preload";k.as="font";k.type="font/woff2";k.crossOrigin="anonymous";k.href=u;document.head.appendChild(k)});if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches))d.classList.add("mk-pre")}}catch(e){}})(document.documentElement,location)</script>${/* r356b: before the first paint (site.js set it, deferred): the wall of work was laid out without it first, a 0.78 CLS on desktop */ ""}
 <link rel="stylesheet" href="${cssHref}">
 <script src="${jsHref}" defer></script>${extra}
 ${preload}
@@ -97,10 +97,12 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     </nav>
     <a class="drive-btn dk-host" href="/" title="Our work as a 3D city of Bucharest, to drive through">${DK()}<span>Drive in the Cromatic City</span></a>
     <a class="drive-mini dk-host" href="/" aria-label="Drive in the Cromatic City">${DK()}<span>Drive</span></a>
+    ${/* r466 · the way into the mods (worlds), next to the city, in every mod. Shown only where the head switch says a mod applies (html.mods-ok, mods.css); the list is built by mods.js. Without the mods it stays hidden. */ ""}<button class="mods-btn" type="button" aria-expanded="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 12.5 7 4l6 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="12.5" r="1.9"/><circle cx="7" cy="4" r="1.9"/><circle cx="13" cy="7.5" r="1.9"/></svg><span>MODS</span></button>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
   </div>
   <nav id="mnav" class="mnav" aria-label="Mobile">
     ${NAV.map(([h, l]) => `<a href="${h.startsWith("/") || home ? h : "/site/" + h}">${l}</a>`).join("")}
+    ${/* r470 (Daniel, option B) · on a phone MODS lives here, in the menu, not in the header; the same list of worlds opens under it (mods.js). Hidden unless mods.css shows it under html.mods-ok. */ ""}<button class="mods-btn mods-mb" type="button" aria-expanded="false" hidden><span>MODS</span><span class="mods-cur"></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 12.5 7 4l6 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="12.5" r="1.9"/><circle cx="7" cy="4" r="1.9"/><circle cx="13" cy="7.5" r="1.9"/></svg></button>
     <a class="drive-btn dk-host" href="/">${DK()}<span>Drive in the Cromatic City</span></a>
   </nav>
 </header>`;
@@ -561,7 +563,7 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
 ${header(true)}
 <main id="main">
   ${/* r349 (Daniel, new order): the wall of work is the first fold, under one line; then the four chapters; then the
-     drive (half a screen) where the "place, facade, brand" fold was; then the streets */ ""}${hk ? `${hk}<template id="hk-tvs">${wallFirst}</template><script>if(/[?&]hero=tvs(&|$)/.test(location.search)){(function(){var t=document.getElementById("hk-tvs"),h=document.getElementById("hk");h.parentNode.replaceChild(document.importNode(t.content,true),h);document.documentElement.classList.add("hk-off")})()}</script>` : wallFirst}
+     drive (half a screen) where the "place, facade, brand" fold was; then the streets */ ""}${hk ? `${hk}<template id="hk-tvs">${wallFirst}</template><script>if(/[?&]hero=tvs(&|$)/.test(location.search)){(function(){var t=document.getElementById("hk-tvs"),h=document.getElementById("hk");h.parentNode.replaceChild(document.importNode(t.content,true),h);document.documentElement.classList.add("hk-off")})()}</script>${/* stellar-527 · Stellar keeps its star heart (Daniel 22 Dec: "vreau inima din stele"): its hero is the TVs fold the mod was drawn on, laid next to the cards (never instead of them) and shown only under html.m-sky (mods.css); without its CRT tubes. Before the first paint when the visit opens in the mod, else when the mod is switched on (mods.js). */ ""}<script>(function(d){var t=d.getElementById("hk-tvs"),h=d.getElementById("hk");if(!t||!h)return;window.__czMkTv=function(){if(d.querySelector(".pwall.pw-first"))return;var f=d.importNode(t.content,true),c=f.querySelector("script"),s=f.querySelector(".pwall");if(c&&/crt-w/.test(c.textContent))c.parentNode.removeChild(c);if(s)s.classList.add("mk-tv");h.parentNode.insertBefore(f,h.nextSibling)};if(d.documentElement.classList.contains("m-sky"))window.__czMkTv()})(document)</script>` : wallFirst}
 
   ${/* r449 (Daniel, 10 Nov: "sa facem cardurile de servicii si zona asta cat mai UX si clara"): one services section, the five
      service pages in the order of the road (from a dream to a crowd). Each card: what you get, for when, one link. The

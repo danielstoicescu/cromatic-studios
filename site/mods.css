@@ -1,0 +1,451 @@
+/* r455 · mods (worlds) for the normal site. One for now: html.m-sky, the constellation mod.
+   Own block, appended after the site's stylesheet: nothing here applies unless the class is on <html>
+   (set before the first paint by the one-line script in the head; canvases come from mods.js). */
+.mk { display: none; position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; }
+
+html.m-sky {
+  --m-field: #0d0c09; --m-dot: #fbfaf5; --m-dim: #8c8496; --m-acc: #FED012;
+  --ink: #fbfaf5; --paper: #0d0c09; --alt: #0d0c09; --muted: #a9a399;
+  --f: "Poppins", "PoppinsFB", "CromaticSans", system-ui, sans-serif;
+  color-scheme: dark; background: var(--m-sky, none), var(--m-field);
+}
+html.m-sky .mk { display: block; }
+html.m-sky body { background: transparent; color: var(--ink); font-size: 15.5px; line-height: 1.5; }
+html.m-sky :is(.sec, .sec-alt, .sec-ink, .ftr, .pwall, .hero, .hero-city) { background: transparent; }
+html.m-sky ::selection { background: var(--m-acc); color: #0d0c09; }
+
+/* header */
+html.m-sky .hdr { background: color-mix(in srgb, #0d0c09 84%, transparent); border-bottom-color: rgba(251,250,245,.12); }
+html.m-sky :is(.brand img, .ftr-logo) { filter: invert(1) hue-rotate(180deg); }
+html.m-sky .nav :is(a, button, button span) { font-weight: 400; }
+html.m-sky .lang-sw { background: transparent; border-color: rgba(251,250,245,.5); border-radius: 0; color: var(--ink); font: 700 11px/1 var(--mono); letter-spacing: .12em; }
+html.m-sky .menu-btn { border: 1px solid rgba(251,250,245,.5); border-radius: 0; background: transparent; box-shadow: none; }
+html.m-sky .menu-btn span { height: 1px; border-radius: 0; background: var(--ink); }
+
+/* buttons: a hairline box and mono capitals, the one that matters filled */
+html.m-sky :is(.btn, .sv5-go, .sv5-start, .sh-more) { border: 1px solid rgba(251,250,245,.6); border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; font: 700 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+html.m-sky :is(.btn-y, .sv5-go) { border-color: var(--m-acc); background: var(--m-acc); color: #0d0c09; }
+html.m-sky :is(.btn, .sv5-go, .sv5-start, .sh-more):hover { box-shadow: none; border-color: var(--ink); translate: none; }
+html.m-sky .btn.dk-host { background: transparent !important; color: var(--ink) !important; box-shadow: none; border-color: var(--m-acc); }
+html.m-sky .mono { font-size: 11px; }
+
+/* the sky's own stars stay out of the words: every block of type sits on a plate of plain field, 4 px wider than
+   its box (a stray point beside a letter reads as a wrong accent) */
+html.m-sky :is(.pw-h, .pw-offer, .sv5-h, .sv5-lead, .ptitle, .sec-lead, .sh-lead, .sh-sub, .ss-name, main .eyebrow, .friends, .cr-role, .cr-bio, .sv5-card h3 button, .sv5-when, .sv5-body p, .qa summary, .qa details p, .c-txt h2, .c-txt p, .ftr p, .ftr address, .ftr-motto) { background: var(--m-field); box-shadow: 0 0 0 4px var(--m-field); }
+/* stellar-527 · the Zdrovit park (live 5.27: its title over its brands) sits on the same plates */
+html.m-sky :is(.zd-t, .zd-sub, .zd-list li) { background: var(--m-field); box-shadow: 0 0 0 4px var(--m-field); }
+html.m-sky :is(.zd-t, .zd-sub) { width: fit-content; }
+html.m-sky :is(.pw-h, .pw-offer, .sv5-h, .sv5-lead, .ptitle, .sec-lead, .sh-lead, main .eyebrow, .c-txt h2) { width: fit-content; }
+
+/* fold 1 · the heart */
+/* stellar-527 · the live home opens on the cards (#hk); the mod keeps its star heart on the TVs fold laid beside them
+   (render.mjs, .mk-tv). Each shows only in its own world. */
+html.m-sky #hk { display: none !important; }
+html:not(.m-sky) .pwall.mk-tv { display: none !important; }
+html.m-sky .pwall.pw-first .pw-gl { display: none; }
+html.m-sky .pw-first .f5-wall { isolation: isolate; }
+html.m-sky .f5 .pw-h { color: var(--ink); font-weight: 400; letter-spacing: -.03em; line-height: 1.08; text-shadow: none; }
+html.m-sky .pw-h.si, html.m-sky .pw-h.si .pw-heart { animation: none; }
+html.m-sky .pw-h.si::after, html.m-sky .pw-h.si .si-w::before, html.m-sky .pw-h.si .si-w::after { content: none; }
+/* the word the heart stands for: heavy and plain white until the heart is lit, then yellow, and only then it glows */
+/* bold from the first paint (the site splits the words inline, before any script of ours): no late reflow */
+html.m-sky .pw-h :is(.mk-em, .si-w[data-t^="experien" i]) { font-weight: 700; text-shadow: none; }
+html.m-sky.mk-heart .pw-h .mk-em { color: var(--m-acc); text-shadow: 0 0 .3em rgba(254,208,18,.42); }
+html.m-sky .pw-offer { color: var(--muted); }
+html.m-sky :is(.pw-cta, .drive-btn, .drive-mini, .hero-city, .drive-cta, .pw-first .pw-rows, a[href^="/city/"]) { display: none !important; }
+html.m-sky .pwall.pw-first.f5c { align-content: stretch; }
+html.m-sky .pw-first .f5-wall { align-self: stretch; justify-self: stretch; width: auto; min-height: 300px; margin-top: 0; }
+@media (min-width: 901px) {
+  /* the headline starts under the logo; the column is wide enough for the longest first line */
+  html.m-sky .pwall.pw-first.f5c { grid-template-columns: minmax(280px, min(620px, 44vw)) minmax(0, 1fr); padding-left: max(48px, calc((100vw - 1200px) / 2)); /* the offer's two lines are held before it is parsed: a paint in between does not move the headline */ grid-template-rows: 1fr auto minmax(72px, auto) 1fr; }
+}
+@media (max-width: 900px) {
+  html.m-sky .pwall.pw-first.f5c { grid-template-areas: "h" "s" "w"; grid-template-rows: auto auto minmax(300px, 1fr); min-height: calc(100svh - 64px); padding-bottom: 0; justify-items: stretch; text-align: left; }
+  html.m-sky .pwall.f5c .pw-h { text-align: left; text-wrap: wrap; }
+  html.m-sky .f5c .pw-offer { margin-inline: 0; }
+  html.m-sky .pw-first .f5-say { margin-top: 10px; }
+}
+.mk-stars, .mk-say { display: none; }
+html.m-sky .mk-stars { display: block; position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+/* a star takes a horizontal drag for itself and leaves the vertical one to the page */
+html.m-sky .mk-star { position: absolute; width: 48px; height: 48px; margin: -24px 0 0 -24px; padding: 0; border: 0; border-radius: 0; background: none; color: inherit; cursor: pointer; pointer-events: auto; touch-action: pan-y; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+html.m-sky .mk-star:focus { outline: none; }
+html.m-sky .mk-star:focus-visible { outline: 1px solid var(--m-acc); outline-offset: -8px; }
+html.m-sky .mk-say { display: block; position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* fold 2 · services */
+html.m-sky .sv5-list { position: relative; isolation: isolate; }
+html.m-sky :is(.sv5-card, .sv5-head, .sv5-panel, .sv5-art) { border-color: transparent !important; background: transparent !important; box-shadow: none !important; }
+html.m-sky .sv5-head::before, html.m-sky .sv5-card h3::before { content: none !important; }
+html.m-sky .sv5-head::after { border-color: rgba(251,250,245,.5); border-radius: 0; background: linear-gradient(var(--ink), var(--ink)) 50% / 12px 1px no-repeat, linear-gradient(var(--ink), var(--ink)) 50% / 1px 12px no-repeat; }
+html.m-sky .sv5-card.on .sv5-head::after { background: linear-gradient(var(--ink), var(--ink)) 50% / 12px 1px no-repeat; }
+html.m-sky .sv5-art svg { visibility: hidden; }
+html.m-sky .sv5-h, html.m-sky .sec h2 { font-weight: 400; letter-spacing: -.03em; }
+html.m-sky .sv5-h em { font-style: normal; font-weight: 700; text-shadow: 0 0 .3em rgba(251,250,245,.5); }
+html.m-sky .sv5-card h3, html.m-sky .sv5-card h3 button { font-weight: 400; letter-spacing: -.02em; }
+html.m-sky .sv5-card .sv5-head { color: var(--m-dim); transition: color .1s steps(2, end); }
+html.m-sky .sv5-card:is(.on, :hover) .sv5-head { color: var(--ink); }
+html.m-sky .sv5-card.on h3 button { font-weight: 700; }
+html.m-sky .sv5-card .sv5-when .mono, html.m-sky .sv5-card.on .sv5-when .mono { color: var(--m-dim); }
+html.m-sky .sv5-when { font-weight: 400; }
+html.m-sky .sv5-lead, html.m-sky .sv5-body .sv5-p { color: var(--muted); }
+/* r475 (Daniel, 13 Nov: "prea înghesuite pe verticală ... ilustrațiile deasupra textului, cu spațiu între ele, să fie mai
+   relaxat"): on a phone each service is a scene of its own. The drawing goes above the words, as wide as the card, and the
+   five services sit far apart. The normal site keeps its tile beside the text: this is the mod only. */
+@media (max-width: 900px) {
+  html.m-sky .sv5-list { gap: clamp(80px, 22vw, 112px); }
+  html.m-sky .sv5-panel { display: block; padding: 0 16px; }
+  html.m-sky .sv5-art { margin: 20px 0 28px; }
+  html.m-sky .sv5-art svg { width: 100%; height: auto; max-height: 420px; }
+  html.m-sky .sv5-body { display: block; padding: 0 0 0 30px; }
+  html.m-sky .sv5-body .sv5-p { max-width: 30em; }
+  html.m-sky .sv5-act { margin-top: 26px; gap: 10px; }
+}
+@media (min-width: 700px) and (max-width: 900px) {
+  html.m-sky .sv5-panel { padding: 0 20px; }
+  html.m-sky .sv5-body { padding-left: 30px; }
+}
+
+/* fold 4 · the streets are galaxies: a scene as tall as the screen, the figure in the street's colour in its own
+   field of stars, the name and the words inside the scene, no card. The work follows underneath. */
+html.m-sky .streets-nav { border: 0; border-bottom: 1px solid rgba(251,250,245,.2); border-radius: 0; background: #0d0c09; box-shadow: none; }
+html.m-sky .streets-nav a { background: transparent !important; box-shadow: none; border-color: transparent; border-radius: 0; color: var(--m-dim); font-weight: 400; }
+html.m-sky .streets-nav a:hover, html.m-sky .streets-nav a[aria-current] { color: var(--ink); }
+html.m-sky .streets-nav a[aria-current] { font-weight: 700; box-shadow: inset 0 -1px 0 var(--m-acc); }
+html.m-sky .streets-nav .sn-ico { width: 12px; height: 12px; border: 0; border-radius: 0; background: var(--dc) !important; box-shadow: 0 0 10px var(--dc); }
+html.m-sky .streets-nav .sn-ico svg { display: none; }
+html.m-sky .streets-nav::before { background: linear-gradient(90deg, #0d0c09 25%, rgba(13,12,9,0)); }
+html.m-sky .streets-nav::after { background: linear-gradient(270deg, #0d0c09 25%, rgba(13,12,9,0)); }
+html.m-sky :is(.sb-media, .sb-veil, .sb-copy, .street-head .sb-pp) { display: none !important; }
+html.m-sky .dom-street { display: grid; grid-template-columns: minmax(0, 1fr); margin-top: 0; }
+html.m-sky .street-band { grid-area: 1 / 1; height: auto; min-height: calc(100svh - 150px); margin: 0; overflow: visible; contain: none; isolation: auto; pointer-events: none; }
+html.m-sky .sb-stage { isolation: isolate; overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
+html.m-sky .dom-street .street-head { grid-area: 1 / 1; align-self: center; display: block; max-width: min(46%, 560px); margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--ink); scale: none; z-index: 2; }
+html.m-sky .street-head .street-sign { position: static; display: block; width: auto; height: auto; margin: 0; padding: 0; border: 0; border-radius: 0; overflow: visible; clip-path: none; translate: none; rotate: none; transform: none; background: none; box-shadow: none; color: var(--ink); white-space: normal; max-width: none; }
+html.m-sky .street-head .street-sign::before { content: none; }
+html.m-sky .street-head .ss-name { display: block; width: fit-content; font: 400 clamp(44px, 5.6vw, 84px)/1.02 var(--f); letter-spacing: -.035em; white-space: normal; color: var(--ink); }
+html.m-sky .sh-sub { display: block; width: fit-content; min-height: 0; margin: 18px 0 0; padding: 0; font: 700 12px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--dc); }
+html.m-sky .sh-lead { margin-top: 16px; color: var(--muted); font-weight: 400; }
+html.m-sky .sh-more { margin-top: 22px; }
+html.m-sky .dom-street .bento { margin-top: 0; }
+@media (max-width: 899px) {
+  /* phones: the figure owns the upper part of the screen, the words sit under it */
+  html.m-sky .dom-street { margin-top: 40px; }
+  html.m-sky .street-band { grid-area: auto; min-height: 0; height: clamp(260px, calc(100svh - 420px), 520px); }
+  html.m-sky .dom-street .street-head { grid-area: auto; max-width: none; margin: 0 0 40px; padding: 0 0 0 28px; }
+  html.m-sky .street-head .ss-name { font-size: clamp(38px, 11vw, 52px); }
+}
+
+/* the work: dark plates, the pictures dimmed until they are in the middle of the screen or under the pointer, so
+   the cream of a screenshot never breaks the ink */
+html.m-sky .bento .bcard { border: 1px solid rgba(251,250,245,.16); border-radius: 0; background: #0d0c09; box-shadow: none; color: var(--ink); translate: none !important; }
+html.m-sky .bento a.bcard:is(:hover, :focus-visible) { border-color: rgba(251,250,245,.6); box-shadow: none; }
+html.m-sky .bento a.bcard:focus-visible { outline: 1px solid var(--m-acc); outline-offset: 3px; border-radius: 0; }
+html.m-sky .bcard .bc-media { background: #0d0c09; opacity: .42; transition: opacity .1s steps(2, end); }
+html.m-sky .bcard.mk-near .bc-media { opacity: .86; }
+html.m-sky .bcard:is(:hover, :focus-visible) .bc-media { opacity: 1; }
+html.m-sky .bcard .bc-media :is(img, video) { --zs: 1 !important; }
+html.m-sky .bcard :is(.bc-cat, .bc-name, .bc-wip), html.m-sky .photos figcaption, html.m-sky .cr-name { border: 0; border-radius: 0; background: radial-gradient(circle at 3px 3px, rgba(251,250,245,.2) .7px, transparent 1.1px) 0 0 / 6px 6px, #0d0c09; box-shadow: none; color: var(--ink); font: 700 10.5px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; rotate: none !important; }
+html.m-sky .bcard .bc-cat { padding: 6px 9px; color: var(--muted); }
+html.m-sky .bcard .bc-name { padding: 8px 12px; white-space: normal; }
+html.m-sky .bento a.bcard .bc-name { padding-right: 30px; translate: none; }
+html.m-sky .bento a.bcard .bc-name::after { content: "→"; right: 10px; top: 50%; width: auto; height: auto; margin: 0; border: 0; border-radius: 0; background: none; translate: 0 -50%; animation: none; color: var(--m-acc); font: inherit; }
+html.m-sky .bcard .bc-note { border-radius: 0; background: #0d0c09; color: var(--muted); box-shadow: inset 0 0 0 1px rgba(251,250,245,.16) !important; }
+/* r464 · the brief on the plate was the normal site's dark grey (#2e2c27) on the ink: 1.4:1. Here it is light. */
+html.m-sky .bcard .bc-desc { color: var(--ink); }
+html.m-sky .bcard .bc-note .ps-h { color: var(--muted); opacity: 1; }
+/* the normal site rounds the names of two cards in six on a phone: here every name is a square plate */
+html.m-sky .bento > .bcard .bc-name { border-radius: 0; }
+/* c · a plate resolves out of lattice points */
+@keyframes mk-plate { 0% { -webkit-mask-size: 6px 6px; mask-size: 6px 6px; -webkit-mask-image: radial-gradient(circle at 3px 3px, #000 .8px, #0000 1.2px); mask-image: radial-gradient(circle at 3px 3px, #000 .8px, #0000 1.2px); } 34% { -webkit-mask-image: radial-gradient(circle at 3px 3px, #000 1.6px, #0000 2px); mask-image: radial-gradient(circle at 3px 3px, #000 1.6px, #0000 2px); } 67% { -webkit-mask-image: radial-gradient(circle at 3px 3px, #000 2.5px, #0000 2.9px); mask-image: radial-gradient(circle at 3px 3px, #000 2.5px, #0000 2.9px); } 100% { -webkit-mask-image: radial-gradient(circle at 3px 3px, #000 2.5px, #0000 2.9px); mask-image: radial-gradient(circle at 3px 3px, #000 2.5px, #0000 2.9px); } }
+html.m-sky.mk-mo .bcard.mk-in .bc-media { -webkit-mask-size: 6px 6px; mask-size: 6px 6px; -webkit-mask-position: var(--mx, 0) var(--my, 0); mask-position: var(--mx, 0) var(--my, 0); animation: mk-plate .3s steps(1, end) var(--d, 0ms) backwards; }
+
+/* further down the page */
+/* section headings: the two pills of the normal site become one line of type with one heavy, glowing word */
+html.m-sky .ptitle { display: block; }
+html.m-sky .ptitle .pill { display: inline; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; transform: none !important; rotate: none; color: var(--ink); font-weight: 400; text-shadow: none; transition: none; }
+html.m-sky .ptitle .mk-b { font-weight: 700; text-shadow: 0 0 .3em rgba(251,250,245,.5); }
+/* friends: names in dim mono, a point between them */
+html.m-sky .friends { gap: 4px 0; align-items: baseline; }
+html.m-sky .friends .mono { flex: 0 0 100%; margin: 0 0 6px; color: var(--ink); }
+html.m-sky .fpill { padding: 0; border: 0; border-radius: 0; background: none; color: var(--m-dim); font: 400 11px/1.6 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+html.m-sky .fpill + .fpill::before { content: "·"; margin: 0 .7em; color: var(--muted); }
+/* the team: no five colours */
+html.m-sky .crew .cr-face { border: 1px solid rgba(251,250,245,.3); border-radius: 0; background: #0d0c09; box-shadow: none !important; transform: none !important; }
+html.m-sky .crew .cr-face img { filter: grayscale(1) contrast(1.05); scale: none !important; }
+html.m-sky .crew .cr-name { margin-top: 10px; padding: 5px 9px; translate: none !important; }
+html.m-sky .crew li, html.m-sky .studio .crew li:nth-child(even) { translate: none; }
+html.m-sky .cr-role { color: var(--m-dim); }
+html.m-sky .cr-bio { color: var(--muted); }
+html.m-sky .photos figure, html.m-sky .studio .photos figure { border: 1px solid rgba(251,250,245,.16); border-radius: 0; background: #0d0c09; box-shadow: none; rotate: none; transform: none; }
+html.m-sky .photos figcaption { left: 0; bottom: 0; padding: 5px 9px; }
+html.m-sky details.rv { border: 0; border-bottom: 1px solid rgba(251,250,245,.2); border-radius: 0; background: transparent; box-shadow: none; }
+html.m-sky .qa summary { font-weight: 400; }
+html.m-sky .qa summary::after { border: 1px solid rgba(251,250,245,.5); border-radius: 0; background: none; color: var(--ink); font-weight: 400; }
+html.m-sky .ftr-dir { border: 1px solid rgba(251,250,245,.4); border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; }
+/* the legal line under the footer: same hairline and dim ink as the rest of the mod */
+html.m-sky .cz-foot { border-top-color: rgba(251,250,245,.16); color: var(--m-dim); }
+html.m-sky .cz-foot a { color: var(--ink); }
+html.m-sky .cz-foot .czf-lang { border-color: rgba(251,250,245,.4); color: var(--ink); background: none; }
+
+/* ── the form: the last figure of the journey. Same fields, same checks, same request; here it is built from the
+   sky (field, lattice points, mono labels, the one yellow). Every choice is a star that joins the line (mods.js),
+   the last star is the button. ── */
+html.m-sky .czp { --ink: #fbfaf5; --pap: transparent; --mut: #8c8496; --ln: rgba(251,250,245,.2); --um: #FED012; --r: #ff8a73; --g: #fbfaf5; display: block; padding: 0 0 0 28px; color: var(--ink); font-family: var(--f); filter: none; isolation: isolate; }
+html.m-sky :is(.czp-top, .czp-route, .czp-leg, .czp-sks, .czp-code, .czp-stamp) { display: none !important; }
+html.m-sky :is(.czp-main, .czp-stub) { display: block; padding: 0; border: 0; border-radius: 0; background: none; -webkit-mask: none; mask: none; }
+html.m-sky .czp-q { margin: 0 0 30px; }
+html.m-sky .czp-q legend { margin-bottom: 12px; font-weight: 400; font-size: 17px; letter-spacing: -.01em; background: var(--m-field); box-shadow: 0 0 0 4px var(--m-field); }
+html.m-sky .czp-q legend i { color: var(--m-dim); }
+html.m-sky .czp-n { color: var(--m-dim); font-family: var(--mono); }
+html.m-sky .czp-chips { gap: 8px 2px; }
+html.m-sky .czp-chip { min-height: 40px; padding: 9px 12px 9px 0; border: 0; border-left: 26px solid transparent; border-radius: 0; background: var(--m-field); background-clip: padding-box; box-shadow: none; color: var(--muted); font: 400 14px/1 var(--f); translate: none; }
+html.m-sky .czp-chip:hover { color: var(--ink); translate: none; box-shadow: none; }
+html.m-sky .czp-chip[aria-pressed="true"] { background: var(--m-field); background-clip: padding-box; box-shadow: none; color: var(--m-acc); font-weight: 700; }
+html.m-sky .czp-chip[aria-pressed="true"]::before { content: none; }
+html.m-sky :is(.czp-chip, .czp-go):focus-visible { outline: 1px solid var(--m-acc); outline-offset: 2px; }
+html.m-sky .czp-row { gap: 18px 28px; }
+html.m-sky .czp-f :is(input, textarea) { padding: 22px 0 8px; border: 0; border-bottom: 1px solid rgba(251,250,245,.4); border-radius: 0; background: var(--m-field); box-shadow: none; color: var(--ink); font-weight: 400; }
+html.m-sky .czp-f label { left: 0; color: var(--m-dim); font: 700 11px/1.3 var(--mono); letter-spacing: .12em; text-transform: uppercase; top: 20px; }
+html.m-sky .czp-f label i { font-weight: 400; }
+html.m-sky .czp-f :is(input, textarea):focus + label, html.m-sky .czp-f :is(input, textarea):not(:placeholder-shown) + label { transform: translateY(-16px); max-width: 100%; color: var(--muted); }
+html.m-sky .czp-f :is(input, textarea):focus { border-color: var(--m-acc); box-shadow: 0 1px 0 var(--m-acc); }
+html.m-sky .czp-f :is(input, textarea)[aria-invalid="true"] { border-color: var(--r); box-shadow: 0 1px 0 var(--r); }
+html.m-sky .czp-f input[aria-invalid="false"]:not(:placeholder-shown) { border-color: var(--ink); }
+html.m-sky .czp-f :is(input, textarea):-webkit-autofill { -webkit-text-fill-color: #fbfaf5; box-shadow: 0 0 0 40px #0d0c09 inset; caret-color: #fbfaf5; }
+html.m-sky .czp-err { margin-left: 0; font-weight: 400; background: var(--m-field); }
+html.m-sky .czp-status { color: var(--muted); font-weight: 400; }
+html.m-sky .czp-stub { margin-top: 34px; }
+html.m-sky .czp-go { display: inline-flex; width: auto; min-width: min(100%, 300px); min-height: 56px; gap: 18px; padding: 14px 18px; border: 1px solid var(--m-acc); border-radius: 0; background: var(--m-field); box-shadow: none; color: var(--m-acc); font: 700 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; translate: none; }
+html.m-sky .czp-go i { width: auto; height: auto; border-radius: 0; background: none; color: inherit; translate: none !important; }
+html.m-sky .czp-go:hover, html.m-sky .czp-go:active { translate: none; box-shadow: none; border-color: var(--ink); }
+html.m-sky .czp.mk-ready .czp-go { background: var(--m-acc); color: #0d0c09; }
+html.m-sky .czp.done .czp-main { padding: 0; border: 0; border-radius: 0; }
+html.m-sky .czp.done .czp-stub { display: none; animation: none; }
+html.m-sky .czp-hello { font-size: 22px; }
+html.m-sky .czp-legs { border-color: rgba(251,250,245,.2); }
+html.m-sky .czp-legs .hop { color: var(--m-acc); }
+html.m-sky .czp-legs i, html.m-sky .czp-grid small { color: var(--m-dim); }
+html.m-sky .czp-grid span { font-weight: 400; }
+@media (max-width: 640px) { html.m-sky .czp-go { width: 100%; justify-content: space-between; } }
+
+/* ── r456 · motion. The reel's manner of moving, for every element (refs: mods-constellation/motion-study.md).
+   One step clock (steps(), never a glide), two beats (67 ms and 133 ms). mods.js marks what arrives (.mk-e) and
+   when (.mk-in, --d); html.mk-mo is on only while the mod is on and motion is allowed, so with reduced motion,
+   or without the script, everything is simply there. */
+/* the two canvases that follow the page do it by transform: nothing is laid out again while it scrolls */
+html.m-sky :is(.mk-fx, .mk-route) { position: absolute; left: 0; top: 0; will-change: transform; contain: strict; }
+html.m-sky .mk-fx { z-index: 51; }
+html.m-sky .mk-route { z-index: -1; }
+/* before the script has run: the header and the sentence wait (3 s at most), so nothing shows and then hides
+   again. The headline does not wait: it is painted dim from the first frame and lights when its points land. */
+@keyframes mk-pre { 0%, 100% { opacity: 0; } }
+html.m-sky.mk-pre :is(.hdr-in, .pw-first .f5-say) { animation: mk-pre 3s steps(1, end); }
+html.m-sky.mk-pre .pw-first .pw-h { color: var(--m-dim); }
+/* the site's own reveals rest: nothing slides, tilts or fades here */
+html.m-sky.m-sky .rv:not(.in), html.m-sky.m-sky .bento:not(.in) .bcard, html.m-sky.m-sky .dom-street:not(.in) :is(.street-sign, .sh-sub, .sh-lead, .sh-more), html.m-sky.m-sky.m-sky .crew li { opacity: 1; transform: none; translate: none; }
+html.m-sky :is(.rv, .street-sign, .sh-sub, .sh-lead, .sh-more, .crew li) { transition: none !important; }
+/* a change of state is a cut in two steps */
+html.m-sky :is(a, button, summary, .btn, .bcard, .sv5-head, input, textarea, select) { transition-duration: .1s !important; transition-timing-function: steps(2, end) !important; transition-delay: 0s !important; }
+html.m-sky.m-sky.m-sky.mk-mo .mk-e:not(.mk-in) { opacity: 0; }
+html.m-sky.m-sky.m-sky.mk-mo :is(.pw-h, .ss-name).mk-e:not(.mk-in) { opacity: 1; color: var(--m-dim); }
+/* p · a sentence: there at once, dim, settles 2 px, then lit */
+@keyframes mk-cap { 0% { opacity: 0; translate: 0 2px; } 22% { opacity: .42; translate: 0 2px; } 45%, 100% { opacity: .42; translate: 0 0; } }
+html.m-sky.mk-mo .mk-p.mk-in { animation: mk-cap .3s steps(1, end) var(--d, 0ms) backwards; }
+/* c · a thing with weight: steps in as its star lands */
+@keyframes mk-card { 0% { opacity: 0; } 34% { opacity: .35; } 67%, 100% { opacity: .7; } }
+html.m-sky.mk-mo .mk-c.mk-in { animation: mk-card .2s steps(1, end) var(--d, 0ms) backwards; }
+/* m · a label, a link, a button: typed on, one character a step */
+@keyframes mk-type { from { clip-path: inset(-30% 100% -30% -6px); } to { clip-path: inset(-30% calc(100% - var(--tw, 100%)) -30% -6px); } }
+html.m-sky.mk-mo .mk-m.mk-in { animation: mk-type calc(var(--n, 8) * 40ms) steps(var(--n, 8), end) var(--d, 0ms) backwards; }
+/* h · big type: the points are cut to the letters in dim grey, then the words light one by one */
+@keyframes mk-lit { from { color: var(--m-dim); text-shadow: none; } }
+html.m-sky.mk-mo .mk-h.mk-in :is(.si-w, .mk-wd) { animation: mk-lit 50ms steps(1, end) calc(var(--mi, 0) * var(--mw, 90ms) + 100ms) backwards; }
+/* a street's name is dim for a beat, then its words light one by one, as the headline's do */
+html.m-sky.mk-mo .ss-name.mk-h.mk-in .mk-wd { animation-delay: calc(var(--mi, 0) * 133ms + 250ms); }
+/* what opens: a service, an answer, the menus */
+html.m-sky.mk-mo .sv5-card.on .sv5-body > * { animation: mk-cap .3s steps(1, end) calc(var(--k, 0) * 67ms + 100ms) backwards; }
+html.m-sky.mk-mo details[open] > :not(summary) { animation: mk-cap .3s steps(1, end) backwards; }
+html.m-sky.mk-mo .mm.open :is(.mm-top, .mm-grid > *), html.m-sky.mk-mo .mnav.open :is(a, .mods-mb) { animation: mk-cap .3s steps(1, end) calc(var(--k, 0) * 67ms) backwards; }
+html.m-sky :is(.mm-grid, .mnav, .sv5-body) > :nth-child(2) { --k: 1; }
+html.m-sky :is(.mm-grid, .mnav, .sv5-body) > :nth-child(3) { --k: 2; }
+html.m-sky :is(.mm-grid, .mnav, .sv5-body) > :nth-child(4) { --k: 3; }
+html.m-sky :is(.mm-grid, .mnav, .sv5-body) > :nth-child(5) { --k: 4; }
+html.m-sky :is(.mm-grid, .mnav, .sv5-body) > :nth-child(6) { --k: 5; }
+html.m-sky :is(.mm-grid, .mnav, .sv5-body) > :nth-child(n+7) { --k: 6; }
+html.m-sky :is(.mm-scroll, .mm-in, .mm-scrim) { transition-timing-function: steps(3, end) !important; }
+/* leaving (a link, the switch): the page steps out in three values; the heart un-builds on its own canvas */
+@keyframes mk-out { 0% { opacity: 1; } 34% { opacity: .5; } 67% { opacity: .2; } 100% { opacity: 0; } }
+html.m-sky.mk-out :is(.hdr-in, main > :not(.pw-first), .pw-first :is(.f5-h, .f5-say), .ftr, .mk-route) { animation: mk-out .2s steps(1, end) forwards; }
+
+/* the brand park of Medical Avenue: no red, square marks in the street's colour */
+html.m-sky .zd-park { border-top: 1px dotted rgba(251,250,245,.3); }
+html.m-sky .zd::before { top: 9px; width: 4px; height: 4px; border-radius: 0; background: var(--dc, var(--m-dot)); }
+html.m-sky .zd b { text-decoration-color: rgba(251,250,245,.3); }
+html.m-sky .zd:hover b { color: var(--m-acc); }
+html.m-sky .zd:focus-visible { outline: 1px solid var(--m-acc); border-radius: 0; }
+
+/* r459: until Poppins lands (it is preloaded with the mod), a stand-in with its widths: the headline keeps its lines */
+@font-face { font-family: "PoppinsFB"; src: local("Arial"), local("ArialMT"); size-adjust: 112.2%; ascent-override: 93.6%; descent-override: 31.2%; line-gap-override: 8.9%; }
+@font-face { font-family: "PoppinsFB"; font-weight: 700; src: local("Arial Bold"), local("Arial-BoldMT"); size-adjust: 112.2%; ascent-override: 93.6%; descent-override: 31.2%; line-gap-override: 8.9%; }
+/* r459: a phone on its side: the street tabs stick 10 px under the top edge; nothing shows above or beside them */
+@media (max-height: 520px) and (orientation: landscape) { html.m-sky .streets-nav { box-shadow: 0 0 0 100vmax #0d0c09; clip-path: inset(-40px -100vmax 0); } }
+
+/* ── r463 · titles of points, space, drawings that build by what they are ──────────────────────────────────────
+   A big title keeps its words in the page (read aloud, indexed, selectable) and is painted as points on its own
+   canvas: the words themselves are not painted. */
+html.m-sky .mk-t { position: relative; z-index: 0; }
+html.m-sky.m-sky.m-sky.m-sky .mk-t, html.m-sky.m-sky.m-sky.m-sky .mk-t :is(span, em, b, i, strong) { color: transparent !important; text-shadow: none !important; animation: none !important; }
+html.m-sky.m-sky.m-sky.mk-mo .mk-t.mk-e:not(.mk-in) { opacity: 1; }
+/* the far stars: one canvas that stays on the screen, behind everything; the flat field rests while it is there */
+html.m-sky .mk-space { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -2; contain: strict; }
+html.m-sky.mk-3d { background: var(--m-field); }
+html.m-sky.mk-out .mk-space { animation: mk-out .2s steps(1, end) forwards; }
+/* the line under the footer is the normal site's; this world does not carry it */
+html.m-sky .ftr-motto { display: none; }
+
+/* ── r466 · MODS: next to the city, in every mod; the same place and the same size in each (so it reads as one
+   fixed control), drawn in each mod's own language. Hidden unless the head switch says a mod applies here. ── */
+html.mods-ok .hdr-in > .mods-btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: 0 0 auto; box-sizing: border-box; width: 96px; height: 44px; margin: 0 0 0 12px; padding: 0; border: 0; border-radius: 999px; background: #fff; color: var(--ink); box-shadow: 0 0 0 3px var(--y); font: 800 14px/1 var(--f); letter-spacing: .06em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: translate .2s var(--eoq, ease), box-shadow .2s; }
+html.mods-ok .hdr-in > .mods-btn svg { width: 15px; height: 15px; fill: currentColor; flex: none; }
+html.mods-ok .hdr-in > .mods-btn:hover { translate: 0 -2px; box-shadow: 0 0 0 3px var(--y), 0 4px 0 3px var(--ink); }
+html.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] { background: var(--y); }
+html.mods-ok .hdr-in > .mods-btn:focus-visible { outline: 3px solid var(--um, #2840F0); outline-offset: 4px; }
+/* r470 (Daniel, option B) · on a phone MODS leaves the header (it is back as it was before r466: the logo, the
+   language, the Drive button with its word, the menu) and lives in the menu, a row after Contact that opens the same
+   list of worlds in place, under it. Same rule: nothing shows unless the head switch says a mod applies here. */
+@media (max-width: 860px) {
+  html.mods-ok .hdr-in > .mods-btn { display: none; }
+  html.mods-ok .mnav.open { max-height: 640px; }
+  html.mods-ok .mnav > .mods-mb { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; margin: 0; padding: 8px 0; border: 0; border-bottom: 1px solid rgba(13,12,9,.08); background: none; color: var(--ink); font: 800 22px/1.6 var(--f); letter-spacing: .04em; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  html.mods-ok .mnav > .mods-mb .mods-cur { margin-left: auto; font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #5d5a52; }
+  html.mods-ok .mnav > .mods-mb svg { width: 18px; height: 18px; margin-right: 2px; fill: currentColor; flex: none; }
+  html.mods-ok .mnav > .mods-mb[aria-expanded="true"] { border-bottom-color: transparent; }
+  html.mods-ok .mnav > .mods-mb:focus-visible { outline: 3px solid var(--um, #2840F0); outline-offset: 2px; }
+  html.mods-ok .mnav > .mods-menu { position: static; width: auto; margin: 0 0 10px; }
+  html.m-sky.mods-ok .mnav > .mods-mb { border-bottom-color: transparent; color: var(--ink); }
+  html.m-sky.mods-ok .mnav > .mods-mb .mods-cur { color: var(--m-dim); font-weight: 700; }
+  html.m-sky.mods-ok .mnav > .mods-mb svg { fill: var(--m-acc); }
+  html.m-sky.mods-ok .mnav > .mods-mb path { stroke: var(--m-acc); }
+  html.m-sky.mods-ok .mnav > .mods-mb[aria-expanded="true"] { color: var(--m-acc); }
+  html.m-sky.mods-ok .mnav > .mods-mb:focus-visible { outline: 1px solid var(--m-acc); outline-offset: 2px; }
+}
+.mods-menu { position: fixed; z-index: 1000; display: grid; gap: 2px; width: min(280px, calc(100vw - 32px)); padding: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper, #fbfaf5); box-shadow: 0 6px 0 var(--ink); }
+.mods-menu[hidden] { display: none; }
+.mods-it { display: grid; gap: 3px; width: 100%; min-height: 52px; padding: 10px 14px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 800 16px/1.2 var(--f); text-align: left; cursor: pointer; }
+.mods-it .mono { font: 500 11px/1.3 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #5d5a52; }
+.mods-it:hover { background: rgba(13,12,9,.06); }
+.mods-it[aria-pressed="true"] { background: var(--y); }
+.mods-it:focus-visible { outline: 3px solid var(--um, #2840F0); outline-offset: -3px; }
+/* in the constellation: the city and the mods come back to the header, as hairline squares in mono; same boxes */
+@media (min-width: 861px) { html.m-sky .hdr-in > a.drive-btn.dk-host { display: inline-flex !important; } }
+/* r470b (Daniel: Drive in every mod) · on a phone the constellation keeps its Drive button in the header too */
+@media (max-width: 860px) { html.m-sky .hdr-in > a.drive-mini.dk-host { display: inline-flex !important; } }
+html.m-sky .hdr-in > a.dk-host { box-sizing: border-box; height: 44px; border: 1px solid rgba(251,250,245,.6) !important; border-radius: 0; background: transparent !important; color: var(--ink) !important; box-shadow: none !important; font: 700 12px/1.2 var(--mono); letter-spacing: .12em; text-transform: uppercase; translate: none; }
+html.m-sky .hdr-in > a.dk-host:hover { border-color: var(--ink) !important; box-shadow: none !important; translate: none; }
+html.m-sky .hdr-in > a.dk-host:focus-visible { outline: 1px solid var(--m-acc); outline-offset: 3px; }
+html.m-sky.mods-ok .hdr-in > .mods-btn { border: 1px solid rgba(251,250,245,.6); border-radius: 0; background: transparent; color: var(--ink); box-shadow: none; font: 700 12px/1 var(--mono); letter-spacing: .14em; translate: none; }
+html.m-sky.mods-ok .hdr-in > .mods-btn svg { fill: var(--m-acc); }
+html.m-sky.mods-ok .hdr-in > .mods-btn path { stroke: var(--m-acc); }
+html.m-sky.mods-ok .hdr-in > .mods-btn:hover { border-color: var(--ink); box-shadow: none; translate: none; }
+html.m-sky.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] { border-color: var(--m-acc); background: transparent; color: var(--m-acc); }
+html.m-sky.mods-ok .hdr-in > .mods-btn:focus-visible { outline: 1px solid var(--m-acc); outline-offset: 3px; }
+html.m-sky .mods-menu { border: 1px solid rgba(251,250,245,.4); border-radius: 0; background: #0d0c09; box-shadow: none; padding: 6px; }
+html.m-sky .mods-it { border-radius: 0; color: var(--ink); font: 400 16px/1.2 var(--f); }
+html.m-sky .mods-it .mono { color: var(--m-dim); font-weight: 700; }
+html.m-sky .mods-it:hover { background: rgba(251,250,245,.06); }
+html.m-sky .mods-it[aria-pressed="true"] { background: none; color: var(--m-acc); font-weight: 700; box-shadow: inset 2px 0 0 var(--m-acc); }
+html.m-sky .mods-it:focus-visible { outline: 1px solid var(--m-acc); outline-offset: -1px; }
+
+/* ── r476 · the white sky (?mod=skywhite: html.m-sky.m-white). The same constellation, drawn on paper: the field is
+   the site's paper, the stars and the hairlines are ink and graphite, the one yellow is light (behind the lit word,
+   inside the heart), never a colour for type. Every rule of the night sky applies; this block only re-inks it.
+   Contrast on #fbfaf5: ink 18.7, --muted 7.4, --m-dim 5.4, --m-acc (lines, focus, big type only) 4.2. ── */
+html.m-sky.m-white {
+  --m-field: #fbfaf5; --m-dot: #0d0c09; --m-dim: #6b6573; --m-acc: #9A7200; --m-fill: #FED012;
+  --ink: #0d0c09; --paper: #fbfaf5; --alt: #fbfaf5; --muted: #56524a;
+  color-scheme: light;
+}
+/* the street and service colours, deepened to hold on paper (each 3.6 to 4.9 against it, was 1.4 to 2.9) */
+html.m-sky.m-white [style*="#28C840"] { --sc: #1A8F2E !important; --dc: #1A8F2E !important; }
+html.m-sky.m-white [style*="#FED012"] { --sc: #9A7200 !important; --dc: #9A7200 !important; }
+html.m-sky.m-white [style*="#119BFE"] { --sc: #0B7BD0 !important; --dc: #0B7BD0 !important; }
+html.m-sky.m-white [style*="#F65342"] { --sc: #D93A2A !important; --dc: #D93A2A !important; }
+html.m-sky.m-white [style*="#B098C8"] { --sc: #7E5FAE !important; --dc: #7E5FAE !important; }
+html.m-sky.m-white [style*="#F28BA8"] { --sc: #C8436C !important; --dc: #C8436C !important; }
+html.m-sky.m-white ::selection { background: var(--m-fill); color: #0d0c09; }
+
+/* header and menus */
+html.m-sky.m-white .hdr { background: color-mix(in srgb, #fbfaf5 88%, transparent); border-bottom-color: rgba(13,12,9,.12); }
+html.m-sky.m-white :is(.brand img, .ftr-logo) { filter: none; }
+html.m-sky.m-white .lang-sw, html.m-sky.m-white .menu-btn { border-color: rgba(13,12,9,.5); }
+html.m-sky.m-white .hdr-in > a.dk-host, html.m-sky.m-white.mods-ok .hdr-in > .mods-btn { border-color: rgba(13,12,9,.6) !important; }
+html.m-sky.m-white .hdr-in > a.dk-host:hover, html.m-sky.m-white.mods-ok .hdr-in > .mods-btn:hover { border-color: var(--ink) !important; }
+html.m-sky.m-white.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] { border-color: var(--ink) !important; background: var(--m-fill); color: var(--ink); }
+html.m-sky.m-white.mods-ok .mnav > .mods-mb[aria-expanded="true"] { color: var(--ink); }
+html.m-sky.m-white .mods-menu { border-color: rgba(13,12,9,.4); background: #fbfaf5; }
+html.m-sky.m-white .mods-it:hover { background: rgba(13,12,9,.06); }
+/* the world you are in: the one yellow, as on the normal site's list (a real control), ink on it */
+html.m-sky.m-white .mods-it[aria-pressed="true"] { background: var(--m-fill); color: var(--ink); box-shadow: none; }
+html.m-sky.m-white .mods-it[aria-pressed="true"] .mono { color: #3d3a33; }
+
+/* buttons */
+html.m-sky.m-white :is(.btn, .sv5-go, .sv5-start, .sh-more) { border-color: rgba(13,12,9,.6); }
+html.m-sky.m-white :is(.btn-y, .sv5-go) { border-color: var(--m-fill); background: var(--m-fill); color: #0d0c09; }
+html.m-sky.m-white :is(.btn, .sv5-go, .sv5-start, .sh-more):hover { border-color: var(--ink); }
+
+/* fold 1: the lit word is drawn by mods.js (yellow cells under ink points); the text itself carries no glow */
+html.m-sky.m-white.mk-heart .pw-h .mk-em { color: var(--ink); text-shadow: none; }
+html.m-sky.m-white :is(.sv5-h em, .ptitle .mk-b) { text-shadow: none; }
+
+/* services */
+html.m-sky.m-white .sv5-head::after { border-color: rgba(13,12,9,.5); }
+
+/* the streets */
+html.m-sky.m-white .streets-nav { border-bottom-color: rgba(13,12,9,.16); background: #fbfaf5; }
+html.m-sky.m-white .streets-nav a[aria-current] { box-shadow: inset 0 -2px 0 var(--ink); }
+html.m-sky.m-white .streets-nav .sn-ico { box-shadow: none; }
+html.m-sky.m-white .streets-nav::before { background: linear-gradient(90deg, #fbfaf5 25%, rgba(251,250,245,0)); }
+html.m-sky.m-white .streets-nav::after { background: linear-gradient(270deg, #fbfaf5 25%, rgba(251,250,245,0)); }
+/* the street's line of mono: ink type, the street's colour as a square before it (the deepened colours are too
+   light for 12 px type) */
+html.m-sky.m-white .sh-sub { color: var(--ink); }
+/* stellar-527 · the contact block is ink on the normal site (.sec-ink, white words): on paper its words go back to ink */
+html.m-sky.m-white .sec-ink { color: var(--ink); }
+html.m-sky.m-white .sec-ink .eyebrow { color: var(--muted); }
+html.m-sky.m-white .sh-sub::before { content: ""; display: inline-block; width: 8px; height: 8px; margin: 0 10px 1px 0; background: var(--dc); vertical-align: middle; }
+@media (max-height: 520px) and (orientation: landscape) { html.m-sky.m-white .streets-nav { box-shadow: 0 0 0 100vmax #fbfaf5; } }
+
+/* the work: paper plates */
+html.m-sky.m-white .bento .bcard { border-color: rgba(13,12,9,.14); background: #fbfaf5; }
+html.m-sky.m-white .bento a.bcard:is(:hover, :focus-visible) { border-color: rgba(13,12,9,.6); }
+/* r476b (Daniel) · on paper the pictures are at full strength from the start: no resting state */
+html.m-sky.m-white .bcard .bc-media, html.m-sky.m-white .bcard.mk-near .bc-media { background: #fbfaf5; opacity: 1; }
+html.m-sky.m-white .bcard :is(.bc-cat, .bc-name, .bc-wip), html.m-sky.m-white .photos figcaption, html.m-sky.m-white .cr-name { background: radial-gradient(circle at 3px 3px, rgba(13,12,9,.14) .7px, transparent 1.1px) 0 0 / 6px 6px, #fbfaf5; color: var(--ink); }
+html.m-sky.m-white .bcard .bc-cat { color: var(--muted); }
+html.m-sky.m-white .bento a.bcard .bc-name::after { color: var(--ink); }
+html.m-sky.m-white .bcard .bc-note { background: #fbfaf5; box-shadow: inset 0 0 0 1px rgba(13,12,9,.16) !important; }
+
+/* further down */
+html.m-sky.m-white .crew .cr-face { border-color: rgba(13,12,9,.3); background: #fbfaf5; }
+html.m-sky.m-white .photos figure, html.m-sky.m-white .studio .photos figure { border-color: rgba(13,12,9,.16); background: #fbfaf5; }
+html.m-sky.m-white details.rv { border-bottom-color: rgba(13,12,9,.18); }
+html.m-sky.m-white .qa summary::after { border-color: rgba(13,12,9,.5); }
+html.m-sky.m-white .ftr-dir { border-color: rgba(13,12,9,.4); }
+html.m-sky.m-white .cz-foot { border-top-color: rgba(13,12,9,.14); }
+html.m-sky.m-white .cz-foot .czf-lang { border-color: rgba(13,12,9,.4); }
+html.m-sky.m-white .zd-park { border-top-color: rgba(13,12,9,.3); }
+html.m-sky.m-white .zd b { text-decoration-color: rgba(13,12,9,.3); }
+html.m-sky.m-white .zd:hover b { color: var(--ink); text-decoration-color: var(--m-fill); }
+
+/* the form */
+html.m-sky.m-white .czp { --ink: #0d0c09; --mut: #6b6573; --ln: rgba(13,12,9,.18); --um: #9A7200; --r: #c4321f; --g: #0d0c09; }
+html.m-sky.m-white .czp-f :is(input, textarea) { border-bottom-color: rgba(13,12,9,.4); }
+html.m-sky.m-white .czp-f :is(input, textarea):-webkit-autofill { -webkit-text-fill-color: #0d0c09; box-shadow: 0 0 0 40px #fbfaf5 inset; caret-color: #0d0c09; }
+html.m-sky.m-white .czp-chip[aria-pressed="true"] { color: var(--ink); box-shadow: inset 0 -3px 0 var(--m-fill); }
+html.m-sky.m-white .czp-go { border-color: var(--ink); color: var(--ink); }
+html.m-sky.m-white .czp.mk-ready .czp-go { border-color: var(--m-fill); background: var(--m-fill); color: #0d0c09; }
+html.m-sky.m-white .czp-legs { border-color: rgba(13,12,9,.18); }
+html.m-sky.m-white .czp-legs .hop { color: var(--ink); }
+html.m-sky.m-white.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] svg { fill: var(--ink); }
+html.m-sky.m-white.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] path { stroke: var(--ink); }

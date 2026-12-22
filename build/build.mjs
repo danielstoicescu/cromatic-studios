@@ -464,7 +464,7 @@ const siteSrc = (f) => join(root, "site", f);
 let siteCss = readFileSync(siteSrc("site.css"), "utf8"), siteJs = readFileSync(siteSrc("site.js"), "utf8");
 // r365 (beta): the header's mega menu (the Street Index as "Work"), its own files, carried by the site's stylesheet and script
 // r440 (beta, TASK-151): the sentence filter's own list (csel), after the menu so the options are already in the page's language
-for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"], ["hero-cards.css", "css"], ["hero-gl.css", "css"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
+for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"], ["hero-cards.css", "css"], ["hero-gl.css", "css"], ["mods.css", "css"], ["mods.js", "js"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
 try {
   const { transformSync } = await import("esbuild");
   siteCss = transformSync(siteCss, { loader: "css", minify: true }).code;
@@ -477,7 +477,9 @@ let hkName = "";
 try {
   // hero-gl: the drawn fold rides in the same file, loaded async (on a slow phone a deferred script waits for the whole
   // page to be parsed, about a second after the fold has painted); it runs once the fold's markup is complete
-  let hk = '(function(go){if(document.getElementById("services")||document.readyState!=="loading")go();else document.addEventListener("DOMContentLoaded",go)})(function(){\n' + readFileSync(siteSrc("hero-cards.js"), "utf8") + "\n" + readFileSync(siteSrc("hero-gl.js"), "utf8") + "\n});";
+  // stellar-527: a visit that opens in the Stellar mod has the cards hidden (mods.css); they start the moment the mod is
+  // switched off, so they measure a fold that is really there (before: no pictures and no motion on the way back)
+  let hk = '(function(go){var H=document.documentElement,run=function(){if(H.classList.contains("m-sky")&&window.MutationObserver){var o=new MutationObserver(function(){if(!H.classList.contains("m-sky")){o.disconnect();go()}});o.observe(H,{attributes:true,attributeFilter:["class"]});return}go()};if(document.getElementById("services")||document.readyState!=="loading")run();else document.addEventListener("DOMContentLoaded",run)})(function(){\n' + readFileSync(siteSrc("hero-cards.js"), "utf8") + "\n" + readFileSync(siteSrc("hero-gl.js"), "utf8") + "\n});";
   try { const { transformSync } = await import("esbuild"); hk = transformSync(hk, { minify: true, target: "es2019", legalComments: "none" }).code; } catch {}
   hkName = `assets/hk.${hash(hk)}.js`; writeFileSync(join(pub, hkName), hk);
 } catch (e) { console.warn("[build] hero cards script skipped:", e.message); }
