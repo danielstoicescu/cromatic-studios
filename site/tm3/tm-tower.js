@@ -18,6 +18,7 @@
   const RM = matchMedia('(prefers-reduced-motion: reduce)');
   const SIDE = matchMedia('(min-width: 901px)');
   const IMG = { w: 1598, h: 2000 }, CAN = { w: 1840, h: 500 };
+  const OV_T = 420, OV_N = 3; // overscan above the photo (phones): its backdrop band, rows 0..420, three times
 
   /* ink layers, cropped from the 1840 x 500 sticker canvas: [file, x, y, w, h], lines: [top, bottom, left, right, chars] */
   const INK = {
@@ -95,7 +96,7 @@
     return `matrix3d(${f(M[0])},${f(M[3])},0,${f(M[6])},${f(M[1])},${f(M[4])},0,${f(M[7])},0,0,1,0,${f(M[2])},${f(M[5])},0,1)`; };
 
   /* ---------- build ---------- */
-  let base, veil, stickers = [], built = false;
+  let base, veil, over, stickers = [], built = false;
   function el(src, w, h, cls) {
     const i = new Image(); i.src = src; i.width = w; i.height = h; i.alt = ''; i.decoding = 'async'; i.className = cls;
     i.style.width = w + 'px'; i.style.height = h + 'px'; cam.appendChild(i); return i;
@@ -103,6 +104,20 @@
   function build() {
     if (built) return; built = true;
     base = el('%%m:tm3/tower-blank%%', IMG.w, IMG.h, 'tmt-base');
+    // r622 (phones): the plate overscans upward. Above the photo, its own backdrop band (rows 0..OV_T, nothing but the
+    // navy sweep above the tower) is laid again, mirrored in turn so every join is continuous; the top of it melts into
+    // the stage. It fades in exactly as the veil fades out, so across the photo's top edge both sides always carry the
+    // same mix of photo and navy: the edge never reads, at any zoom or scroll position
+    over = document.createElement('div'); over.className = 'tmt-over'; over.setAttribute('aria-hidden', 'true');
+    over.style.cssText = `width:${IMG.w}px;height:${OV_T * OV_N}px`;
+    for (let i = OV_N - 1; i >= 0; i--) {
+      const t = document.createElement('div');
+      t.style.cssText = `height:${OV_T}px;background:url("${base.src}") 0 0/${IMG.w}px ${IMG.h}px no-repeat${i % 2 ? '' : ';transform:scaleY(-1)'}`;
+      over.appendChild(t);
+    }
+    const melt = document.createElement('div'); melt.className = 'tmt-over-melt'; melt.style.height = `${OV_T * 1.2}px`;
+    melt.style.background = `linear-gradient(${NAVY} 15%,rgba(38,56,80,.5) 55%,rgba(38,56,80,0))`; over.appendChild(melt);
+    cam.appendChild(over);
     const rect = [[0, 0], [CAN.w, 0], [CAN.w, CAN.h], [0, CAN.h]];
     stickers = Q.map(([kind, quad], si) => {
       const ink = INK[kind], Hq = homography(rect, quad);
@@ -123,7 +138,7 @@
   }
 
   /* ---------- state ---------- */
-  let Fw = 0, Fh = 0, fit = 1, live = false, running = false, visible = false, side = true, txR = 0, txB = 0, txOut = -1, vOp = '';
+  let Fw = 0, Fh = 0, fit = 1, live = false, running = false, visible = false, side = true, txR = 0, txB = 0, txOut = -1, vOp = '', oOp = '';
   const C = { x: IMG.w / 2, y: IMG.h / 2, z: 0, vx: 0, vy: 0, vz: 0 }; // z = ln(zoom)
   let printed = 0, queued = 0, printing = -1, pt = 0, wait = 0, stampAt = -9, lastPush = 0;
 
@@ -136,6 +151,7 @@
       const F = side ? 190 : 260, g = `${NAVY},rgba(38,56,80,.74) 30%,rgba(38,56,80,.3) 62%,rgba(38,56,80,0)`; // image px: inside the photo's own margin round the tower, never on a box
       veil.style.cssText = side ? `width:${F}px;height:${IMG.h}px;background:linear-gradient(90deg,${g})` : `width:${IMG.w}px;height:${F}px;background:linear-gradient(${g})`;
     }
+    if (over) { over.style.display = side ? 'none' : ''; oOp = ''; }
   }
   function wideT() {
     if (side) {
@@ -148,10 +164,14 @@
       const y = Math.min(IMG.h - halfY, Math.max(halfY, (BOX_T + BOX_B) / 2));
       return { x, y, z: Math.log(k0 / fit) };
     }
-    // under the title: the photo fills the height left below it, centred on the tower (905)
-    const top = Math.min(Fh * 0.5, txB + 12), k0 = (Fh - top) / IMG.h, half = Fw / (2 * k0);
-    const x = half * 2 >= IMG.w ? IMG.w / 2 : Math.min(IMG.w - half, Math.max(half, 905));
-    return { x, y: (Fh / 2 - top) / k0, z: Math.log(k0 / fit) };
+    // under the title: the photo fills the height left below it, centred on the tower (905). r622: never narrower than
+    // the stage (on a short, wide phone it was, a navy strip down each side), and it bleeds BLEED px past the stage's
+    // sides and foot, so the camera's settle (its spring dips ~0.5 % under the wide zoom) never lifts an edge into view;
+    // the extra height goes up behind the title, where the veil melts it
+    const BLEED = 4, top = Math.min(Fh * 0.5, txB + 12);
+    const k0 = Math.max((Fh + BLEED - top) / IMG.h, (Fw + 2 * BLEED) / IMG.w), half = Fw / (2 * k0);
+    const x = IMG.w * k0 - Fw < 4 * BLEED ? IMG.w / 2 : Math.min(IMG.w - half - BLEED / k0, Math.max(half + BLEED / k0, 905));
+    return { x, y: IMG.h - (Fh + 2 * BLEED) / (2 * k0), z: Math.log(k0 / fit) };
   }
   // the zoom at which the photo covers the whole frame: the title is gone by then
   const coverZ = () => Math.max(1, Fw / (IMG.w * fit));
@@ -217,6 +237,11 @@
     let out = z1 - z0 > 0.01 ? Math.min(1, Math.max(0, (C.z - z0) / (z1 - z0))) : (C.z > z0 + 0.01 ? 1 : 0);
     out = out * out * (3 - 2 * out);
     const o = (1 - out).toFixed(3); if (o !== vOp) { veil.style.opacity = o; vOp = o; }
+    if (!side) {
+      over.style.transform = `${m} translate(0,${2 - OV_T * OV_N}px)`; // 2 image px over the photo's top row: no hairline
+      const oo = (1 - +o).toFixed(3); // the veil's complement, so the photo's top row and the overscan's first row always match
+      if (oo !== oOp) { over.style.opacity = oo; over.style.visibility = +oo ? '' : 'hidden'; oOp = oo; }
+    }
     if (txt && Math.abs(out - txOut) > 0.0005) { txOut = out; txt.style.transform = out ? `translate3d(${(-out * (txR + 40)).toFixed(1)}px,0,0)` : ''; }
   }
 

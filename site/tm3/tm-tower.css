@@ -9,3 +9,7 @@
 /* fb3: the photo's edge melts into the navy through a veil over it (not a mask on it), so the edge can fade out as the camera goes in */
 .tmt-veil{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform,opacity}
 .tmt-ink{mix-blend-mode:multiply;opacity:.84;will-change:transform}
+/* r622: phones, the plate's overscan above the photo (tm-tower.js), faded in as the veil fades out */
+.tmt-over{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:none;will-change:transform,opacity}
+.tmt-over>div{width:100%}
+.tmt-over-melt{position:absolute;left:0;top:0;width:100%}
