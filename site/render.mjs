@@ -94,16 +94,17 @@ ${ld ? `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\
     <a class="brand" href="/site/">${logo ? `<img src="${logo.src}" alt="Cromatic Studios" width="${logo.w}" height="${logo.h}">` : "Cromatic Studios"}</a>
     <nav class="nav" aria-label="Main">
       ${NAV.map(([h, l]) => `<a href="${h.startsWith("/") || home ? h : "/site/" + h}">${l}</a>`).join("")}
+      ${/* r624 (Daniel, 22 Dec: "punem mods în loc de drive, sus, în header, și introducem drive în meniu") · where the mods apply (html.mods-ok, the home page) MODS takes the Drive button's place and the city is the last word of the menu, the car before it. Elsewhere it stays hidden and the Drive button keeps its place. */ ""}<a class="nav-drive dk-nav" href="/" aria-label="Drive in the Cromatic City">${DK()}<span>Drive</span></a>
     </nav>
     <a class="drive-btn dk-host" href="/" title="Our work as a 3D city of Bucharest, to drive through">${DK()}<span>Drive in the Cromatic City</span></a>
     <a class="drive-mini dk-host" href="/" aria-label="Drive in the Cromatic City">${DK()}<span>Drive</span></a>
-    ${/* r466 · the way into the mods (worlds), next to the city, in every mod. Shown only where the head switch says a mod applies (html.mods-ok, mods.css); the list is built by mods.js. Without the mods it stays hidden. */ ""}<button class="mods-btn" type="button" aria-expanded="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 12.5 7 4l6 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="12.5" r="1.9"/><circle cx="7" cy="4" r="1.9"/><circle cx="13" cy="7.5" r="1.9"/></svg><span>MODS</span></button>
+    ${/* r466 · the way into the mods (worlds), next to the city, in every mod. Shown only where the head switch says a mod applies (html.mods-ok, mods.css); the list is built by mods.js. Without the mods it stays hidden. */ ""}<button class="mods-btn" type="button" aria-expanded="false" hidden><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 12.5 7 4l6 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="12.5" r="1.9"/><circle cx="7" cy="4" r="1.9"/><circle cx="13" cy="7.5" r="1.9"/></svg><span>MODS</span><span class="mods-cur"></span></button>
     <button class="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span><span></span></button>
   </div>
   <nav id="mnav" class="mnav" aria-label="Mobile">
     ${NAV.map(([h, l]) => `<a href="${h.startsWith("/") || home ? h : "/site/" + h}">${l}</a>`).join("")}
-    ${/* r470 (Daniel, option B) · on a phone MODS lives here, in the menu, not in the header; the same list of worlds opens under it (mods.js). Hidden unless mods.css shows it under html.mods-ok. */ ""}<button class="mods-btn mods-mb" type="button" aria-expanded="false" hidden><span>MODS</span><span class="mods-cur"></span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 12.5 7 4l6 3.5" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="3" cy="12.5" r="1.9"/><circle cx="7" cy="4" r="1.9"/><circle cx="13" cy="7.5" r="1.9"/></svg></button>
     <a class="drive-btn dk-host" href="/">${DK()}<span>Drive in the Cromatic City</span></a>
+    ${/* r624 · where the mods apply the city is a row of the phone menu like the others, its car before the words, in place of the pill above (mods.css). r470's MODS row is gone: on a phone MODS sits in the header now, in Drive's place, so there is one way in */ ""}<a class="mnav-drive dk-nav" href="/">${DK()}<span>Drive in the Cromatic City</span></a>
   </nav>
 </header>`;
 

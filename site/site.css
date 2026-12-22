@@ -2337,3 +2337,26 @@ html:not(.m-sky) .sb-plate::before { content: ""; position: absolute; z-index: -
 /* r481-9 (Tudor round 5, S5): Flex's reading face is wider than the old one, so the clamp cut a few Zdrovit lines with
    an ellipsis on phones ("Peripheral nervous system support:…"). The description shows in full (three lines at most) */
 .zd small { display: block; -webkit-line-clamp: unset; overflow: visible; }
+
+/* ── r624 (Daniel, 22 Dec: "punem mods în loc de drive, sus, în header, și introducem drive în meniu") ─────────────
+   Where the mods apply (html.mods-ok, the home page) MODS sits in the Drive button's place and the city becomes the
+   last word of the menu (desktop and phone), its Dacia before the word: a menu word like the others, not a pill, so
+   the city stays one look away. Everywhere else the header and the phone menu stay as they were. */
+.nav-drive { display: none; }
+.dk-nav { --dk-w: 34px; align-items: center; gap: 8px; text-decoration: none; }
+.dk-nav .dk { position: relative; left: auto; top: auto; margin: 0; flex: none; }
+.dk-nav:is(:hover, :focus-visible) .dk { translate: 4px 0; }
+.dk-nav:is(:hover, :focus-visible) .dk-roll { background-image: var(--dk-r, var(--dk-s)); background-size: 100% 100%; animation: dkRoll .4s steps(10); }
+html.mods-ok .nav > .nav-drive { display: inline-flex; padding: 0 6px; margin: 0 -6px; background: none; } /* the side room only keeps the focus ring off the word */
+.nav > .nav-drive > span:not(.dk) { padding: 6px 0; background: linear-gradient(var(--y), var(--y)) 0 100% / 0 3px no-repeat; transition: background-size .2s var(--eoq); }
+.nav > .nav-drive:hover > span:not(.dk) { background-size: 100% 3px; }
+html.mods-ok .hdr-in > :is(.drive-btn, .drive-mini) { display: none !important; }
+.mnav-drive { display: none; }
+@media (max-width: 860px) { html.mods-ok .mnav a.mnav-drive { display: flex; --dk-w: 40px; gap: 12px; } html.mods-ok .mnav > .drive-btn { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dk-nav .dk { transition: none; } .dk-nav:is(:hover, :focus-visible) .dk { translate: none; } .dk-nav .dk-roll { animation: none !important; background-image: var(--dk-s) !important; background-size: var(--dk-w) 100% !important; } }
+html.embed .dk-nav .dk { display: none; }
+/* the logo gives way to the header's buttons, but only down to 140 px (at 861 px it was squeezed to nothing and the
+   last button went past the edge); the gaps tighten first */
+@media (min-width: 861px) { html.mods-ok .hdr-in > .brand { flex: 0 1 auto; min-width: 140px; } }
+@media (max-width: 1100px) and (min-width: 861px) { html.mods-ok .hdr-in { gap: 16px; } html.mods-ok .nav { gap: 14px; } }
+@media (max-width: 960px) and (min-width: 861px) { html.mods-ok .nav { gap: 12px; } }

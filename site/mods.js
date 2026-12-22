@@ -2456,7 +2456,9 @@
   ];
   (function () {
     /* r470 (Daniel, option B): two ways in, the same list. Desktop: the header's MODS, the list floats under it.
-       Phone (up to 860 px, where the menu is): a MODS row in the menu, the list opens in place under it. */
+       Phone (up to 860 px, where the menu is): a MODS row in the menu, the list opens in place under it.
+       r624: the header's MODS is the one way in on a phone as well (the menu row is gone); the in-menu path stays for
+       a page that still has the row. */
     var hb = D.querySelector(".hdr-in > .mods-btn"), mb = D.querySelector(".mnav > .mods-mb"), btns = [hb, mb].filter(Boolean);
     var ro = /^ro/i.test(H.lang || ""), pan, items = [], by = null, burger = D.querySelector(".menu-btn"), nav = D.getElementById("mnav");
     if (!btns.length) return;
@@ -2473,8 +2475,9 @@
     function mark(to) {
       var k = typeof to === "string" ? to : cur(); /* r619: the world just picked, before the switch has finished */
       items.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-w") === k ? "true" : "false"); });
-      var c = mb && mb.querySelector(".mods-cur"), w = WORLDS.filter(function (x) { return x.id === k; })[0];
-      if (c && w) c.textContent = ro ? w.ro : w.en;
+      var w = WORLDS.filter(function (x) { return x.id === k; })[0];
+      /* r624 · the header's MODS carries the world in use too (shown beside the word where there is room, always in its name) */
+      if (w) btns.forEach(function (b) { var c = b.querySelector(".mods-cur"); if (c) c.textContent = ro ? w.ro : w.en; b.setAttribute("aria-label", "MODS: " + (ro ? w.ro : w.en)); });
     }
     function inNav() { return by === mb && mb; }
     function place() { if (inNav() || !by) return; var r = by.getBoundingClientRect(), vw = H.clientWidth; pan.style.top = Math.round(r.bottom + 10) + "px"; pan.style.right = Math.max(8, Math.round(vw - r.right)) + "px"; }
