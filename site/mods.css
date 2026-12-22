@@ -460,3 +460,141 @@ html.m-sky.m-white.mods-ok .hdr-in > .mods-btn[aria-expanded="true"] path { stro
 /* r619 (QA 22 Dec): FAQ answers and the skip link stay readable in Stellar */
 html.m-sky .qa details p { color: var(--muted); }
 html.m-sky .skip { color: #0d0c09; }
+
+/* ── r616 · Daniel's rule for every Stellar sky (14 Dec: no full caps, no eyebrows): the labels are set in sentence
+   case, and the small label above a section title goes (the title says it). The language code (EN/RO) and the MODS
+   button keep their own letters. ── */
+html.m-sky :is(.btn, .sv5-go, .sv5-start, .sh-more, .sh-sub, .bc-cat, .bc-name, .bc-wip, .photos figcaption, .cr-name, .fpill, .czp-f label, .czp-go, .mods-cur, .mods-it .mono, .hdr-in > a.dk-host, main .mono, .ftr .mono, .ftr-k) { text-transform: none !important; letter-spacing: .02em; }
+html.m-sky main .eyebrow { display: none !important; }
+
+/* ── r616 · Stellar winter (?mod=skywinter: html.m-sky.m-winter). Daniel picked direction A, "Tipar de noapte" (22 Dec):
+   the Christmas party's night. Navy field, cream points and type, the one yellow (#FED012) only as light: the lit tree,
+   the word it stands for, the world you are in. Two faces from the party's poster, in tension: Big Shoulders (tall,
+   narrow: the words that hang from the lights, labels, buttons) and Young Serif (round, heavy: the titles); reading
+   text stays in Poppins. The headline hangs from a string of lights, the heart is a tree of eight stars, snow falls
+   behind the page and lies in drifts at the foot of the fold. Contrast on #16295A: cream 13.0, --muted 9.9,
+   --m-dim 5.7, yellow 9.6. ── */
+html.m-sky.m-winter {
+  --m-field: #16295A; --m-dot: #F4EDE0; --m-dim: #9aa4c8; --m-acc: #FED012; --m-fill: #FED012;
+  --ink: #F4EDE0; --paper: #16295A; --alt: #16295A; --muted: #ccd1e4;
+  --wd: "Big Shoulders", "Arial Narrow", "PoppinsFB", sans-serif; --ws: "Young Serif", Georgia, serif;
+  color-scheme: dark;
+}
+html.m-sky.m-winter ::selection { background: var(--m-acc); color: #16295A; }
+/* the snow: one layer of flakes on the lattice, a cell every 133 ms; still with reduced motion */
+.mk-snow { display: none; }
+html.m-sky.m-winter .mk-snow { display: block; position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; z-index: -1; pointer-events: none; overflow: hidden; contain: strict; }
+html.m-sky.m-winter .mk-snow::before { content: ""; position: absolute; left: 0; right: 0; top: -246px; bottom: 0; background: var(--m-snow, none); animation: mk-snow 5453ms steps(41, end) infinite; will-change: transform; }
+@keyframes mk-snow { to { transform: translateY(246px); } }
+@media (prefers-reduced-motion: reduce) { html.m-sky.m-winter .mk-snow::before { animation: none; } }
+html.m-sky.m-winter.mk-out .mk-snow { animation: mk-out .2s steps(1, end) forwards; }
+
+/* header and menus */
+html.m-sky.m-winter .hdr { background: color-mix(in srgb, #16295A 88%, transparent); border-bottom-color: rgba(244,237,224,.14); }
+html.m-sky.m-winter :is(.lang-sw, .menu-btn) { border-color: rgba(244,237,224,.5); }
+html.m-sky.m-winter .hdr-in > a.dk-host, html.m-sky.m-winter.mods-ok .hdr-in > .mods-btn { border-color: rgba(244,237,224,.6) !important; font-family: var(--wd); font-size: 15px; font-weight: 700; letter-spacing: .02em; }
+html.m-sky.m-winter .mods-menu { border-color: rgba(244,237,224,.4); background: #16295A; }
+html.m-sky.m-winter .mods-it:hover { background: rgba(244,237,224,.07); }
+html.m-sky.m-winter .mods-it .mono { font: 700 14px/1.3 var(--wd); }
+
+/* type: titles in Young Serif (they are drawn as points from these faces), the heavy word of a title in Big Shoulders */
+html.m-sky.m-winter :is(.sv5-h, .ptitle, .c-txt h2, .sec h2, .street-head .ss-name) { font-family: var(--ws); font-weight: 400; letter-spacing: -.01em; }
+html.m-sky.m-winter :is(.sv5-h em, .ptitle .mk-b) { font-family: var(--wd); font-weight: 700; font-style: normal; letter-spacing: 0; text-shadow: none; }
+html.m-sky.m-winter .sv5-card h3 button { font-family: var(--ws); font-weight: 400; letter-spacing: -.01em; }
+html.m-sky.m-winter .sv5-card.on h3 button { font-weight: 400; color: var(--ink); }
+html.m-sky.m-winter :is(.btn, .sv5-go, .sv5-start, .sh-more, .czp-go) { font: 700 16px/1.2 var(--wd); letter-spacing: .02em; }
+html.m-sky.m-winter :is(.sv5-go, .btn-y) { border-color: var(--m-acc); background: var(--m-acc); color: #16295A; }
+html.m-sky.m-winter :is(main .mono, .ftr .mono, .ftr-k, .bc-cat, .bc-name, .bc-wip, .photos figcaption, .cr-name, .czp-f label) { font-family: var(--wd); font-size: 14px; font-weight: 700; letter-spacing: .02em; }
+html.m-sky.m-winter .fpill { font: 400 15px/1.6 var(--wd); letter-spacing: .02em; }
+
+/* fold 1 · the headline hangs from the lights: every word but the lit one at its own drop (--dr, mods.js), in Big
+   Shoulders; the lit word set large in Young Serif, drawn as points */
+html.m-sky.m-winter .f5 .pw-h { padding-top: .42em; font: 700 clamp(38px, 4.3vw, 72px)/1.9 var(--wd); letter-spacing: 0; }
+html.m-sky.m-winter .pw-h .mk-hang { display: inline-block; translate: 0 var(--dr, 0); margin-right: .26em; line-height: 1; }
+html.m-sky.m-winter .pw-h :is(.mk-em) { display: block; margin: .02em 0 .04em; font: 400 min(9.4vw, 150px)/1.08 var(--ws); letter-spacing: -.01em; }
+html.m-sky.m-winter .pw-h .mk-em :is(.mk-wd, .si-w) { font: inherit; letter-spacing: inherit; }
+html[lang="ro"].m-sky.m-winter .pw-h :is(.mk-em) { font-size: min(8.4vw, 134px); margin-bottom: .2em; } /* room for the comma under ț above the second string */
+html.m-sky.m-sky.m-sky.m-sky.m-winter .pw-h .mk-hang { color: var(--ink) !important; }
+html.m-sky.m-winter.mk-pre .pw-first .pw-h .mk-hang { color: var(--m-dim) !important; }
+html.m-sky.m-winter .pw-offer { font: 400 clamp(19px, 1.6vw, 23px)/1.3 var(--wd); letter-spacing: .01em; color: var(--muted); }
+html.m-sky.m-winter .pw-offer em { color: var(--ink); font-weight: 700; font-style: normal; }
+@media (min-width: 901px) {
+  html.m-sky.m-winter .pwall.pw-first.f5c { grid-template-columns: minmax(0, 1fr) minmax(260px, 27vw); }
+}
+@media (max-width: 900px) {
+  html.m-sky.m-winter .f5 .pw-h { font-size: clamp(36px, 11.4vw, 56px); }
+  html.m-sky.m-winter .pw-h :is(.mk-em) { font-size: 15vw; }
+  html[lang="ro"].m-sky.m-winter .pw-h :is(.mk-em) { font-size: 13.4vw; }
+  /* the tree needs its height on a phone: at least as tall as a hand */
+  html.m-sky.m-winter .pwall.pw-first.f5c { grid-template-rows: auto auto minmax(480px, 1fr); }
+}
+
+/* the streets: the name in Young Serif points, its last word set solid in the street's colour, in Big Shoulders */
+html.m-sky.m-winter .street-head .ss-name { letter-spacing: -.01em; }
+html.m-sky.m-sky.m-sky.m-sky.m-winter .street-head .ss-name > .mk-wd:last-of-type:not(:first-of-type) { color: var(--dc, var(--ink)) !important; font-family: var(--wd); font-weight: 700; letter-spacing: 0; }
+html.m-sky.m-winter .sh-sub { font: 700 17px/1.3 var(--wd); letter-spacing: .02em; }
+html.m-sky.m-winter .streets-nav { border-bottom-color: rgba(244,237,224,.2); background: #16295A; }
+html.m-sky.m-winter .streets-nav::before { background: linear-gradient(90deg, #16295A 25%, rgba(22,41,90,0)); }
+html.m-sky.m-winter .streets-nav::after { background: linear-gradient(270deg, #16295A 25%, rgba(22,41,90,0)); }
+@media (max-height: 520px) and (orientation: landscape) { html.m-sky.m-winter .streets-nav { box-shadow: 0 0 0 100vmax #16295A; } }
+
+/* the work, the people, the rest: navy plates */
+html.m-sky.m-winter .bento .bcard { border-color: rgba(244,237,224,.18); background: #16295A; }
+html.m-sky.m-winter .bcard .bc-media { background: #16295A; opacity: .5; }
+html.m-sky.m-winter .bcard.mk-near .bc-media { opacity: .9; }
+html.m-sky.m-winter .bcard:is(:hover, :focus-visible) .bc-media { opacity: 1; }
+html.m-sky.m-winter .bcard :is(.bc-cat, .bc-name, .bc-wip), html.m-sky.m-winter .photos figcaption, html.m-sky.m-winter .cr-name { background: radial-gradient(circle at 3px 3px, rgba(244,237,224,.18) .7px, transparent 1.1px) 0 0 / 6px 6px, #16295A; }
+html.m-sky.m-winter .bcard .bc-note { background: #16295A; box-shadow: inset 0 0 0 1px rgba(244,237,224,.18) !important; }
+html.m-sky.m-winter .crew .cr-face { border-color: rgba(244,237,224,.3); background: #16295A; }
+html.m-sky.m-winter .photos figure, html.m-sky.m-winter .studio .photos figure { border-color: rgba(244,237,224,.18); background: #16295A; }
+html.m-sky.m-winter details.rv { border-bottom-color: rgba(244,237,224,.2); }
+
+/* the form */
+html.m-sky.m-winter .czp { --ink: #F4EDE0; --mut: #9aa4c8; --ln: rgba(244,237,224,.2); }
+html.m-sky.m-winter .czp-f :is(input, textarea) { border-bottom-color: rgba(244,237,224,.45); }
+html.m-sky.m-winter .czp-f :is(input, textarea):-webkit-autofill { -webkit-text-fill-color: #F4EDE0; box-shadow: 0 0 0 40px #16295A inset; caret-color: #F4EDE0; }
+html.m-sky.m-winter .czp.mk-ready .czp-go { color: #16295A; }
+@media (min-width: 901px) { html.m-sky.m-winter .f5c .pw-h .pw-l { display: inline; } }
+
+/* ── r618 · Winter mode (Daniel renamed Stellar winter), round two. The lights' canvas (one, over the part of the page on screen, moved by transform)
+   and the party's stamps (Posta Cromatic), laid on the page by mods.js: two clipped to the strings of lights, one beside
+   the studio's address, one the sleigh drops by the tree. A stamp is a cream paper with perforations (a mask: a grid of
+   holes, the inside filled back), its picture, its title in Young Serif and the post's line in Big Shoulders. A tap
+   cancels it with today's date. Decorative: aria-hidden, never over a word or a link. ── */
+.mk-stamp { display: none; }
+html.m-sky.m-winter .mk-lights { z-index: 2; will-change: transform; contain: strict; }
+html.m-sky.m-winter .mk-stamp { display: block; position: absolute; left: 0; top: 0; z-index: 3; width: 110px; height: 150px; transform-origin: 50% 0; will-change: transform; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+html.m-sky.m-winter .mk-stamp[hidden] { display: none; }
+html.m-sky.m-winter .mk-st-gift { transform-origin: 50% 100%; }
+.mk-st-in { position: relative; display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 100%; padding: 7px 7px 8px; background: #F4EDE0; color: #16295A;
+  -webkit-mask: radial-gradient(circle at center, #0000 3px, #000 3.5px) -5px -5px / 10px 10px, linear-gradient(#000 0 0) content-box; -webkit-mask-composite: source-over;
+  mask: radial-gradient(circle at center, #0000 3px, #000 3.5px) -5px -5px / 10px 10px, linear-gradient(#000 0 0) content-box; mask-composite: add; }
+.mk-st-pic { display: block; flex: none; height: 80px; overflow: hidden; background: #16295A; }
+.mk-st-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.mk-st-in > b { display: block; margin-top: 6px; font: 400 14px/1.05 var(--ws, Georgia, serif); letter-spacing: -.01em; color: #16295A; text-wrap: balance; }
+.mk-st-ln { display: flex; justify-content: space-between; gap: 4px; margin-top: auto; font: 400 11px/1 var(--wd, sans-serif); letter-spacing: .02em; white-space: nowrap; }
+.mk-st-ln em { font-style: normal; color: #F65342; }
+.mk-st-ln em + em { color: #16295A; }
+/* the clip it hangs by on a string: a small peg, flat red */
+.mk-pin { display: none; }
+.mk-st-hang .mk-pin { display: block; position: absolute; left: 50%; top: -9px; z-index: 1; width: 7px; height: 17px; margin-left: -3.5px; background: #F65342; }
+/* the postmark: the party's round cancel, redrawn (ring, the street round it, today's date), struck where it lands */
+.mk-pm { position: absolute; right: -8px; top: 26px; width: 76px; height: 76px; z-index: 2; transform: rotate(var(--pr, -12deg)); opacity: .94; pointer-events: none; }
+.mk-pm text { font-family: var(--wd, sans-serif); font-weight: 700; }
+@media (max-width: 900px) {
+  html.m-sky.m-winter .mk-stamp { width: 90px; height: 120px; }
+  .mk-st-in { padding: 6px 6px 7px; }
+  .mk-st-pic { height: 62px; }
+  .mk-st-in > b { margin-top: 5px; font-size: 12px; }
+  .mk-st-ln { font-size: 9.5px; }
+  .mk-pm { width: 62px; height: 62px; right: -6px; top: 20px; }
+}
+/* r618b · while a line is drawn on the tree, nothing on the page is selected */
+html.m-sky.mk-tr, html.m-sky.mk-tr * { -webkit-user-select: none !important; user-select: none !important; }
+/* r618b · the small hanging stamp of a phone: picture and title, no post line */
+html.m-sky.m-winter .mk-stamp.mk-st-sm { width: 60px; height: 78px; }
+.mk-st-sm .mk-st-in { padding: 5px 5px 6px; }
+.mk-st-sm .mk-st-pic { height: 41px; }
+.mk-st-sm .mk-st-in > b { margin-top: 4px; font-size: 10px; line-height: 1; }
+.mk-st-sm .mk-st-ln { display: none; }
+.mk-st-sm .mk-pm { width: 46px; height: 46px; right: -6px; top: 12px; }

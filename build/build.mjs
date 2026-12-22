@@ -428,11 +428,11 @@ const mediaMap = new Map();
     // TASK-139: one level of sub-folders too (site/media/streets/<street>/<file> -> "m:streets/<street>/<file>")
     const files = readdirSync(join(mroot, d)).flatMap((f) => (statSync(join(mroot, d, f)).isDirectory() ? readdirSync(join(mroot, d, f)).map((g) => `${f}/${g}`) : [f]));
     for (const f of files) {
-      if (!/\.(jpe?g|png|webp|avif|mp4|webm|woff2)$/i.test(f)) continue; // r489: + avif (the Artisan cut-outs, by full name: m:<dir>/<name>.avif); r512: + woff2 (a client's own brand fonts for its case page, OMA's Block and Necto Mono: m:oma2/font-block)
+      if (!/\.(jpe?g|png|webp|avif|mp4|webm|woff2)$/i.test(f) && !(d === "winter" && /\.svg$/i.test(f))) continue; // r618: + the Winter mode stamps (site/media/winter/*.svg, m:winter/<name>.svg, mods.js) // r489: + avif (the Artisan cut-outs, by full name: m:<dir>/<name>.avif); r512: + woff2 (a client's own brand fonts for its case page, OMA's Block and Necto Mono: m:oma2/font-block)
       const buf = readFileSync(join(mroot, d, f));
       const rel = `assets/m/${d}-${f.replace(/\.[^.]+$/, "").replace(/\//g, "-")}-${hash(buf).slice(0, 8)}${f.slice(f.lastIndexOf("."))}`;
       writeFileSync(join(pub, rel), buf);
-      const [w, h] = dims(buf);
+      const [w, h] = /\.svg$/i.test(f) ? [0, 0] : dims(buf);
       mediaMap.set(`m:${d}/${f.replace(/\.[^.]+$/, "")}`, { src: "/" + rel, w, h });
       // TASK-139: also by its full name (m:drive-loop/drive-loop.mp4 and .webm share a base name)
       mediaMap.set(`m:${d}/${f}`, { src: "/" + rel, w, h });
@@ -465,6 +465,8 @@ let siteCss = readFileSync(siteSrc("site.css"), "utf8"), siteJs = readFileSync(s
 // r365 (beta): the header's mega menu (the Street Index as "Work"), its own files, carried by the site's stylesheet and script
 // r440 (beta, TASK-151): the sentence filter's own list (csel), after the menu so the options are already in the page's language
 for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"], ["hero-cards.css", "css"], ["hero-gl.css", "css"], ["mods.css", "css"], ["mods.js", "js"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
+// r618 · Winter mode: the stamps mods.js lays on the page (hashed media URLs, fetched only in that world)
+siteJs = siteJs.replace(/%%(m:winter\/[\w.-]+)%%/g, (_, k) => { const a = mediaMap.get(k); if (!a) console.warn(`[build] mods: no media ${k}`); return a ? a.src : ""; });
 try {
   const { transformSync } = await import("esbuild");
   siteCss = transformSync(siteCss, { loader: "css", minify: true }).code;
@@ -1311,7 +1313,7 @@ if (PT_SITE) try { const { transformSync } = await import("esbuild"); PT_MIN = {
   // stylesheet it lengthened the chain to the board's first paint and could move the header (CLS 0.002)
   if (/\.html$/.test(f) && (n2.includes('class="c-hero c2-hero hub-hero"') || n2.includes('class="case cv-page"') || n2.includes('<main id="main" class="lpx" style="') && n2.includes(' data-svc="'))) { const jb = gfAssets.find(([rel]) => /gf-jetbrains-mono-latin-[0-9a-f]+\.woff2$/.test(rel)); if (jb && !n2.includes(`rel="preload" href="/${jb[0]}"`)) n2 = n2.replace(/(<link rel="preload" href="\/assets\/fonts\/google-sans-flex-latin[^>]*>)/, `$1\n<link rel="preload" href="/${jb[0]}" as="font" type="font/woff2" crossorigin>`); }
   // r459 (mods): the constellation world sets its type in Poppins; its head script preloads these when the mod is on
-  if (/\.html$/.test(f) && n2.includes('"__MKF__"')) { const ro = /<html lang="ro"/.test(n2), all = gfAssets.map(([rel]) => "/" + rel), pf = (re) => all.filter((u) => re.test(u)); n2 = n2.replace('"__MKF__"', JSON.stringify(pf(/gf-poppins-(400|700)-latin-[0-9a-f]+\.woff2$/).concat(ro ? pf(/gf-poppins-(400|700)-latin-ext-[0-9a-f]+\.woff2$/) : []).join(","))); }
+  if (/\.html$/.test(f) && n2.includes('"__MKF__"')) { const ro = /<html lang="ro"/.test(n2), all = gfAssets.map(([rel]) => "/" + rel), pf = (re) => all.filter((u) => re.test(u)); n2 = n2.replace('"__MKF__"', JSON.stringify(pf(/gf-poppins-(400|700)-latin-[0-9a-f]+\.woff2$/).concat(ro ? pf(/gf-poppins-(400|700)-latin-ext-[0-9a-f]+\.woff2$/) : []).join(","))); /* r616 · Stellar winter: its two faces (one file each, Latin and the Romanian letters) are preloaded only in that world */ n2 = n2.replace('"__MKW__"', JSON.stringify(pf(/gf-(young-serif-400|big-shoulders-700)-[0-9a-f]+\.woff2$/).join(","))); }
   // nothing is fetched from Google Fonts any more: no early connection to it either
   if (/\.html$/.test(f)) n2 = n2.replace(/<link rel="preconnect" href="https:\/\/fonts\.(?:gstatic|googleapis)\.com"[^>]*>\n?/g, "");
   if (/\.html$/.test(f) && n2.includes("%%COVER:")) n2 = n2.replace(/%%COVER:([\w-]+)%%/g, (m, sl) => COVERS[sl] || COVERS["name:" + ((DATA.PROJECTS.find((x) => x.page === sl) || {}).name || "").toLowerCase()] || "/og.jpg");
