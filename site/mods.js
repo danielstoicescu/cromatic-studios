@@ -1731,7 +1731,7 @@
         var ar = addr.getBoundingClientRect(), col = addr.closest(".ftr-addr") || addr.parentElement, nx = col.nextElementSibling, rg3 = D.createRange(), tr, right;
         rg3.selectNodeContents(col); tr = rg3.getBoundingClientRect();
         right = nx && nx.getBoundingClientRect().left > tr.right ? nx.getBoundingClientRect().left - 16 : vw - 16;
-        so.w = so.el.offsetWidth; so.h = so.el.offsetHeight; so.mode = "stuck"; so.K = 160; so.c = 7; so.set = "";
+        so.el.hidden = false; so.w = so.el.offsetWidth; so.h = so.el.offsetHeight; so.mode = "stuck"; /* r623: measured shown (a hidden stamp measured 0 and stuck out at 360) */ so.K = 160; so.c = 7; so.set = "";
         var lx = tr.right + 26;
         if (lx + so.w > right) { so.el.hidden = true; } else { so.el.hidden = false; so.X = Math.min(right - so.w, lx + (right - lx - so.w) * 0.35) + so.w / 2; so.Y = ar.top + W.scrollY - 10; so.rest = -0.07; so.th = so.th || so.rest; place(so); }
       }
@@ -1874,7 +1874,7 @@
       var sc0 = ph ? 0.46 : 0.78;
       /* with reduced motion (or a tree lit before, in this visit) there is no flight: the stamp is simply there, and with
          reduced motion the sleigh too, still, on the first stretch of its way */
-      if (!anim || red()) { gift.st = "rest"; gift.o.X = gp[0]; gift.o.Y = gp[1]; gift.o.th = gift.o.rest; gift.o.el.hidden = false; place(gift.o); ride = red() ? { pa: pa, red: true, s: pa.L * 0.42 + 160 * sc0, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, star: [s.x, s.y] } : null; if (ride) [0, 1, 2].forEach(function (q) { var p = at(pa, ride.s - q * 78 * sc0 - (q === 2 ? 46 * sc0 : 0)); ride.a[q] = ride.flip < 0 ? Math.atan2(Math.sin(Math.PI - p[2]), Math.cos(Math.PI - p[2])) : p[2]; }); self.wake(); return; }
+      if (!anim || red()) { gift.st = "rest"; gift.o.X = gp[0]; gift.o.Y = gp[1]; gift.o.th = gift.o.rest; gift.o.el.hidden = false; place(gift.o); ride = red() && !ph ? { pa: pa, red: true, s: pa.L * 0.42 + 160 * sc0, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, star: [s.x, s.y] } : null; if (ride) [0, 1, 2].forEach(function (q) { var p = at(pa, ride.s - q * 78 * sc0 - (q === 2 ? 46 * sc0 : 0)); ride.a[q] = ride.flip < 0 ? Math.atan2(Math.sin(Math.PI - p[2]), Math.cos(Math.PI - p[2])) : p[2]; }); self.wake(); return; }
       gift.o.el.hidden = true; gift.st = "wait";
       ride = { pa: pa, t: T, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, dur: ph ? 3.2 : 4.6, drop: false, star: [s.x, s.y] };
       self.wake();
