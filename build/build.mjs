@@ -621,7 +621,7 @@ const DG = {};
 const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
 const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
 // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.31"; // live 5.31 (r625, Daniel 22 Dec: "da, urcă și fixul de la Two Minutes după 5.30") = live 5.30 + r622 Two Minutes tower on phones: the zoom plate overscans, no seam or side strips
+const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.32"; // live 5.32 (r626, Daniel 22 Dec: "Da") = live 5.31 + r624 header on home: MODS in Drive's slot, Drive as a nav word with the car, phone menu row; 861-1100 fit, dark focus ring
 const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
 const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
 const GS = {};
