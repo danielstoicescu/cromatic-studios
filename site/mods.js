@@ -16,10 +16,13 @@
   "use strict";
   var D = document, H = D.documentElement, W = window;
   if (!H.classList.contains("mods-ok") || !D.createElement("canvas").getContext) return;
-  var KEY = "cz-mod", CLS = "m-sky", WH = "m-white", mod = "off";
+  var KEY = "cz-mod", CLS = "m-sky", WH = "m-white", WT = "m-winter", mod = "off";
   /* r476 · two skies share this code: "sky" (the night) and "skywhite" (paper: ink points, graphite hairlines, the one
      yellow as light behind the lit word and inside the heart). Every colour below is read from the mod's CSS tokens. */
-  var isSky = function (v) { return v === "sky" || v === "skywhite"; };
+  /* r616 · a third sky, "skywinter" (html.m-sky.m-winter): the Christmas party's night (navy, cream, the one yellow), its two
+     faces (Young Serif, Big Shoulders), a string of lights the headline hangs from, snow, and a tree of stars for the heart */
+  var isSky = function (v) { return v === "sky" || v === "skywhite" || v === "skywinter"; };
+  var winter = function () { return H.classList.contains(WT); };
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var on = false, dpr = 1, P = 6, mods = [], raf = 0, sprites = {}, lw = 1;
   var STEP = 50, B1 = 67, B2 = 133, MO = "mk-mo", lastSt = -1, fx = null, hero = null, svc = null, formM = null, route = null, space = null, warned = false;
@@ -131,6 +134,17 @@
       out.push("url(" + c.toDataURL("image/png") + ") 0 0/" + (n * P / dpr) + "px " + (n * P / dpr) + "px");
     });
     H.style.setProperty("--m-sky", out.join(","));
+    /* r616 · winter: one tile of snow (41 cells, the field's first period), flakes of two sizes on the lattice; it falls by
+       CSS (mods.css, .mk-snow), a cell a step, and stands still with reduced motion */
+    if (winter()) {
+      var n = 41, c = D.createElement("canvas"), x; c.width = c.height = n * P; x = c.getContext("2d"); x.fillStyle = COL.dot;
+      for (var j = 0; j < n; j++) for (var i = 0; i < n; i++) {
+        var h = hash(i, j, 91); if (h > 0.009) continue;
+        var big = hash(i, j, 92) < 0.35, d = Math.max(2, Math.round(dpr * (big ? 3 : 2))), q = (P - d) >> 1;
+        x.globalAlpha = big ? 0.85 : 0.5 + 0.3 * hash(i, j, 93); x.beginPath(); x.arc(i * P + q + d / 2, j * P + q + d / 2, d / 2, 0, 6.2832); x.fill();
+      }
+      H.style.setProperty("--m-snow", "url(" + c.toDataURL("image/png") + ") 0 0/" + (n * P / dpr) + "px " + (n * P / dpr) + "px");
+    } else H.style.removeProperty("--m-snow");
   }
 
 
@@ -177,7 +191,7 @@
       if (wn < 0) wn = out.length ? out[out.length - 2] : 0;
       out.push(a0 + i, b0 + j, Math.min(1, 0.3 + sum * 0.9), wn, 0.62 * i / cols + 0.38 * j / rows);
     }
-    return out.length ? { c: out, n: rs.length, cols: cols, rows: rows, a0: a0, b0: b0 } : null;
+    return out.length ? { c: out, n: rs.length, cols: cols, rows: rows, a0: a0, b0: b0, last: rs[rs.length - 1][2] } : null;
   }
 
   /* ── a big title (a street's name, the heading of a section) is made of points. The words stay in the page for
@@ -195,7 +209,8 @@
   function Title(el) {
     var self = this, L = new Layer(el, "mk-ti", 42), g = null, st = 2, t0 = 0, tp = 3, key = "", TL = 0, TE = 0, wm = 100, FL = 5, SW = 420;
     var gT = -1, gTm = 0, pa = 0, pb = 0, pT = -1e9, pA = 0, pV = 0, pJ = 0, hero = el.id === "pw-h";
-    this.el = el; this.live = false; el._mkT = this; titles.push(this);
+    this.el = el; this.live = false; this.hero = hero; el._mkT = this; titles.push(this);
+    var sn = el.classList.contains("ss-name");
     function measure() {
       var fs = parseFloat(getComputedStyle(el).fontSize) || 40, r = el.getBoundingClientRect(), k;
       el.classList.add("mk-t");
@@ -212,7 +227,10 @@
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, L.w, L.h);
       if (!g || t < 0) return; c = g.c; /* r476b (Daniel: the title anchors on paper) · on the white sky a point is fuller (72% of the pitch, not 60%) and
          stronger (tone lifted), so the plain words read as ink, not as grey */
-      var wh = !!COL.hl, dd = Math.max(1, Math.round(tp * (wh ? 0.72 : 0.6))), oo = (tp - dd) >> 1, col, em = g.em, R = hero ? 12 : 9, PU = hero ? 3.5 : 2.5, pk = Math.abs(pA) > 0.02;
+      /* r616 · winter: the headline hangs from the lights as type, only the word the tree stands for is points (cream until
+         the tree is lit, then the one yellow, and fuller); a street's last word is set solid in its colour, the rest in points */
+      var wt = winter(), wl = wt && H.classList.contains("mk-heart");
+      var wh = !!COL.hl, dd = Math.max(1, Math.round(tp * (wh ? 0.72 : wt && hero ? 0.8 : 0.6))), oo = (tp - dd) >> 1, col, em = g.em, R = hero ? 12 : 9, PU = hero ? 3.5 : 2.5, pk = Math.abs(pA) > 0.02;
       for (q = 0; q < c.length; q += 5) {
         a = c[q]; b = c[q + 1]; I = c[q + 2];
         if (t < 1e8) {
@@ -229,6 +247,7 @@
         }
         /* a point, not a tile: a little over half the pitch, so the dark shows between; tone is its light */
         if (wh) I = I * 1.3 + 0.08; if (I > 1) I = 1; if (I < 0.05) continue; col = em && em[c[q + 3]] ? COL.acc : COL.dot;
+        if (wt) { if (hero) { if (!(em && em[c[q + 3]])) continue; col = wl ? COL.acc : COL.dot; } else if (sn && c[q + 3] === g.last && g.n > 1) continue; }
         if (col === COL.acc && COL.hl) { x.globalAlpha = I * 0.9; x.fillStyle = COL.hl; x.fillRect(a * tp - L.x0, b * tp - L.y0, tp, tp); col = COL.dot; }
         x.globalAlpha = I;
         if (dd <= 2) { x.fillStyle = col; x.fillRect(a * tp - L.x0 + oo, b * tp - L.y0 + oo, dd, dd); } else x.drawImage(sprite(col, dd), a * tp - L.x0 + oo, b * tp - L.y0 + oo);
@@ -249,6 +268,7 @@
     this.park = function () { clearTimeout(gTm); if (self.live) { self.live = false; if (st === 1) st = 2; gT = -1; } L.park(); };
     this.unpark = function () { L.off = false; if (st === 2) gust(); };
     this.ok = function () { return !!g; };
+    this.repaint = function () { if (g && !L.off && st === 2 && !self.live) draw(1e9, performance.now()); };
     /* before its turn in the queue it holds nothing; out of the queue (reduced motion) it is simply there */
     this.hold = function () { st = 0; self.live = false; gT = -1; clearTimeout(gTm); if (!L.off) draw(-1, 0); };
     this.free = function () { st = 2; self.live = false; if (!L.off) draw(1e9, 0); };
@@ -419,28 +439,50 @@
      and the word it stands for in the headline. At rest it shows how: the first line draws itself dotted, and
      retracts. Scrolling never draws it (dotted ghosts at most). It only repaints what changes. ── */
   var SHAPE = [[0, -0.6], [0.45, -1], [0.88, -0.78], [0.98, -0.28], [0.55, 0.42], [0, 1], [-0.55, 0.42], [-0.98, -0.28], [-0.88, -0.78], [-0.45, -1]];
+  /* r616 · winter: the heart is a tree (Daniel, 22 Dec: "hai să facem inima brad"). Eight stars, an open line, not a ring:
+     from the foot of the trunk upward, in a zigzag that narrows like a garland wound round a fir; the last star is the one
+     on top. HULL: the outline the light fills once it is closed. */
+  var TREE = [[0, 1], [0, 0.74], [-0.64, 0.74], [0.515, 0.4], [-0.405, 0.07], [0.296, -0.24], [-0.17, -0.53], [0, -0.92]];
+  var HULL = [7, 5, 3, 2, 4, 6];
   function Hero(wall) {
-    var host = wall.querySelector(".f5-wall") || wall, L = new Layer(host, "mk-hero", 96), self = this, N = SHAPE.length;
+    /* in winter the canvas covers the whole fold: the string of lights the headline hangs from, and the snow at its foot */
+    var host = wall.querySelector(".f5-wall") || wall, L = new Layer(host, "mk-hero", 96, function () { if (!winter()) return null; var r = wall.getBoundingClientRect(); return [0, r.top + W.scrollY, H.clientWidth, r.bottom + W.scrollY]; }), self = this, N = SHAPE.length;
     var ro = /^ro/i.test(H.lang || ""), box = D.createElement("div"), say = D.createElement("p"), btns = [];
+    var PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false;
     var nodes = [], segs = [], cells = [], cx = 0, cy = 0, rmax = 1, S = 100, t0 = 0, ph = false, bb = null, fLo = null, fHi = null, fO = [0, 0], fG = 0.6, wallH = 800;
     var eT = [], eD = [], eG = [], fT = [], s = -1, f = 0, b = 0, cur = -1, doneT = 1e9, lit = false, idleT = 0, autoT = 0, drag = null, pend = null, pxy = null, hov = -1, kickT = -99, lv = 0, gh = 0, sigB = null, sigI = -2, fresh = false, born = 0;
     var BEAT = 1.28, FLY = 0.6, TL = 1.2, HINT = 1.5, AUTO = 6.8, CYC = 1.6, CY2 = 2.4;
     var plot = function (i, j, I, col) { dot(L, i, j, I, col); };
-    box.className = "mk-stars"; box.setAttribute("role", "group"); box.setAttribute("aria-label", ro ? "Unește stelele ca să desenezi inima" : "Join the stars to draw the heart");
-    SHAPE.forEach(function (p, k) { var bt = D.createElement("button"); bt.type = "button"; bt.className = "mk-star"; bt.setAttribute("aria-label", (ro ? "Steaua " : "Star ") + (k + 1) + (ro ? " din " : " of ") + N); bt.tabIndex = k ? -1 : 0; box.appendChild(bt); btns.push(bt); });
-    say.className = "mk-say"; say.textContent = ro ? "Unește stelele" : "Join the stars";
+    box.className = "mk-stars"; box.setAttribute("role", "group");
+    say.className = "mk-say";
+    /* the figure of this world: the heart (a ring of ten) or the tree (a line of eight); the stars are buttons */
+    function shape() {
+      var w = winter() ? "tree" : "heart"; if (w === form) return; form = w;
+      OPEN = w === "tree"; PTS = OPEN ? TREE : SHAPE; N = PTS.length; M = OPEN ? N - 1 : N;
+      btns.forEach(function (bt) { if (bt.parentNode) bt.parentNode.removeChild(bt); }); btns = [];
+      PTS.forEach(function (p, k) { var bt = D.createElement("button"); bt.type = "button"; bt.className = "mk-star"; bt.setAttribute("aria-label", (ro ? "Steaua " : "Star ") + (k + 1) + (ro ? " din " : " of ") + N); bt.tabIndex = k ? -1 : 0; box.appendChild(bt); btns.push(bt); });
+      box.setAttribute("aria-label", OPEN ? (ro ? "Unește stelele, de la trunchi spre vârf, ca să aprinzi bradul" : "Join the stars, from the trunk to the top, to light the tree") : (ro ? "Unește stelele ca să desenezi inima" : "Join the stars to draw the heart"));
+      say.textContent = OPEN ? (ro ? "Unește stelele de la trunchi în sus" : "Join the stars from the trunk up") : (ro ? "Unește stelele" : "Join the stars");
+      eT = []; eD = []; eG = []; fT = []; nodes = []; segs = []; cells = []; hov = -1;
+    }
+    /* the next star to reach: on the ring, the one after the end the line grew from; on the tree, up, then down if the
+       visitor began in the middle */
+    function nxt() { if (s < 0) return 0; if (!OPEN) return (s + f + 1) % N; return s + f < N - 1 ? s + f + 1 : s - b - 1; }
     function clock() { return (performance.now() - t0) / 1000; }
     function wake() { lastSt = -1; sigB = null; kick(); if (mq.matches && on) frame(performance.now()); }
     function measure() {
+      shape();
       if (on && !box.parentNode) { host.appendChild(box); host.appendChild(say); }
-      L.fit(); nodes = []; segs = []; cells = []; sigB = null; fLo = fHi = null; bb = null;
+      L.fit(); nodes = []; segs = []; cells = []; sigB = null; fLo = fHi = null; bb = null; strs = []; bulbs = []; hz = null;
       var r = host.getBoundingClientRect(), vw = H.clientWidth; if (r.width < 60 || r.height < 60) return;
       ph = vw < 900; wallH = wall.offsetHeight || 800;
-      var pT = ph ? 32 : 0, pB = ph ? 48 : 40, av = Math.max(120, r.height - pT - pB), k, sy;
-      S = Math.min((ph ? Math.min(0.82 * vw, vw - 72) : r.width * 0.94) / 1.96, av * (ph ? 1 : 0.92) / 2, 340);
-      sy = ph ? Math.max(1, Math.min(1.22, av / (2 * S))) : 1;
+      var pT = ph ? 32 : 0, pB = ph ? (OPEN ? 120 : 48) : (OPEN ? 56 : 40), av = Math.max(120, r.height - pT - pB), k, sy;
+      S = Math.min((ph ? Math.min(0.82 * vw, vw - 72) : r.width * 0.94) / (OPEN ? 1.2 : 1.96), av * (ph ? 1 : 0.92) / (OPEN ? 1.96 : 2), 340);
+      if (OPEN && ph) S = Math.min(S, vw * 0.42, 172);
+      sy = ph && !OPEN ? Math.max(1, Math.min(1.22, av / (2 * S))) : 1;
       var ci = gi(r.left + r.width / 2), cj = gj(r.top + pT + av / 2), sc = S * dpr / P, sv = sc * sy;
-      SHAPE.forEach(function (p, q) {
+      if (OPEN) scenery();
+      PTS.forEach(function (p, q) {
         var n = { i: ci + Math.round(p[0] * sc), j: cj + Math.round(p[1] * sv), mag: 0.45 + 0.55 * hash(q, 7, 5), dl: 0 }, far = 6 + Math.round(3 * hash(q, 2, 4));
         n.si = n.i + WX * far; n.sj = n.j + WY * far;
         nodes.push(n);
@@ -448,18 +490,21 @@
       /* the stars come as a wave front, left to right, 35 ms apart */
       nodes.slice().sort(function (a, c) { return (a.i - c.i) || (a.j - c.j); }).forEach(function (n, q) { n.dl = 0.1 + 0.05 * q; n.rank = q; if (!q) { n.si = n.i + WX * 13; n.sj = n.j + WY * 13; } });
       TL = 0.1 + 0.05 * (N - 1) + FLY;
-      for (k = 0; k < N; k++) segs.push([nodes[k], nodes[(k + 1) % N]]);
+      for (k = 0; k < M; k++) segs.push([nodes[k], nodes[(k + 1) % N]]);
       cx = ci; cy = 0; nodes.forEach(function (n) { cy += n.j; }); cy /= N;
+      var poly = OPEN ? HULL.map(function (q) { return nodes[q]; }) : null;
       /* the fill, sampled on the lattice: a screen inside the outline, denser towards it, and a glow that hugs it */
       var i0 = Math.max(L.i0, ci - Math.round(sc) - 6), i1 = Math.min(L.i1, ci + Math.round(sc) + 7), j0 = Math.max(L.j0, cj - Math.round(sv) - 6), j1 = Math.min(L.j1, cj + Math.round(sv) + 7);
       rmax = 1;
       for (var j = j0; j < j1; j++) for (var i = i0; i < i1; i++) {
-        var dm = 1e9, ins = false;
-        for (k = 0; k < N; k++) {
+        var dm = 1e9, ins = false, q2;
+        for (k = 0; k < M; k++) {
           var A = segs[k][0], B = segs[k][1], ex = B.i - A.i, ey = B.j - A.j, t = clamp(((i - A.i) * ex + (j - A.j) * ey) / (ex * ex + ey * ey || 1)), qx = A.i + ex * t - i, qy = A.j + ey * t - j, dd = qx * qx + qy * qy;
           if (dd < dm) dm = dd;
-          if ((A.j > j) !== (B.j > j) && i < A.i + ex * (j - A.j) / ey) ins = !ins;
+          if (!OPEN && (A.j > j) !== (B.j > j) && i < A.i + ex * (j - A.j) / ey) ins = !ins;
         }
+        /* the tree's light fills its outline, not the zigzag */
+        if (OPEN) for (k = 0, q2 = poly.length - 1; k < poly.length; q2 = k++) { var P1 = poly[k], P2 = poly[q2]; if ((P1.j > j) !== (P2.j > j) && i < P1.i + (P2.i - P1.i) * (j - P1.j) / (P2.j - P1.j)) ins = !ins; }
         dm = Math.sqrt(dm);
         var rim = dm < 0.75 ? 0 : 0.16 * Math.exp(-(dm / 1.9) * (dm / 1.9)), scr = ins && !((i + j) & 1) ? 0.03 + 0.1 * Math.pow(1 - Math.min(1, dm / (sc * 0.42)), 2) : 0;
         if (rim < 0.012 && !scr) continue;
@@ -478,17 +523,79 @@
       nodes.forEach(function (n, q) { n.x = (n.i * P + P / 2) / dpr; n.y = (n.j * P + P / 2) / dpr; btns[q].style.left = (n.x - ox) + "px"; btns[q].style.top = (n.y - oy) + "px"; });
       ghost();
     }
+    /* ── winter's scenery, measured with the tree. strs: one string of lights per line of the headline (document px): it
+       comes in from the edge of the page, sags, and every word before the lit one hangs from a bulb of it. hz: the
+       ground, drawn once: engraved blue lines and drifts of snow in points, at the foot of the fold. ── */
+    var WC = ["#F65342", "", "", "#119BFE"];
+    function scenery() {
+      var h1 = D.getElementById("pw-h"), ws = h1 ? h1.querySelectorAll(".mk-hang") : [], rg = D.createRange(), rows = {}, keys = [], vw = H.clientWidth, sx = W.scrollX, sy0 = W.scrollY, n = 0;
+      [].forEach.call(ws, function (w) {
+        rg.selectNodeContents(w); var b = rg.getClientRects()[0], cs = getComputedStyle(w), fs = parseFloat(cs.fontSize) || 40, dr = parseFloat((cs.translate || "").split(" ")[1]) || 0, t0, k;
+        if (!b || b.width < 1) return;
+        t0 = b.top + sy0 - dr; k = Math.round(t0 / (fs * 0.6));
+        if (!rows[k]) { rows[k] = { t: t0, l: 1e9, r: -1e9, fs: fs, w: [] }; keys.push(k); }
+        rows[k].t = Math.min(rows[k].t, t0); rows[k].l = Math.min(rows[k].l, b.left + sx); rows[k].r = Math.max(rows[k].r, b.right + sx);
+        rows[k].w.push({ x: b.left + sx + Math.min(b.width * 0.3, fs * 0.22), y: b.top + sy0 + fs * 0.1, n: n++ });
+      });
+      keys.sort(function (a, c) { return a - c; }).forEach(function (k, q) {
+        var o = rows[k], fs = o.fs, xl = q ? Math.max(0, o.l - fs * 0.7) : 0, xr = Math.min(vw, o.r + fs * 0.8);
+        strs.push({ xl: xl, xr: xr, y0: o.t - fs * 0.34, sag: fs * 0.2, w: o.w, fs: fs });
+      });
+      /* the ground: a strip as wide as the canvas at its foot */
+      var hh = Math.round(Math.min(130, Math.max(70, 0.12 * L.h / dpr)) * dpr), c, T, i, j, k, g, y, a, top;
+      if (L.off || L.w < 2 || L.h < hh * 2) return;
+      c = D.createElement("canvas"); c.width = L.w; c.height = hh; hzY = L.h - hh;
+      T = { x: c.getContext("2d"), x0: L.x0, y0: L.y0 + hzY };
+      T.x.strokeStyle = "#119BFE"; T.x.lineWidth = lw; T.x.globalAlpha = 0.55;
+      for (y = 4 * dpr, g = 4 * dpr; y < hh; y += g, g = Math.min(18 * dpr, g * 1.22)) { a = Math.round(y) + (lw % 2) / 2; T.x.beginPath(); T.x.moveTo(0, a); T.x.lineTo(L.w, a); T.x.stroke(); }
+      top = Math.floor((L.y0 + L.h) / P) - 1;
+      for (i = L.i0; i < L.i1; i++) {
+        var xx = i * P / dpr, hc = ((Math.sin(xx / 230) * 0.5 + 0.5) * 54 + (Math.sin(xx / 71 + 1) * 0.5 + 0.5) * 18 + 16) / 6;
+        if (ph) hc *= 0.7;
+        for (j = 0; j < hc; j++) { k = 1 - j / hc; dot(T, i, top - j, (0.08 + 0.5 * k * k) * (0.7 + 0.3 * hash(i, j, 95)), COL.dot); }
+      }
+      hz = c;
+    }
+    function scene(t, red, back) {
+      var x = L.x, o = (lw % 2) / 2, k, q, st, w, cx2, cy2, u, col, i, j;
+      if (hz) { x.globalAlpha = back; x.drawImage(hz, 0, hzY); }
+      for (k = 0; k < strs.length; k++) {
+        st = strs[k];
+        /* the wire comes first, drawn from the edge in 300 ms; then the bulbs light one by one, a beat apart */
+        u = red ? 1 : clamp((t - 0.1 - 0.12 * k) / 0.3); if (u <= 0) continue;
+        x.globalAlpha = 0.5 * back; x.strokeStyle = COL.dot; x.lineWidth = lw; x.beginPath();
+        for (q = 0; q <= 40 * u; q++) { cx2 = (st.xl + (st.xr - st.xl) * q / 40) * dpr - L.x0; cy2 = (st.y0 + st.sag * Math.sin(Math.PI * q / 40)) * dpr - L.y0; if (q) x.lineTo(cx2, cy2); else x.moveTo(cx2, cy2); }
+        x.stroke();
+        for (q = 0; q < st.w.length; q++) {
+          w = st.w[q]; u = red ? 9 : t - 0.35 - 0.133 * w.n; if (u < 0) continue;
+          col = WC[w.n % 4] || (w.n % 4 === 1 ? COL.acc : COL.dot);
+          i = Math.floor(w.x * dpr / P); j = Math.floor((st.y0 + st.sag * Math.sin(Math.PI * clamp((w.x - st.xl) / (st.xr - st.xl || 1)))) * dpr / P) + 1;
+          /* the string the word hangs from, then its bulb */
+          x.globalAlpha = 0.55 * back; x.strokeStyle = COL.dot; x.beginPath(); x.moveTo(px(L, i) + o, py(L, j) + 2 * P); x.lineTo(px(L, i) + o, Math.round(w.y * dpr - L.y0)); x.stroke();
+          if (back > 0.5) { star(L, i, j, ph ? 2 : 3, 0.7, 0.42, col); flare(function (a, b2, I, c2) { dot(L, a, b2, I, c2); }, i, j, u / 0.3, 4, col); }
+        }
+      }
+      x.globalAlpha = 1;
+    }
     /* the stars leave the tab order once there is nothing left to draw (lit, or motion is off: it is simply there) */
-    function tab() { var k = s < 0 || f + b >= N ? 0 : (s + f + 1) % N, off = lit || f + b >= N || mq.matches; btns.forEach(function (bt, q) { bt.tabIndex = !off && q === k ? 0 : -1; }); return k; }
+    function tab() { var k = s < 0 || f + b >= M ? 0 : nxt(), off = lit || f + b >= M || mq.matches; btns.forEach(function (bt, q) { bt.tabIndex = !off && q === k ? 0 : -1; }); return k; }
     function edge(k, dir, at, g) { k = ((k % N) + N) % N; if (eT[k] < 1e8) return at; eT[k] = at; eD[k] = dir; eG[k] = g || 0; return at + 0.067; }
-    function close() { var k, m = 0; for (k = 0; k < N; k++) if (eT[k] > m) m = eT[k]; doneT = Math.max(clock(), m) + 0.14; }
+    function close() { var k, m = 0; for (k = 0; k < M; k++) if (eT[k] > m) m = eT[k]; doneT = Math.max(clock(), m) + 0.14; }
     /* a star is reached (a finger passed over it, a tap, a key): the line is there at once, at full length. A star
        further round is reached the shorter way, through the stars between, one every 67 ms. */
     function reach(q) {
       var t = clock(), at = Math.max(t, TL), n, hf, hb, left, pos, df, k;
       idleT = t;
-      if (lit || f + b >= N) { fT[q] = t; if (lit) kickT = t; return; }
+      if (lit || f + b >= M) { fT[q] = t; if (lit) kickT = t; return; }
       if (s < 0) { s = q; f = b = 0; cur = q; fT[q] = t; tab(); return; }
+      /* the tree is a line: a star above the top end extends it upward, one below the low end downward, through the
+         stars between, one every 67 ms; it is done when it holds all eight */
+      if (OPEN) {
+        hf = s + f; hb = s - b;
+        if (q > hf) { for (n = hf; n < q; n++) { fT[n + 1] = at; at = edge(n, 1, at); } f += q - hf; }
+        else if (q < hb) { for (n = hb - 1; n >= q; n--) { fT[n] = at; at = edge(n, -1, at); } b += hb - q; }
+        cur = q; if (f + b >= M) close(); tab(); return;
+      }
       hf = (s + f) % N; hb = (((s - b) % N) + N) % N; left = N - f - b; pos = (((q - hb) % N) + N) % N;
       if (pos <= f + b) {
         if (left === 1 && (q === hf || q === hb) && q !== cur) { edge(hf, q === hb ? 1 : -1, at); if (q === hb) f++; else b++; fT[q] = at; close(); }
@@ -502,15 +609,18 @@
     }
     /* one more line without a finger (nobody has done anything for a long while): this one grows, 120 ms */
     function advance() {
-      var t = Math.max(clock(), TL + 0.07), hf;
-      if (f + b >= N) return;
+      var t = Math.max(clock(), TL + 0.07), hf, q;
+      if (f + b >= M) return;
       if (s < 0) { s = 0; cur = 0; fT[0] = t; tab(); return; }
-      hf = (s + f) % N; edge(hf, 1, t, 0.12); f++; cur = (hf + 1) % N; fT[cur] = eT[hf] + 0.12;
-      if (f + b >= N) { close(); doneT += 0.12; } tab();
+      if (OPEN) { q = nxt(); if (q > s + f) { edge(s + f, 1, t, 0.12); f++; fT[q] = eT[q - 1] + 0.12; } else { edge(q, -1, t, 0.12); b++; fT[q] = eT[q] + 0.12; } cur = q; }
+      else { hf = (s + f) % N; edge(hf, 1, t, 0.12); f++; cur = (hf + 1) % N; fT[cur] = eT[hf] + 0.12; }
+      if (f + b >= M) { close(); doneT += 0.12; } tab();
     }
     function light() {
       lit = true; H.classList.add("mk-heart"); try { sessionStorage.setItem("cz-heart", "1"); } catch (e) {}
       tab(); if (route) route.poke();
+      /* the tree: the word it stands for lights in the headline; a finger that closed it feels it */
+      if (OPEN) { titles.forEach(function (t) { if (t.hero) t.repaint(); }); if (lastTouch && !mq.matches && W.navigator && navigator.vibrate) try { navigator.vibrate(28); } catch (e) {} }
     }
     function reset(full) {
       var k, red = mq.matches, seen = false; try { seen = sessionStorage.getItem("cz-heart") === "1"; } catch (e) {}
@@ -518,15 +628,15 @@
       for (k = 0; k < N; k++) { eT[k] = 1e9; eD[k] = 1; eG[k] = 0; fT[k] = -9; }
       H.classList.remove("mk-heart");
       /* drawn before in this visit (or motion is off): it builds itself and is lit at once */
-      if (seen || red || full) { s = 0; f = N; for (k = 0; k < N; k++) { eT[k] = red ? -9 : TL + 0.07 + k * 0.067; eG[k] = red ? 0 : 0.12; } doneT = red ? -9 : TL + 0.07 + N * 0.067 + 0.06; }
+      if (seen || red || full) { s = 0; f = M; for (k = 0; k < M; k++) { eT[k] = red ? -9 : TL + 0.07 + k * 0.067; eG[k] = red ? 0 : 0.12; } doneT = red ? -9 : TL + 0.07 + M * 0.067 + 0.06; }
       idleT = TL; autoT = 0; tab(); ghost();
     }
     /* scrolling away with the heart undone: the lines it still lacks show dotted, never solid */
-    function ghost() { var g = lit || f + b >= N || mq.matches ? 0 : Math.max(0, Math.min(N - f - b, Math.floor(W.scrollY / (wallH * 0.45) * (N + 1)))); if (g === gh) return false; gh = g; return true; }
+    function ghost() { var g = lit || f + b >= M || mq.matches ? 0 : Math.max(0, Math.min(M - f - b, Math.floor(W.scrollY / (wallH * 0.45) * (N + 1)))); if (g === gh) return false; gh = g; return true; }
     /* the beat, stepped: lub, dub, rest. 0..1 in eighths, so between two values nothing is repainted */
     function env(t) {
       var e = function (v) { return v < 0 ? 0 : v < 0.05 ? 1 : Math.exp(-(v - 0.05) / 0.14); }, u = t - doneT - 0.9, v = 0.9 * e(t - kickT);
-      if (u >= 0) { u %= BEAT; v = Math.max(v, e(u), 0.7 * e(u - 0.26)); }
+      if (u >= 0 && !OPEN) { u %= BEAT; v = Math.max(v, e(u), 0.7 * e(u - 0.26)); }
       return Math.round(Math.min(1, v) * 8) / 8;
     }
     function frame(now) {
@@ -534,12 +644,14 @@
       if (fresh) { t0 = now; if (D.readyState === "complete" || now - born > 600) fresh = false; }
       var x = L.x, red = mq.matches, t = red ? 99 : (now - t0) / 1000, lk = lv ? (now - lv) / 1000 : -1, k, n, u, q;
       if (nodes.length < N) { x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, L.w, L.h); return; }
-      var done = s >= 0 && f + b >= N, back = lk >= 0 ? clamp(1 - lk / 0.1) : 1;
-      if (!red && !lv && !done && drag === null && !pend && t - idleT > AUTO && t >= autoT) { advance(); autoT = t + 0.6; done = f + b >= N; }
+      var done = s >= 0 && f + b >= M, back = lk >= 0 ? clamp(1 - lk / 0.1) : 1, clip = false;
+      if (!red && !lv && !done && drag === null && !pend && t - idleT > AUTO && t >= autoT) { advance(); autoT = t + 0.6; done = f + b >= M; }
       if (done && !lit && t >= doneT) light();
       var E = lit && !red ? env(t) : 0, INK = lit ? COL.acc : COL.dot;
       /* nobody is drawing: the line to the next star draws itself dotted, holds, retracts; the star it leaves pulses */
-      var iA = nodes[s < 0 ? 0 : (s + f) % N], iB = nodes[s < 0 ? 1 : (s + f + 1) % N], iC = N - f - b > 2 ? nodes[s < 0 ? 2 : (s + f + 2) % N] : null, inv = -1, ik = 0, ik2 = 0, ip = 0;
+      var iA = nodes[s < 0 ? 0 : (s + f) % N], iB = nodes[s < 0 ? 1 : (s + f + 1) % N], iC = N - f - b > 2 ? nodes[s < 0 ? 2 : (s + f + 2) % N] : null, inv = -1, ik = 0, ik2 = 0, ip = 0, hq;
+      /* the tree: from the end that grows, towards the star after it, and the one after that (if the line goes on) */
+      if (OPEN) { hq = s < 0 ? 1 : nxt(); if (s < 0 || hq > s + f) { iA = nodes[hq - 1]; iB = nodes[hq]; iC = M - f - b >= 2 && hq + 1 < N ? nodes[hq + 1] : null; } else { iA = nodes[hq + 1]; iB = nodes[hq]; iC = M - f - b >= 2 && hq > 0 ? nodes[hq - 1] : null; } if (!iB) iB = iA; }
       if (!red && !lv && !done && drag === null && !pend && t > TL + 0.4 && t - idleT > HINT) {
         u = t - idleT - HINT;
         /* shown twice, then it goes on to the star after: drag along */
@@ -551,7 +663,7 @@
       var quiet = !red && !lv && t > TL + 0.5 && (!done || t > doneT + 0.9), part = false;
       if (quiet) for (k = 0; k < N; k++) if ((eT[k] < 1e8 && t < eT[k] + eG[k] + 0.06) || t < fT[k] + 0.36) { quiet = false; break; }
       if (quiet) {
-        q = [lit, E, hov, gh, s, f, b, cur, pend ? 1 : 0, drag !== null && pxy ? pxy[0] + "," + pxy[1] : ""].join("|");
+        q = [lit, E, hov, gh, s, f, b, cur, pend ? 1 : 0, drag !== null && pxy ? pxy[0] + "," + pxy[1] : "", form].join("|");
         if (q === sigB) { if (inv === sigI) return; part = true; }
         sigB = q;
       } else sigB = null;
@@ -560,7 +672,12 @@
       if (part) {
         var iZ = iC || iB, ri = Math.min(iA.i, iB.i, iZ.i), rj = Math.min(iA.j, iB.j, iZ.j), rx = (ri - 8) * P - L.x0, ry = (rj - 8) * P - L.y0, rw = (Math.max(iA.i, iB.i, iZ.i) - ri + 17) * P, rh = (Math.max(iA.j, iB.j, iZ.j) - rj + 17) * P;
         x.save(); x.beginPath(); x.rect(rx, ry, rw, rh); x.clip(); x.clearRect(rx, ry, rw, rh);
-      } else if (quiet && bb) x.clearRect(bb[0], bb[1], bb[2], bb[3]); else x.clearRect(0, 0, L.w, L.h);
+      } else if (quiet && bb) { x.clearRect(bb[0], bb[1], bb[2], bb[3]); if (OPEN) { x.save(); x.beginPath(); x.rect(bb[0], bb[1], bb[2], bb[3]); x.clip(); clip = true; } } else x.clearRect(0, 0, L.w, L.h);
+      /* winter: the string of lights and the snow are repainted wherever the canvas was cleared */
+      if (OPEN) scene(t, red, back);
+      /* the tree, closed, trembles for a moment: the whole figure a cell to one side and back, every 50 ms */
+      var sk = OPEN && lit && !red && !lv && t >= doneT && t < doneT + 0.45 ? (Math.floor((t - doneT) / 0.05) % 2 ? 1 : -1) * P : 0;
+      if (sk) x.setTransform(1, 0, 0, 1, sk, 0);
       /* lit: the halftone swells from the middle outward, 800 ms, decelerating; then it beats */
       if (lit && back > 0) {
         var kF = (t - doneT) / 0.8, fr = ease(kF) * 1.3, sw2;
@@ -569,45 +686,48 @@
       }
       if (!done && !lv) {
         /* r467 · the hints are drawn like the sky they are in (Daniel: part of the sky, made from its own stars) */
-        for (q = 0; q < gh; q++) { k = s < 0 ? q : (s + f + q) % N; skyRun(plot, nodes[k], nodes[(k + 1) % N], 1, 0.2); }
+        for (q = 0; q < gh; q++) { k = s < 0 ? q : (s + f + q) % N; if (OPEN && k >= M) break; skyRun(plot, nodes[k], nodes[(k + 1) % N], 1, 0.2); }
         if (inv >= 0) { skyRun(plot, iA, iB, ik, 0.4); if (ik2 > 0) skyRun(plot, iB, iC, ik2, 0.4); }
       }
       /* the lines: there at once when a finger drew them, grown in 120 ms when they drew themselves; on leaving they retract */
       var W2 = lw + Math.round(1.5 * lw * E);
-      for (k = 0; k < N; k++) { if (eT[k] > 1e8) continue; var kS = (eG[k] ? clamp((t - eT[k]) / eG[k]) : t >= eT[k] ? 1 : 0) * back; if (kS > 0) { if (eD[k] > 0) hair(L, segs[k][0], segs[k][1], kS, INK, 0.92, null, W2); else hair(L, segs[k][1], segs[k][0], kS, INK, 0.92, null, W2); } }
+      for (k = 0; k < M; k++) { if (eT[k] > 1e8) continue; var kS = (eG[k] ? clamp((t - eT[k]) / eG[k]) : t >= eT[k] ? 1 : 0) * back; if (kS > 0) { if (eD[k] > 0) hair(L, segs[k][0], segs[k][1], kS, INK, 0.92, null, W2); else hair(L, segs[k][1], segs[k][0], kS, INK, 0.92, null, W2); } }
       /* the line that follows the finger: from the middle of the star, no gap */
       if (drag !== null && pxy && cur >= 0 && !done) {
         var A = nodes[cur], ax = px(L, A.i), ay = py(L, A.j), o = (lw % 2) / 2;
         if (Math.abs(pxy[0] - ax) + Math.abs(pxy[1] - ay) > P) { x.globalAlpha = 0.7; x.strokeStyle = COL.dot; x.lineWidth = lw; x.beginPath(); x.moveTo(Math.round(ax) + o, Math.round(ay) + o); x.lineTo(Math.round(pxy[0]) + o, Math.round(pxy[1]) + o); x.stroke(); }
       }
       /* the stars: they come in as meteors, cell by cell, then sit; lit, their halos swell with the beat */
-      var R0 = ph ? 3 : 4, R = R0 + Math.round((ph ? 1.5 : 2) * E);
+      var R0 = ph ? (OPEN && S < 190 ? 2 : 3) : 4, R = R0 + Math.round((ph ? 1.5 : 2) * E);
       for (k = 0; k < N; k++) {
         n = nodes[k]; u = t - n.dl;
         if (part && n !== iA && n !== iB && n !== iC) continue;
         if (lk > 0.1) { q = lk - 0.1 - 0.008 * n.rank; if (q < 0) star(L, n.i, n.j, R0, 0.6, 0.6, INK); else if (q < 0.22) meteor(L, plot, n.i, n.j, n.i + WX * 6, n.j + WY * 6, q, 0.22, INK); continue; }
         if (u <= 0) continue;
         if (u < FLY) { meteor(L, plot, n.si, n.sj, n.i, n.j, u, FLY, null); continue; }
-        var inn = s >= 0 && ((((k - (s - b)) % N) + N) % N) <= f + b && t >= fT[k], hv = k === hov || (drag !== null && k === cur) || (pend && pend.k === k) ? 1 : 0, pv = inv < 0 ? 0 : n === iA ? ip : n === iB && ik >= 1 ? 0.6 : n === iC && ik2 >= 1 ? 0.6 : 0;
+        var inn = s >= 0 && (OPEN ? k >= s - b && k <= s + f : ((((k - (s - b)) % N) + N) % N) <= f + b) && t >= fT[k], hv = k === hov || (drag !== null && k === cur) || (pend && pend.k === k) ? 1 : 0, pv = inv < 0 ? 0 : n === iA ? ip : n === iB && ik >= 1 ? 0.6 : n === iC && ik2 >= 1 ? 0.6 : 0;
         if (!lv) { flare(plot, n.i, n.j, (u - FLY) / 0.3, 6); flare(plot, n.i, n.j, (t - fT[k]) / 0.3, 6, INK); if (lit) flare(plot, n.i, n.j, (t - doneT) / 0.3, 7, COL.acc); }
         star(L, n.i, n.j, R + (pv > 0.5 ? 1 : 0), (inn || lit ? 0.62 + 0.3 * n.mag : 0.3 + 0.25 * n.mag) * (1 + 0.8 * E) * ease((u - FLY) / 0.4) + 0.3 * hv + 0.5 * pv, (inn || lit ? 0.62 + 0.3 * n.mag : 0.48 + 0.22 * n.mag) * (1 + 0.16 * E) + 0.14 * hv + 0.12 * pv, INK);
       }
-      if (part) x.restore();
+      if (sk) x.setTransform(1, 0, 0, 1, 0, 0);
+      if (part) x.restore(); if (clip) x.restore();
       x.globalAlpha = 1;
     }
     function idx(el) { return btns.indexOf(el && el.closest ? el.closest(".mk-star") : null); }
     function at(cx, cy) { pxy = [Math.round((cx + W.scrollX) * dpr - L.x0), Math.round((cy + W.scrollY) * dpr - L.y0)]; }
     /* the finger (or the mouse) is at cx, cy: the line follows it, and a star it comes near is reached */
     function trace(cx, cy) {
-      var X = cx + W.scrollX, Y = cy + W.scrollY, R = Math.max(22, S * 0.13), k, n;
+      var X = cx + W.scrollX, Y = cy + W.scrollY, R = OPEN && ph ? 22 : Math.max(22, S * 0.13), k, n;
       at(cx, cy); idleT = clock();
-      for (k = 0; k < N; k++) { n = nodes[k]; if (k !== cur && (n.x - X) * (n.x - X) + (n.y - Y) * (n.y - Y) < R * R) { reach(k); break; } }
+      /* the tree: only the star that comes next listens to the finger (44 px round it on a phone), so the two close stars
+         of the trunk never catch a line meant for the other */
+      for (k = 0; k < N; k++) { n = nodes[k]; if (OPEN && s >= 0 && k !== s + f + 1 && k !== s - b - 1) continue; if (k !== cur && (n.x - X) * (n.x - X) + (n.y - Y) * (n.y - Y) < R * R) { reach(k); break; } }
       wake();
     }
     /* how well a movement from star k heads for one of its two neighbours (cosine of the angle, the better one) */
     function toward(k, dx, dy) {
       var a = nodes[k], m = Math.sqrt(dx * dx + dy * dy) || 1, best = -1;
-      [(k + 1) % N, (k + N - 1) % N].forEach(function (q) { var vx = nodes[q].x - a.x, vy = nodes[q].y - a.y, l = Math.sqrt(vx * vx + vy * vy) || 1; best = Math.max(best, (vx * dx + vy * dy) / (l * m)); });
+      [(k + 1) % N, (k + N - 1) % N].forEach(function (q) { if (OPEN && Math.abs(q - k) !== 1) return; var vx = nodes[q].x - a.x, vy = nodes[q].y - a.y, l = Math.sqrt(vx * vx + vy * vy) || 1; best = Math.max(best, (vx * dx + vy * dy) / (l * m)); });
       return best;
     }
     function tfind(list, id) { for (var q = 0; q < list.length; q++) if (list[q].identifier === id) return list[q]; return null; }
@@ -620,12 +740,12 @@
     box.addEventListener("pointerdown", function (e) {
       var k = idx(e.target); if (!on || k < 0 || e.button || mq.matches || !e.isPrimary || drag !== null || pend) return;
       if (TOUCH && e.pointerType === "touch") return;
-      drag = e.pointerId; try { btns[k].setPointerCapture(e.pointerId); } catch (er) {}
+      drag = e.pointerId; lastTouch = false; try { btns[k].setPointerCapture(e.pointerId); } catch (er) {}
       reach(k); at(e.clientX, e.clientY); wake();
     });
     box.addEventListener("touchstart", function (e) {
       var tc = e.changedTouches[0], k = idx(e.target); if (!on || k < 0 || mq.matches || drag !== null || pend || e.touches.length > 1 || !tc) return;
-      pend = { tid: tc.identifier, k: k, x: tc.clientX, y: tc.clientY, t: performance.now() }; idleT = clock(); wake();
+      pend = { tid: tc.identifier, k: k, x: tc.clientX, y: tc.clientY, t: performance.now() }; idleT = clock(); lastTouch = true; wake();
     }, { passive: true });
     box.addEventListener("touchmove", function (e) {
       var tc, dx, dy;
@@ -659,14 +779,14 @@
     W.addEventListener("scroll", function () { if (on && nodes.length && !lv && ghost()) wake(); }, { passive: true });
     this.el = wall; this.live = true;
     this.measure = function () { measure(); };
-    this.start = function () { t0 = born = performance.now(); fresh = !mq.matches; reset(); self.live = true; };
+    this.start = function () { shape(); t0 = born = performance.now(); fresh = !mq.matches; reset(); self.live = true; };
     /* leaving is the build played backwards and faster: the fill and the lines retract, then the stars streak away */
     this.leave = function () { if (lv || mq.matches) return 0; lv = performance.now(); drag = null; pend = null; wake(); return 400; };
-    this.stop = function () { H.classList.remove("mk-heart"); if (box.parentNode) { box.parentNode.removeChild(box); say.parentNode.removeChild(say); } L.park(true); };
-    this.park = function () { L.park(); fLo = fHi = null; }; this.unpark = function () { L.off = false; };
+    this.stop = function () { H.classList.remove("mk-heart"); if (box.parentNode) { box.parentNode.removeChild(box); say.parentNode.removeChild(say); } L.park(true); hz = null; strs = []; bulbs = []; };
+    this.park = function () { L.park(); fLo = fHi = null; hz = null; }; this.unpark = function () { L.off = false; };
     this.frame = frame;
     this.lit = function () { return lit; };
-    this.tip = function () { return nodes.length ? nodes[5] : null; };
+    this.tip = function () { return nodes.length ? nodes[OPEN ? 0 : 5] : null; };
     this.state = function () { return { s: s, f: f, b: b, cur: cur, lit: lit, gh: gh, S: Math.round(S), stars: nodes.map(function (n) { return [Math.round(n.x - W.scrollX), Math.round(n.y - W.scrollY)]; }) }; };
     this.seek = function (sec) { fresh = false; t0 = performance.now() - sec * 1000; };
     this.finish = function () { reset(true); wake(); };
@@ -1275,6 +1395,24 @@
   function em() { var h = D.getElementById("pw-h"); if (!h || h.querySelector(".mk-em")) return; [].forEach.call(h.querySelectorAll(".si-w"), function (s) { if (/^experien/i.test(s.textContent)) s.classList.add("mk-em"); });  if (h.querySelector(".mk-em")) return;
     /* no split words (reduced motion): wrap the word in place */
     var w = D.createTreeWalker(h, 4, null), n, m, r, sp; while ((n = w.nextNode())) { m = /experien[^\s]*/i.exec(n.nodeValue); if (m) { r = n.splitText(m.index); r.splitText(m[0].length); sp = D.createElement("span"); sp.className = "mk-em"; r.parentNode.insertBefore(sp, r); sp.appendChild(r); break; } } }
+  /* r616 · winter: every word of the headline but the lit one hangs from a string of lights, each at its own drop (in
+     Romanian "de brand" comes after the lit word: it hangs from a second string under it). Undone off winter. */
+  var DROPS = ["0em", ".36em", ".14em", ".44em", ".2em", ".3em"];
+  function hang(v) {
+    var h = D.getElementById("pw-h"), ws, e = -1;
+    if (!h) return;
+    [].forEach.call(h.querySelectorAll(".mk-hang"), function (w) { w.classList.remove("mk-hang"); w.style.removeProperty("--dr"); });
+    if (!v) return;
+    ws = words(h);
+    [].forEach.call(ws, function (w, k) { if (e < 0 && (w.classList.contains("mk-em") || w.closest(".mk-em"))) e = k; });
+    [].forEach.call(ws, function (w, k) { if (k === e) return; w.classList.add("mk-hang"); w.style.setProperty("--dr", DROPS[k % DROPS.length]); });
+  }
+  /* the snow that falls in winter: one layer behind the page (mods.css), there only in that world */
+  var snowEl = null;
+  function snow(v) {
+    if (v && !snowEl) { snowEl = D.createElement("div"); snowEl.className = "mk-snow"; snowEl.setAttribute("aria-hidden", "true"); D.body.appendChild(snowEl); }
+    else if (!v && snowEl) { if (snowEl.parentNode) snowEl.parentNode.removeChild(snowEl); snowEl = null; }
+  }
   /* the section headings: one word carries the weight (the normal site sets them as two pills) */
   function unwrap(sp) { var p = sp.parentNode; if (!p) return; while (sp.firstChild) p.insertBefore(sp.firstChild, sp); p.removeChild(sp); p.normalize(); }
   var EMW = /(humans|oameni|coffee|cafea|dream|visezi)/i;
@@ -1490,15 +1628,15 @@
   W.addEventListener("pageshow", function (e) { if (!e.persisted) return; ss(RET, null); H.classList.remove("mk-out"); if (on && hero) { hero.start(); kick(); } });
 
   function set(v, keep, wait) {
-    var id = v === true ? (H.classList.contains(WH) ? "skywhite" : "sky") : isSky(v) ? v : "off";
+    var id = v === true ? (H.classList.contains(WH) ? "skywhite" : H.classList.contains(WT) ? "skywinter" : "sky") : isSky(v) ? v : "off";
     /* one sky to the other: the first is put away whole, the second built from the start */
     if (on && id !== "off" && id !== mod) set(false);
-    mod = id; on = id !== "off"; H.classList.toggle(CLS, on); H.classList.toggle(WH, id === "skywhite");
+    mod = id; on = id !== "off"; H.classList.toggle(CLS, on); H.classList.toggle(WH, id === "skywhite"); H.classList.toggle(WT, id === "skywinter");
     if (keep) { try { localStorage.setItem(KEY, mod); } catch (e) {} ss(KEY, mod); }
     [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
-    var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : "#0d0c09") : tc._n; }
+    var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : id === "skywinter" ? "#16295A" : "#0d0c09") : tc._n; }
     if (on) {
-      metrics(); sky(); if (!built) build(); rig(true); setTimeout(function () { if (on) rig(true); }, 1500); em(); emph(true); copy(true);
+      metrics(); sky(); if (!built) build(); rig(true); setTimeout(function () { if (on) rig(true); }, 1500); em(); emph(true); copy(true); hang(id === "skywinter"); snow(id === "skywinter");
       if (W.IntersectionObserver && !nearIO) nearIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("mk-near", e.isIntersecting); }); }, { rootMargin: "-22% 0px -22% 0px" });
       if (nearIO) [].forEach.call(D.querySelectorAll(".bento .bcard"), function (b) { nearIO.observe(b); });
       /* the hero's canvas is measured before anything else so the route knows where it starts */
@@ -1508,12 +1646,12 @@
       kick();
     }
     else {
-      rig(false); disarm(); copy(false); emph(false); unregister();
+      rig(false); disarm(); copy(false); emph(false); hang(false); snow(false); unregister();
       mods.forEach(function (m) { if (io && !m.fixed) io.unobserve(m.el); m.live = false; m.armed = false; m.stop(); });
       if (nearIO) nearIO.disconnect();
       [].forEach.call(D.querySelectorAll(".mk-near"), function (b) { b.classList.remove("mk-near"); });
       [].forEach.call(D.querySelectorAll(".mk-em"), function (b) { b.classList.remove("mk-em"); });
-      H.classList.remove("mk-heart", "mk-out", "mk-3d"); H.style.removeProperty("--m-sky");
+      H.classList.remove("mk-heart", "mk-out", "mk-3d"); H.style.removeProperty("--m-sky"); H.style.removeProperty("--m-snow");
     }
   }
   /* the switch. Off: the lines retract, the page steps out as points, the normal site is cut in. On: the sky is
@@ -1569,7 +1707,8 @@
   var WORLDS = [
     { id: "off", en: "The normal site", ro: "Site-ul normal", en2: "Paper and colour", ro2: "Hârtie și culoare" },
     { id: "sky", en: "Stellar dark", ro: "Stelar dark", en2: "Points of light", ro2: "Puncte de lumină" },
-    { id: "skywhite", en: "Stellar light", ro: "Stelar light", en2: "Ink points on paper", ro2: "Puncte de tuș pe hârtie" }
+    { id: "skywhite", en: "Stellar light", ro: "Stelar light", en2: "Ink points on paper", ro2: "Puncte de tuș pe hârtie" },
+    { id: "skywinter", en: "Stellar winter", ro: "Stelar de iarnă", en2: "Lights and snow at night", ro2: "Lumini și zăpadă, noaptea" }
   ];
   (function () {
     /* r470 (Daniel, option B): two ways in, the same list. Desktop: the header's MODS, the list floats under it.
