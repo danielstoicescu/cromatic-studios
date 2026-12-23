@@ -205,7 +205,7 @@ export const PASS_CSS = `<style id="czp-css">
 .czp-end b{font-size:30px}.czp-end em{font-size:12px}
 .czp-q{margin-bottom:12px}
 .czp-chip{min-height:44px;padding:11px 13px}
-.czp-ta label i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.czp-opt{display:block;position:absolute;right:13px;bottom:10px;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);pointer-events:none}.czp-ta textarea{padding-bottom:28px}
+.czp-ta label i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.czp-opt{display:block;position:absolute;right:13px;bottom:10px;font:500 12px/1 "JetBrains Mono",ui-monospace,monospace;letter-spacing:.02em;text-transform:none;color:var(--mut);pointer-events:none}.czp-ta textarea{padding-bottom:28px}
 .czp-intro a{display:inline-flex;align-items:center;min-height:44px}
 .czp-stub{border-radius:0 0 22px 22px;border-left:2px solid var(--ink);border-top:2px dashed rgba(13,12,9,.45);display:grid;grid-template-columns:1fr auto;align-items:center;gap:12px 16px;padding:16px 16px 18px;background:var(--pap);-webkit-mask:radial-gradient(circle 13px at 0 0,#0000 12.5px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 12.5px,#000 13px) right/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 0,#0000 12.5px,#000 13px) left/51% 100% no-repeat,radial-gradient(circle 13px at 100% 0,#0000 12.5px,#000 13px) right/51% 100% no-repeat}
 .czp-leg{display:none}

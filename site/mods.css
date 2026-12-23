@@ -329,7 +329,7 @@ html.mods-ok .hdr-in > .mods-btn .mods-cur { display: none; }
 .mods-menu { position: fixed; z-index: 1000; display: grid; gap: 2px; width: min(280px, calc(100vw - 32px)); padding: 8px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 18px; background: var(--paper, #fbfaf5); box-shadow: 0 6px 0 var(--ink); }
 .mods-menu[hidden] { display: none; }
 .mods-it { display: grid; gap: 3px; width: 100%; min-height: 52px; padding: 10px 14px; border: 0; border-radius: 12px; background: none; color: var(--ink); font: 800 16px/1.2 var(--f); text-align: left; cursor: pointer; }
-.mods-it .mono { font: 500 11px/1.3 var(--mono); letter-spacing: .02em; color: #5d5a52; } /* r624: sentence case (Daniel: no full caps) */
+.mods-it .mono { font: 500 11px/1.3 var(--mono); letter-spacing: .02em; text-transform: none; color: #5d5a52; } /* r624: sentence case (Daniel: no full caps); r627: said here too, the site's .mono is upper case */
 .mods-it:hover { background: rgba(13,12,9,.06); }
 .mods-it[aria-pressed="true"] { background: var(--y); }
 .mods-it:focus-visible { outline: 3px solid var(--um, #2840F0); outline-offset: -3px; }
