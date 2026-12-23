@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import zlib from "node:zlib";
 import { createHash, timingSafeEqual } from "node:crypto";
 import nodemailer from "nodemailer";
-import { passHtml, passText } from "./mail-template.js";
+import { passHtml, passText, isLetter, letterSubject } from "./mail-template.js";
 import { oneLine, multiLine, clientIp } from "./form-safety.js";
 import { createCore30 } from "./core30/core30.mjs";
 import { isInternalEmail } from "./ops/leads.mjs"; // who counts as us: one list, on the server only
@@ -278,6 +278,7 @@ function oaiLead(req, ref) {
   try { const u = new URL(String(req.headers.referer || "")); if (/cromaticstudios\.com$/.test(u.hostname)) url = u.origin + u.pathname; } catch {}
   oaiPost([oaiEvent("lead_" + ref, url)], false).then((x) => { if (x.status < 200 || x.status >= 300) { oaiState = `error ${x.status}`; console.error("[oai] lead", x.status, String(x.text).slice(0, 200)); } });
 }
+const LETTER_FROM = { name: "Cromatic Studios", address: (/<([^<>]+)>/.exec(MAIL_FROM) || [])[1] || MAIL_FROM }; // r653: a letter comes from the studio, not from Cromatic Air; the same address
 const SUBJECT_TAG = process.env.MAIL_SUBJECT_TAG || "[mesaj de pe site!!]";
 
 async function boarding(req, res, tag = SUBJECT_TAG) {
@@ -296,12 +297,12 @@ async function boarding(req, res, tag = SUBJECT_TAG) {
   try {
     await transport.sendMail({
       from: MAIL_FROM, to: MAIL_TO, replyTo: { name: t.name, address: t.email }, // as an object: the name can never be read as more addresses
-      subject: `${tag} \u2708 Boarding pass ${t.ref} \u00B7 ${t.name}${t.biz ? " \u00B7 " + t.biz : ""}`,
+      subject: `${tag} \u2708 Boarding pass ${t.ref} \u00B7 ${t.name}${t.biz ? " \u00B7 " + t.biz : ""}${isLetter(t) ? " \u00B7 letter" : ""}`, // r653: the word comes last, the tag and the reference stay where a filter looks for them
       html: passHtml(t, "studio"), text: passText(t, "studio")
     });
     await transport.sendMail({
-      from: MAIL_FROM, to: { name: t.name, address: t.email }, replyTo: MAIL_TO,
-      subject: t.lang === "ro" ? `Boarding pass-ul tău spre Olari 9 \u00B7 ${t.ref}` : `Your boarding pass to Olari 9 \u00B7 ${t.ref}`,
+      from: isLetter(t) ? LETTER_FROM : MAIL_FROM, to: { name: t.name, address: t.email }, replyTo: MAIL_TO,
+      subject: isLetter(t) ? letterSubject(t) : t.lang === "ro" ? `Boarding pass-ul tău spre Olari 9 \u00B7 ${t.ref}` : `Your boarding pass to Olari 9 \u00B7 ${t.ref}`,
       html: passHtml(t, "passenger"), text: passText(t, "passenger")
     });
     lastMail = { at: new Date().toISOString(), error: null };

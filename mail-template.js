@@ -39,7 +39,77 @@ const sourceOf = (t) => [t.lp ? "lp/" + t.lp + (t.lp_v ? " (" + t.lp_v + ")" : "
 // r652: the world it was sent from and the friend's link, in words, for the studio's copy (server.js, clean(), lets only these through)
 const WORLD = { winter: "Winter mode, as a letter", "stellar-dark": "Stellar dark", "stellar-light": "Stellar light" };
 const worldOf = (t) => [WORLD[t.world] ? `Sent from ${WORLD[t.world]}` : "", t.name_link ? "The visit came through a friend's name link" : ""].filter(Boolean).join(". ");
+
+// r653 (the audit's idea 5): a message sent as the letter of Winter mode is answered with a letter, not a boarding pass.
+// The paper of the page (site/winter-letter.css): a cream sheet on the night's navy, navy ink, Young Serif titles (Georgia
+// where a mail client has only its own fonts), crossed boxes for what was ticked, the airmail edge of the envelope, a stamp
+// with the tree. Tables, bgcolor and inline styles, no pictures, one column that needs no media query. "light only" keeps
+// Apple Mail and Outlook from recolouring it; Gmail recolours paper and ink together, so it stays readable there.
+export const isLetter = (t) => t.world === "winter";
+const NAVY = "#16295A", SHEET = "#F4EDE0", SOFT = "#44527f", CROSS = "#AE2A1B", SERIF = "'Young Serif',Georgia,'Times New Roman',serif";
+const RO_ASK = { "Indie / local": "Indie / locală", "Established": "Consacrată", "Yesterday :)": "Ieri :)", "1 - 3 months": "1 - 3 luni", "Just exploring": "Doar mă uit deocamdată", "Not sure yet": "Încă nu știu" };
+const LT = {
+  en: { lang: "en", subject: "Your letter to Cromatic Studios", h: "Your letter to Cromatic Studios", dear: "Dear", arrived: "Your letter has reached Strada Olari 9.", when: "We read it over the first coffee and answer within one working day. If you come by, the coffee is on us.",
+    copy: "Here is what you wrote, for you to keep.", dreams: "What are we making?", biz: "What kind of business are you?", start: "When do you want to start?", msg: "A bit about it", you: "About you",
+    sent: "Sent on", ref: "Reference", more: "Forgot something? Just reply to this email.", street: "Strada Olari 9, Bucharest", nav: "How to get to Olari 9", post: "Cromatic Post", v: (x) => EN_VAL[x] || x },
+  ro: { lang: "ro", subject: "Scrisoarea ta către Cromatic Studios", h: "Scrisoarea ta către Cromatic Studios", dear: "Dragă", arrived: "Scrisoarea ta a ajuns pe Strada Olari 9.", when: "O citim la prima cafea și îți răspundem într-o zi lucrătoare. Dacă treci pe la noi, cafeaua e din partea noastră.",
+    copy: "Mai jos e ce ne-ai scris, să rămână și la tine.", dreams: "Ce facem împreună?", biz: "Ce fel de afacere ai?", start: "Când vrei să începem?", msg: "Câteva cuvinte despre proiect", you: "Despre tine",
+    sent: "Trimisă pe", ref: "Referință", more: "Ai uitat ceva? Răspunde direct la mailul ăsta.", street: "Strada Olari 9, București", nav: "Cum ajungi la Olari 9", post: "Poșta Cromatic", v: (x) => RO_ASK[x] || RO_VAL[x] || x }
+};
+export const letterSubject = (t) => `${LT[t.lang === "ro" ? "ro" : "en"].subject} \u00B7 ${t.ref}`;
+// the form writes "23 DEC 2026"; a letter says "23 Dec 2026", "23 dec 2026" in Romanian
+const letterDate = (t) => String(t.date || "").replace(/[A-Z]{3}/, (m) => (t.lang === "ro" ? m.toLowerCase() : m[0] + m.slice(1).toLowerCase()));
+function letterHtml(t) {
+  const T = LT[t.lang === "ro" ? "ro" : "en"], br = "overflow-wrap:anywhere;word-break:break-word;";
+  const p = (html, size = 16, extra = "") => `<div style="font-family:${FONT};font-size:${size}px;line-height:${Math.round(size * 1.5)}px;color:${NAVY};${br}${extra}">${html}</div>`;
+  const row = (html, pad) => `<tr><td bgcolor="${SHEET}" style="background:${SHEET};padding:${pad};">${html}</td></tr>`;
+  const block = (title, html) => row(`<div style="font-family:${SERIF};font-size:19px;line-height:25px;color:${NAVY};padding-bottom:6px;">${title}</div>${html}`, "22px 24px 0");
+  // a box with a cross in it, as on the page, and the words next to it
+  const box = (x) => `<table role="presentation" cellpadding="0" cellspacing="0"><tr>
+      <td valign="top" style="padding:5px 10px 5px 0;"><table role="presentation" cellpadding="0" cellspacing="0"><tr><td width="16" height="16" align="center" valign="middle" style="width:16px;height:16px;border:2px solid ${NAVY};font-family:Arial,sans-serif;font-size:16px;line-height:16px;font-weight:700;color:${CROSS};">&times;</td></tr></table></td>
+      <td valign="top" style="padding:3px 0;">${p(esc(T.v(x)))}</td></tr></table>`;
+  const edge = `<tr><td style="padding:0;font-size:0;line-height:0;"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="table-layout:fixed;"><tr>${Array.from({ length: 24 }, (_, i) => { const c = ["#F65342", SHEET, "#119BFE", SHEET][i % 4]; return `<td height="8" bgcolor="${c}" style="height:8px;background:${c};font-size:0;line-height:0;">&nbsp;</td>`; }).join("")}</tr></table></td></tr>`;
+  // the stamp: the tree in points of light; its edge is a dotted line in the paper's colour over the stamp's white
+  const tree = [["#FED012", "&#9733;"], ["#FED012", "&bull;"], ["#FED012", "&bull; &bull;"], ["#F4EDE0", "&bull; &bull; &bull;"], ["#FED012", "&bull; &bull; &bull; &bull;"]].map(([c, s], i) => `<div style="font-family:Arial,sans-serif;font-size:${i ? 13 : 14}px;line-height:${i ? 9 : 14}px;color:${c};">${s}</div>`).join("");
+  const stamp = `<table role="presentation" aria-hidden="true" width="92" cellpadding="0" cellspacing="0" style="width:92px;border:4px dotted ${SHEET};background:#ffffff;border-collapse:separate;"><tr><td style="padding:5px 5px 0;">
+      <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" bgcolor="${NAVY}" style="background:${NAVY};padding:8px 0 10px;">${tree}</td></tr></table></td></tr>
+      <tr><td align="center" style="padding:5px 2px 6px;"><div style="font-family:${SERIF};font-size:13px;line-height:16px;color:${NAVY};">Olari 9</div><div style="font-family:${FONT};font-size:10px;line-height:13px;color:${CROSS};">${T.post}</div></td></tr></table>`;
+  const facts = [letterDate(t) ? `${T.sent} ${esc(letterDate(t))}` : "", `${T.ref} ${esc(t.ref)}`].filter(Boolean).join("<br>");
+  return `<!DOCTYPE html><html lang="${T.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light only"><meta name="supported-color-schemes" content="light only"><title>${T.subject}</title><style>:root{color-scheme:light only;supported-color-schemes:light only}</style></head>
+<body bgcolor="${NAVY}" style="margin:0;padding:0;background:${NAVY};">
+<div style="display:none;max-height:0;overflow:hidden;font-size:1px;line-height:1px;color:${NAVY};">${T.arrived} ${T.when}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${NAVY}" style="background:${NAVY};"><tr><td align="center" style="padding:28px 12px;">
+  <!--[if mso]><table role="presentation" width="600" cellpadding="0" cellspacing="0"><tr><td><![endif]-->
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" bgcolor="${SHEET}" style="max-width:600px;width:100%;table-layout:fixed;background:${SHEET};">
+    ${edge}
+    ${row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td valign="top" style="padding-right:14px;"><h1 style="margin:0;font-family:${SERIF};font-size:27px;line-height:32px;font-weight:400;color:${NAVY};">${T.h}</h1>
+        <div style="font-family:${FONT};font-size:14px;line-height:21px;color:${SOFT};padding-top:10px;">${facts}</div></td>
+      <td valign="top" align="right" width="100" style="width:100px;">${stamp}</td></tr></table>`, "24px 24px 0")}
+    ${row(`${p(`${T.dear} ${esc(t.first || t.name)},`, 17, "padding-bottom:12px;")}${p(`${T.arrived} ${T.when}`, 17, "padding-bottom:12px;")}${p(T.copy, 17)}`, "24px 24px 0")}
+    ${t.msg ? block(T.msg, p(esc(t.msg).replace(/\n/g, "<br>"))) : ""}
+    ${t.dreams.length ? block(T.dreams, t.dreams.map(box).join("")) : ""}
+    ${t.biz ? block(T.biz, box(t.biz)) : ""}
+    ${t.when ? block(T.start, box(t.when)) : ""}
+    ${block(T.you, p([esc(t.name), esc(t.email), esc(t.phone)].filter(Boolean).join("<br>")))}
+    ${row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td style="border-top:2px solid ${NAVY};padding-top:16px;">${p(T.more, 16, "padding-bottom:14px;")}
+      <div style="font-family:${SERIF};font-size:19px;line-height:25px;color:${NAVY};">Cromatic Studios</div>
+      ${p(`${T.street}<br><a href="mailto:hi@cromaticstudios.com" style="color:${NAVY};">hi@cromaticstudios.com</a><br><a href="tel:+40728978068" style="color:${NAVY};">+40 728 978 068</a><br><a href="https://www.google.com/maps/search/?api=1&amp;query=Cromatic+Studios+Strada+Olari+9+Bucuresti" style="color:${NAVY};">${T.nav}</a>`, 15)}</td></tr></table>`, "26px 24px 28px")}
+  </table>
+  <!--[if mso]></td></tr></table><![endif]-->
+</td></tr></table></body></html>`;
+}
+function letterText(t) {
+  const T = LT[t.lang === "ro" ? "ro" : "en"], part = (h, v) => (v ? ["", h, v] : []);
+  return [`${T.dear} ${t.first || t.name},`, "", `${T.arrived} ${T.when}`, T.copy,
+    ...part(T.msg, t.msg), ...part(T.dreams, t.dreams.map(T.v).join(", ")), ...part(T.biz, t.biz && T.v(t.biz)), ...part(T.start, t.when && T.v(t.when)),
+    ...part(T.you, [t.name, t.email, t.phone].filter(Boolean).join("\n")),
+    "", ...(letterDate(t) ? [`${T.sent} ${letterDate(t)}`] : []), `${T.ref} ${t.ref}`, "", T.more, "",
+    "Cromatic Studios", T.street, "hi@cromaticstudios.com", "+40 728 978 068", `${T.nav}: https://www.google.com/maps/search/?api=1&query=Cromatic+Studios+Strada+Olari+9+Bucuresti`
+  ].join("\n");
+}
 export function passHtml(t, who) {
+  if (who === "passenger" && isLetter(t)) return letterHtml(t); // r653
   const T = langOf(t, who);
   const legs = [["DRM", "The Dream"], ...t.stops.map(([c, n]) => [c, T.v(n)]), ["OLR", "Olari 9"]];
   const route = legs.map(([c, n], i) => {
@@ -107,6 +177,7 @@ export function passHtml(t, who) {
 }
 
 export function passText(t, who) {
+  if (who === "passenger" && isLetter(t)) return letterText(t); // r653
   const T = langOf(t, who), ro = T === L.ro, c = (s) => s.charAt(0) + s.slice(1).toLowerCase();
   return [
     who === "studio" ? `${t.name} just completed the route${t.lang === "ro" ? " (from the Romanian website)" : ""}. Reply to answer them directly.${sourceOf(t) ? ` Source: ${sourceOf(t)}` : ""}${worldOf(t) ? ` ${worldOf(t)}.` : ""}` : ro ? `Bine ai venit la bord, ${t.first || t.name}. Îți răspundem într-o zi lucrătoare.` : `Welcome aboard, ${t.first || t.name}. We answer within one working day.`,

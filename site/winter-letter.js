@@ -80,7 +80,7 @@
   /* ── the answer ── */
   function mailto(b) {
     var t = (b.msg || "") + "\n\n" + b.name + " · " + b.email + (b.phone ? " · " + b.phone : "") + "\nDreaming about: " + ((b.dreams || []).join(", ") || "-") + "\nBusiness: " + (b.biz || "-") + " · When: " + (b.when || "-");
-    return "mailto:hi@cromaticstudios.com?subject=" + encodeURIComponent("Boarding pass " + b.ref + " · " + b.name) + "&body=" + encodeURIComponent(t);
+    return "mailto:hi@cromaticstudios.com?subject=" + encodeURIComponent(X.doc + " · " + b.ref + " · " + b.name) + "&body=" + encodeURIComponent(t);
   }
   /* the form's script knows three answers: yes, "too many" (the sheet stays) and anything else (the sheet is replaced and
      the mail app opens). In the letter the third becomes the second, with its own words */
