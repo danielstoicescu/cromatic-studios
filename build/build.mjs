@@ -466,6 +466,12 @@ let siteCss = readFileSync(siteSrc("site.css"), "utf8"), siteJs = readFileSync(s
 // r440 (beta, TASK-151): the sentence filter's own list (csel), after the menu so the options are already in the page's language
 for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"], ["hero-cards.css", "css"], ["hero-gl.css", "css"], ["mods.css", "css"], ["winter-windows.css", "css"], ["winter-windows.js", "js"], ["winter-letter.css", "css"], ["winter-letter.js", "js"], ["winter-name.css", "css"], ["winter-name.js", "js"], ["mods.js", "js"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
 // r618 · Winter mode: the stamps mods.js lays on the page (hashed media URLs, fetched only in that world)
+// r631 · the mods in 3D: one file of its own (site/scene3d*.js), never in the page's script; mods.js asks for it when a mod wants it
+{
+  let g = ["scene3d.js", "scene3d-winter.js", "scene3d-turn.js"].map((f) => readFileSync(siteSrc(f), "utf8")).join("\n");
+  try { const { transformSync } = await import("esbuild"); g = transformSync(g, { minify: true, target: "es2020", legalComments: "none" }).code; } catch {}
+  const n = `assets/scene3d.${hash(g)}.js`; writeFileSync(join(pub, n), g); siteJs = siteJs.replace("%%scene3d%%", `/${n}`);
+}
 siteJs = siteJs.replace(/%%(m:winter\/[\w.-]+)%%/g, (_, k) => { const a = mediaMap.get(k); if (!a) console.warn(`[build] mods: no media ${k}`); return a ? a.src : ""; });
 try {
   const { transformSync } = await import("esbuild");
