@@ -447,7 +447,7 @@
   function Hero(wall) {
     /* in winter the canvas covers the whole fold: the string of lights the headline hangs from, and the snow at its foot */
     var host = wall.querySelector(".f5-wall") || wall, L = new Layer(host, "mk-hero", 96, function () { if (!winter()) return null; var r = wall.getBoundingClientRect(); return [0, r.top + W.scrollY, H.clientWidth, r.bottom + W.scrollY]; }), self = this, N = SHAPE.length;
-    var ro = /^ro/i.test(H.lang || ""), box = D.createElement("div"), say = D.createElement("p"), hint = D.createElement("p"), btns = [];
+    var ro = /^ro/i.test(H.lang || ""), box = D.createElement("div"), say = D.createElement("p"), hint = D.createElement("span"), btns = [];
     var auto = false, PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false;
     var nodes = [], segs = [], cells = [], cx = 0, cy = 0, rmax = 1, S = 100, t0 = 0, ph = false, bb = null, fLo = null, fHi = null, fO = [0, 0], fG = 0.6, wallH = 800;
     var eT = [], eD = [], eG = [], fT = [], s = -1, f = 0, b = 0, cur = -1, doneT = 1e9, lit = false, idleT = 0, autoT = 0, drag = null, pend = null, pxy = null, hov = -1, kickT = -99, lv = 0, gh = 0, sigB = null, sigI = -2, fresh = false, born = 0;
