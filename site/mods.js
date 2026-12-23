@@ -1398,16 +1398,17 @@
       if (sub) { if (ready) low = sub.j; else low = Math.min(low, sub.j); }
       if (low > ent.j) seg(ent, { i: sp, j: low }, 1, 1.6, ready ? 2.4 : 0);
       if (sub && low < sub.j) dots(plot, { i: sp, j: low }, sub, 1, 0.42, COL.acc);
-      for (k = 0; k < items.length; k++) {
+      var bare = winter(); /* r627 (audit 9) · winter: the choices are boxes to tick (mods.css), so no star sits on them and no branch runs to them; the way down to the button stays */
+      for (k = 0; k < items.length && !bare; k++) {
         it = items[k]; if (!it.on) continue; u = clamp((now - it.t) / 120);
         a = { i: sp, j: it.j + it.lane }; b = { i: it.i, j: it.j + it.lane };
         if (it.i !== sp) seg(a, b, clamp(u * 2), 0, 0);
         if (u > 0.5) seg(b, it, clamp(u * 2 - 1), 0, it.chip ? 1.6 : 1);
       }
-      for (k = fT.length - 1; k >= 0; k--) { u = (now - fT[k][1]) / 300; if (u >= 1) fT.splice(k, 1); else flare(plot, fT[k][0].i, fT[k][0].j, u, 5, COL.acc); }
+      for (k = fT.length - 1; k >= 0; k--) { u = (now - fT[k][1]) / 300; if (u >= 1 || bare && fT[k][0] !== sub) fT.splice(k, 1); else flare(plot, fT[k][0].i, fT[k][0].j, u, 5, COL.acc); }
       flare(plot, ent.i, ent.j, (now - arrT) / 300, 7, COL.acc);
       star(L, ent.i, ent.j, 2, 0.5, 0.5, now >= arrT ? COL.acc : COL.dot);
-      items.forEach(function (it) { if (it.on) star(L, it.i, it.j, it.chip ? 2 : 1, 0.6, it.chip ? 0.5 : 0.42, COL.acc); else dot(L, it.i, it.j, it.chip ? 0.3 : 0.22); });
+      if (!bare) items.forEach(function (it) { if (it.on) star(L, it.i, it.j, it.chip ? 2 : 1, 0.6, it.chip ? 0.5 : 0.42, COL.acc); else dot(L, it.i, it.j, it.chip ? 0.3 : 0.22); });
       if (sub) star(L, sub.i, sub.j, 3, ready ? 0.75 : 0.4, 0.6, ready ? COL.acc : COL.dot);
       x.globalAlpha = 1;
     }
