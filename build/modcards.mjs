@@ -6,23 +6,21 @@
 // Everything that is not a sharing tag stays word for word: title, description, canonical, robots, hreflang, schema, body.
 // og:url is the one address that changes: Facebook reads the page named there instead of the link, so with "/" in it the
 // card would be the general one again (search engines go by the canonical, which still says "/").
-// The pictures (src/og/winter-<lang>.jpg, 1200x630) are the page's own scene, on a day without holidays: a link works all year.
+// The picture (src/og/winter-en.jpg, 1200x630) is the page's own scene, on a day without holidays: a link works all year.
 import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
 import { join } from "node:path";
 
-const CARD = {
-  en: { file: "index.html", title: "A friend left the tree lit for you", desc: "Snow, eight stars and a tree full of lights. A winter night from Cromatic Studios, the brand studio on Strada Olari 9, Bucharest.",
-    alt: "A tree drawn in points of yellow light on a field of snow at night. Under a string of coloured bulbs: Lit for you" },
-  ro: { file: "ro/index.html", title: "Un prieten ți-a lăsat bradul aprins", desc: "Zăpadă, opt stele și un brad plin de luminițe. O noapte de iarnă de la Cromatic Studios, studioul de branding de pe Strada Olari 9, București.",
-    alt: "Un brad desenat din puncte de lumină galbenă, noaptea, pe un câmp de zăpadă. Sub un șir de becuri colorate: Aprins pentru tine" }
-};
+// r655 (Daniel, 23 Dec): the card speaks English on both home pages, picture and words; the Romanian one read as translated.
+const EN = { title: "A friend left the tree lit for you", desc: "A winter night from Cromatic Studios, the brand studio on Strada Olari 9, Bucharest.",
+  alt: "A tree drawn in points of yellow light on a field of snow at night. Under a string of coloured bulbs: Lit for you" };
+const CARD = { en: { file: "index.html", ...EN }, ro: { file: "ro/index.html", ...EN } };
 const at = (s) => s.replace(/&/g, "&amp;").replace(/"/g, "&quot;").replace(/</g, "&lt;");
 
 export function modCards({ pub, root, SITE, hash, mod = "skywinter", shot = "winter" }) {
   mkdirSync(join(pub, "assets", "og"), { recursive: true });
-  for (const [lang, c] of Object.entries(CARD)) {
-    const buf = readFileSync(join(root, "src", "og", `${shot}-${lang}.jpg`)), img = `assets/og/${shot}-${lang}.${hash(buf)}.jpg`;
-    writeFileSync(join(pub, img), buf);
+  const buf = readFileSync(join(root, "src", "og", `${shot}-en.jpg`)), img = `assets/og/${shot}-en.${hash(buf)}.jpg`;
+  writeFileSync(join(pub, img), buf);
+  for (const c of Object.values(CARD)) {
     let h = readFileSync(join(pub, c.file), "utf8");
     const set = (attr, name, v) => {
       const re = new RegExp(`(<meta ${attr}="${name}" content=")[^"]*(">)`);

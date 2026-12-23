@@ -16,7 +16,7 @@
     from: "Un prieten ți-a lăsat bradul aprins.", who: "Numele l-a scris prietenul, nu studioul.", ask: "Lasă-l aprins pentru cineva", too: "Lasă-l și tu aprins pentru cineva",
     h: "Pentru cine lași bradul aprins?", label: "Prenumele", see: "Așa îi deschide pagina:", line: "Suntem aici pentru", ph: "Ana",
     share: "Trimite linkul", copy: "Copiază linkul", done: "Link copiat. Acum trimite-l cui trebuie.", hand: "Copiază-l de aici:", priv: "Numele stă doar în link. Nu ajunge la noi.", close: "Închide",
-    e0: "Scrie un prenume.", e1: "Doar litere, un spațiu sau o cratimă.", e2: "Cel mult 14 litere.", e3: "Cu numele ăsta nu merge. Încearcă altul.", text: "Ți-am lăsat bradul aprins."
+    e0: "Scrie un prenume.", e1: "Doar litere, un spațiu sau o cratimă.", e2: "Cel mult 14 litere.", e3: "Cu numele ăsta nu merge. Încearcă altul.", text: "I left the tree lit for you." /* r655: what leaves the page is English, like its card */
   } : {
     from: "A friend left the tree lit for you.", who: "Your name was written by them, not by the studio.", ask: "Leave it lit for someone", too: "Leave it lit for someone too",
     h: "Who are you leaving the tree lit for?", label: "First name", see: "This is how the page opens for them:", line: "We’re here for", ph: "Ana",
