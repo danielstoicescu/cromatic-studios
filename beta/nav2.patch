@@ -1,13 +1,13 @@
 diff --git a/build/build.mjs b/build/build.mjs
-index 9ca93945..91bfd72c 100644
+index bee8f69b..b6478615 100644
 --- a/build/build.mjs
 +++ b/build/build.mjs
-@@ -621,7 +621,7 @@ const DG = {};
+@@ -628,7 +628,7 @@ const DG = {};
  const GA_ID = process.env.GA_ID ?? "G-BRW5QJTJ77";
  const GTM_ID = process.env.GTM_ID ?? "GTM-K5XBHKND";
  // r165 (Daniel): the build's name, shown small under the logo on the map and the website ("beta 1.6 build")
--const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.33"; // live 5.33 (r635, Daniel 23 Dec: "live 5.33") = live 5.32 + Winter repairs (r627: first screen, MODS keeps your place, solid titles, stamp and sleigh, strings, form boxes, date-aware texts) + shop windows (r628)
-+const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.33 β"; // live 5.33 (r635, Daniel 23 Dec: "live 5.33") = live 5.32 + Winter repairs (r627: first screen, MODS keeps your place, solid titles, stamp and sleigh, strings, form boxes, date-aware texts) + shop windows (r628)
+-const BUILD_LABEL = process.env.BUILD_LABEL ?? "live 5.34"; // live 5.34 (r656, Daniel 23 Dec: "urcă totul live ca 5.34") = live 5.33 + Winter in 3D (r636 to r645) + letter mail (r629, r653) + name link (r630, r644) + winter share card in English (r650, r655) + season and world in leads (r651, r652) + RO texts and privacy (r656)
++const BUILD_LABEL = process.env.BUILD_LABEL ?? "beta 5.34 β"; // live 5.34 (r656, Daniel 23 Dec: "urcă totul live ca 5.34") = live 5.33 + Winter in 3D (r636 to r645) + letter mail (r629, r653) + name link (r630, r644) + winter share card in English (r650, r655) + season and world in leads (r651, r652) + RO texts and privacy (r656)
  const OAI_PIXEL = process.env.OAI_PIXEL_ID ?? "8Kok98JE9jNE1Va2uAQwDG"; // r149: the OpenAI Ads measurement pixel (Cristian), a public id
  const CONSENT = consentSnippet(GA_ID, GTM_ID, OAI_PIXEL);
  const GS = {};

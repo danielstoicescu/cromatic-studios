@@ -13,8 +13,8 @@
   if (!H.classList.contains("mods-ok")) return;
   var ro = /^ro/i.test(H.lang || ""), KEY = "cz-for", MAX = 14, was = null, btn = null, dlg = null, note = null, tm = 0, lit0 = false, mem = "";
   var X = ro ? {
-    from: "Un prieten ți-a lăsat bradul aprins.", who: "Numele l-a scris prietenul, nu studioul.", ask: "Lasă-l aprins\npentru cineva", too: "Lasă-l și tu aprins\npentru cineva",
-    h: "Pentru cine lași bradul aprins?", label: "Prenumele", see: "Așa i se deschide pagina:", line: "Suntem aici pentru", ph: "Ana",
+    from: "", who: "Numele l-a scris prietenul care ți-a trimis linkul.", ask: "Trimite bradul\ncuiva", too: "Trimite-l și tu\ncuiva",
+    h: "Cui îi trimiți bradul?", label: "Prenumele", see: "Așa i se deschide pagina:", line: "Suntem aici pentru", ph: "Ana",
     share: "Trimite linkul", copy: "Copiază linkul", done: "Link copiat. Acum trimite-l cui trebuie.", hand: "Copiază-l de aici:", priv: "Numele stă doar în link. Nu ajunge la noi.", close: "Închide",
     e0: "Scrie un prenume.", e1: "Doar litere, un spațiu sau o cratimă.", e2: "Cel mult 14 litere.", e3: "Cu numele ăsta nu merge. Încearcă altul.", text: "I left the tree lit for you." /* r655: what leaves the page is English, like its card */
   } : {
@@ -72,7 +72,7 @@
     X.line.split(" ").forEach(function (t) { h.appendChild(el("span", "mk-wd", t)); h.appendChild(D.createTextNode(" ")); });
     k = el("span", "pw-k pw-x"); w = el("span", "mk-wd mk-em mk-name", n.replace(/ /g, "\u00a0").replace(/-/g, "\u2011")); w.style.setProperty("--nf", wide(n)); k.appendChild(w); h.appendChild(k);
     h.setAttribute("aria-label", X.line + " " + n);
-    if (say) { note = el("p", "mk-from"); note.appendChild(el("b", "", X.from)); note.appendChild(D.createTextNode(" ")); note.appendChild(el("span", "", X.who)); say.insertBefore(note, say.firstChild); }
+    if (say) { note = el("p", "mk-from"); if (X.from) { note.appendChild(el("b", "", X.from)); note.appendChild(D.createTextNode(" ")); } note.appendChild(el("span", "", X.who)); say.insertBefore(note, say.firstChild); }
     H.classList.add("mk-named");
     if (D.fonts && D.fonts.load) D.fonts.load("400 100px \"Young Serif\"", n).then(function () { if (was) w.style.setProperty("--nf", wide(n)); }, function () {});
   }
