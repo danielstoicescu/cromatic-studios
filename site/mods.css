@@ -525,7 +525,8 @@ html.m-sky.m-winter .pw-offer em { color: var(--ink); font-weight: 700; font-sty
   html.m-sky.m-winter .pwall.pw-first.f5c { grid-template-areas: "h" "s"; grid-template-rows: auto minmax(310px, 1fr); }
   html.m-sky.m-winter .pw-first .f5-wall { grid-area: s; min-height: 0; }
   html.m-sky.m-winter .pw-first .f5-say { position: relative; z-index: 1; justify-self: start; align-self: start; margin-top: 6px; }
-  html.m-sky.m-winter .pw-first .pw-offer { max-width: 12.6em; }
+  html.m-sky.m-winter .pw-first .pw-offer { max-width: 12.6em; background: none; box-shadow: none; }
+  html.m-sky.m-winter .pw-first .pw-offer > span { width: fit-content; background: var(--m-field); } /* the plate hugs each line, so it cuts no star */
   html.m-sky.m-winter .pw-first .pw-cta { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 12px; }
 }
 html.m-sky.m-winter :is(.pw-first .pw-work, .mk-hint) { background: var(--m-field); box-shadow: 0 0 0 4px var(--m-field); } /* the snow stays out of the words */

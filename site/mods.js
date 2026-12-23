@@ -487,7 +487,9 @@
       S = Math.min((ph ? Math.min(0.82 * vw, vw - 72) : r.width * 0.94) / (OPEN ? 1.2 : 1.96), av * (ph ? 1 : 0.92) / (OPEN ? 1.96 : 2), 340);
       /* r627 · winter: the whole tree in the first screen, clear of the cookie strip at its foot (84 px on a phone, a card 103 px
          off the bottom on a wide screen), whether the strip is there or not. On a phone it stands right of the words */
-      if (OPEN) { pT = ph ? 14 : 0; pB = ph ? 102 : 116; av = Math.max(120, r.height - pT - pB); S = Math.min(ph ? 172 : 340, ph ? vw * 0.41 : r.width * 0.94 / 1.2, av * (ph ? 1 : 0.96) / 1.96); if (ph) pB += Math.min(30, Math.max(0, av - 1.96 * S) * 0.25); }
+      if (OPEN) { pT = ph ? 26 : 0; pB = ph ? 102 : 116; av = Math.max(120, r.height - pT - pB); S = Math.min(ph ? 172 : 340, ph ? vw * 0.41 : r.width * 0.94 / 1.2, av * (ph ? 1 : 0.96) / 1.96); if (ph) pB += Math.min(30, Math.max(0, av - 1.96 * S) * 0.25); }
+      /* the branches keep clear of the button (Romanian, 360 px): a little smaller, down to the right, until no star is on it */
+      if (OPEN && ph) { var dr = D.querySelector(".pw-first .pw-dream"); dr = dr && dr.getBoundingClientRect(); for (k = 0; dr && dr.width && k < 12; k++) { if (!PTS.some(function (p) { var X = Math.min(r.right - 10 - 0.515 * S, r.left + r.width * 0.8) + p[0] * S, Y = r.bottom - pB - S + p[1] * S; return Y > dr.top - 14 && Y < dr.bottom + 14 && X < dr.right + 16; })) break; S *= 0.96; } }
       sy = ph && !OPEN ? Math.max(1, Math.min(1.22, av / (2 * S))) : 1;
       var ci = gi(r.left + r.width / 2), cj = gj(r.top + pT + av / 2), sc = S * dpr / P, sv = sc * sy;
       if (OPEN && ph) { ci = gi(Math.min(r.right - 10 - 0.515 * S, r.left + r.width * 0.8)); cj = gj(r.bottom - pB - S); }
@@ -719,7 +721,7 @@
       var R0 = ph ? (OPEN && S < 190 ? 2 : 3) : 4, R = R0 + Math.round((ph ? 1.5 : 2) * E);
       for (k = 0; k < N; k++) {
         n = nodes[k]; u = t - n.dl;
-        if (part && n !== iA && n !== iB && n !== iC) continue;
+        if (part && n !== iA && n !== iB && n !== iC && (px(L, n.i) < rx - 9 * P || px(L, n.i) > rx + rw + 9 * P || py(L, n.j) < ry - 9 * P || py(L, n.j) > ry + rh + 9 * P)) continue; /* r627: a neighbour on the edge of the corner being repainted is drawn too (it was left cut in half) */
         if (lk > 0.1) { q = lk - 0.1 - 0.008 * n.rank; if (q < 0) star(L, n.i, n.j, R0, 0.6, 0.6, INK); else if (q < 0.22) meteor(L, plot, n.i, n.j, n.i + WX * 6, n.j + WY * 6, q, 0.22, INK); continue; }
         if (u <= 0) continue;
         if (u < FLY) { meteor(L, plot, n.si, n.sj, n.i, n.j, u, FLY, null); continue; }
