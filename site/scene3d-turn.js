@@ -13,9 +13,10 @@
   S3.warm = function () { clearTimeout(tm); tm = setTimeout(function () { if (pre) { pre.free(); pre = null; } }, 30000); if (pre && !pre.dead && !pre.gone) { pre.ready(); return; } pre = new S3.Stage(); if (pre.dead) { pre = null; return; } var s = pre, n = 0; (function look() { if (pre === s && !s.ready() && n++ < 200) setTimeout(look, 30); })(); };
 
   /* o: { to, x, y (where it starts), first (the visitor is on the first screen), heart (its ten stars, on the screen) or null, el (the
-     first screen), swap(stage, look): change the page, true if the stage was kept, end() }. false: not ready, change it plainly */
+     first screen), swap(stage, look, cb): change the page, in pieces, cb(true) if the
+     stage was kept; flush(): all of it now; end() }. false: not ready, change it plainly */
   S3.turn = function (o) {
-    var st = pre, vw = H.clientWidth, vh = W.innerHeight, ph = vw < 900, S, F, look = null, f, t0, last, phase = 0, tp = 0, raf = 0, fin = false, an = null, go = null, dive = o.heart && o.heart.length === 10, gl;
+    var st = pre, vw = H.clientWidth, vh = W.innerHeight, ph = vw < 900, S, F, look = null, f, t0, last, phase = 0, tp = 0, raf = 0, fin = false, asked = false, an = null, go = null, dive = o.heart && o.heart.length === 10, gl;
     if (!st || st.ready() !== 1) return false; pre = null; clearTimeout(tm);
     st.lost = function () { quit(true); };
     st.size(vw, vh + (o.to === "skywinter" && o.first ? 84 : 0), Math.min(W.devicePixelRatio || 1, ph ? 1.6 : W.__czTier ? 1.25 : 2)); st.c.className = "mk-gl mk-gl-cover"; st.t = 0;
@@ -62,14 +63,16 @@
       }
       return true;
     }
-    function swap() { if (phase > 1) return; phase = 2; if (an) { an.cancel(); an = null; } if (o.el) o.el.style.transformOrigin = ""; var kept = false; try { kept = o.swap(o.to === "skywinter" && o.first && !st.gone ? st : null, look); } catch (e) { if (W.console && console.warn) console.warn("[3d] swap", e); } if (kept) { fin = true; settle(); D.removeEventListener("visibilitychange", hid); clearTimeout(guard); st.drop(f.g); st.drop(f.l); st.drop(f.air); o.end(); } else phase = 3; }
+    function swap() { if (fin || phase > 1) return; phase = 2; if (an) { an.cancel(); an = null; } if (o.el) o.el.style.transformOrigin = ""; /* r636 · the page is changed in short pieces, and the cover goes on being drawn between them */
+      try { o.swap(o.to === "skywinter" && o.first && !st.gone ? st : null, look, swapped); } catch (e) { if (W.console && console.warn) console.warn("[3d] swap", e); swapped(false); } }
+    function swapped(kept) { if (fin || phase !== 2) return; tp = performance.now(); if (kept) { fin = true; settle(); D.removeEventListener("visibilitychange", hid); clearTimeout(guard); st.drop(f.g); st.drop(f.l); st.drop(f.air); o.end(); } else phase = 3; }
     function step() {
       raf = 0; if (fin) return; var now = performance.now();
-      if (phase === 1) { swap(); if (fin) return; now = tp = performance.now(); }
+      if (phase === 1 && !asked) { asked = true; setTimeout(swap, 0); } /* not inside a frame: that frame would carry the whole page's style and layout as well */
       if (cover(now)) raf = requestAnimationFrame(step);
     }
     /* whatever happens (the tab is hidden, the context is lost, no frames come), the page is changed and the cover goes */
-    function quit(hard) { if (fin) return; if (phase < 2) swap(); if (fin) return; fin = true; cancelAnimationFrame(raf); D.removeEventListener("visibilitychange", hid); clearTimeout(guard); st.free(); o.end(); }
+    function quit(hard) { if (fin) return; if (phase < 2) swap(); if (phase === 2 && o.flush) o.flush(); if (fin) return; fin = true; cancelAnimationFrame(raf); D.removeEventListener("visibilitychange", hid); clearTimeout(guard); st.free(); o.end(); }
     function hid() { if (D.hidden) quit(true); }
     var guard = setTimeout(function () { quit(true); }, 3500);
     D.addEventListener("visibilitychange", hid); D.body.appendChild(st.c); cover(t0); raf = requestAnimationFrame(step); return true;

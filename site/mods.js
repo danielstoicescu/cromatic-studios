@@ -123,8 +123,11 @@
   var px = function (L, i) { return i * P - L.x0 + P / 2; }, py = function (L, j) { return j * P - L.y0 + P / 2; };
 
   /* ── the field: sparse stars, two tiles of coprime period on the same lattice, behind the whole page ── */
+  var SKY = {};
   function sky() {
-    var out = [];
+    var out = [], sk = P + ":" + dpr + COL.dot + winter(), ss0 = SKY[sk]; /* r636: drawn once for each world */
+    if (ss0) { H.style.setProperty("--m-sky", ss0[0]); if (ss0[1]) H.style.setProperty("--m-snow", ss0[1]); else H.style.removeProperty("--m-snow"); return; }
+    SKY[sk] = ss0 = [];
     [[41, 3, 0.011, 0.34], [53, 7, 0.0026, 0.8]].forEach(function (o) {
       var n = o[0], c = D.createElement("canvas"); c.width = c.height = n * P;
       var x = c.getContext("2d"); x.fillStyle = COL.dot;
@@ -136,7 +139,7 @@
       }
       out.push("url(" + c.toDataURL("image/png") + ") 0 0/" + (n * P / dpr) + "px " + (n * P / dpr) + "px");
     });
-    H.style.setProperty("--m-sky", out.join(","));
+    H.style.setProperty("--m-sky", ss0[0] = out.join(","));
     /* r616 · winter: one tile of snow (41 cells, the field's first period), flakes of two sizes on the lattice; it falls by
        CSS (mods.css, .mk-snow), a cell a step, and stands still with reduced motion */
     if (winter()) {
@@ -146,7 +149,7 @@
         var big = hash(i, j, 92) < 0.35, d = Math.max(2, Math.round(dpr * (big ? 3 : 2))), q = (P - d) >> 1;
         x.globalAlpha = big ? 0.85 : 0.5 + 0.3 * hash(i, j, 93); x.beginPath(); x.arc(i * P + q + d / 2, j * P + q + d / 2, d / 2, 0, 6.2832); x.fill();
       }
-      H.style.setProperty("--m-snow", "url(" + c.toDataURL("image/png") + ") 0 0/" + (n * P / dpr) + "px " + (n * P / dpr) + "px");
+      H.style.setProperty("--m-snow", ss0[1] = "url(" + c.toDataURL("image/png") + ") 0 0/" + (n * P / dpr) + "px " + (n * P / dpr) + "px");
     } else H.style.removeProperty("--m-snow");
   }
 
@@ -210,7 +213,7 @@
   }
   var titles = [];
   function Title(el) {
-    var self = this, L = new Layer(el, "mk-ti", 42), g = null, st = 2, t0 = 0, tp = 3, key = "", TL = 0, TE = 0, wm = 100, FL = 5, SW = 420;
+    var self = this, L = new Layer(el, "mk-ti", 42), g = null, st = 2, t0 = 0, tp = 3, key = "", TL = 0, TE = 0, wm = 100, FL = 5, SW = 420, qk = false;
     var gT = -1, gTm = 0, pa = 0, pb = 0, pT = -1e9, pA = 0, pV = 0, pJ = 0, hero = el.id === "pw-h";
     this.el = el; this.live = false; this.hero = hero; el._mkT = this; titles.push(this);
     var sn = el.classList.contains("ss-name");
@@ -219,7 +222,7 @@
       el.classList.add("mk-t");
       tp = Math.max(sub(fs >= 50 ? 2 : 3), dpr < 1.5 ? 3 : 2); L.fit();
       k = Math.round(r.left + W.scrollX) + ":" + Math.round(r.top + W.scrollY) + ":" + Math.round(r.width) + ":" + Math.round(r.height) + ":" + tp + ":" + (el.textContent || "").length + ":" + (D.fonts ? D.fonts.status : "");
-      if (k !== key || !g) { key = k; var ws = words(el); g = glyphs(ws, tp, fs); if (g) { wm = Math.min(133, 600 / g.n); TL = SW + 140 + FL * STEP + 100; TE = TL + g.n * wm + 100; if (hero) g.em = emWords(ws); } }
+      if (k !== key || !g) { key = k; var ws = words(el); g = glyphs(ws, tp, fs); if (g) { wm = qk ? 240 / g.n : Math.min(133, 600 / g.n); TL = SW + 140 + FL * STEP + 100; TE = TL + g.n * wm + 100; if (hero) g.em = emWords(ws); } }
       if (!g) { el.classList.remove("mk-t"); L.park(true); return; }
       if (st === 0 && el.classList.contains("mk-in")) st = 2;
       if (L.off) return;
@@ -277,11 +280,12 @@
     this.ok = function () { return !!g; };
     this.repaint = function () { if (g && !L.off && st === 2 && !self.live) draw(1e9, performance.now()); };
     /* before its turn in the queue it holds nothing; out of the queue (reduced motion) it is simply there */
-    this.hold = function () { st = 0; el.classList.remove("mk-solid"); self.live = false; gT = -1; clearTimeout(gTm); if (!L.off) draw(-1, 0); };
+    this.hold = function () { st = 0; qk = false; el.classList.remove("mk-solid"); self.live = false; gT = -1; clearTimeout(gTm); if (!L.off) draw(-1, 0); };
     this.free = function () { st = 2; self.live = false; if (!L.off) draw(1e9, 0); else if (g && winter()) el.classList.add("mk-solid"); };
-    this.play = function (dl) {
+    /* quick (r636, a change of world): its points are already together, dim; the words light one by one, in 0.24 s */
+    this.play = function (dl, quick) {
       if (!g || mq.matches || !self.vis || L.off) { st = 2; if (!L.off) draw(1e9, 0); return; }
-      st = 1; t0 = performance.now() + (dl || 0); self.live = true; kick();
+      st = 1; t0 = performance.now() + (dl || 0); if (quick) { qk = true; wm = 240 / g.n; TE = TL + 300; t0 -= TL; draw(TL, performance.now()); } self.live = true; kick();
     };
     this.frame = function (now) {
       if (st === 1) { var t = now - t0; draw(t, now); if (t > TE + (winter() ? 100 : 0)) { st = 2; self.live = false; draw(1e9, now); gust(); } return; }
@@ -308,10 +312,11 @@
       if (mq.matches || !on) { off(); return; }
       if (!c.parentNode) D.body.appendChild(c);
       H.classList.add("mk-3d");
-      k = Math.min(dpr, 2); vw = c.clientWidth || H.clientWidth; vh = c.clientHeight || W.innerHeight;
+      var o0 = okk ? w + ":" + h + ":" + k + ":" + N + ":" + vw + ":" + vh : ""; k = Math.min(dpr, 2); vw = c.clientWidth || H.clientWidth; vh = c.clientHeight || W.innerHeight;
       var nw = Math.round(vw * k), nh = Math.round(vh * k), n = vw < 700 ? 150 : 300, i;
       if (nw !== w || nh !== h) { c.width = w = nw; c.height = h = nh; }
       if (n !== N) { N = n; st = []; for (i = 0; i < n; i++) st.push({ x: hash(i, 3, 71) * 0.8, y: hash(i, 5, 72) * 0.8, z: hash(i, 7, 73), m: 0.5 + 0.5 * hash(i, 9, 74), px: 0, py: 0, c: 1e9 }); }
+      if (o0 === w + ":" + h + ":" + k + ":" + N + ":" + vw + ":" + vh && last === W.scrollY) return; /* r636: nothing changed */
       okk = true; last = lastS = W.scrollY; draw(last, false);
     }
     function draw(S, streak) {
@@ -1586,11 +1591,13 @@
       }
       R.len = len; R.dp = Math.exp(-1.15 * HS);
       for (q = 0; q < R.X.length; q++) { R.y0 = Math.min(R.y0, R.Y[q]); R.y1 = Math.max(R.y1, R.Y[q]); R.x0 = Math.min(R.x0, R.X[q]); R.x1 = Math.max(R.x1, R.X[q]); }
-      /* settle on its own weight, out of sight, so it never drops when it is first seen */
-      if (!red()) for (q = 0; q < 220; q++) sim(R, 0, null);
+      /* settle on its own weight, out of sight, so it never drops when it is first seen (r636: the many over the projects each
+         when it comes near the screen, not all of them at once) */
+      if (o.win) R.raw = true; else settle(R);
       R.nextG = 4 + 9 * hash(R.seed, 3, 41);
       return R;
     }
+    function settle(R) { R.raw = false; if (!red()) for (var q = 0; q < 220; q++) sim(R, 0, null); }
     function relax(R) {
       var X = R.X, Y = R.Y, pin = R.pin, n = X.length, it, i, dx, dy, d, df, a, b2, j, st, en, dd;
       for (it = 0; it < 6; it++) {
@@ -1721,14 +1728,17 @@
       return o;
     }
     /* ── measure: the strings of the headline (from the hero's own layout) and the strings between the sections ── */
-    function measure() {
+    /* part 1 (r636): the headline's strings only, the first look; the rest of the page's strings when the whole is measured */
+    var hk = "";
+    function measure(part) {
       if (!on || !winter()) { off(); return; }
       ok = true; k = Math.min(dpr, 2); if (need()) fit(); full = true;
-      var vw = H.clientWidth, ph = vw < 900, hs2 = hero && hero.strs ? hero.strs() : [], tn = hero && hero.trees ? hero.trees() : [], bnd = bands(), keep = {};
+      var vw = H.clientWidth, ph = vw < 900, hs2 = hero && hero.strs ? hero.strs() : [], tn = hero && hero.trees ? hero.trees() : [], bnd = part === 1 ? [] : bands(), keep = {}, hkn = [vw, k, D.fonts ? D.fonts.status : ""].concat(hs2.map(function (s) { return [s.xl, s.xr, s.y0, s.sag, s.fs].concat(s.w.map(function (w) { return Math.round(w.x) + "," + Math.round(w.y); })); }), tn.map(function (n) { return Math.round(n.x) + "," + Math.round(n.y); })).join(":"), same = hkn === hk && ropes.some(function (R) { return R.hero; }); hk = hkn;
       ropes.forEach(function (R) { if (R.on >= 0) keep[R.hero ? "h" + R.row : Math.round(R.y0 / 40)] = R.on; });
-      ropes = []; words = []; var emE = D.querySelector("#pw-h .mk-em"), em2 = emE && ink(emE); /* the lit word, above the second string in Romanian */
+      /* the headline hangs where it hung: its strings stay as they are, in full swing */
+      if (same) { ropes = ropes.filter(function (R) { return R.hero; }); words.forEach(function (w) { w.set = ""; }); } else { ropes = []; words = []; } var emE = D.querySelector("#pw-h .mk-em"), em2 = emE && ink(emE); /* the lit word, above the second string in Romanian */
       /* the headline: the first string from the page's edge to the tree (on a wide screen) or across the page */
-      hs2.forEach(function (st, q) {
+      if (!same) hs2.forEach(function (st, q) {
         var xl = q === 0 || st.xl < 2 ? -8 : st.xl, xr = st.xr, yr = st.y0, tg = null;
         if (!ph && tn.length) { tn.forEach(function (n) { if (n.x > st.xr + 40 && (!tg || Math.abs(n.y - st.y0 - 10) < Math.abs(tg.y - st.y0 - 10))) tg = n; }); if (tg && Math.abs(tg.y - st.y0) < 160) { xr = tg.x - 9; yr = tg.y - 2; } }
         if (ph || !tg || Math.abs(tg.y - st.y0) >= 160) { xr = vw + 8; yr = st.y0 + 4; }
@@ -1763,6 +1773,7 @@
           words.push(o);
         });
       });
+      if (part === 1) { self.wake(); return; }
       /* the strings between the sections: hooks off both edges, one to three scallops, each a little different (r618b: three
          short ones on a phone, shallow, so a small stamp can hang from the two hooks between them) */
       bnd.forEach(function (bd, q) {
@@ -2067,7 +2078,7 @@
         R = ropes[i];
         if (R.y1 + 40 < top || R.y0 - 40 > bot) continue;
         if (R.win && (R.y1 + 60 < sy || R.y0 - 60 > sy + vh)) continue; /* r628 · many of them: only those on screen are worked out */
-        vis = true;
+        vis = true; if (R.raw) settle(R);
         if (R.on < 0 && (red() || (R.win ? R.win() : R.y0 < sy + vh * 0.86 && R.y1 > sy + vh * 0.05))) { R.on = red() ? -9 : T; if (!red() && !R.win) { push(R, (R.x0 + R.x1) / 2, R.y1, 9999, 0, 40); } }
         if (red()) continue;
         tp.forEach(function (t2) { var nb2 = nearest(R, t2[0], t2[1]); if (nb2[1] < 52) { R.rip.push({ q: nb2[0], t: T }); push(R, t2[0], t2[1], 110, 0, 230); } });
@@ -2133,7 +2144,7 @@
       if (full) { x.clearRect(0, 0, c.width, c.height); full = false; }
       nb = null; x.setTransform(1, 0, 0, 1, 0, 0);
       for (i = 0; i < ropes.length; i++) {
-        R = ropes[i]; if (R.y1 + 40 < top || R.y0 - 40 > bot) continue;
+        R = ropes[i]; if (R.raw || R.y1 + 40 < top || R.y0 - 40 > bot) continue;
           /* the wire is always there; the light comes on along it, bulb by bulb, when it is first seen */
         var pts = []; for (j = 0; j < R.X.length; j++) pts.push(R.X[j], R.Y[j]);
         line(pts, 0.5, R.hero ? 1.1 : 1.2);
@@ -2206,7 +2217,7 @@
     es.forEach(function (e) { mods.forEach(function (m) {
       if (m.el !== e.target || m.vis === e.isIntersecting) return;
       m.vis = e.isIntersecting;
-      if (m.vis) { if (m.unpark) m.unpark(); m.measure(); if (m.armed) { m.armed = false; m.start(); } if (mq.matches && m.frame && m.live) m.frame(performance.now()); }
+      if (m.vis) { if (m.unpark) m.unpark(); m.todo = false; m.measure(); if (m.armed) { m.armed = false; m.start(); } if (mq.matches && m.frame && m.live) m.frame(performance.now()); }
       else if (m.park) m.park();
     }); });
     if (route) route.poke(); kick();
@@ -2216,11 +2227,12 @@
      measured or drawn while the tab is hidden; it is done once when the tab comes back */
   var stale = false;
   function measureAll() { if (!on) return; if (asleep()) { stale = true; return; } stale = false; if (metrics()) sky(); mods.forEach(function (m) { m.measure(); if (mq.matches && m.frame && m.live) m.frame(performance.now()); }); if (route) route.measure(); if (G3) G3.measure(); kick(); }
-  function later() { clearTimeout(tm); tm = setTimeout(measureAll, 90); }
+  /* r636 · the same, a piece at a time (a resize, a font, a picture that landed): never one long stop */
+  function again() { var l = mods.map(function (m) { return function () { m.todo = false; m.measure(); if (mq.matches && m.frame && m.live) m.frame(performance.now()); }; }); if (route) l.push(function () { route.measure(); }); l.push(function () { if (G3) G3.measure(); kick(); }); return l; }
+  function later() { clearTimeout(tm); tm = setTimeout(function () { if (!on) return; if (asleep()) { stale = true; return; } if (job && !job.seen) { later(); return; } if (metrics()) sky(); size = bodySize(); job = { a: [], b: again(), how: {}, on: true, seen: true }; pump(job); }, 90); }
   function build() {
     built = true;
-    /* stellar-527 · since live 5.x the home opens on the cards (#hk); the mod's hero is the TVs fold laid beside it (render.mjs) */
-    if (W.__czMkTv) W.__czMkTv();
+    /* stellar-527 · since live 5.x the home opens on the cards (#hk); the mod's hero is the TVs fold laid beside it (render.mjs; r636: laid by set) */
     var wall = D.querySelector(".pwall.pw-first"), list = D.querySelector(".sv5-list"), form = D.querySelector("#contact form.czp"), figs = [];
     if (wall) mods.push(hero = new Hero(wall));
     if (list) mods.push(svc = new Services(list));
@@ -2228,7 +2240,7 @@
     if (form) mods.push(formM = new Form(form));
     mods.push(fx = new Fx());
     if (hero) mods.push(route = new Route(figs));
-    [].forEach.call(D.querySelectorAll("#pw-h, .ss-name, h2.sv5-h, h2.ptitle"), function (h) { mods.push(new Title(h)); });
+    [].forEach.call(D.querySelectorAll("#pw-h, .ss-name, h2.sv5-h, h2.ptitle"), function (h) { var t = new Title(h); t.late = true; mods.push(t); });
     mods.push(space = new Space(figs));
     mods.push(wl = new Winter());
     mods.forEach(function (m) { if (m.fixed) return; m.vis = !io; });
@@ -2239,7 +2251,7 @@
     W.addEventListener("touchmove", function (e) { var t = on && e.touches && e.touches[0]; if (!t) return; PTR.x = (t.clientX + W.scrollX) * dpr; PTR.y = (t.clientY + W.scrollY) * dpr; kick(); }, { passive: true });
     W.addEventListener("touchend", function () { PTR.x = PTR.y = -1e9; }, { passive: true });
     W.addEventListener("resize", later); W.addEventListener("orientationchange", function () { later(); setTimeout(measureAll, 400); });
-    if (W.ResizeObserver) new ResizeObserver(later).observe(D.body);
+    if (W.ResizeObserver) new ResizeObserver(function () { if (on && !job && bodySize() === size) return; later(); }).observe(D.body); /* r636: the size it was just measured at is not a change */
     if (D.fonts && D.fonts.ready) D.fonts.ready.then(later);
     W.addEventListener("load", function () { later(); if (on) copy(true); });
     D.addEventListener("visibilitychange", function () { if (asleep()) return; if (stale) measureAll(); kick(); });
@@ -2314,27 +2326,32 @@
     ents.forEach(function (el) { el.classList.remove("mk-e", "mk-in", "mk-" + el._mk); el._mk = null; [].forEach.call(el.querySelectorAll(".mk-wd"), unwrap); [].forEach.call(el.querySelectorAll(".si-w"), function (w) { w.style.removeProperty("--mi"); }); el._in = 0; ["--d", "--tw", "--n", "--mw", "--mx", "--my"].forEach(function (p) { el.style.removeProperty(p); }); });
     ents = [];
   }
-  function arm(wait) {
+  /* cut (r636): a world that was changed to. Its words are there when the cover opens and light up at once, within half a second;
+     the long arrival is for a visit that opens in the mod */
+  var CUT = 0;
+  function arm(wait, cut) {
     if (!regd) register();
     ents.forEach(function (el) { el._in = 0; el.classList.remove("mk-in"); io2.unobserve(el); io2.observe(el); });
     if (svc) svc.hold();
     titles.forEach(function (t) { t.hold(); });
     qT = performance.now() + (wait || 0);
-    H.classList.add(MO); H.classList.remove("mk-pre");
+    CUT = cut ? performance.now() + 700 : 0;
+    H.classList.add(MO); H.classList.remove("mk-pre"); if (cut) sweep();
   }
   function disarm() { H.classList.remove(MO, "mk-pre", "mk-out"); if (io2) ents.forEach(function (el) { io2.unobserve(el); el._in = 1; el.classList.add("mk-in"); }); if (svc) svc.free(); titles.forEach(function (t) { t.free(); }); }
   function enter(es) {
     if (!on) return;
-    var now = performance.now(), list = [], tot = 0, sc;
+    var now = performance.now(), list = [], tot = 0, sc, cut;
     es.forEach(function (e) { var el = e.target; if (!e.isIntersecting || el._in) return; el._in = 1; if (io2) io2.unobserve(el); list.push([el, e.boundingClientRect]); });
     if (!list.length) return;
     list.sort(function (a, b) { return (Math.round(a[1].top / 28) - Math.round(b[1].top / 28)) || (a[1].left - b[1].left); });
     if (qT < now) qT = now;
     /* never more than 1.6 s of backlog: a crowd arrives closer together, still in order */
-    list.forEach(function (a) { tot += GAP[a[0]._mk]; }); sc = Math.min(1, 1600 / (tot + Math.max(0, qT - now)));
+    cut = now < CUT;
+    list.forEach(function (a) { tot += GAP[a[0]._mk]; }); sc = cut ? Math.min(1, 160 / tot) : Math.min(1, 1600 / (tot + Math.max(0, qT - now)));
     /* whatever is on screen begins within a quarter of a second, however much went by before it */
     if (qT > now + 150) qT = now + 150;
-    list.forEach(function (a) { var el = a[0], ty = el._mk; try { go(el, ty, Math.round((qT - now) / STEP) * STEP, now); } catch (e) { el.classList.add("mk-in"); } qT += GAP[ty] * sc; });
+    list.forEach(function (a) { var el = a[0], ty = el._mk; try { go(el, ty, ty === "h" && cut ? 0 : Math.round((qT - now) / STEP) * STEP, now, cut); } catch (e) { el.classList.add("mk-in"); } qT += GAP[ty] * sc; });
   }
   /* when the page comes to rest, nothing on screen may still be waiting (a fling, a jump, the end of the page) */
   var wd = 0;
@@ -2380,14 +2397,14 @@
     }
     return out;
   }
-  function go(el, ty, d, now) {
+  function go(el, ty, d, now, cut) {
     var r, er, tr, n, c, ti, tj, k, lit = function () { if (el._mk && !el.classList.contains("mk-in")) el.classList.add("mk-in"); };
     el.style.setProperty("--d", d + "ms");
     setTimeout(lit, d + 1600);
     if (ty === "h") {
       /* a title made of points: they come in on the wind, its galaxy (a street's) starts with it */
-      if (el._mkT && el._mkT.ok()) { el._mkT.play(d); if (el.classList.contains("ss-name")) { r = el.closest(".dom-street"); if (r && r._mkFig) r._mkFig.play(d); } setTimeout(lit, d); return; }
-      var ws = words(el), cells = fx ? letters(ws) : null;
+      if (el._mkT && el._mkT.ok()) { el._mkT.play(d, cut); if (el.classList.contains("ss-name")) { r = el.closest(".dom-street"); if (r && r._mkFig) r._mkFig.play(d); } setTimeout(lit, d); return; }
+      var ws = words(el), cells = fx && !cut ? letters(ws) : null; if (cut) el.style.setProperty("--mw", Math.round(Math.min(60, 300 / Math.max(1, ws.length))) + "ms");
       /* a street's name: dim at once, then its words light one by one (as the headline does); its galaxy starts with it */
       if (el.classList.contains("ss-name")) { r = el.closest(".dom-street"); if (r && r._mkFig) r._mkFig.play(d); setTimeout(lit, d); return; }
       if (!cells || !cells.length) { lit(); return; }
@@ -2397,7 +2414,7 @@
     if (ty === "m") {
       /* typed on: a clip that advances one character at a time */
       er = el.getBoundingClientRect(); r = D.createRange(); r.selectNodeContents(el); tr = r.getBoundingClientRect();
-      n = Math.max(3, Math.min(22, (el.textContent || "").replace(/\s+/g, " ").trim().length));
+      n = Math.max(3, Math.min(cut ? 7 : 22, (el.textContent || "").replace(/\s+/g, " ").trim().length));
       el.style.setProperty("--tw", Math.ceil(el.matches(".btn, .lang-sw, .sh-more, .czp-go") || !tr.width ? er.width + 4 : Math.min(er.width, tr.right - er.left) + 6) + "px");
       el.style.setProperty("--n", n); lit(); return;
     }
@@ -2510,7 +2527,28 @@
   /* after the page has painted and loaded, when nothing else is waiting */
   function soon3() { var go = function () { (W.requestIdleCallback || function (f) { setTimeout(f, 200); })(function () { if (on && winter() && !G3) need3(function () { live3(); }); }, { timeout: 2500 }); }; if (D.readyState === "complete") go(); else W.addEventListener("load", go, { once: true }); }
 
-  function set(v, keep, wait) {
+  /* r636 · the pieces of a change of world. slow: a few at a time, between frames (the cover is over the page); else the first
+     ones at once. What is below the first look waits for go(), when the cover has opened, or for the visitor's first move */
+  var job = null, size = "", BUD = 9;
+  function bodySize() { var b = D.body; return b.offsetWidth + "x" + b.offsetHeight + (D.fonts ? D.fonts.status : ""); }
+  function work(a, b, how) { job = { a: a, b: b, how: how, on: false }; if (!how.slow) { flush(); return; } bit(a.shift()); setTimeout(pump, 0, job); }
+  function bit(f) { try { f(); } catch (e) { if (W.console && console.warn) console.warn("[mod] set", e); } }
+  function pump(j) {
+    if (j !== job) return; var t = performance.now(), q, n = 0;
+    do {
+      q = j.a.length ? j.a : j.on ? j.b : null;
+      if (!j.a.length && !j.seen) { if (n) break; seen(j); break; }
+      if (!q || !q.length) break; bit(q.shift()); n++;
+    } while (j === job && performance.now() - t < BUD);
+    if (j !== job) return;
+    if (j.a.length || !j.seen || (j.on && j.b.length)) setTimeout(pump, 0, j); else if (!j.b.length) job = null;
+  }
+  function seen(j) { j.seen = true; if (j.how.done) j.how.done(); }
+  function flush() { var j = job; if (!j) return; while (j === job && j.a.length) bit(j.a.shift()); if (j === job && !j.seen) seen(j); }
+  function goOn() { var j = job; if (j && j.seen && !j.on) { j.on = true; setTimeout(pump, 0, j); } }
+  ["wheel", "touchstart", "keydown", "pointerdown", "hashchange", "scroll"].forEach(function (t) { W.addEventListener(t, goOn, { passive: true, capture: true }); });
+
+  function set(v, keep, wait, how) {
     var id = v === true ? (H.classList.contains(WH) ? "skywhite" : H.classList.contains(WT) ? "skywinter" : "sky") : isSky(v) ? v : "off";
     /* one sky to the other: the first is put away whole, the second built from the start */
     if (on && id !== "off" && id !== mod) set(false);
@@ -2519,16 +2557,39 @@
     [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
     var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : id === "skywinter" ? "#16295A" : "#0d0c09") : tc._n; }
     if (on) {
-      metrics(); sky(); if (!built) build(); rig(true); setTimeout(function () { if (on) rig(true); }, 1500); if (id === "skywinter") ext("pre"); /* r630 */ em(); emph(true); copy(true); hang(id === "skywinter"); snow(id === "skywinter"); if (id === "skywinter") ext("on"); /* r629 */
-      if (W.IntersectionObserver && !nearIO) nearIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("mk-near", e.isIntersecting); }); }, { rootMargin: "-22% 0px -22% 0px" });
-      if (nearIO) [].forEach.call(D.querySelectorAll(".bento .bcard"), function (b) { nearIO.observe(b); });
-      /* the hero's canvas is measured before anything else so the route knows where it starts */
-      mods.forEach(function (m) { if (m.fixed) return; if (io) { m.vis = false; var r = m.el.getBoundingClientRect(); m.vis = r.bottom > -200 && r.top < W.innerHeight + 200; io.observe(m.el); } if (m.vis) { if (m.unpark) m.unpark(); } else if (m.park) m.park(); });
-      mods.forEach(function (m) { m.measure(); if (m.fixed || m.vis) m.start(); else m.armed = true; });
-      if (mq.matches || !W.IntersectionObserver) { disarm(); measureAll(); } else arm(wait);
-      kick(); if (id === "skywinter") soon3(); /* r631 */
+      /* r636 · the world is put up in short pieces (front: what the first look needs; back: what is below it), in this order
+         whichever way they are run: all at once on a visit that opens in the mod, one by one under the cover of a change of world */
+      var first = [], back = [], w3d = id === "skywinter", rm = mq.matches || !W.IntersectionObserver;
+      first.push(function () { metrics(); }, function () { void H.offsetHeight; }, function () { if (!built && W.__czMkTv) W.__czMkTv(); }, function () { rig(true); setTimeout(function () { if (on) rig(true); }, 1500); if (w3d) ext("pre"); /* r630 */ em(); emph(true); }, function () { copy(true); hang(w3d); snow(w3d); if (w3d) ext("on"); /* r629 */ });
+      first.push(function () { metrics(); }, function () { void H.offsetHeight; }, sky);
+      if (how) first.push(function () { if (how.stay) how.stay(); });
+      first.push(function () { if (!built) build(); }, function () {
+        if (W.IntersectionObserver && !nearIO) nearIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("mk-near", e.isIntersecting); }); }, { rootMargin: "-22% 0px -22% 0px" });
+        if (nearIO) [].forEach.call(D.querySelectorAll(".bento .bcard"), function (b) { nearIO.observe(b); });
+        size = bodySize();
+        mods.forEach(function (m) { m.todo = true; if (m.fixed) return; if (io) { m.vis = false; var r = m.el.getBoundingClientRect(); m.vis = r.bottom > -200 && r.top < W.innerHeight + 200; io.observe(m.el); } if (m.vis) { if (m.unpark) m.unpark(); } else if (m.park) m.park(); });
+        /* the hero's canvas is measured before anything else so the route knows where it starts */
+        var l = [], late = [];
+        mods.forEach(function (m) {
+          if (how && !rm && !m.fixed && !m.vis && m.late) { m.armed = true; late.push(function () { if (m.todo) { m.todo = false; m.measure(); } }); return; }
+          l.push(function () { m.todo = false; m.measure(how && !rm && m === wl && hero && hero.vis ? 1 : 0); if (m.fixed || m.vis) m.start(); else m.armed = true; });
+          if (how && !rm && m === wl && hero && hero.vis) late.unshift(function () { wl.measure(); });
+        });
+        l.push(function () { if (rm) { disarm(); if (!how) measureAll(); else job.a.unshift.apply(job.a, again()); } else arm(wait, !!how); });
+        l.push(function () { kick(); if (w3d) soon3(); /* r631 */ });
+        if (how) job.a.unshift.apply(job.a, l); else l.forEach(function (f) { f(); });
+        back.push.apply(back, late);
+      });
+      if (!how) first.forEach(function (f) { f(); });
+      else work(first, back, how);
     }
     else {
+      job = null;
+      /* leaving under a cover: the page takes its own look first (one style, one layout), the world is taken down after it */
+      if (how) work([function () { void H.offsetHeight; }, down, function () { how.stay(); }], [], how); else down();
+    }
+    function down() {
+      if (on) return;
       off3(); rig(false); disarm(); copy(false); emph(false); hang(false); snow(false); unregister();
       mods.forEach(function (m) { if (io && !m.fixed) io.unobserve(m.el); m.live = false; m.armed = false; m.stop(); });
       if (nearIO) nearIO.disconnect();
@@ -2576,11 +2637,11 @@
       hold(a.el, y); return;
     }
   }
-  function flip(b, to) {
-    var l = where(b);
-    set(to, true, 0);
-    stay(l);
-    H.classList.remove("mk-out");
+  /* slow: in pieces, under a cover; done: the first look is there */
+  function flip(b, to, slow, done) {
+    var l = where(b), end = function () { H.classList.remove("mk-out"); if (done) done(); };
+    if (to === "off" && !slow) { set(to, true, 0); stay(l); end(); return; }
+    set(to, true, 0, { slow: slow, stay: function () { stay(l); }, done: end });
   }
   /* r632 · the change of world in 3D (site/scene3d-turn.js), when it is loaded and ready; from: the button it starts at. false: change it plainly */
   function turn3(b, to, from) {
@@ -2588,9 +2649,26 @@
     first = !where(b); h = on && hero && first && /^sky(white)?$/.test(mod) && /^sky(white)?$/.test(to) && hero.vis ? hero.heart() : null;
     busy = true; w3p = to === "skywinter" && first;
     if (!z.turn({ to: to, x: r.left + r.width / 2, y: r.top + r.height / 2, first: first, heart: h, el: h ? hero.el : null,
-      swap: function (st, look) { flip(b, to); w3p = false; if (st && live3(st, look)) return true; if (w3 && !G3) { w3 = false; if (hero && hero.vis) { hero.unpark(); hero.measure(); } } return false; },
-      end: function () { busy = false; w3p = false; } })) { busy = false; w3p = false; return false; }
+      swap: function (st, look, cb) { flip(b, to, true, function () { w3p = false; if (st && !st.gone && live3(st, look)) { cb(true); return; } if (w3 && !G3) { w3 = false; if (hero && hero.vis) { hero.unpark(); hero.measure(); } } cb(false); }); }, flush: flush,
+      end: function () { busy = false; w3p = false; setTimeout(goOn, 60); } })) { busy = false; w3p = false; return false; }
     if (G3) G3.hold(true); return true;
+  }
+  var FIELD = { sky: "#0d0c09", skywhite: "#fbfaf5", skywinter: "#16295A" };
+  /* a sheet over the page while it changes. lift: it breaks into points, three steps, and is gone; fade: for reduced motion */
+  function sheet(col) {
+    var v = D.createElement("div"), o = -(Math.round(W.scrollY) % 6), n = 0, gone = function () { if (v.parentNode) v.parentNode.removeChild(v); };
+    v.setAttribute("aria-hidden", "true"); v.className = "mk-sheet";
+    v.style.cssText = "position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:" + col + ";contain:strict";
+    D.body.appendChild(v);
+    return { fade: function () { if (!v.animate) { gone(); return; } var a = v.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, easing: "linear" }); a.onfinish = a.oncancel = gone; setTimeout(gone, 600); },
+      lift: function (cb) {
+        (function step() {
+          var rad = [0, 2.7, 1.9, 1.1][n++], m;
+          if (n > 4) { gone(); if (cb) cb(); return; }
+          if (rad) { m = "radial-gradient(circle at 3px 3px, #000 " + rad + "px, transparent " + (rad + 0.4) + "px) 0 " + o + "px / 6px 6px"; v.style.webkitMask = m; v.style.mask = m; }
+          setTimeout(step, n === 1 ? 34 : B1);
+        })();
+      } };
   }
   function toggle(b, id, from) {
     if (busy) return;
@@ -2598,23 +2676,16 @@
     if (to === mod) return;
     if (turn3(b, to, from)) return; /* r632 */
     /* in (from the normal site, or from one sky to the other): cut in and gather; out: the steps below */
-    if (mq.matches || !r.width || to !== "off") { flip(b, to); return; }
+    if (!r.width || (mq.matches && to === "off")) { flip(b, to); goOn(); return; }
     busy = true;
+    /* r636 · without the 3D the new world is put up behind a plain sheet of its own colour, in pieces, for a tenth of a second */
+    if (to !== "off") { var sh = sheet(FIELD[to]); requestAnimationFrame(function () { setTimeout(function () { flip(b, to, true, function () { busy = false; if (mq.matches) sh.fade(); else sh.lift(); setTimeout(goOn, 250); }); }, 0); }); return; }
     H.classList.add("mk-out"); w = hero && hero.vis ? hero.leave() : 0;
     /* the lines retract and the page steps out, the stars leave; then the page is cut in under the dark, and the dark
        breaks into points, three steps, and is gone. Nothing white is shown in one piece. */
     setTimeout(function () {
-      var v = D.createElement("div"), o = -(Math.round(W.scrollY) % 6), n = 0;
-      v.setAttribute("aria-hidden", "true");
-      v.style.cssText = "position:fixed;inset:0;z-index:2147483000;pointer-events:none;background:" + COL.field + ";contain:strict";
-      D.body.appendChild(v);
-      flip(b, "off");
-      (function step() {
-        var rad = [0, 2.7, 1.9, 1.1][n++], m;
-        if (n > 4) { if (v.parentNode) v.parentNode.removeChild(v); busy = false; return; }
-        if (rad) { m = "radial-gradient(circle at 3px 3px, #000 " + rad + "px, transparent " + (rad + 0.4) + "px) 0 " + o + "px / 6px 6px"; v.style.webkitMask = m; v.style.mask = m; }
-        setTimeout(step, n === 1 ? 34 : B1);
-      })();
+      var v = sheet(COL.field);
+      setTimeout(function () { flip(b, "off", true, function () { v.lift(function () { busy = false; }); }); }, 34);
     }, w ? 400 : 200);
   }
   /* r466 · MODS: the one way in, next to the city, the same place and size in every mod. It opens the list of
