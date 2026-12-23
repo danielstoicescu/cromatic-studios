@@ -15,7 +15,7 @@
   /* o: { to, x, y (where it starts), first (the visitor is on the first screen), heart (its ten stars, on the screen) or null, el (the
      first screen), swap(stage, look): change the page, true if the stage was kept, end() }. false: not ready, change it plainly */
   S3.turn = function (o) {
-    var st = pre, vw = H.clientWidth, vh = W.innerHeight, ph = vw < 900, S, F, look = null, f, t0, last, phase = 0, tp = 0, raf = 0, fin = false, an = null, dive = o.heart && o.heart.length === 10, gl;
+    var st = pre, vw = H.clientWidth, vh = W.innerHeight, ph = vw < 900, S, F, look = null, f, t0, last, phase = 0, tp = 0, raf = 0, fin = false, an = null, go = null, dive = o.heart && o.heart.length === 10, gl;
     if (!st || st.ready() !== 1) return false; pre = null; clearTimeout(tm);
     st.lost = function () { quit(true); };
     st.size(vw, vh + (o.to === "skywinter" && o.first ? 84 : 0), Math.min(W.devicePixelRatio || 1, ph ? 1.6 : W.__czTier ? 1.25 : 2)); st.c.className = "mk-gl mk-gl-cover"; st.t = 0;
@@ -29,6 +29,10 @@
     function zoom(u) { return Math.exp(Math.log(K) * Math.pow(u, 1.7)); }
     if (dive && o.el && o.el.animate) { var r = o.el.getBoundingClientRect(), kf = [], i; for (i = 0; i <= 14; i++) kf.push({ scale: String(Math.min(9, zoom(i / 14))), offset: i / 14 }); o.el.style.transformOrigin = (hx - r.left) + "px " + (hy - r.top) + "px"; an = o.el.animate(kf, { duration: DIVE * 1000, fill: "forwards", easing: "linear" }); }
 
+    /* changing the page takes the main thread a moment, longer on a phone: the cover goes on moving forward by itself (the
+       compositor carries it), so it never looks stuck. A canvas that stays as winter's scene settles back to its size */
+    function drift() { if (!go && st.c.animate) { st.c.style.transformOrigin = (dive ? hx : vw / 2) + "px " + (dive ? hy : o.first && o.to === "skywinter" ? look.gy - look.up : vh / 2) + "px"; go = st.c.animate([{ transform: "scale(1)" }, { transform: "scale(1.24)" }], { duration: 3600, easing: "linear", fill: "forwards" }); } }
+    function settle() { if (!go) return; var p = Math.min(1, (go.currentTime || 0) / 3600), c = st.c; go.cancel(); go = null; c.animate([{ transform: "scale(" + (1 + 0.24 * p) + ")" }, { transform: "scale(1)" }], { duration: 900, easing: "cubic-bezier(.2,.7,.2,1)" }); }
     function world(t) {
       var C = st.C, k, i, a, q, z, sp, ink = INK[o.to]; st.t = t; st.begin(FIELD[o.to], 1);
       if (o.to === "skywinter") {
@@ -50,6 +54,7 @@
         u = clamp(t / (dive ? DIVE : IN));
         if (dive) { k = zoom(u); P = o.heart.map(function (p) { return [hx + (p[0] - hx) * k, hy + (p[1] - hy) * k]; }); st.cut({ poly: P, band: lerp(2, ph ? 70 : 110, smooth(u * 2)), pitch: ph ? 9 : 12 }, u < 0.96 ? TINT[o.to] : null); c = U.YEL; d = Math.min(3.4, Math.sqrt(k)); for (i = 0; i < 10; i++) { st.seg(P[i][0], P[i][1], 0, P[(i + 1) % 10][0], P[(i + 1) % 10][1], 0, 1.6 * d, c, 1 - smooth((u - 0.7) / 0.3)); st.dot(P[i][0], P[i][1], 0, 4.6 * d, c, 1 - smooth((u - 0.7) / 0.3), 2); } st.flush(); }
         else { k = ph ? 130 : 230; st.cut({ x: bx, y: by, r: (far + k + 30) * (0.35 * u + 0.65 * u * u * (3 - 2 * u)), ky: 0.96, band: k, pitch: ph ? 10 : 13 }, TINT[o.to]); }
+        if (u > 0.82) drift();
         if (u >= 1) { phase = 1; world(t); }
       } else if (phase === 3) {
         u = (now - tp) / 1000 / OUT; if (u >= 1) { quit(false); return false; }
@@ -57,7 +62,7 @@
       }
       return true;
     }
-    function swap() { if (phase > 1) return; phase = 2; if (an) { an.cancel(); an = null; } if (o.el) o.el.style.transformOrigin = ""; var kept = false; try { kept = o.swap(o.to === "skywinter" && o.first && !st.gone ? st : null, look); } catch (e) { if (W.console && console.warn) console.warn("[3d] swap", e); } if (kept) { fin = true; D.removeEventListener("visibilitychange", hid); clearTimeout(guard); st.drop(f.g); st.drop(f.l); st.drop(f.air); o.end(); } else phase = 3; }
+    function swap() { if (phase > 1) return; phase = 2; if (an) { an.cancel(); an = null; } if (o.el) o.el.style.transformOrigin = ""; var kept = false; try { kept = o.swap(o.to === "skywinter" && o.first && !st.gone ? st : null, look); } catch (e) { if (W.console && console.warn) console.warn("[3d] swap", e); } if (kept) { fin = true; settle(); D.removeEventListener("visibilitychange", hid); clearTimeout(guard); st.drop(f.g); st.drop(f.l); st.drop(f.air); o.end(); } else phase = 3; }
     function step() {
       raf = 0; if (fin) return; var now = performance.now();
       if (phase === 1) { swap(); if (fin) return; now = tp = performance.now(); }
