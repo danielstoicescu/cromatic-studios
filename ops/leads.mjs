@@ -71,11 +71,12 @@ export function countLeads(text, marks = {}) {
   }
   return { days, hours, first, rows, unmarked };
 }
+const WORLDS = ["winter", "stellar-dark", "stellar-light"]; // r652: the worlds of the home page (server.js, clean()); older leads have none
 /** the list for the admins' screen: only what it takes to judge a lead. Never the phone or the IP. Newest first */
 export function leadList(text, marks = {}, cap = 300) {
   return realLeads(text).reverse().slice(0, cap).map(({ r }) => {
     const id = leadId(r), m = marks[id] || {};
-    return { id, at: r.at, name: String(r.name || ""), email: String(r.email || ""), msg: String(r.msg || ""), dreams: Array.isArray(r.dreams) ? r.dreams.map((d) => chip("dreams", d)).filter(Boolean) : [], biz: chip("biz", r.biz), when: chip("when", r.when), page: typeof r.page === "string" ? r.page : "", lp: typeof r.lp === "string" ? r.lp : "", mark: m.mark || null, markBy: m.by || null, markAt: m.at || null };
+    return { id, at: r.at, name: String(r.name || ""), email: String(r.email || ""), msg: String(r.msg || ""), dreams: Array.isArray(r.dreams) ? r.dreams.map((d) => chip("dreams", d)).filter(Boolean) : [], biz: chip("biz", r.biz), when: chip("when", r.when), page: typeof r.page === "string" ? r.page : "", lp: typeof r.lp === "string" ? r.lp : "", world: WORLDS.includes(r.world) ? r.world : "", nameLink: r.name_link === 1, mark: m.mark || null, markBy: m.by || null, markAt: m.at || null };
   });
 }
 export function makeLeadStore(dirs) {

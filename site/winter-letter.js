@@ -101,6 +101,8 @@
     return p.then(function (r) {
       if (!form.classList.contains("mk-letter") || r.status === 429) return r;
       if (!r.ok) return failed(b);
+      /* r652: counted with consent only (build/consent.mjs), and not when the server says it is one of our own tests */
+      r.clone().json().then(function (j) { if (!(j && j.internal) && W.czEvent) W.czEvent("letter_sent", { by_name_link: b.name_link ? "yes" : "no" }); }).catch(function () {});
       try { depart(b); } catch (e) { if (fly) fly.end(true); if (W.console) console.warn("[winter] letter", e); }
       return r;
     }, function (e) { if (!form.classList.contains("mk-letter")) throw e; return failed(b); });

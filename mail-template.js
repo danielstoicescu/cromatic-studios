@@ -36,6 +36,9 @@ const langOf = (t, who) => (who === "passenger" && t.lang === "ro" ? L.ro : L.en
 // r607: a service page ticks its own chip (site/landings/svx.js); the three that are not "Branding", by their lp name
 const PRE = { "service-websites-apps": "Website / App", "service-video-production": "Video", "service-social-media-content": "Growth & Social" };
 const sourceOf = (t) => [t.lp ? "lp/" + t.lp + (t.lp_v ? " (" + t.lp_v + ")" : "") : "", t.lp_pos ? "ask: " + t.lp_pos + (t.lp_first_pos && t.lp_first_pos !== t.lp_pos ? " (first: " + t.lp_first_pos + ")" : "") : "", t.dreams_prefilled ? (PRE[t.lp] || "Branding") + " pre-ticked by the page" : "", Object.values(t.utm || {}).join(" / ")].filter(Boolean).join(" · ");
+// r652: the world it was sent from and the friend's link, in words, for the studio's copy (server.js, clean(), lets only these through)
+const WORLD = { winter: "Winter mode, as a letter", "stellar-dark": "Stellar dark", "stellar-light": "Stellar light" };
+const worldOf = (t) => [WORLD[t.world] ? `Sent from ${WORLD[t.world]}` : "", t.name_link ? "The visit came through a friend's name link" : ""].filter(Boolean).join(". ");
 export function passHtml(t, who) {
   const T = langOf(t, who);
   const legs = [["DRM", "The Dream"], ...t.stops.map(([c, n]) => [c, T.v(n)]), ["OLR", "Olari 9"]];
@@ -47,7 +50,7 @@ export function passHtml(t, who) {
   }).join(`<td valign="middle" style="padding:0 8px 18px;color:#b5b5b5;font-size:14px;white-space:nowrap;">&middot; &middot; &middot; &#9992; &middot; &middot; &middot;</td>`);
   const chips = t.dreams.map((d) => `<span style="display:inline-block;margin:0 4px 4px 0;padding:4px 9px;border:1.5px solid ${INK};border-radius:99px;background:#fff1a6;font-size:11px;font-weight:700;">${esc(T.v(d))}</span>`).join("");
   const intro = who === "studio"
-    ? `<b>${esc(t.name)}</b> just completed the route and booked a coffee. Reply to this email to answer them directly.${sourceOf(t) ? `<br>Source: ${esc(sourceOf(t))}` : ""}`
+    ? `<b>${esc(t.name)}</b> just completed the route and booked a coffee. Reply to this email to answer them directly.${sourceOf(t) ? `<br>Source: ${esc(sourceOf(t))}` : ""}${worldOf(t) ? `<br>${esc(worldOf(t))}.` : ""}`
     : T === L.ro ? `Bine ai venit la bord, <b>${esc(t.first || t.name)}</b>. Boarding pass-ul tău e confirmat: îți răspundem într-o zi lucrătoare, iar cafeaua de la Olari 9 e din partea noastră.`
     : `Welcome aboard, <b>${esc(t.first || t.name)}</b>. Your pass is confirmed: we answer within one working day, and the coffee at Olari 9 is on us.`;
   return `<!DOCTYPE html><html><body style="margin:0;padding:0;background:#f2f2f2;">
@@ -106,7 +109,7 @@ export function passHtml(t, who) {
 export function passText(t, who) {
   const T = langOf(t, who), ro = T === L.ro, c = (s) => s.charAt(0) + s.slice(1).toLowerCase();
   return [
-    who === "studio" ? `${t.name} just completed the route${t.lang === "ro" ? " (from the Romanian website)" : ""}. Reply to answer them directly.${sourceOf(t) ? ` Source: ${sourceOf(t)}` : ""}` : ro ? `Bine ai venit la bord, ${t.first || t.name}. Îți răspundem într-o zi lucrătoare.` : `Welcome aboard, ${t.first || t.name}. We answer within one working day.`,
+    who === "studio" ? `${t.name} just completed the route${t.lang === "ro" ? " (from the Romanian website)" : ""}. Reply to answer them directly.${sourceOf(t) ? ` Source: ${sourceOf(t)}` : ""}${worldOf(t) ? ` ${worldOf(t)}.` : ""}` : ro ? `Bine ai venit la bord, ${t.first || t.name}. Îți răspundem într-o zi lucrătoare.` : `Welcome aboard, ${t.first || t.name}. We answer within one working day.`,
     "",
     `CROMATIC AIR - ${T.pass} ${t.ref}`,
     `${T.route}: ${["DRM", ...t.stops.map((s) => s[0]), "OLR"].join(" > ")}`,

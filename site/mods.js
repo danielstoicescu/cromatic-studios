@@ -460,7 +460,7 @@
     /* in winter the canvas covers the whole fold: the string of lights the headline hangs from, and the snow at its foot */
     var host = wall.querySelector(".f5-wall") || wall, L = new Layer(host, "mk-hero", 96, function () { if (!winter()) return null; var r = wall.getBoundingClientRect(); return [0, r.top + W.scrollY, H.clientWidth, r.bottom + W.scrollY]; }), self = this, N = SHAPE.length;
     var ro = /^ro/i.test(H.lang || ""), box = D.createElement("div"), say = D.createElement("p"), hint = D.createElement("span"), btns = [];
-    var auto = false, PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false;
+    var auto = false, PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false, mine = false;
     var nodes = [], segs = [], cells = [], cx = 0, cy = 0, rmax = 1, S = 100, t0 = 0, ph = false, bb = null, fLo = null, fHi = null, fO = [0, 0], fG = 0.6, wallH = 800;
     var eT = [], eD = [], eG = [], fT = [], s = -1, f = 0, b = 0, cur = -1, doneT = 1e9, lit = false, idleT = 0, autoT = 0, drag = null, pend = null, pxy = null, hov = -1, kickT = -99, lv = 0, gh = 0, sigB = null, sigI = -2, fresh = false, born = 0;
     var V = null; /* r631 · what the live scene reads: see view() */
@@ -612,7 +612,7 @@
        further round is reached the shorter way, through the stars between, one every 67 ms. */
     function reach(q) {
       var t = clock(), at = Math.max(t, TL), n, hf, hb, left, pos, df, k;
-      idleT = t;
+      idleT = t; mine = true;
       if (lit || f + b >= M) { fT[q] = t; if (lit) kickT = t; return; }
       if (s < 0) { s = q; f = b = 0; cur = q; fT[q] = t; tab(); return; }
       /* the tree is a line: a star above the top end extends it upward, one below the low end downward, through the
@@ -638,6 +638,7 @@
     function advance() {
       var t = Math.max(clock(), TL + 0.07), hf, q;
       if (f + b >= M) return;
+      mine = false;
       if (s < 0) { s = 0; cur = 0; fT[0] = t; tab(); return; }
       if (OPEN) { q = nxt(); if (q > s + f) { edge(s + f, 1, t, 0.12); f++; fT[q] = eT[q - 1] + 0.12; } else { edge(q, -1, t, 0.12); b++; fT[q] = eT[q] + 0.12; } cur = q; }
       else { hf = (s + f) % N; edge(hf, 1, t, 0.12); f++; cur = (hf + 1) % N; fT[cur] = eT[hf] + 0.12; }
@@ -651,6 +652,7 @@
       /* r618 · the reward: a sleigh leaves the top star and drops a stamp (only when it was lit now, by the visitor or by
          the tree drawing itself; lit before in this visit, the stamp is simply there) */
       if (OPEN && wl) wl.reward(!auto);
+      if (OPEN && !auto) stat("tree_lit", { by: mine ? "visitor" : "itself" }); /* r652: whose was the last line */
     }
     function reset(full) {
       var k, red = mq.matches, seen = false; try { seen = sessionStorage.getItem("cz-heart") === "1"; } catch (e) {}
@@ -2445,6 +2447,9 @@
      as the card they opened and its place on the screen: the page is laid out again under the mod, so the card,
      not the pixel, is what is found again. */
   var RET = "cz-mod-ret";
+  /* r652 · four small counts: a world picked, the tree lit, a name link sent on, a letter sent (the last two in winter-*.js). Through
+     the cookie card's own czEvent (build/consent.mjs), which stays silent without a yes; never a name */
+  function stat(n, p) { try { if (W.czEvent) W.czEvent(n, p); } catch (e) {} }
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
   (function () { var m = /[?&]mod=([a-z]+)/.exec(location.search); if (m) { ss(KEY, m[1]); ss(KEY + "-link", "1"); /* r651: came by a link, so the season does not end it in this tab */ } })();
   function remember(a) {
@@ -2553,7 +2558,7 @@
     /* one sky to the other: the first is put away whole, the second built from the start */
     if (on && id !== "off" && id !== mod) set(false);
     mod = id; on = id !== "off"; H.classList.toggle(CLS, on); H.classList.toggle(WH, id === "skywhite"); H.classList.toggle(WT, id === "skywinter");
-    if (keep) { try { localStorage.setItem(KEY, mod); } catch (e) {} ss(KEY, mod); ss(KEY + "-link", null); }
+    if (keep) { try { localStorage.setItem(KEY, mod); } catch (e) {} ss(KEY, mod); ss(KEY + "-link", null); stat("mod_select", { mod: { sky: "stellar-dark", skywhite: "stellar-light", skywinter: "winter" }[mod] || "normal" }); }
     [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
     var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : id === "skywinter" ? "#16295A" : "#0d0c09") : tc._n; }
     if (on) {

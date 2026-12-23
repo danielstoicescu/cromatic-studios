@@ -210,6 +210,7 @@
     }
     row.pending = false; drawLeads();
   }
+  const WORLD = { winter: "Modul de iarnă", "stellar-dark": "Stelar întunecat", "stellar-light": "Stelar luminos" }; // r652: the names from MODS (site/mods.js)
   function drawLeads() {
     const box = document.getElementById("ana-leads"); if (!box) return;
     box.replaceChildren();
@@ -229,7 +230,7 @@
     const ul = el("ul", "anl");
     for (const r of rows) {
       const li = el("li", "anl-i" + (r.mark === "nu" ? " no" : ""));
-      const who = el("div", "anl-who"); who.append(el("b", "", r.name || "Fără nume")); const mail = el("a", "anl-mail", r.email); mail.href = "mailto:" + encodeURIComponent(r.email).replace(/%40/g, "@"); who.append(mail); who.append(el("small", "", when(r.at) + (r.page ? ", de pe " + r.page : r.lp ? ", de pe landing " + r.lp : "")));
+      const who = el("div", "anl-who"); who.append(el("b", "", r.name || "Fără nume")); const mail = el("a", "anl-mail", r.email); mail.href = "mailto:" + encodeURIComponent(r.email).replace(/%40/g, "@"); who.append(mail); who.append(el("small", "", when(r.at) + (r.page ? ", de pe " + r.page : r.lp ? ", de pe landing " + r.lp : "") + (WORLD[r.world] ? ", în " + WORLD[r.world] : "") + (r.nameLink ? ", venit printr-un link cu nume" : "")));
       const what = el("div", "anl-what"); if (r.msg) what.append(el("p", "anl-msg", r.msg)); const tags = [...(r.dreams || []), r.biz, r.when].filter(Boolean); if (tags.length) what.append(el("small", "", tags.join(", "))); if (!r.msg && !tags.length) what.append(el("small", "", "N-a scris nimic."));
       const act = el("div", "anl-act"), sg = el("div", "seg anl-seg"); sg.setAttribute("role", "group"); sg.setAttribute("aria-label", "Marcaj pentru " + (r.name || "lead"));
       [["real", "Real"], ["nu", "Nu"]].forEach(([k, t]) => { const b = el("button", "", t); b.type = "button"; b.disabled = !!r.pending; b.setAttribute("aria-pressed", String(r.mark === k)); b.onclick = () => { r.keep = true; setMark(r, k); }; sg.append(b); });

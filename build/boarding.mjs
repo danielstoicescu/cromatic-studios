@@ -275,6 +275,10 @@ function client() {
         klass: CLASS[pick.biz] || "Open Class", boarding: BOARD[pick.when] || "When you are ready", company_site: val("company_site"), lang: RO ? "ro" : "en", page: location.pathname
       };
       f.querySelectorAll("input[data-lead]").forEach(function (i) { if (i.value) t[i.name] = i.value.slice(0, 120); });
+      /* r652: which world of the home page it is sent from, and whether this visit came by a friend's name link (yes or no, never the name). On the normal page, without a link, nothing is added */
+      var W = document.documentElement.classList, from = W.contains("mk-named"); try { from = from || !!sessionStorage.getItem("cz-for"); } catch (x) {}
+      if (W.contains("m-sky")) t.world = W.contains("m-winter") ? "winter" : W.contains("m-white") ? "stellar-light" : "stellar-dark";
+      if (from) t.name_link = 1;
       btn.disabled = true; status.textContent = L.printing;
       fetch("/api/boarding", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(t) }).then(function (r) { return r.status === 429 ? "busy" : r.ok; }, function () { return false; }).then(function (sent) {
         if (sent === "busy") { status.textContent = L.busy; btn.disabled = false; return; }

@@ -209,6 +209,7 @@ const limited = (ip) => {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 // every field is one line with no control characters (they end up in mail headers); only the message keeps its line breaks
 const str = oneLine;
+const WORLDS = ["winter", "stellar-dark", "stellar-light"];
 function clean(b) {
   return {
     ref: str(b.ref, 12).replace(/[^A-Z0-9]/gi, "") || "CS00000",
@@ -224,6 +225,9 @@ function clean(b) {
     lp_pos: str(b.lp_pos, 40).replace(/[^a-z0-9-]/gi, ""), lp_first_pos: str(b.lp_first_pos, 40).replace(/[^a-z0-9-]/gi, ""), dreams_prefilled: str(b.dreams_prefilled, 1) === "1" ? 1 : 0,
     // TASK-144 (T5): the page the pass was sent from, its path only, so the store can say where leads come from without any cookie
     page: /^\/[\w\-./%]*$/.test(str(b.page, 120)) ? str(b.page, 120) : "",
+    // r652: the world of the home page it was sent from, one of these words or nothing, and whether the visit came by a
+    // friend's name link (1 or nothing; the name itself never leaves the browser)
+    ...(WORLDS.includes(b.world) ? { world: b.world } : {}), ...(b.name_link === 1 ? { name_link: 1 } : {}),
     utm: Object.fromEntries(["utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content"].map((k) => [k, str(b[k], 120)]).filter(([, v]) => v))
   };
 }

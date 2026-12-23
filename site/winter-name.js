@@ -82,6 +82,8 @@
 
   /* ── the button and the note ── */
   function link(n) { return location.origin + (ro ? "/ro/" : "/") + "?mod=skywinter#" + (ro ? "pentru=" : "for=") + encodeURIComponent(n); }
+  /* r652: counted (with consent only, build/consent.mjs) that a link went out and how, never for whom */
+  function sent(how) { try { if (W.czEvent) W.czEvent("name_link_share", { how: how }); } catch (e) {} }
   function open() {
     if (!dlg) make(); if (dlg.open) return;
     dlg._in.value = ""; dlg._up(); dlg._say(""); dlg._hand.hidden = true; dlg.showModal(); dlg._in.focus();
@@ -107,12 +109,12 @@
     function copy() {
       var n = check(true), u; if (!n) return; u = link(n);
       function byHand() { dlg._say(X.hand); hand.hidden = false; hand.value = u; hand.focus(); hand.select(); }
-      try { navigator.clipboard.writeText(u).then(function () { hand.hidden = true; dlg._say(X.done); }, byHand); } catch (e) { byHand(); }
+      try { navigator.clipboard.writeText(u).then(function () { hand.hidden = true; dlg._say(X.done); sent("copy"); }, byHand); } catch (e) { byHand(); }
     }
     cp.addEventListener("click", copy);
     if (go) go.addEventListener("click", function () {
       var n = check(true); if (!n || tried) return; tried = true;
-      navigator.share({ text: X.text, url: link(n) }).then(function () { tried = false; dlg.close(); }, function (e) { tried = false; if (!e || e.name !== "AbortError") copy(); });
+      navigator.share({ text: X.text, url: link(n) }).then(function () { tried = false; dlg.close(); sent("share"); }, function (e) { tried = false; if (!e || e.name !== "AbortError") copy(); });
     });
     x.addEventListener("click", function () { dlg.close(); });
     /* a tap outside the paper closes it */
