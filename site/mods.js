@@ -1999,6 +1999,8 @@
             o.pm.style.transform = "rotate(var(--pr, -12deg)) scale(" + k2.toFixed(4) + ")"; o.pm.style.opacity = Math.min(0.94, u0 / 0.08).toFixed(3); mv = true;
           } else { o.pin.style.transform = ""; o.pm.style.transform = ""; o.pm.style.opacity = ""; o.pmT = -1; }
         }
+        /* r627 (audit 12) · a stamp that comes up under the bar of the streets goes out whole, it is not cut by it */
+        if (o.mode === "hang") { var bz = bar(), aw = !!bz && o.Y - 12 < bz[1] + 6 && o.Y + o.h > bz[1] - 200 && o.X + o.w / 2 + 6 > bz[0] && o.X - o.w / 2 - 6 < bz[2]; if (aw !== !!o.aw) { o.aw = aw; o.el.classList.toggle("mk-st-away", aw); } }
         if (!red() && (o.Y + 260 < top || o.Y - 260 > bot)) { o.pvx = o.pvy = null; return; }
         if (red()) { if (o.mode === "hang" && o.R) { var p0 = pt(o.R, o.b.s, o.b.f); o.X = p0[0]; o.Y = p0[1] + 2; } o.th = o.rest; place(o); return; }
         var a, n = 3, h = dt / n, q, p, v;
@@ -2014,6 +2016,9 @@
       });
       return mv;
     }
+    /* the bar of the streets while it is stuck to the top: [left, bottom (page), right], or nothing */
+    var barE = null;
+    function bar() { barE = barE && barE.isConnected ? barE : D.querySelector(".streets-nav"); var b = barE && barE.getBoundingClientRect(); return b && b.width && b.top < 90 && b.bottom > 0 ? [b.left, b.bottom + W.scrollY, b.right] : null; }
     /* ── one frame (every display frame while anything is moving; 20 a second while only the light patterns run) ── */
     this.frame = function (now) {
       if (!ok) { self.live = false; return; }
@@ -2549,6 +2554,8 @@
     { id: "skywhite", en: "Stellar light", ro: "Stelar luminos", en2: "Ink points on paper", ro2: "Puncte de tuș pe hârtie" },
     { id: "off", en: "The normal site", ro: "Site-ul normal", en2: "Paper and colour", ro2: "Hârtie și culoare" }
   ];
+  /* r627 (audit 12) · RO: on a narrow phone the menu's row fits one line, "Condu prin oraș" (mods.css, .mk-long) */
+  if (H.lang === "ro") [].forEach.call(D.querySelectorAll(".mnav-drive > span:last-child"), function (el) { if (el.textContent === "Condu prin orașul Cromatic") el.innerHTML = "Condu prin oraș<span class=\"mk-long\">ul Cromatic</span>"; });
   (function () {
     /* r470 (Daniel, option B): two ways in, the same list. Desktop: the header's MODS, the list floats under it.
        Phone (up to 860 px, where the menu is): a MODS row in the menu, the list opens in place under it.

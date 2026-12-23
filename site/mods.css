@@ -622,3 +622,13 @@ html.m-sky.m-winter .mk-stamp.mk-st-sm { width: 60px; height: 78px; }
 .mk-st-sm .mk-st-in > b { margin-top: 4px; font-size: 10px; line-height: 1; }
 .mk-st-sm .mk-st-ln { display: none; }
 .mk-st-sm .mk-pm { width: 46px; height: 46px; right: -6px; top: 12px; }
+/* r627 (audit 12) · the small ones. The footer's language switch: its ring and its word in the ink of the night (Stellar dark had the
+   same defect). A hanging stamp leaves whole under the bar of the streets. Zdrovit's red, lifted to 4.5:1 on navy, here only.
+   The menu's row to the city, on one line on a narrow phone */
+html.m-sky:not(.m-white) .cz-foot .czf-lang a { border-color: rgba(251,250,245,.55); }
+html.m-sky:not(.m-white) .cz-foot .czf-lang a:hover { border-color: var(--m-acc); background: var(--m-acc); color: #0d0c09; }
+html.m-sky.m-winter .mk-st-hang { transition: opacity .18s linear; }
+html.m-sky.m-winter .mk-st-hang.mk-st-away { opacity: 0; pointer-events: none; }
+html.m-sky.m-winter .zd-t { color: #FF5B4D; }
+@media (max-width: 400px) { html.m-sky .mnav-drive .mk-long { display: none; } }
+@media (prefers-reduced-motion: reduce) { html.m-sky.m-winter .mk-st-hang { transition: none; } }
