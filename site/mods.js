@@ -2000,7 +2000,7 @@
           } else { o.pin.style.transform = ""; o.pm.style.transform = ""; o.pm.style.opacity = ""; o.pmT = -1; }
         }
         /* r627 (audit 12) · a stamp that comes up under the bar of the streets goes out whole, it is not cut by it */
-        if (o.mode === "hang") { var bz = bar(), aw = !!bz && o.Y - 12 < bz[1] + 6 && o.Y + o.h > bz[1] - 200 && o.X + o.w / 2 + 6 > bz[0] && o.X - o.w / 2 - 6 < bz[2]; if (aw !== !!o.aw) { o.aw = aw; o.el.classList.toggle("mk-st-away", aw); } }
+        if (o.mode === "hang") { var by = o.Y - W.scrollY, bz = by < 240 && by > -260 ? bar() : null, aw = !!bz && o.Y - 12 < bz[1] + 6 && o.Y + o.h > bz[1] - 200 && o.X + o.w / 2 + 6 > bz[0] && o.X - o.w / 2 - 6 < bz[2]; if (aw !== !!o.aw) { o.aw = aw; o.el.classList.toggle("mk-st-away", aw); } }
         if (!red() && (o.Y + 260 < top || o.Y - 260 > bot)) { o.pvx = o.pvy = null; return; }
         if (red()) { if (o.mode === "hang" && o.R) { var p0 = pt(o.R, o.b.s, o.b.f); o.X = p0[0]; o.Y = p0[1] + 2; } o.th = o.rest; place(o); return; }
         var a, n = 3, h = dt / n, q, p, v;
