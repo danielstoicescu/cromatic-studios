@@ -2560,6 +2560,7 @@
     if (on && id !== "off" && id !== mod) set(false);
     mod = id; on = id !== "off"; H.classList.toggle(CLS, on); H.classList.toggle(WH, id === "skywhite"); H.classList.toggle(WT, id === "skywinter");
     if (keep) { try { localStorage.setItem(KEY, mod); } catch (e) {} ss(KEY, mod); }
+    tell();
     [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
     var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : id === "skywinter" ? "#16295A" : "#0d0c09") : tc._n; }
     if (on) {
@@ -2607,6 +2608,11 @@
   /* the switch. Off: the lines retract, the page steps out as points, the normal site is cut in. On: the sky is
      cut in and everything on screen gathers. No curtain in between. The switch stays where the finger is. */
   var busy = false;
+  /* r643 · a world picked while another is still coming in is not lost: the last pick is kept and made when that change is over,
+     however it ends. tell: the header's MODS names the world that is on, from the moment it is */
+  var next = null, tell = function () {};
+  function free() { busy = false; if (next) setTimeout(after, 0); }
+  function after() { var n = next; if (busy || !n) return; next = null; if (n.id !== mod) toggle(n.b, n.id, n.from); }
   /* the page changes height more than once while a world is cut in (the sections re-lay, the fonts land):
      the switch is held where it was until the page has settled, or until the visitor moves */
   var holdN = 0;
@@ -2651,12 +2657,13 @@
   }
   /* r632 · the change of world in 3D (site/scene3d-turn.js), when it is loaded and ready; from: the button it starts at. false: change it plainly */
   function turn3(b, to, from) {
-    var z = W.__czScene, r = from && from.getBoundingClientRect(), first, h; if (!z || !z.turn || !can3() || !r || !r.width) return false;
+    var z = W.__czScene, r = from && from.getBoundingClientRect(), first, h, ok = false; if (!z || !z.turn || !can3() || !r || !r.width) return false;
     first = !where(b); h = on && hero && first && /^sky(white)?$/.test(mod) && /^sky(white)?$/.test(to) && hero.vis ? hero.heart() : null;
     busy = true; w3p = to === "skywinter" && first;
-    if (!z.turn({ to: to, x: r.left + r.width / 2, y: r.top + r.height / 2, first: first, heart: h, el: h ? hero.el : null,
+    try { ok = z.turn({ to: to, x: r.left + r.width / 2, y: r.top + r.height / 2, first: first, heart: h, el: h ? hero.el : null,
       swap: function (st, look, cb) { flip(b, to, true, function () { w3p = false; if (st && !st.gone && live3(st, look)) { cb(true); return; } if (w3 && !G3) { w3 = false; if (hero && hero.vis) { hero.unpark(); hero.measure(); } } cb(false); }); }, flush: flush,
-      end: function () { busy = false; w3p = false; setTimeout(goOn, 60); } })) { busy = false; w3p = false; return false; }
+      end: function () { w3p = false; setTimeout(goOn, 60); free(); } }); } catch (e) { if (W.console && console.warn) console.warn("[3d] turn", e); }
+    if (!ok) { busy = false; w3p = false; return false; }
     if (G3) G3.hold(true); return true;
   }
   var FIELD = { sky: "#0d0c09", skywhite: "#fbfaf5", skywinter: "#16295A" };
@@ -2676,8 +2683,16 @@
         })();
       } };
   }
+  /* the change under a sheet, its end always reached, once: an error on the way must not leave the sheet up and MODS deaf */
+  function over(b, to, done) {
+    var fin = false; function end() { if (fin) return; fin = true; clearTimeout(g); done(); }
+    var g = setTimeout(function () { flush(); end(); }, 3500);
+    try { flip(b, to, true, end); } catch (e) { if (W.console && console.warn) console.warn("[mods]", e); H.classList.remove("mk-out"); end(); }
+  }
   function toggle(b, id, from) {
-    if (busy) return;
+    if (busy) { next = { b: b, id: id === undefined ? ((next ? next.id : mod) === "off" ? "sky" : "off") : id, from: from }; return; }
+    next = null; /* a newer pick, made in the moment before the waiting one began */
+    if (typeof b === "function") b = b(); /* what is being read now, not when it was picked */
     var to = id === undefined ? (on ? "off" : "sky") : id, r = b.getBoundingClientRect(), w;
     if (to === mod) return;
     if (turn3(b, to, from)) return; /* r632 */
@@ -2685,13 +2700,13 @@
     if (!r.width || (mq.matches && to === "off")) { flip(b, to); goOn(); return; }
     busy = true;
     /* r636 · without the 3D the new world is put up behind a plain sheet of its own colour, in pieces, for a tenth of a second */
-    if (to !== "off") { var sh = sheet(FIELD[to]); requestAnimationFrame(function () { setTimeout(function () { flip(b, to, true, function () { busy = false; if (mq.matches) sh.fade(); else sh.lift(); setTimeout(goOn, 250); }); }, 0); }); return; }
+    if (to !== "off") { var sh = sheet(FIELD[to]); requestAnimationFrame(function () { setTimeout(function () { over(b, to, function () { if (mq.matches) sh.fade(); else sh.lift(); setTimeout(goOn, 250); free(); }); }, 0); }); return; }
     H.classList.add("mk-out"); w = hero && hero.vis ? hero.leave() : 0;
     /* the lines retract and the page steps out, the stars leave; then the page is cut in under the dark, and the dark
        breaks into points, three steps, and is gone. Nothing white is shown in one piece. */
     setTimeout(function () {
       var v = sheet(COL.field);
-      setTimeout(function () { flip(b, "off", true, function () { v.lift(function () { busy = false; }); }); }, 34);
+      setTimeout(function () { over(b, "off", function () { v.lift(free); }); }, 34);
     }, w ? 400 : 200);
   }
   /* r466 · MODS: the one way in, next to the city, the same place and size in every mod. It opens the list of
@@ -2723,8 +2738,8 @@
     D.body.appendChild(pan);
     btns.forEach(function (b) { b.setAttribute("aria-controls", "mods-menu"); });
     function cur() { return mod; }
-    function mark(to) {
-      var k = typeof to === "string" ? to : cur(); /* r619: the world just picked, before the switch has finished */
+    function mark() {
+      var k = cur();
       items.forEach(function (b) { b.setAttribute("aria-pressed", b.getAttribute("data-w") === k ? "true" : "false"); });
       var w = WORLDS.filter(function (x) { return x.id === k; })[0];
       /* r624 · the header's MODS carries the world in use too (shown beside the word where there is room, always in its name) */
@@ -2753,7 +2768,7 @@
       while (e && e.parentElement && e.parentElement !== m && e !== D.body) { if (e.getBoundingClientRect().height < W.innerHeight * 0.9 && e.matches("section, .dom-street, .sv5-card, .bcard, p, h2, h3, li, figure")) break; e = e.parentElement; }
       return e && e !== D.body && e !== H ? e : (m || D.body);
     }
-    setTimeout(mark, 0); /* after the world of the visit is set, at the end of this script */
+    tell = mark; setTimeout(mark, 0); /* after the world of the visit is set, at the end of this script */
     btns.forEach(function (b) {
       b.hidden = false;
       b.addEventListener("click", function () { if (pan.hidden || by !== b) { close(false); open(b); } else close(true); });
@@ -2763,8 +2778,7 @@
       var w = b.getAttribute("data-w"), fromNav = !!inNav();
       if (fromNav && w !== cur()) { close(false); shut(); if (burger) burger.focus({ preventScroll: true }); }
       else close(true);
-      if (w !== cur()) toggle(here(), w, by);
-      mark(w);
+      toggle(here, w, by);
     });
     pan.addEventListener("keydown", function (e) {
       var k = items.indexOf(D.activeElement), d = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
