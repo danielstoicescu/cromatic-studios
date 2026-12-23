@@ -493,6 +493,8 @@
       sy = ph && !OPEN ? Math.max(1, Math.min(1.22, av / (2 * S))) : 1;
       var ci = gi(r.left + r.width / 2), cj = gj(r.top + pT + av / 2), sc = S * dpr / P, sv = sc * sy;
       if (OPEN && ph) { ci = gi(Math.min(r.right - 10 - 0.515 * S, r.left + r.width * 0.8)); cj = gj(r.bottom - pB - S); }
+      /* wide: the branches keep clear of the lit word (1680 px and up, where it grows towards them) */
+      if (OPEN && !ph) { var em = D.querySelector("#pw-h .mk-em"), er = em && em.getBoundingClientRect(); if (er && er.width) { var rx0 = r.right - 8 - er.right - 48, s2 = Math.max(S * 0.8, Math.min(S, rx0 / 0.92)), c2 = Math.max(r.left + r.width / 2, Math.min(r.right - 8 - 0.515 * s2, er.right + 48 + 0.405 * s2)); if (r.left + r.width / 2 - 0.405 * S < er.right + 48) { S = s2; sc = S * dpr / P; sv = sc; ci = gi(c2); } } }
       if (OPEN) scenery();
       PTS.forEach(function (p, q) {
         var n = { i: ci + Math.round(p[0] * sc), j: cj + Math.round(p[1] * sv), mag: 0.45 + 0.55 * hash(q, 7, 5), dl: 0 }, far = 6 + Math.round(3 * hash(q, 2, 4));
@@ -1810,14 +1812,15 @@
       if (gift && gift.o) { var gp = giftFit(gift.o); gift.o.X = gp[0]; gift.o.Y = gp[1]; gift.at = null; if (gift.st === "rest") place(gift.o); }
       self.wake();
     }
-    /* where the dropped stamp lands: left of the trunk, in the room between the words and the tree, clear of the cookie strip.
+    /* where the dropped stamp lands: beside the trunk, clear of the cookie strip.
        r627: [x of its middle, y of its foot, small?]. On a phone under the link; where that is too low for it, the small stamp,
        then beside the link (never over a word, a control or a star) */
     function giftSpot() {
       var tn = hero && hero.trees ? hero.trees() : [], vw = H.clientWidth, tl = 1e9, ty, n, w, wr, wb;
       if (!tn.length) return [vw / 2, 600, false];
       for (n = 0; n < tn.length; n++) tl = Math.min(tl, tn[n].x); ty = tn[0].y;
-      if (vw >= 900) { w = D.querySelector("#pw-h .mk-em"); w = w && ink(w); return w && tl - 130 < w[2] ? [tl - 58, ty + 16, true] : [tl - 96, ty + 20, false]; } /* narrow: the small one, so it comes down past the lit word, not over it */
+      /* a wide screen: under the tree, right of its trunk, where presents go. No word is near, so it never falls over one */
+      if (vw >= 900) { w = (ty - tn[tn.length - 1].y) / 1.92; n = w < 255; return [tn[0].x + Math.max(0.36 * w, n ? 62 : 92), ty + 18, n]; }
       w = D.querySelector(".pw-first .pw-work"); w = w && w.getBoundingClientRect(); wr = w && w.width ? w.right : 16; wb = w && w.width ? w.bottom + W.scrollY : 0;
       if (ty + 10 - wb >= 126) return [Math.max(58, Math.min(vw * 0.3, tl / 2 - 2)), ty + 10, false];
       if (ty + 14 - wb >= 80) return [Math.max(42, tl / 2 - 2), ty + 14, true];
@@ -1936,9 +1939,9 @@
       /* r627 · the way out never crosses the words. On a phone: right of them, under whatever part of the headline reaches that
          far, and off the right edge. On a wide screen: over the first line (antlers and hooves clear it) and off the left */
       [].forEach.call(D.querySelectorAll("#pw-h .mk-hang, #pw-h .mk-em"), function (w) { var k2 = ink(w); if (!k2) return; yt = Math.min(yt, k2[1]); if (k2[2] > s.x - 40) yw = Math.max(yw, k2[3] + 38); });
-      yt = Math.max(118, Math.min(150, yt - 44));
+      /* between the header and the first line, whole: where that room is short (Romanian, low windows) the team is smaller */
+      var sc0 = ph ? 0.46 : Math.max(0.5, Math.min(0.78, (yt - 76) / 119)); yt = Math.max(76 + 79 * sc0, Math.min(150, yt - 44));
       var pa = ph ? path([s.x, s.y], [s.x + 40, Math.max(yw, s.y) + 4], [vw - 10, Math.max(yw, s.y - 50)], [vw + 380, Math.max(yw, s.y - 90)]) : path([s.x, s.y], [s.x - 110, Math.min(yt, Math.max(110, s.y - 20))], [s.x * 0.5, yt], [-420, yt + 10]);
-      var sc0 = ph ? 0.46 : 0.78;
       /* with reduced motion (or a tree lit before, in this visit) there is no flight: the stamp is simply there, and with
          reduced motion the sleigh too, still, on the first stretch of its way */
       if (!anim || red()) { gift.st = "rest"; gift.o.X = gp[0]; gift.o.Y = gp[1]; gift.o.th = gift.o.rest; gift.o.el.hidden = false; place(gift.o); ride = red() && !ph ? { pa: pa, red: true, s: pa.L * 0.42 + 160 * sc0, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, star: [s.x, s.y] } : null; if (ride) [0, 1, 2].forEach(function (q) { var p = at(pa, ride.s - q * 78 * sc0 - (q === 2 ? 46 * sc0 : 0)); ride.a[q] = ride.flip < 0 ? Math.atan2(Math.sin(Math.PI - p[2]), Math.cos(Math.PI - p[2])) : p[2]; }); self.wake(); return; }
