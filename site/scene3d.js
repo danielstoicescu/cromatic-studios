@@ -38,8 +38,11 @@
     "vec4 cl(vec2 s){ return vec4(s.x / uS.x * 2. - 1., 1. - s.y / uS.y * 2., 0., 1.); }\n" +
     "float foot(float y){ return uE.y > 0. ? 1. - smoothstep(uE.x, uE.y, y) : 1.; }\n" +
     "const vec4 OUT = vec4(2., 2., 2., 1.);\n";
-  /* the words of the page: the points shrink away under them, so every word stands on plain navy */
-  var QUIET = "uniform vec4 uQ[8];\nfloat quiet(vec2 s){ float k = 1.; for (int i = 0; i < 8; i++) { vec4 q = uQ[i]; if (q.z <= q.x) continue; vec2 d = max(q.xy - s, s - q.zw); k *= smoothstep(0., 34., length(max(d, 0.))); } return k; }\n";
+  /* the words of the page: the snow thins out round them (r637), point by point (h: each its own patience), over a wide uneven
+     patch, lower than long as everything on the ground; under the words themselves there is none. No edge, so no box */
+  var QUIET = "uniform vec4 uQ[8];\nfloat quiet(vec2 s, float h){ float k = 1.; for (int i = 0; i < 8; i++) { vec4 q = uQ[i]; if (q.z <= q.x) continue; float t;" +
+    " if (i == 0) { vec2 e = (s - (q.xy + q.zw) * .5) / ((q.zw - q.xy) * vec2(.56, 1.2)); t = (length(e) - 1.) / (1. + .3 * sin(s.x * .037 + s.y * .021 + 1.) + .25 * sin(s.x * .017 - s.y * .053)); }" +
+    " else t = length(max(max(q.xy - s, s - q.zw), 0.) / vec2(48., 38.)); k *= smoothstep(h * .62, h * .62 + .38, t); } return k; }\n";
   /* a point: r its radius in device px. Smaller than a pixel it dims instead of shrinking, so the far rows never crawl */
   var PT = "out vec4 vC; out float vR;\nvoid pt(vec2 s, float r, vec4 c){ float q = max(r, .72); c.a *= min(1., (r * r) / (q * q)); if (c.a < .01) { gl_Position = OUT; return; } vR = q; vC = c; gl_PointSize = 2. * q + 1.5; gl_Position = cl(s); }\n";
   var PTF = HEAD + "in vec4 vC; in float vR; out vec4 o;\nvoid main(){ float a = clamp(vR + .5 - length(gl_PointCoord - .5) * (2. * vR + 1.5), 0., 1.) * vC.a; o = vec4(vC.rgb * a, a); }";
@@ -59,7 +62,7 @@
       " y -= up * uZ.w * .26; vec3 s = pr(vec3(X, y, z)); if (s.z == 0. || s.x < -20. || s.x > uS.x + 20.) { gl_Position = OUT; return; }\n" +
       " float f = clamp((z - uZ.x) / (uZ.y - uZ.x) * 2.4, 0., 1.), k = min(1., w + g); float gr = clamp((uT.z * 1.5 - (uZ.y - z) / (uZ.y - uZ.x)) * 4. , 0., 1.);\n" +
       " float tw = h > .985 ? .7 * max(0., sin(uS.w * 2. + h * 900.)) : 0.;\n" +
-      " float r = uT.w * (.55 + .45 * h) * (.62 + .38 * f) * (1. + .55 * min(1., w) + .22 * g + tw) * min(s.z, 1.7) * quiet(s.xy) * foot(s.y) * gr * (2. - gr);\n" +
+      " float r = uT.w * (.55 + .45 * h) * (.62 + .38 * f) * (1. + .55 * min(1., w) + .22 * g + tw) * min(s.z, 1.7) * quiet(s.xy, h) * foot(s.y) * gr * (2. - gr);\n" +
       " pt(s.xy, r * uS.z, vec4(mix(uA, uB, k), .22 + .78 * f)); }", PTF],
     /* the flakes (uW.w = 0) and the stars far behind them (uW.w = 1): one tile of air that wraps round the eye */
     snow: [HEAD + CAM + QUIET + PT +
@@ -70,7 +73,7 @@
       " x = c.x - hw + mod(x - c.x, 2. * hw); y = c.y - hy * .5 + mod(y - c.y, hy);\n" +
       " vec3 s = pr(vec3(x, y, z)); if (s.z == 0.) { gl_Position = OUT; return; }\n" +
       " float fd = min(1., (z - uW.z) / (uV.x - uW.z) * 5.), tw = uW.w > 0. ? .75 + .25 * sin(uS.w * (1. + 2. * a.w) + a.x * 40.) : 1.;\n" +
-      " float r = uV.w * (.45 + .9 * a.w * a.w) * min(s.z, 2.6) * tw * foot(s.y); pt(s.xy, r * uS.z * mix(.35, 1., quiet(s.xy)), vec4(uK.rgb, uK.a * (.25 + .75 * fd))); }", PTF],
+      " float r = uV.w * (.45 + .9 * a.w * a.w) * min(s.z, 2.6) * tw * foot(s.y); pt(s.xy, r * uS.z * mix(.35, 1., quiet(s.xy, .5)), vec4(uK.rgb, uK.a * (.25 + .75 * fd))); }", PTF],
     /* the body of the tree: rings of points on a cone, so it stays round wherever the eye is */
     cone: [HEAD + CAM + PT +
       "layout(location=0) in vec4 a; // how far down (0 top, 1 foot), angle, chance, -\n uniform vec4 uN; // tree x, top y, foot y, radius\n uniform vec4 uG; // seconds since it lit, turn, size, how much is left\n uniform vec3 uB, uX; uniform vec3 uO; // what passes in front: x, y, reach\n" +
@@ -94,7 +97,7 @@
       "void main(){ vec3 A = a, B = b; float n = uC.z * .955; if (A.z > n && B.z > n) { gl_Position = OUT; return; } if (A.z > n) A = mix(A, B, (A.z - n) / (A.z - B.z)); if (B.z > n) B = mix(B, A, (B.z - n) / (B.z - A.z));\n" +
       " vec3 p = pr(A), q = pr(B); vec2 P = p.xy * uS.z, Q = q.xy * uS.z, d = Q - P; float l = length(d); d = l > .001 ? d / l : vec2(1., 0.); vec2 r = max(vec2(.5), .5 * w * vec2(p.z, q.z) * uS.z); float R = max(r.x, r.y) + 1.;\n" +
       " vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; vec2 S = (k.x < 0. ? P - d * R : Q + d * R) + vec2(-d.y, d.x) * k.y * R; vP = S; vS = vec4(P, Q); vR = r; vC = c * vec4(1., 1., 1., foot(S.y / uS.z)); gl_Position = cl(S / uS.z); }",
-      HEAD + QUIET + "uniform vec4 uS; uniform float uQk; in vec2 vP; flat in vec4 vS; flat in vec2 vR; in vec4 vC; out vec4 o;\nvoid main(){ vec2 d = vS.zw - vS.xy; float h = clamp(dot(vP - vS.xy, d) / max(1e-4, dot(d, d)), 0., 1.); float a = clamp(mix(vR.x, vR.y, h) + .5 - length(vP - vS.xy - d * h), 0., 1.) * vC.a; if (uQk > 0.) a *= quiet(vP / uS.z); o = vec4(vC.rgb * a, a); }"],
+      HEAD + QUIET + "uniform vec4 uS; uniform float uQk; in vec2 vP; flat in vec4 vS; flat in vec2 vR; in vec4 vC; out vec4 o;\nvoid main(){ vec2 d = vS.zw - vS.xy; float h = clamp(dot(vP - vS.xy, d) / max(1e-4, dot(d, d)), 0., 1.); float a = clamp(mix(vR.x, vR.y, h) + .5 - length(vP - vS.xy - d * h), 0., 1.) * vC.a; if (uQk > 0.) a *= quiet(vP / uS.z, .5); o = vec4(vC.rgb * a, a); }"],
     /* the edge of a world: a halftone that grows out of a place (1) or out of a figure (3). uJ.x: what is inside stays (0) or
        goes (1); uJ.y: the coloured points that run ahead of it */
     edge: [HEAD + "void main(){ gl_Position = vec4(vec2(gl_VertexID & 1, gl_VertexID >> 1) * 4. - 1., 0., 1.); }",
