@@ -1789,7 +1789,12 @@
       ext("hang", { ph: ph, vw: vw, red: red(), rope: function (pins, sags, o) { var R = Rope(pins, sags, o); R.win = o.win; R.step = o.step; ropes.push(R); return R; },
         /* r629 · for the letter (winter-letter.js): the reindeer as it is now (keep: it stays put while someone writes), call it in, and off it goes */
         deer: function () { return deer; }, call: function () { if (!deer || red() || (deer.st !== "out" && deer.st !== "gone")) return; deer.st = "in"; deer.flip = -1; deer.x = deer.vw + 90 * deer.sc; deer.t = T; deer.g = deer.v = deer.rear = deer.hd = 0; self.wake(); },
-        run: function () { if (!deer || red() || (deer.st !== "idle" && deer.st !== "in")) return false; deer.keep = false; deer.st = "rear"; deer.t = T; self.wake(); return true; } });
+        run: function () { if (!deer || red() || (deer.st !== "idle" && deer.st !== "in")) return false; deer.keep = false; deer.st = "rear"; deer.t = T; self.wake(); return true; },
+        /* r642 · the stamp by the tree is laid again (its place has changed): it slides there */
+        lay: function () {
+          var o = gift && gift.o, x0, y0, g; if (!o) return; gift.at = null; if (gift.st !== "rest") return; x0 = o.X; y0 = o.Y; g = giftFit(o); o.X = g[0]; o.Y = g[1]; place(o);
+          if (!red() && !o.el.hidden && o.el.animate && Math.abs(x0 - o.X) + Math.abs(y0 - o.Y) > 1) o.el.animate([{ translate: (x0 - o.X) + "px " + (y0 - o.Y) + "px" }, { translate: "0px 0px" }], { duration: 360, easing: "cubic-bezier(.2,.8,.3,1)" });
+        } });
       /* two stamps clipped to two strings, where a string runs high enough over its band for a stamp to hang free, and
          never over a figure of lights or the tree (r618b, Daniel: the hat covered the Shortcut's first stars at 390).
          The upper one hangs right of the middle, the lower one left, so they answer each other down the page */
@@ -1848,7 +1853,8 @@
     /* where the dropped stamp lands: beside the trunk, clear of the cookie strip.
        r627: [x of its middle, y of its foot, small?]. On a phone under the link; where that is too low for it, the small stamp,
        then beside the link (never over a word, a control or a star) */
-    function giftSpot() {
+    function giftSpot() { var g = giftHome(); EX.forEach(function (e) { if (e.spot) try { g = e.spot(g, hero && hero.trees ? hero.trees() : []) || g; } catch (er) { if (W.console && console.warn) console.warn("[winter] spot", er); } }); return g; } /* r642: the button beside it may ask it to make room (winter-name.js) */
+    function giftHome() {
       var tn = hero && hero.trees ? hero.trees() : [], vw = H.clientWidth, tl = 1e9, ty, n, w, wr, wb;
       if (!tn.length) return [vw / 2, 600, false];
       for (n = 0; n < tn.length; n++) tl = Math.min(tl, tn[n].x); ty = tn[0].y;

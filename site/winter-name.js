@@ -13,12 +13,12 @@
   if (!H.classList.contains("mods-ok")) return;
   var ro = /^ro/i.test(H.lang || ""), KEY = "cz-for", MAX = 14, was = null, btn = null, dlg = null, note = null, tm = 0, lit0 = false, mem = "";
   var X = ro ? {
-    from: "Un prieten ți-a lăsat bradul aprins.", who: "Numele l-a scris prietenul, nu studioul.", ask: "Lasă-l aprins pentru cineva", too: "Lasă-l și tu aprins pentru cineva",
+    from: "Un prieten ți-a lăsat bradul aprins.", who: "Numele l-a scris prietenul, nu studioul.", ask: "Lasă-l aprins\npentru cineva", too: "Lasă-l și tu aprins\npentru cineva",
     h: "Pentru cine lași bradul aprins?", label: "Prenumele", see: "Așa îi deschide pagina:", line: "Suntem aici pentru", ph: "Ana",
     share: "Trimite linkul", copy: "Copiază linkul", done: "Link copiat. Acum trimite-l cui trebuie.", hand: "Copiază-l de aici:", priv: "Numele stă doar în link. Nu ajunge la noi.", close: "Închide",
     e0: "Scrie un prenume.", e1: "Doar litere, un spațiu sau o cratimă.", e2: "Cel mult 14 litere.", e3: "Cu numele ăsta nu merge. Încearcă altul.", text: "Ți-am lăsat bradul aprins."
   } : {
-    from: "A friend left the tree lit for you.", who: "Your name was written by them, not by the studio.", ask: "Leave it lit for someone", too: "Leave it lit for someone too",
+    from: "A friend left the tree lit for you.", who: "Your name was written by them, not by the studio.", ask: "Leave it lit\nfor someone", too: "Leave it lit\nfor someone too",
     h: "Who are you leaving the tree lit for?", label: "First name", see: "This is how the page opens for them:", line: "We’re here for", ph: "Ana",
     share: "Send the link", copy: "Copy the link", done: "Link copied. Now send it to them.", hand: "Copy it from here:", priv: "The name stays in the link. It never reaches us.", close: "Close",
     e0: "Write a first name.", e1: "Only letters, a space or a hyphen.", e2: "14 letters at most.", e3: "That one doesn’t work. Try another name.", text: "I left the tree lit for you."
@@ -120,22 +120,87 @@
     dlg.addEventListener("close", function () { if (btn && !btn.hidden) btn.focus({ preventScroll: true }); });
     D.body.appendChild(dlg);
   }
+  /* ── r642 · its place while the cookies are asked about ──
+     At home it lies at the foot of the first screen, where the cookie strip comes up on a first visit. Until that is answered
+     it stands where the invitation to draw the tree stood, left of the trunk, on one line or on two, clear of the strip, the
+     words, the buttons and the stars; on a phone the stamp moves over if it has to. Everything is measured, the strip too.
+     Once the strip is gone it fades there and is back at home. */
+  var api = null, plan = null, res = false, cur = null, busy = 0, t00 = Date.now();
+  function decided() { var v = null; try { v = W.czConsent ? W.czConsent.get() : localStorage.getItem("cz-consent"); } catch (e) {} return v === "yes2" || v === "no"; }
+  function strip() { var c = D.getElementById("cz-ck"); return c && c.offsetHeight ? [c.offsetLeft, c.offsetTop, c.offsetLeft + c.offsetWidth, c.offsetTop + c.offsetHeight] : null; }
+  function dims(two) {
+    var h = btn.hidden, c = btn.className, st = btn.getAttribute("style"), r; btn.style.visibility = "hidden"; btn.hidden = false; btn.className = "mk-leave mk-lv" + (two ? " mk-lv2" : ""); r = [btn.offsetWidth, btn.offsetHeight];
+    btn.className = c; btn.hidden = h; if (st == null) btn.removeAttribute("style"); else btn.setAttribute("style", st); return r;
+  }
+  function solve(g, stars) {
+    var vw = H.clientWidth, vh = W.innerHeight, ph = vw < 900, ck = strip(), obs = [], low = 0, sh, k, q, best, X, Y, dx, dy, s, half, up;
+    if (!btn || !btn.parentNode || stars.length < 2) return null;
+    if (!ck) ck = vw <= 600 ? [0, vh - 88, vw, vh] : [vw - 620, vh - 104, vw - 20, vh - 20]; /* not there yet: about where it will be */
+    function hit(r, o, m) { return r[0] < o[2] + m && r[2] > o[0] - m && r[1] < o[3] + m && r[3] > o[1] - m; }
+    function free(r, m) { return r[0] >= 12 && r[2] <= vw - 4 && !hit(r, ck, m) && !obs.some(function (o) { return hit(r, o, m); }); }
+    function stamp(X, Y, small) { return small ? [X - 34, Y - 79, X + 34, Y + 4] : ph ? [X - 50, Y - 124, X + 50, Y + 4] : [X - 64, Y - 160, X + 64, Y + 4]; }
+    [].forEach.call(D.querySelectorAll(".pw-first .mk-from > *, .pw-first .pw-offer > span, .pw-first .pw-cta > a, #pw-h .mk-hang, #pw-h .mk-em"), function (e) { var r = e.getBoundingClientRect(); if (!r.width) return; obs.push([r.left, r.top + W.scrollY, r.right, r.bottom + W.scrollY]); if (e.parentNode.className === "pw-cta" || /pw-(dream|work)/.test(e.className)) low = Math.max(low, r.bottom + W.scrollY); });
+    stars.forEach(function (n) { obs.push([n.x - 8, n.y - 8, n.x + 8, n.y + 8]); });
+    sh = [dims(false), dims(true)];
+    if (!ph) {
+      for (k = 0; k < 2; k++) { best = null; for (dy = -72; dy <= 72; dy += 4) for (dx = 0; dx <= 240; dx += 8) { X = stars[0].x - 30 - dx - sh[k][0]; Y = stars[0].y - sh[k][1] / 2 + dy; s = [X, Y, X + sh[k][0], Y + sh[k][1]]; q = dx + Math.abs(dy); if ((!best || q < best.q) && free(s, 8) && !hit(s, stamp(g[0], g[1], g[2]), 8)) best = { r: s, two: k, g: g, q: q }; } if (best) return best; }
+      return null;
+    }
+    var tl = 1e9; stars.forEach(function (n) { tl = Math.min(tl, n.x); });
+    /* the stamp's place nearest to its own, as large as it can be, with the button laid at b */
+    function over(b) {
+      var z, c, r, x, y, bst; for (z = g[2] ? 1 : 0; z < 2; z++) { bst = null; half = z ? 34 : 50; for (y = 0; y <= 160; y += y < 12 ? 1 : 4) for (x = 16 + half; x <= vw - 8 - half; x += 4) {
+        if (x + half > tl - 6 && (x - half < stars[0].x + 14 || stamp(x, g[1] - y, z)[1] < stars[3].y + 10)) continue;
+        c = Math.abs(x - g[0]) + y; if (bst && c >= bst.c) continue; r = stamp(x, g[1] - y, z); if (free(r, 2) && !hit(r, b, 5)) bst = { c: c, g: [x, g[1] - y, !!z] }; } if (bst) return bst.g; }
+      return null;
+    }
+    /* low on the snow first, the stamp where it is; then the stamp gives way; then higher up. A phone with no room for all of
+       it: the button lies over a corner of the stamp, never under the strip */
+    for (up = 0; up < 4; up++) for (k = 0; k < 2; k++) for (Y = ck[1] - (up ? 4 : 8) - sh[k][1]; Y >= Math.max(low + 2, ck[1] - (up > 1 ? 170 : 76)); Y -= 2) {
+      s = [16, Y, 16 + sh[k][0], Y + sh[k][1]]; if (!free(s, 2)) continue;
+      if (!up) { if (!hit(s, stamp(g[0], g[1], g[2]), 5)) return { r: s, two: k, g: g }; } else if (up > 2) return { r: s, two: k, g: g }; else if ((q = over(s))) return { r: s, two: k, g: q };
+    }
+    return null;
+  }
+  function lay(p) {
+    cur = p ? p.r.join() + p.two : null; btn.className = "mk-leave" + (p ? " mk-lv" + (p.two ? " mk-lv2" : "") : ""); if (!p) { btn.style.left = btn.style.top = ""; return; }
+    var w = btn.parentNode.getBoundingClientRect(); btn.style.left = Math.round(p.r[0] - w.left) + "px"; btn.style.top = Math.round(p.r[1] - w.top - W.scrollY) + "px";
+  }
+  /* to where it belongs now. In sight: it fades out, and in again there */
+  function settle() {
+    if (!btn || !btn.parentNode || busy) return; var ck = strip(), p = null, a; if (ck) { res = true; if (!plan && api) api.lay(); p = plan; }
+    if ((p ? p.r.join() + p.two : null) === cur) return;
+    if (btn.hidden || !btn.animate || W.matchMedia("(prefers-reduced-motion: reduce)").matches) { lay(p); return; }
+    busy = 1; a = btn.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
+    a.onfinish = a.oncancel = function () { if (!busy) return; busy = 0; lay(strip() ? plan : null); btn.style.animation = "none"; btn.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, easing: "ease-out" }); a.cancel(); settle(); };
+  }
+  function again() { plan = null; if (api) api.lay(); settle(); }
+  new MutationObserver(function (l) { if (btn && btn.parentNode && l.some(function (m) { return [].concat([].slice.call(m.addedNodes), [].slice.call(m.removedNodes)).some(function (n) { return n.id === "cz-ck"; }); })) { if (strip()) again(); else settle(); } }).observe(D.body, { childList: true });
+
   /* it shows when the tree is lit: at once if it already was, else after the sleigh has gone by */
   function show() {
     if (!btn) return; clearTimeout(tm); var lit = H.classList.contains("mk-heart");
     if (!lit) { btn.hidden = true; return; }
     if (!btn.hidden) return;
-    tm = setTimeout(function () { if (btn && H.classList.contains("mk-heart")) btn.hidden = false; }, lit0 && !W.matchMedia("(prefers-reduced-motion: reduce)").matches ? 4200 : 600);
+    tm = setTimeout(function go() {
+      if (!btn || !btn.parentNode || !H.classList.contains("mk-heart")) return;
+      /* the strip is about to come: the button waits for it, so it is never seen moving away from it */
+      if (!decided() && !strip() && Date.now() - t00 < 6000) { tm = setTimeout(go, 150); return; }
+      btn.hidden = false; settle();
+    }, lit0 && !W.matchMedia("(prefers-reduced-motion: reduce)").matches ? 4200 : 600);
   }
   new MutationObserver(function () { if (btn && btn.parentNode) show(); }).observe(H, { attributes: true, attributeFilter: ["class"] });
 
   (W.__czWinter = W.__czWinter || []).push({
+    hang: function (a) { api = a; plan = null; if (btn && !btn.hidden) setTimeout(settle, 0); },
+    /* where the stamp may lie: its own place, unless the button needs the room (kept so for the visit, the stamp does not go back and forth) */
+    spot: function (g, stars) { if (!res || !btn || !btn.parentNode) return g; if (!plan) plan = solve(g, stars); return plan ? plan.g : g; },
     /* before the headline is hung from its lights (mods.js, set) */
     pre: function () { try { var n = given(); if (n) put(n); } finally { H.classList.remove("mk-for"); } },
     on: function () {
       var wall = D.querySelector(".pwall.pw-first"); if (!wall || !W.HTMLDialogElement || !D.createElement("dialog").showModal) return;
       if (!btn) { btn = el("button", "mk-leave"); btn.type = "button"; btn.addEventListener("click", open); }
-      btn.textContent = was ? X.too : X.ask; btn.hidden = true; lit0 = ss("cz-heart") !== "1"; /* lit now, not before */ wall.appendChild(btn); show();
+      btn.textContent = was ? X.too : X.ask; btn.hidden = true; plan = null; res = !decided(); lay(null); lit0 = ss("cz-heart") !== "1"; /* lit now, not before */ wall.appendChild(btn); show();
     },
     off: function () { clearTimeout(tm); if (dlg && dlg.open) dlg.close(); if (btn && btn.parentNode) btn.parentNode.removeChild(btn); take(); }
   });
