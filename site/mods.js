@@ -225,6 +225,10 @@
     function draw(t, now) {
       var x = L.x, c, q, a, b, I, s, n, h, u, d, w = 0.62 * 1.2, gu = gT >= 0 ? (now - gT) / 700 * 1.5 - 0.25 : -9, pk = now - pT < 300;
       x.setTransform(1, 0, 0, 1, 0, 0); x.clearRect(0, 0, L.w, L.h);
+      /* r627 (audit 3) · winter: the points are how a title arrives; once they have gathered, its words fill in, one by one, and
+         stay solid type (mods.css, .mk-solid). The points were 3.4 to 4.6:1, the letters are 12:1 */
+      var fill = winter() && t >= TL; if (el.classList.contains("mk-solid") !== fill) { el.style.setProperty("--sw", Math.round(wm) + "ms"); el.classList.toggle("mk-solid", fill); }
+      if (fill && t >= 1e8) return;
       if (!g || t < 0) return; c = g.c; /* r476b (Daniel: the title anchors on paper) · on the white sky a point is fuller (72% of the pitch, not 60%) and
          stronger (tone lifted), so the plain words read as ink, not as grey */
       /* r616 · winter: the headline hangs from the lights as type, only the word the tree stands for is points (cream until
@@ -254,9 +258,9 @@
       }
       x.globalAlpha = 1;
     }
-    function gust() { clearTimeout(gTm); if (!on || mq.matches || !self.vis || st !== 2) return; gTm = setTimeout(function () { if (!on || !self.vis || st !== 2 || self.live || asleep()) { gust(); return; } gT = Math.floor(performance.now() / STEP) * STEP; self.live = true; kick(); }, 4200 + 5000 * Math.random()); }
+    function gust() { clearTimeout(gTm); if (!on || winter() || mq.matches || !self.vis || st !== 2) return; gTm = setTimeout(function () { if (!on || !self.vis || st !== 2 || self.live || asleep()) { gust(); return; } gT = Math.floor(performance.now() / STEP) * STEP; self.live = true; kick(); }, 4200 + 5000 * Math.random()); }
     function poke(cx, cy) {
-      if (!on || mq.matches || !g || st !== 2 || L.off) return;
+      if (!on || winter() || mq.matches || !g || st !== 2 || L.off) return;
       pa = Math.floor((cx + W.scrollX) * dpr / tp); pb = Math.floor((cy + W.scrollY) * dpr / tp); pT = performance.now();
       if (!self.live) { self.live = true; kick(); }
     }
@@ -264,20 +268,20 @@
     /* on touch: a tap or a drag across it nudges the points the same way */
     ["touchstart", "touchmove"].forEach(function (ev) { el.addEventListener(ev, function (e) { var t = e.touches && e.touches[0]; if (t) poke(t.clientX, t.clientY); }, { passive: true }); });
     this.measure = measure; this.start = function () {};
-    this.stop = function () { clearTimeout(gTm); self.live = false; gT = -1; st = 2; key = ""; g = null; L.park(true); el.classList.remove("mk-t"); };
+    this.stop = function () { clearTimeout(gTm); self.live = false; gT = -1; st = 2; key = ""; g = null; L.park(true); el.classList.remove("mk-t", "mk-solid"); };
     this.park = function () { clearTimeout(gTm); if (self.live) { self.live = false; if (st === 1) st = 2; gT = -1; } L.park(); };
     this.unpark = function () { L.off = false; if (st === 2) gust(); };
     this.ok = function () { return !!g; };
     this.repaint = function () { if (g && !L.off && st === 2 && !self.live) draw(1e9, performance.now()); };
     /* before its turn in the queue it holds nothing; out of the queue (reduced motion) it is simply there */
-    this.hold = function () { st = 0; self.live = false; gT = -1; clearTimeout(gTm); if (!L.off) draw(-1, 0); };
-    this.free = function () { st = 2; self.live = false; if (!L.off) draw(1e9, 0); };
+    this.hold = function () { st = 0; el.classList.remove("mk-solid"); self.live = false; gT = -1; clearTimeout(gTm); if (!L.off) draw(-1, 0); };
+    this.free = function () { st = 2; self.live = false; if (!L.off) draw(1e9, 0); else if (g && winter()) el.classList.add("mk-solid"); };
     this.play = function (dl) {
       if (!g || mq.matches || !self.vis || L.off) { st = 2; if (!L.off) draw(1e9, 0); return; }
       st = 1; t0 = performance.now() + (dl || 0); self.live = true; kick();
     };
     this.frame = function (now) {
-      if (st === 1) { var t = now - t0; draw(t, now); if (t > TE) { st = 2; self.live = false; draw(1e9, now); gust(); } return; }
+      if (st === 1) { var t = now - t0; draw(t, now); if (t > TE + (winter() ? 100 : 0)) { st = 2; self.live = false; draw(1e9, now); gust(); } return; }
       if (st !== 2) { self.live = false; return; }
       var gl = gT >= 0 && now - gT < 700, tg = now - pT < 140 ? 1 : 0, dt = Math.min(0.06, Math.max(0.016, (now - (pJ || now - 50)) / 1000)), pl;
       pJ = now; pV += (120 * (tg - pA) - 6 * pV) * dt; pA += pV * dt; pl = tg || Math.abs(pA) > 0.02 || Math.abs(pV) > 0.05; if (!pl) { pA = pV = 0; pJ = 0; }

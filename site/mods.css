@@ -506,6 +506,10 @@ html.m-sky.m-winter .pw-h .mk-em :is(.mk-wd, .si-w) { font: inherit; letter-spac
 html[lang="ro"].m-sky.m-winter .pw-h :is(.mk-em) { font-size: min(8.4vw, 134px); margin-bottom: .2em; } /* room for the comma under ț above the second string */
 html.m-sky.m-sky.m-sky.m-sky.m-winter .pw-h .mk-hang { color: var(--ink) !important; }
 html.m-sky.m-winter.mk-pre .pw-first .pw-h .mk-hang { color: var(--m-dim) !important; }
+/* r627 (audit 3) · a title comes in as points and ends as solid type, word by word (mods.js puts .mk-solid once they have
+   gathered); the word the tree stands for ends cream, and the one yellow, whole, once the tree is lit */
+html.m-sky.m-sky.m-sky.m-sky.m-winter .mk-t.mk-solid, html.m-sky.m-sky.m-sky.m-sky.m-winter .mk-t.mk-solid :is(span, em, b, i, strong) { color: var(--ink) !important; transition: color .15s linear calc(var(--mi, 0) * var(--sw, 0ms)); }
+html.m-sky.m-sky.m-sky.m-sky.m-winter.mk-heart .pw-h.mk-solid .mk-em, html.m-sky.m-sky.m-sky.m-sky.m-winter.mk-heart .pw-h.mk-solid .mk-em * { color: var(--m-acc) !important; transition: color .3s linear; }
 html.m-sky.m-winter .pw-offer { font: 400 clamp(19px, 1.6vw, 23px)/1.3 var(--wd); letter-spacing: .01em; color: var(--muted); }
 html.m-sky.m-winter .pw-offer em { color: var(--ink); font-weight: 700; font-style: normal; }
 @media (min-width: 901px) {
