@@ -137,10 +137,12 @@
     /* does it keep up? A window of 48 frames; when a third of them came late, fewer pixels, then fewer points; at the last
        step, twice late in a row, the 2D tree takes over for the rest of the visit */
     function judge(dt) {
-      if (++stat.warm < 40 || dt > 400) return; stat.dts.push(dt); if (stat.dts.length < 48) return;
-      var d = stat.dts.slice().sort(function (a, b) { return a - b; }), b = Math.max(6.9, Math.min(stat.base, d[4])), late = d.filter(function (x) { return x > Math.max(b * 1.55, 20.5); }).length; stat.base = b; stat.avg = d.reduce(function (a, b2) { return a + b2; }, 0) / d.length; stat.dts = [];
-      if (late < 16) { stat.slow = 0; return; } if (++stat.slow < 2) return; stat.slow = 0; stat.warm = 0;
-      if (tier < TIER.length - 1) { tier++; W.__czTier = tier; size(); } else { try { sessionStorage.setItem("cz-3d", "0"); } catch (e) {} stop(true); }
+      if (++stat.warm < 40 || dt > 400) return; stat.dts.push(dt); stat.sum = (stat.sum || 0) + dt; if (stat.dts.length < 48 && (stat.sum < 1100 || stat.dts.length < 16)) return; stat.sum = 0;
+      var d = stat.dts.slice().sort(function (a, b) { return a - b; }), n = d.length, b = stat.cap || Math.max(6.9, Math.min(stat.base, d[4])), late = d.filter(function (x) { return x > Math.max(b * 1.55, 20.5); }).length; stat.base = b; stat.avg = d.reduce(function (a, b2) { return a + b2; }, 0) / d.length; stat.dts = [];
+      if (late < n / 3) { stat.slow = 0; return; } if (++stat.slow < 2) return; stat.slow = 0; stat.warm = 0;
+      /* an even 30 a second that fewer pixels did not change is the browser's own limit (battery saver), not a slow device */
+      if (stat.avg < 36 && d[Math.floor(n * 0.9)] - d[Math.floor(n * 0.1)] < 4) { if (stat.even && Math.abs(stat.even - stat.avg) < 1) { stat.cap = stat.avg; tier = W.__czTier = 0; size(); return; } stat.even = stat.avg; } else stat.even = 0;
+      if (tier < TIER.length - 1) { tier = Math.min(TIER.length - 1, tier + (stat.avg > 34 ? 2 : 1)); W.__czTier = tier; size(); } else { try { sessionStorage.setItem("cz-3d", "0"); } catch (e) {} stop(true); }
     }
     function onMove(e) { if (e.pointerType === "touch") return; ptr.x = clamp(e.clientX / W.innerWidth * 2 - 1, -1, 1); ptr.y = clamp(e.clientY / W.innerHeight * 2 - 1, -1, 1); ptr.cx = e.clientX; ptr.cy = e.clientY; ptr.on = 1; }
     function onOut() { ptr.on = 0; }
