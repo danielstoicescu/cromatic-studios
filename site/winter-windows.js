@@ -21,13 +21,15 @@
     setTimeout(function () { drop(c); }, ms + 80);
   }
   function drop(c) { if (c.sh && c.lit && c.sh.parentNode) c.sh.parentNode.removeChild(c.sh); if (c.lit) c.sh = null; }
-  /* which windows light now: those whose top has come 16% up the screen, and all the ones above */
+  /* which windows light now: those whose top has come 16% up the screen, and all the ones above. r638: in a fast scroll also the
+     ones that will be there in a quarter of a second, so on a busy machine, where frames come late, none is met in the dark; and
+     a pause before a jump does not count as a slow scroll */
   function check(now) {
     raf = 0; if (!todo) return;
-    var y = W.scrollY, vh = W.innerHeight, t = performance.now(), v = Math.abs(y - ly) / Math.max(16, t - lt) * 1000;
+    var y = W.scrollY, vh = W.innerHeight, t = performance.now(), v = Math.abs(y - ly) / Math.max(16, Math.min(120, t - lt)) * 1000, ln = v > 2500 ? Math.min(vh * 1.5, v * 0.25) : 0;
     ly = y; lt = t;
     all.forEach(function (c) {
-      if (c.lit || c.t > y + vh * 0.84) return;
+      if (c.lit || c.t > y + vh * 0.84 + ln) return;
       light(c, now === true || v > 2500 || c.t + c.h * 0.5 < y ? 0 : Math.round(Math.max(300, 950 - v * 0.4)));
     });
   }
