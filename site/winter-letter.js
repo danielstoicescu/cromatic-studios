@@ -183,7 +183,7 @@
     var ok = form && form.querySelector(".czp-ok"), a, h, t0, h1;
     if (!form) return;
     if (!ok) { form.classList.remove("mk-fly"); form.style.minHeight = ""; form.style.removeProperty("--lt-top"); H.style.overflowAnchor = ""; return; }
-    a = ok.getBoundingClientRect().top; h = form.offsetHeight; form.style.setProperty("--lt-top", "0px"); a -= ok.getBoundingClientRect().top;
+    W.__czStill = performance.now() + 900; /* mods.js: the sky does not fly for this */ a = ok.getBoundingClientRect().top; h = form.offsetHeight; form.style.setProperty("--lt-top", "0px"); a -= ok.getBoundingClientRect().top;
     form.style.minHeight = Math.max(0, h - a) + "px"; if (a) W.scrollBy({ top: -a, behavior: "instant" });
     var fin = function () { form.classList.remove("mk-fly"); form.style.minHeight = ""; form.style.removeProperty("--lt-top"); H.style.overflowAnchor = ""; };
     if (cut || red()) { fin(); return; }

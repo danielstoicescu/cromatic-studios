@@ -352,7 +352,7 @@
     }
     function step() {
       pend = 0; if (!okk || !on) return;
-      var S = W.scrollY, dS = Math.abs(S - last), mv = dS > 1.5 && dS < vh * 1.2;
+      var S = W.scrollY, dS = Math.abs(S - last), mv = dS > 1.5 && dS < vh * 1.2 && !(W.__czStill > performance.now()); /* r629: the letter closes its space, nobody scrolled */
       draw(S, mv); last = S;
       /* at rest the streaks are gone: one clean picture */
       clearTimeout(tm); if (mv) tm = setTimeout(function () { if (okk && on && !pend) draw(W.scrollY, false); }, 90);
