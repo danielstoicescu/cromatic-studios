@@ -2406,7 +2406,9 @@
   function letgo() { holdN++; }
   ["wheel", "touchstart", "keydown", "pointerdown"].forEach(function (t) { W.addEventListener(t, letgo, { passive: true, capture: true }); });
   function anchor(b, y0) {
-    var y1 = b.getBoundingClientRect().top;
+    var r1 = b.getBoundingClientRect(), y1 = r1.top;
+    /* r627: a thing the new world does not show has no place on the screen (its top reads 0, and the page ran away from it) */
+    if (!r1.width && !r1.height) return;
     if (Math.abs(y1 - y0) > 0.5) { try { W.scrollTo({ top: W.scrollY + y1 - y0, left: W.scrollX, behavior: "instant" }); } catch (e) { W.scrollTo(W.scrollX, W.scrollY + y1 - y0); } }
   }
   function hold(b, y0) {
@@ -2415,10 +2417,29 @@
     if (W.ResizeObserver) { ro = new ResizeObserver(function () { if (id === holdN) anchor(b, y0); }); ro.observe(D.body); }
     step();
   }
+  /* r627 (audit 3) · where the visitor is, said in a way both worlds understand. In the first fold (each world has its own,
+     and its own height) the new world starts at the top. Further down: the thing being read, then everything round it up to
+     its section, each with where the eye was on it; the first of them the new world shows is the one that is held. */
+  function where(b) {
+    var f = [].filter.call(D.querySelectorAll("#hk, .pwall.pw-first"), function (e) { return e.getBoundingClientRect().height > 0; })[0], m = D.querySelector("main"), vh = W.innerHeight, l = [], e, r;
+    if (W.scrollY < 2 || (f && f.getBoundingClientRect().bottom > vh * 0.5)) return null;
+    for (e = b; e && e !== m && e !== D.body && e !== H; e = e.parentElement) { r = e.getBoundingClientRect(); if (r.width && r.height) l.push({ el: e, y: r.top, h: r.height, k: clamp((vh / 2 - r.top) / r.height) }); }
+    return l;
+  }
+  function stay(l) {
+    var q, a, r, vh = W.innerHeight, y;
+    if (!l) { hold(D.body, 0); return; }
+    for (q = 0; q < l.length; q++) {
+      a = l[q]; r = a.el.getBoundingClientRect(); if (!r.width || !r.height) continue;
+      /* about as tall in both worlds: the same edge at the same height. Taller or shorter: the same part of it in the middle */
+      y = Math.abs(r.height - a.h) < vh * 0.25 ? a.y : Math.round(vh / 2 - a.k * r.height);
+      hold(a.el, y); return;
+    }
+  }
   function flip(b, to) {
-    var r = b.getBoundingClientRect(), y0 = r.top;
+    var l = where(b);
     set(to, true, 0);
-    if (r.width) hold(b, y0);
+    stay(l);
     H.classList.remove("mk-out");
   }
   function toggle(b, id) {
