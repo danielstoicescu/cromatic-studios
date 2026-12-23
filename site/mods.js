@@ -1796,18 +1796,24 @@
         else if (deer.st === "idle") deer.x = deer.home;
       }
       /* the stamp the sleigh dropped stays where it fell */
-      if (gift && gift.o) { var gp = giftSpot(); gift.o.X = gp[0]; gift.o.Y = gp[1]; if (gift.st === "rest") place(gift.o); }
+      if (gift && gift.o) { var gp = giftFit(gift.o); gift.o.X = gp[0]; gift.o.Y = gp[1]; gift.at = null; if (gift.st === "rest") place(gift.o); }
       self.wake();
     }
-    /* where the dropped stamp lands: on the snow at the foot of the fold, beside the tree */
+    /* where the dropped stamp lands: left of the trunk, in the room between the words and the tree, clear of the cookie strip.
+       r627: [x of its middle, y of its foot, small?]. On a phone under the link; where that is too low for it, the small stamp,
+       then beside the link (never over a word, a control or a star) */
     function giftSpot() {
-      var tn = hero && hero.trees ? hero.trees() : [], wall = D.querySelector(".pwall.pw-first"), r = wall ? wall.getBoundingClientRect() : null, vw = H.clientWidth, mx = 0, n;
-      if (!tn.length || !r) return [vw / 2, 600];
-      for (n = 0; n < tn.length; n++) mx += tn[n].x; mx /= tn.length;
-      /* on a phone: on the snow right of the trunk, its top below the lowest branch tip (never over a star you can touch) */
-      var rx = 0; for (n = 0; n < tn.length; n++) rx = Math.max(rx, tn[n].x);
-      return vw < 900 ? [Math.min(vw - 59, rx + 55), tn[0].y + 46] : [mx - 230, r.bottom + W.scrollY - 34];
+      var tn = hero && hero.trees ? hero.trees() : [], vw = H.clientWidth, tl = 1e9, ty, n, w, wr, wb;
+      if (!tn.length) return [vw / 2, 600, false];
+      for (n = 0; n < tn.length; n++) tl = Math.min(tl, tn[n].x); ty = tn[0].y;
+      if (vw >= 900) { w = D.querySelector("#pw-h .mk-em"); w = w && ink(w); return w && tl - 130 < w[2] ? [tl - 58, ty + 16, true] : [tl - 96, ty + 20, false]; } /* narrow: the small one, so it comes down past the lit word, not over it */
+      w = D.querySelector(".pw-first .pw-work"); w = w && w.getBoundingClientRect(); wr = w && w.width ? w.right : 16; wb = w && w.width ? w.bottom + W.scrollY : 0;
+      if (ty + 10 - wb >= 126) return [Math.max(58, Math.min(vw * 0.3, tl / 2 - 2)), ty + 10, false];
+      if (ty + 14 - wb >= 80) return [Math.max(42, tl / 2 - 2), ty + 14, true];
+      return [(wr + tl) / 2, ty + 14, true];
     }
+    /* the stamp is laid at its spot; its size follows the room */
+    function giftFit(o) { var g = giftSpot(); o.el.classList.toggle("mk-st-sm", g[2]); o.w = o.el.offsetWidth || o.w; o.h = o.el.offsetHeight || o.h; o.set = ""; return g; }
     /* ── the sculptures (reindeer, sleigh): wire and bulbs along polylines given in their own units ── */
     var TF = [1, 0, 0, 1, 0, 0];
     function tf(sc, ang, flip, ox, oy) { var cs = Math.cos(ang), sn = Math.sin(ang); TF[0] = flip * cs * sc; TF[1] = sn * sc; TF[2] = -flip * sn * sc; TF[3] = cs * sc; TF[4] = ox; TF[5] = oy; }
@@ -1911,11 +1917,16 @@
       return [p[lo * 3] + (p[hi * 3] - p[lo * 3]) * f, p[lo * 3 + 1] + (p[hi * 3 + 1] - p[lo * 3 + 1]) * f, Math.atan2(p[hi * 3 + 1] - p[lo * 3 + 1], p[hi * 3] - p[lo * 3])];
     }
     this.reward = function (anim) {
-      var tn = hero && hero.trees ? hero.trees() : [], vw = H.clientWidth, s, ph = vw < 900, gp = giftSpot(), o;
+      var tn = hero && hero.trees ? hero.trees() : [], vw = H.clientWidth, s, ph = vw < 900, gp, o, yw = 0, yt = 1e9;
       if (!on || !winter() || !tn.length) return;
       s = tn[tn.length - 1];
-      if (!gift) { o = stamp("festiv", "mk-st-gift"); gift = { o: o, st: "rest" }; o.mode = "rest"; o.K = 160; o.c = 7; o.rest = ph ? 0.08 : 0.12; o.w = o.el.offsetWidth; o.h = o.el.offsetHeight; }
-      var pa = ph ? path([s.x, s.y], [s.x + 70, s.y - 150], [vw * 0.86, s.y - 230], [vw + 380, s.y - 300]) : path([s.x, s.y], [s.x - 110, Math.max(140, s.y - 50)], [s.x * 0.5, 150], [-420, 175]);
+      if (!gift) { o = stamp("festiv", "mk-st-gift"); gift = { o: o, st: "rest" }; o.mode = "rest"; o.K = 160; o.c = 7; o.rest = ph ? 0.08 : 0.12; }
+      gift.o.el.hidden = false; gp = giftFit(gift.o);
+      /* r627 · the way out never crosses the words. On a phone: right of them, under whatever part of the headline reaches that
+         far, and off the right edge. On a wide screen: over the first line (antlers and hooves clear it) and off the left */
+      [].forEach.call(D.querySelectorAll("#pw-h .mk-hang, #pw-h .mk-em"), function (w) { var k2 = ink(w); if (!k2) return; yt = Math.min(yt, k2[1]); if (k2[2] > s.x - 40) yw = Math.max(yw, k2[3] + 38); });
+      yt = Math.max(118, Math.min(150, yt - 44));
+      var pa = ph ? path([s.x, s.y], [s.x + 40, Math.max(yw, s.y) + 4], [vw - 10, Math.max(yw, s.y - 50)], [vw + 380, Math.max(yw, s.y - 90)]) : path([s.x, s.y], [s.x - 110, Math.min(yt, Math.max(110, s.y - 20))], [s.x * 0.5, yt], [-420, yt + 10]);
       var sc0 = ph ? 0.46 : 0.78;
       /* with reduced motion (or a tree lit before, in this visit) there is no flight: the stamp is simply there, and with
          reduced motion the sleigh too, still, on the first stretch of its way */
@@ -1931,14 +1942,15 @@
       sl = tot * (0.18 * u + 0.82 * u * u);
       r.s = sl; r.ph = (r.ph + dt * 2.4) % 1;
       [0, 1, 2].forEach(function (q) { var p = at(r.pa, sl - q * gap - (q === 2 ? 46 * r.sc : 0)), a = r.flip < 0 ? Math.PI - p[2] : p[2], ka = q === 2 ? 5 : 9; a = Math.atan2(Math.sin(a), Math.cos(a)); r.a[q] += Math.atan2(Math.sin(a - r.a[q]), Math.cos(a - r.a[q])) * Math.min(1, dt * ka); });
+      /* r627: (ridePaint) what has left the star stays lit: the light keeps ahead of the first nose, however fast it goes */
       /* the stamp leaves the sleigh a third of the way */
-      if (!r.drop && u > (r.flip < 0 ? 0.3 : 0.24) && gift) { var sp = at(r.pa, sl - 2 * gap - 46 * r.sc); r.drop = true; gift.st = "fall"; gift.t = T; gift.x0 = sp[0]; gift.y0 = sp[1] - 20; gift.o.el.hidden = false; }
+      if (!r.drop && u > (r.flip < 0 ? 0.3 : 0.24) && gift) { var sp = at(r.pa, sl - 2 * gap - 46 * r.sc); r.drop = true; gift.st = "fall"; gift.t = T; gift.at = null; gift.x0 = sp[0]; gift.y0 = sp[1] - 20; gift.o.el.hidden = false; }
       if (u > 1.05) { ride = null; return false; }
       return true;
     }
     function ridePaint() {
       var r = ride; if (!r) return;
-      var gap = 78 * r.sc, bir = r.red ? null : [r.star[0], r.star[1], (T - r.t) * 260 + 10], q, p, P2 = [];
+      var gap = 78 * r.sc, bir = r.red ? null : [r.star[0], r.star[1], 10 + Math.max((T - r.t) * 260, r.s + 170 * r.sc * Math.min(1, (T - r.t) / 0.4))], q, p, P2 = [];
       for (q = 0; q < 2; q++) { p = at(r.pa, r.s - q * gap); P2.push(p); if (r.s - q * gap < 0) continue; deerDraw({ ph: (r.ph + q * 0.37) % 1, g: 1, st: r.red ? 0.6 : 0, hd: 0 }, r.sc, r.flip, p[0], p[1], r.a[q], 1, bir, q * 11); }
       p = at(r.pa, r.s - 2 * gap - 46 * r.sc);
       if (r.s - 2 * gap - 46 * r.sc > -20) {
@@ -1954,8 +1966,11 @@
     /* a stamp falling: paper, so it sways and turns as it drops (drag, not a straight fall), and lands on the snow */
     function giftStep(dt) {
       var g = gift; if (!g || g.st !== "fall") return false;
-      var o = g.o, u = (T - g.t) / 2.6, gp = giftSpot(), e = u < 1 ? u : 1, sw = Math.sin((T - g.t) * 4.6) * (1 - e);
-      o.mode = "rest"; o.X = g.x0 + (gp[0] - g.x0) * (e * e * (3 - 2 * e)) + 38 * sw; o.Y = g.y0 + (gp[1] - g.y0) * (0.25 * e + 0.75 * e * e) + o.h;
+      var o = g.o, u = (T - g.t) / 2.6, gp = g.at || (g.at = giftSpot()), nr = H.clientWidth < 900, e = u < 1 ? u : 1, sw = Math.sin((T - g.t) * 4.6) * (1 - e);
+      o.mode = "rest"; o.X = g.x0 + (gp[0] - g.x0) * (nr ? Math.pow(e, 2.2) : e * e * (3 - 2 * e)) + (nr || o.w < 90 ? 20 : 38) * sw;
+      /* r627 (audit 6) · Y is the foot of the stamp: it leaves the sleigh by its top and must arrive by its foot, so its height is
+         let go of on the way (it was kept to the end: the stamp fell a stamp too low, then jumped up in one frame) */
+      o.Y = Math.min(gp[1], g.y0 + (gp[1] - g.y0) * (0.25 * e + 0.75 * e * e) + o.h * (1 - e));
       o.th = 0.55 * Math.sin((T - g.t) * 4.6 + 1.1) * (1 - e) + o.rest * e;
       if (u >= 1) { g.st = "rest"; o.X = gp[0]; o.Y = gp[1]; o.om = -1.2; o.th = o.rest; }
       place(o); return true;
