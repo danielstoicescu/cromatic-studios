@@ -230,6 +230,8 @@ html.embed .czp-sec{padding:40px 0}
 </style>`;
 
 // the client: chips, inline validation, submit, the torn stub and the filled-in pass
+// r652: `world` = which world of the home page it is sent from, `name_link` = this visit came by a friend's name link (1 or
+// absent, never the name). On the normal page, without such a link, the payload is the one it always was
 function client() {
   var forms = document.querySelectorAll("form.czp");
   forms.forEach(function (f) {
@@ -275,7 +277,6 @@ function client() {
         klass: CLASS[pick.biz] || "Open Class", boarding: BOARD[pick.when] || "When you are ready", company_site: val("company_site"), lang: RO ? "ro" : "en", page: location.pathname
       };
       f.querySelectorAll("input[data-lead]").forEach(function (i) { if (i.value) t[i.name] = i.value.slice(0, 120); });
-      /* r652: which world of the home page it is sent from, and whether this visit came by a friend's name link (yes or no, never the name). On the normal page, without a link, nothing is added */
       var W = document.documentElement.classList, from = W.contains("mk-named"); try { from = from || !!sessionStorage.getItem("cz-for"); } catch (x) {}
       if (W.contains("m-sky")) t.world = W.contains("m-winter") ? "winter" : W.contains("m-white") ? "stellar-light" : "stellar-dark";
       if (from) t.name_link = 1;
