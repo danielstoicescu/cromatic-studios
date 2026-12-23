@@ -26,6 +26,9 @@
   var mq = W.matchMedia ? W.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
   var on = false, dpr = 1, P = 6, mods = [], raf = 0, sprites = {}, lw = 1;
   var STEP = 50, B1 = 67, B2 = 133, MO = "mk-mo", lastSt = -1, fx = null, hero = null, svc = null, formM = null, route = null, space = null, wl = null, warned = false;
+  /* r631 · the 3D scenes (site/scene3d*.js, loaded on demand). G3: the live first screen of winter, or null; w3: it draws the tree,
+     so the 2D canvas of the hero holds nothing. Everything here works the same without them */
+  var G3 = null, w3 = false, w3p = false;
   var COL = { dot: "#fbfaf5", acc: "#FED012", fill: "#FED012", field: "#0d0c09", hl: "" };
   var clamp = function (v) { return v < 0 ? 0 : v > 1 ? 1 : v; };
   var ease = function (v) { v = clamp(v); return 1 - (1 - v) * (1 - v) * (1 - v); };
@@ -455,6 +458,7 @@
     var auto = false, PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false;
     var nodes = [], segs = [], cells = [], cx = 0, cy = 0, rmax = 1, S = 100, t0 = 0, ph = false, bb = null, fLo = null, fHi = null, fO = [0, 0], fG = 0.6, wallH = 800;
     var eT = [], eD = [], eG = [], fT = [], s = -1, f = 0, b = 0, cur = -1, doneT = 1e9, lit = false, idleT = 0, autoT = 0, drag = null, pend = null, pxy = null, hov = -1, kickT = -99, lv = 0, gh = 0, sigB = null, sigI = -2, fresh = false, born = 0;
+    var V = null; /* r631 · what the live scene reads: see view() */
     var BEAT = 1.28, FLY = 0.6, TL = 1.2, HINT = 1.5, AUTO = 6.8, CYC = 1.6, CY2 = 2.4;
     var plot = function (i, j, I, col) { dot(L, i, j, I, col); };
     box.className = "mk-stars"; box.setAttribute("role", "group");
@@ -535,6 +539,7 @@
       bb = [(i0 - 4) * P - L.x0, (j0 - 4) * P - L.y0, (i1 - i0 + 8) * P, (j1 - j0 + 8) * P];
       var ox = r.left + W.scrollX + host.clientLeft, oy = r.top + W.scrollY + host.clientTop;
       nodes.forEach(function (n, q) { n.x = (n.i * P + P / 2) / dpr; n.y = (n.j * P + P / 2) / dpr; btns[q].style.left = (n.x - ox) + "px"; btns[q].style.top = (n.y - oy) + "px"; });
+      V = null; if (G3) G3.measure(); /* r631 */
       if (OPEN) { hint.style.left = (nodes[0].x - ox - (ph ? 22 : 30)) + "px"; hint.style.top = (nodes[0].y - oy) + "px"; }
       ghost();
     }
@@ -681,6 +686,8 @@
         else { u = (u - 2 * CYC) % CY2; ik = u < 0.6 ? u / 0.6 : u < 1.7 ? 1 : u < 1.9 ? 1 - (u - 1.7) / 0.2 : 0; ik2 = u < 0.6 ? 0 : u < 1.2 ? (u - 0.6) / 0.6 : u < 1.5 ? 1 : u < 1.7 ? 1 - (u - 1.5) / 0.2 : 0; }
         inv = Math.round(u / 0.05); ip = u < 0.3 ? 1 - u / 0.3 : 0;
       }
+      /* r631 · the scene draws; this canvas only kept the time and the figure's state */
+      if (w3 && OPEN) { V = { inv: inv < 0 ? null : [nodes.indexOf(iA), nodes.indexOf(iB), iC ? nodes.indexOf(iC) : null], ik: ik, ik2: ik2, ip: ip }; sigB = null; return; }
       /* is anything moving? If not, nothing is repainted; if only the invitation is, only its corner is */
       var quiet = !red && !lv && t > TL + 0.5 && (!done || t > doneT + 0.9), part = false;
       if (quiet) for (k = 0; k < N; k++) if ((eT[k] < 1e8 && t < eT[k] + eG[k] + 0.06) || t < fT[k] + 0.36) { quiet = false; break; }
@@ -834,7 +841,13 @@
     /* leaving is the build played backwards and faster: the fill and the lines retract, then the stars streak away */
     this.leave = function () { if (lv || mq.matches) return 0; lv = performance.now(); drag = null; pend = null; mp = null; H.classList.remove("mk-tr"); wake(); return 400; };
     this.stop = function () { H.classList.remove("mk-heart", "mk-tr"); if (box.parentNode) { box.parentNode.removeChild(box); say.parentNode.removeChild(say); } L.park(true); hz = null; strs = []; bulbs = []; };
-    this.park = function () { L.park(); fLo = fHi = null; hz = null; }; this.unpark = function () { L.off = false; };
+    this.park = function () { L.park(); fLo = fHi = null; hz = null; }; this.unpark = function () { L.off = w3 && winter(); sigB = null; };
+    /* r631 · for the live scene: the line's state as it is this instant (times in seconds of the hero's own clock), and the
+       size of the tree. The invitation is stepped here (20 a second), its strokes are filled in by the scene */
+    this.view = function () { var v = V || {}; return { t: clock(), N: N, M: M, s: s, f: f, b: b, cur: cur, eT: eT, eD: eD, eG: eG, fT: fT, doneT: doneT, lit: lit, done: s >= 0 && f + b >= M, gh: gh, lv: lv, hov: hov, busy: drag !== null || !!pend, drag: drag !== null && pxy ? [(pxy[0] + L.x0) / dpr, (pxy[1] + L.y0) / dpr] : null, inv: lit ? null : v.inv, ik: v.ik || 0, ik2: v.ik2 || 0, ip: v.ip || 0 }; };
+    this.size = function () { return S; };
+    /* r632 · the heart's ten stars, on the screen */
+    this.heart = function () { return OPEN || nodes.length < N ? null : nodes.map(function (n) { return [n.x - W.scrollX, n.y - W.scrollY]; }); };
     this.frame = frame;
     this.lit = function () { return lit; };
     this.strs = function () { return strs; };
@@ -1689,7 +1702,7 @@
       if (!red()) { o.pmT = T; o.pm = sv; o.pin = el.querySelector(".mk-st-in"); sv.style.opacity = "0"; self.wake(); }
     }
     function place(o) {
-      var s = o.el.style, v = "translate(" + Math.round((o.X - o.w / 2) * 10) / 10 + "px," + Math.round((o.Y - (o.mode === "rest" ? o.h : 0)) * 10) / 10 + "px) rotate(" + Math.round(o.th * 1000) / 1000 + "rad)";
+      var s = o.el.style, v = "translate(" + Math.round((o.X - o.w / 2) * 10) / 10 + "px," + Math.round((o.Y - (o.mode === "rest" ? o.h : 0)) * 10) / 10 + "px) rotate(" + Math.round(o.th * 1000) / 1000 + "rad)" + (o.fly || "");
       if (v !== o.set) { s.transform = v; o.set = v; }
     }
     /* r627 · where the ink of a word is (px of the page): the box of a line is taller than its letters */
@@ -1954,10 +1967,15 @@
       /* with reduced motion (or a tree lit before, in this visit) there is no flight: the stamp is simply there, and with
          reduced motion the sleigh too, still, on the first stretch of its way */
       if (!anim || red()) { gift.st = "rest"; gift.o.X = gp[0]; gift.o.Y = gp[1]; gift.o.th = gift.o.rest; gift.o.el.hidden = false; place(gift.o); ride = red() && !ph ? { pa: pa, red: true, s: pa.L * 0.42 + 160 * sc0, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, star: [s.x, s.y] } : null; if (ride) [0, 1, 2].forEach(function (q) { var p = at(pa, ride.s - q * 78 * sc0 - (q === 2 ? 46 * sc0 : 0)); ride.a[q] = ride.flip < 0 ? Math.atan2(Math.sin(Math.PI - p[2]), Math.cos(Math.PI - p[2])) : p[2]; }); self.wake(); return; }
-      gift.o.el.hidden = true; gift.st = "wait";
+      gift.o.el.hidden = true; gift.st = "wait"; gift.s0 = 0;
+      /* r631 · live: the sleigh is the scene's; it says when and where it lets the stamp go (drop, below) */
+      if (G3 && G3.on() && G3.ride()) { ride = null; return; }
       ride = { pa: pa, t: T, sc: sc0, ph: 0, a: [0, 0, 0], flip: ph ? 1 : -1, dur: ph ? 3.2 : 4.6, drop: false, star: [s.x, s.y] };
       self.wake();
     };
+    this.drop = function (x0, y0, s0) { if (!gift || gift.st !== "wait") return; gift.st = "fall"; gift.t = T = (performance.now() - t0) / 1000; gift.at = null; gift.x0 = x0; gift.y0 = y0; gift.s0 = s0; gift.o.el.hidden = false; self.wake(); };
+    this.gift = function () { return giftSpot(); };
+    this.data = function () { return { DR: DR, SL: SL, santa: TIDE !== "winter" }; };
     function rideStep(dt) {
       var r = ride; if (!r || !r.pa || r.red) return false;
       var u = (T - r.t) / r.dur, gap = 78 * r.sc, tot = r.pa.L + 260 * r.sc + 400, sl;
@@ -1989,13 +2007,15 @@
     /* a stamp falling: paper, so it sways and turns as it drops (drag, not a straight fall), and lands on the snow */
     function giftStep(dt) {
       var g = gift; if (!g || g.st !== "fall") return false;
-      var o = g.o, u = (T - g.t) / 2.6, gp = g.at || (g.at = giftSpot()), nr = H.clientWidth < 900, e = u < 1 ? u : 1, sw = Math.sin((T - g.t) * 4.6) * (1 - e);
+      var o = g.o, u = (T - g.t) / (g.s0 ? 1.9 : 2.6), gp = g.at || (g.at = giftSpot()), nr = H.clientWidth < 900, e = u < 1 ? u : 1, sw = Math.sin((T - g.t) * 4.6) * (1 - e);
       o.mode = "rest"; o.X = g.x0 + (gp[0] - g.x0) * (nr ? Math.pow(e, 2.2) : e * e * (3 - 2 * e)) + (nr || o.w < 90 ? 20 : 38) * sw;
       /* r627 (audit 6) · Y is the foot of the stamp: it leaves the sleigh by its top and must arrive by its foot, so its height is
          let go of on the way (it was kept to the end: the stamp fell a stamp too low, then jumped up in one frame) */
       o.Y = Math.min(gp[1], g.y0 + (gp[1] - g.y0) * (0.25 * e + 0.75 * e * e) + o.h * (1 - e));
       o.th = 0.55 * Math.sin((T - g.t) * 4.6 + 1.1) * (1 - e) + o.rest * e;
-      if (u >= 1) { g.st = "rest"; o.X = gp[0]; o.Y = gp[1]; o.om = -1.2; o.th = o.rest; }
+      /* r631 · let go in space: it starts as small as it was over there, turns over as paper does, and is flat, whole and at rest at the end */
+      if (g.s0) { var e2 = 1 - e, tt2 = T - g.t; o.el.classList.toggle("mk-st-back", e < 1 && Math.cos(e2 * e2 * 7.4) < 0); o.fly = e < 1 ? " perspective(700px) rotateY(" + (e2 * e2 * 7.4).toFixed(3) + "rad) rotateX(" + (0.6 * e2 * Math.sin(tt2 * 5)).toFixed(3) + "rad) scale(" + (g.s0 + (1 - g.s0) * e * (2 - e)).toFixed(3) + ")" : ""; o.Y = Math.min(gp[1], g.y0 + (gp[1] - g.y0) * (0.15 * e + 0.85 * e * e) + o.h * (1 - e) * (1 - e)); }
+      if (u >= 1) { if (g.s0 && G3) G3.land(gp[0]); g.st = "rest"; o.X = gp[0]; o.Y = gp[1]; o.om = -1.2; o.th = o.rest; }
       place(o); return true;
     }
     /* ── stamps: a pendulum hanging from its clip, or a spring about its rest (stuck, or lying on the snow) ── */
@@ -2195,7 +2215,7 @@
   /* every scene is measured, on screen or not: the route needs all of them after a resize or a rotation. Nothing is
      measured or drawn while the tab is hidden; it is done once when the tab comes back */
   var stale = false;
-  function measureAll() { if (!on) return; if (asleep()) { stale = true; return; } stale = false; if (metrics()) sky(); mods.forEach(function (m) { m.measure(); if (mq.matches && m.frame && m.live) m.frame(performance.now()); }); if (route) route.measure(); kick(); }
+  function measureAll() { if (!on) return; if (asleep()) { stale = true; return; } stale = false; if (metrics()) sky(); mods.forEach(function (m) { m.measure(); if (mq.matches && m.frame && m.live) m.frame(performance.now()); }); if (route) route.measure(); if (G3) G3.measure(); kick(); }
   function later() { clearTimeout(tm); tm = setTimeout(measureAll, 90); }
   function build() {
     built = true;
@@ -2463,6 +2483,33 @@
   });
   W.addEventListener("pageshow", function (e) { if (!e.persisted) return; ss(RET, null); H.classList.remove("mk-out"); if (on && hero) { hero.start(); kick(); } });
 
+  /* ── r631 · the 3D scenes. One file, asked for only when it is wanted: in winter once the page has loaded, elsewhere when
+     MODS is opened. No WebGL2, reduced motion, data saver, ?gl=0, or a device that could not keep up in this visit: never */
+  var S3U = "%%scene3d%%", s3 = 0, s3w = [];
+  function can3() { return S3U.charAt(0) === "/" && !!W.WebGL2RenderingContext && !mq.matches && !/[?&]gl=0(&|$)/.test(location.search) && ss("cz-3d") !== "0" && !(navigator.connection && navigator.connection.saveData); }
+  function need3(cb) {
+    if (!can3()) return; if (s3 === 2) { if (cb) cb(W.__czScene); return; } if (cb) s3w.push(cb); if (s3) return; s3 = 1;
+    var e = D.createElement("script"); e.src = S3U; e.async = true; e.onload = function () { if (!W.__czScene) return; s3 = 2; s3w.splice(0).forEach(function (f) { f(W.__czScene); }); }; e.onerror = function () { s3 = 0; s3w = []; }; D.head.appendChild(e);
+  }
+  /* the live first screen: stage is the one the change of world came in on (it is already drawing), or nothing */
+  function live3(stage, look) {
+    if (G3 || !on || !winter() || !hero || !can3() || !W.__czScene) return null;
+    var X = wl.data(), vis = function (e) { var r = e && !e.hidden && e.getClientRects().length ? e.getBoundingClientRect() : null; return r && r.width ? [r.left + W.scrollX, r.top + W.scrollY, r.right + W.scrollX, r.bottom + W.scrollY] : null; };
+    G3 = W.__czScene.winter({ nodes: function () { return hero.trees(); }, view: hero.view, S: hero.size, DR: X.DR, SL: X.SL, santa: X.santa, gift: wl.gift, drop: wl.drop,
+      foot: function () { var r = hero.el.getBoundingClientRect(); return r.bottom + W.scrollY; },
+      /* the words on the snow: the sentence, the button and the link, the invitation */
+      rects: function () { return [vis(D.querySelector(".pw-first .mk-from"))].concat([].map.call(D.querySelectorAll(".pw-first .pw-offer > span, .pw-first .pw-dream, .pw-first .pw-work"), vis)).concat([].reduce.call(D.querySelectorAll("#pw-h .mk-hang, #pw-h .mk-em"), function (o, w) { var r = vis(w), l = o[o.length - 1]; if (!r) return o; if (l && Math.min(l[3], r[3]) - Math.max(l[1], r[1]) > (r[3] - r[1]) * 0.5) { l[0] = Math.min(l[0], r[0]); l[1] = Math.min(l[1], r[1]); l[2] = Math.max(l[2], r[2]); l[3] = Math.max(l[3], r[3]); } else o.push(r); return o; }, [])).filter(Boolean); },
+      hint: function () { return H.classList.contains("mk-heart") ? null : vis(D.querySelector(".mk-hint")); },
+      ready: function () { w3 = true; H.classList.add("mk-live"); if (hero.vis) { hero.unpark(); hero.measure(); kick(); } },
+      /* it is gone (no context, too slow, an error): the 2D tree is there again, and a stamp on its way still lands */
+      lost: function (drop) { off3(); if (on && winter()) { if (hero.vis) hero.unpark(); measureAll(); hero.live = true; if (drop) { var a = hero.trees()[7]; if (a) wl.drop(a.x, a.y, 0.4); } kick(); } } }, stage, look);
+    if (!G3) { w3 = false; if (hero.vis) { hero.unpark(); hero.measure(); } }
+    return G3;
+  }
+  function off3() { var g = G3; G3 = null; w3 = w3p; H.classList.remove("mk-live"); if (g) g.stop(); }
+  /* after the page has painted and loaded, when nothing else is waiting */
+  function soon3() { var go = function () { (W.requestIdleCallback || function (f) { setTimeout(f, 200); })(function () { if (on && winter() && !G3) need3(function () { live3(); }); }, { timeout: 2500 }); }; if (D.readyState === "complete") go(); else W.addEventListener("load", go, { once: true }); }
+
   function set(v, keep, wait) {
     var id = v === true ? (H.classList.contains(WH) ? "skywhite" : H.classList.contains(WT) ? "skywinter" : "sky") : isSky(v) ? v : "off";
     /* one sky to the other: the first is put away whole, the second built from the start */
@@ -2479,10 +2526,10 @@
       mods.forEach(function (m) { if (m.fixed) return; if (io) { m.vis = false; var r = m.el.getBoundingClientRect(); m.vis = r.bottom > -200 && r.top < W.innerHeight + 200; io.observe(m.el); } if (m.vis) { if (m.unpark) m.unpark(); } else if (m.park) m.park(); });
       mods.forEach(function (m) { m.measure(); if (m.fixed || m.vis) m.start(); else m.armed = true; });
       if (mq.matches || !W.IntersectionObserver) { disarm(); measureAll(); } else arm(wait);
-      kick();
+      kick(); if (id === "skywinter") soon3(); /* r631 */
     }
     else {
-      rig(false); disarm(); copy(false); emph(false); hang(false); snow(false); unregister();
+      off3(); rig(false); disarm(); copy(false); emph(false); hang(false); snow(false); unregister();
       mods.forEach(function (m) { if (io && !m.fixed) io.unobserve(m.el); m.live = false; m.armed = false; m.stop(); });
       if (nearIO) nearIO.disconnect();
       [].forEach.call(D.querySelectorAll(".mk-near"), function (b) { b.classList.remove("mk-near"); });
@@ -2535,10 +2582,21 @@
     stay(l);
     H.classList.remove("mk-out");
   }
-  function toggle(b, id) {
+  /* r632 · the change of world in 3D (site/scene3d-turn.js), when it is loaded and ready; from: the button it starts at. false: change it plainly */
+  function turn3(b, to, from) {
+    var z = W.__czScene, r = from && from.getBoundingClientRect(), first, h; if (!z || !z.turn || !can3() || !r || !r.width) return false;
+    first = !where(b); h = on && hero && first && /^sky(white)?$/.test(mod) && /^sky(white)?$/.test(to) && hero.vis ? hero.heart() : null;
+    busy = true; w3p = to === "skywinter" && first;
+    if (!z.turn({ to: to, x: r.left + r.width / 2, y: r.top + r.height / 2, first: first, heart: h, el: h ? hero.el : null,
+      swap: function (st, look) { flip(b, to); w3p = false; if (st && live3(st, look)) return true; if (w3 && !G3) { w3 = false; if (hero && hero.vis) { hero.unpark(); hero.measure(); } } return false; },
+      end: function () { busy = false; w3p = false; } })) { busy = false; w3p = false; return false; }
+    if (G3) G3.hold(true); return true;
+  }
+  function toggle(b, id, from) {
     if (busy) return;
     var to = id === undefined ? (on ? "off" : "sky") : id, r = b.getBoundingClientRect(), w;
     if (to === mod) return;
+    if (turn3(b, to, from)) return; /* r632 */
     /* in (from the normal site, or from one sky to the other): cut in and gather; out: the steps below */
     if (mq.matches || !r.width || to !== "off") { flip(b, to); return; }
     busy = true;
@@ -2601,6 +2659,7 @@
       by = b; mark();
       if (inNav()) { pan.style.top = pan.style.right = ""; if (mb.nextSibling !== pan) mb.parentNode.insertBefore(pan, mb.nextSibling); }
       else { if (pan.parentNode !== D.body) D.body.appendChild(pan); place(); }
+      need3(function (z) { if (z.warm) z.warm(); }); if (D.fonts && D.fonts.load && mod !== "skywinter") ['400 20px "Young Serif"', '400 20px "Big Shoulders"', '700 20px "Big Shoulders"'].forEach(function (f) { D.fonts.load(f).catch(function () {}); }); /* r632 */
       pan.hidden = false; b.setAttribute("aria-expanded", "true");
       var c = pan.querySelector('[aria-pressed="true"]') || items[0]; c.focus({ preventScroll: true });
     }
@@ -2627,7 +2686,7 @@
       var w = b.getAttribute("data-w"), fromNav = !!inNav();
       if (fromNav && w !== cur()) { close(false); shut(); if (burger) burger.focus({ preventScroll: true }); }
       else close(true);
-      if (w !== cur()) toggle(here(), w);
+      if (w !== cur()) toggle(here(), w, by);
       mark(w);
     });
     pan.addEventListener("keydown", function (e) {
@@ -2641,7 +2700,7 @@
     W.addEventListener("resize", function () { if (!inNav()) close(false); });
     W.addEventListener("scroll", function () { if (!pan.hidden) place(); }, { passive: true });
   })();
-  W.__czMod = { n: 0, ms: 0, max: 0, set: set, mods: mods, toggle: toggle, state: function () { return { ents: ents.length, in: ents.filter(function (e) { return e.classList.contains("mk-in"); }).length, fx: fx ? fx.count() : 0, step: STEP, P: P }; } };
+  W.__czMod = { g3: function () { return G3; }, n: 0, ms: 0, max: 0, set: set, mods: mods, toggle: toggle, state: function () { return { ents: ents.length, in: ents.filter(function (e) { return e.classList.contains("mk-in"); }).length, fx: fx ? fx.count() : 0, step: STEP, P: P }; } };
   [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.hidden = false; b.addEventListener("click", function () { toggle(b); }); });
   if (H.classList.contains(CLS)) { set(true); back(); } else { H.classList.remove("mk-pre"); ss(RET, null); }
 })();

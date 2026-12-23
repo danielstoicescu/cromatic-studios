@@ -633,3 +633,13 @@ html.m-sky.m-winter .mk-st-hang.mk-st-away { opacity: 0; pointer-events: none; }
 html.m-sky.m-winter .zd-t { color: #FF5B4D; }
 @media (max-width: 400px) { html.m-sky .mnav-drive .mk-long { display: none; } }
 @media (prefers-reduced-motion: reduce) { html.m-sky.m-winter .mk-st-hang { transition: none; } }
+
+/* ── r631 · the mods in 3D (site/scene3d*.js) ── */
+.mk-gl { display: none; }
+.mk-gl.mk-gl-cover { display: block; position: fixed; left: 0; top: 0; z-index: 2147483000; pointer-events: none; }
+html.m-sky.m-winter .mk-gl.mk-gl-in { display: block; position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; contain: strict; }
+html.m-sky.m-winter.mk-out .mk-gl { animation: mk-out .2s steps(1, end) forwards; }
+/* the scene keeps its points off the words itself, so they need no plate of their own */
+html.m-sky.m-winter.mk-live :is(.pw-first .pw-offer > span, .pw-first .pw-work, .mk-hint, .mk-from :is(b, span)) { background: none; box-shadow: none; }
+/* the stamp turns over as it falls: its back is plain paper */
+.mk-stamp.mk-st-back :is(.mk-st-pic, b, .mk-st-ln) { visibility: hidden; }
