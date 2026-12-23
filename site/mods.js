@@ -1665,7 +1665,7 @@
       if (!on || !winter()) { off(); return; }
       ok = true; k = Math.min(dpr, 2); if (need()) fit(); full = true;
       var vw = H.clientWidth, ph = vw < 900, hs2 = hero && hero.strs ? hero.strs() : [], tn = hero && hero.trees ? hero.trees() : [], bnd = bands(), keep = {};
-      ropes.forEach(function (R) { if (R.on >= 0 && !R.win) keep[R.hero ? "h" + R.row : Math.round(R.y0 / 40)] = R.on; });
+      ropes.forEach(function (R) { if (R.on >= 0) keep[R.hero ? "h" + R.row : Math.round(R.y0 / 40)] = R.on; });
       ropes = []; words = [];
       /* the headline: the first string from the page's edge to the tree (on a wide screen) or across the page */
       hs2.forEach(function (st, q) {
@@ -2390,7 +2390,7 @@
     [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
     var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : id === "skywinter" ? "#16295A" : "#0d0c09") : tc._n; }
     if (on) {
-      metrics(); sky(); if (!built) build(); rig(true); setTimeout(function () { if (on) rig(true); }, 1500); em(); emph(true); copy(true); hang(id === "skywinter"); snow(id === "skywinter"); if (id === "skywinter") ext("on"); /* r629 */
+      metrics(); sky(); if (!built) build(); rig(true); setTimeout(function () { if (on) rig(true); }, 1500); if (id === "skywinter") ext("pre"); /* r630 */ em(); emph(true); copy(true); hang(id === "skywinter"); snow(id === "skywinter"); if (id === "skywinter") ext("on"); /* r629 */
       if (W.IntersectionObserver && !nearIO) nearIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("mk-near", e.isIntersecting); }); }, { rootMargin: "-22% 0px -22% 0px" });
       if (nearIO) [].forEach.call(D.querySelectorAll(".bento .bcard"), function (b) { nearIO.observe(b); });
       /* the hero's canvas is measured before anything else so the route knows where it starts */
