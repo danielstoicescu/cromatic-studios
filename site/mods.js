@@ -447,7 +447,7 @@
   function Hero(wall) {
     /* in winter the canvas covers the whole fold: the string of lights the headline hangs from, and the snow at its foot */
     var host = wall.querySelector(".f5-wall") || wall, L = new Layer(host, "mk-hero", 96, function () { if (!winter()) return null; var r = wall.getBoundingClientRect(); return [0, r.top + W.scrollY, H.clientWidth, r.bottom + W.scrollY]; }), self = this, N = SHAPE.length;
-    var ro = /^ro/i.test(H.lang || ""), box = D.createElement("div"), say = D.createElement("p"), btns = [];
+    var ro = /^ro/i.test(H.lang || ""), box = D.createElement("div"), say = D.createElement("p"), hint = D.createElement("p"), btns = [];
     var auto = false, PTS = SHAPE, OPEN = false, M = N, form = "", strs = [], bulbs = [], hz = null, hzY = 0, lastTouch = false;
     var nodes = [], segs = [], cells = [], cx = 0, cy = 0, rmax = 1, S = 100, t0 = 0, ph = false, bb = null, fLo = null, fHi = null, fO = [0, 0], fG = 0.6, wallH = 800;
     var eT = [], eD = [], eG = [], fT = [], s = -1, f = 0, b = 0, cur = -1, doneT = 1e9, lit = false, idleT = 0, autoT = 0, drag = null, pend = null, pxy = null, hov = -1, kickT = -99, lv = 0, gh = 0, sigB = null, sigI = -2, fresh = false, born = 0;
@@ -455,11 +455,14 @@
     var plot = function (i, j, I, col) { dot(L, i, j, I, col); };
     box.className = "mk-stars"; box.setAttribute("role", "group");
     say.className = "mk-say";
+    /* r627 · winter: the invitation by the trunk, for the eye (the group's own name says it to a screen reader) */
+    hint.className = "mk-hint"; hint.setAttribute("aria-hidden", "true"); hint.textContent = ro ? "Trage o linie, aprinde bradul" : "Draw a line, light the tree";
     /* the figure of this world: the heart (a ring of ten) or the tree (a line of eight); the stars are buttons */
     function shape() {
       var w = winter() ? "tree" : "heart"; if (w === form) return; form = w;
       OPEN = w === "tree"; PTS = OPEN ? TREE : SHAPE; N = PTS.length; M = OPEN ? N - 1 : N;
       btns.forEach(function (bt) { if (bt.parentNode) bt.parentNode.removeChild(bt); }); btns = [];
+      if (OPEN) box.appendChild(hint); else if (hint.parentNode) box.removeChild(hint);
       PTS.forEach(function (p, k) { var bt = D.createElement("button"); bt.type = "button"; bt.className = "mk-star"; bt.setAttribute("aria-label", (ro ? "Steaua " : "Star ") + (k + 1) + (ro ? " din " : " of ") + N); bt.tabIndex = k ? -1 : 0; box.appendChild(bt); btns.push(bt); });
       box.setAttribute("aria-label", OPEN ? (ro ? "Unește stelele, de la trunchi spre vârf, ca să aprinzi bradul" : "Join the stars, from the trunk to the top, to light the tree") : (ro ? "Unește stelele ca să desenezi inima" : "Join the stars to draw the heart"));
       say.textContent = OPEN ? (ro ? "Unește stelele de la trunchi în sus" : "Join the stars from the trunk up") : (ro ? "Unește stelele" : "Join the stars");
@@ -478,9 +481,12 @@
       ph = vw < 900; wallH = wall.offsetHeight || 800;
       var pT = ph ? 32 : 0, pB = ph ? (OPEN ? 120 : 48) : (OPEN ? 56 : 40), av = Math.max(120, r.height - pT - pB), k, sy;
       S = Math.min((ph ? Math.min(0.82 * vw, vw - 72) : r.width * 0.94) / (OPEN ? 1.2 : 1.96), av * (ph ? 1 : 0.92) / (OPEN ? 1.96 : 2), 340);
-      if (OPEN && ph) S = Math.min(S, vw * 0.42, 172);
+      /* r627 · winter: the whole tree in the first screen, clear of the cookie strip at its foot (84 px on a phone, a card 103 px
+         off the bottom on a wide screen), whether the strip is there or not. On a phone it stands right of the words */
+      if (OPEN) { pT = ph ? 14 : 0; pB = ph ? 102 : 116; av = Math.max(120, r.height - pT - pB); S = Math.min(ph ? 172 : 340, ph ? vw * 0.41 : r.width * 0.94 / 1.2, av * (ph ? 1 : 0.96) / 1.96); if (ph) pB += Math.min(30, Math.max(0, av - 1.96 * S) * 0.25); }
       sy = ph && !OPEN ? Math.max(1, Math.min(1.22, av / (2 * S))) : 1;
       var ci = gi(r.left + r.width / 2), cj = gj(r.top + pT + av / 2), sc = S * dpr / P, sv = sc * sy;
+      if (OPEN && ph) { ci = gi(Math.min(r.right - 10 - 0.515 * S, r.left + r.width * 0.8)); cj = gj(r.bottom - pB - S); }
       if (OPEN) scenery();
       PTS.forEach(function (p, q) {
         var n = { i: ci + Math.round(p[0] * sc), j: cj + Math.round(p[1] * sv), mag: 0.45 + 0.55 * hash(q, 7, 5), dl: 0 }, far = 6 + Math.round(3 * hash(q, 2, 4));
@@ -521,6 +527,7 @@
       bb = [(i0 - 4) * P - L.x0, (j0 - 4) * P - L.y0, (i1 - i0 + 8) * P, (j1 - j0 + 8) * P];
       var ox = r.left + W.scrollX + host.clientLeft, oy = r.top + W.scrollY + host.clientTop;
       nodes.forEach(function (n, q) { n.x = (n.i * P + P / 2) / dpr; n.y = (n.j * P + P / 2) / dpr; btns[q].style.left = (n.x - ox) + "px"; btns[q].style.top = (n.y - oy) + "px"; });
+      if (OPEN) { hint.style.left = (nodes[0].x - ox - (ph ? 22 : 30)) + "px"; hint.style.top = (nodes[0].y - oy) + "px"; }
       ghost();
     }
     /* ── winter's scenery, measured with the tree. strs: one string of lights per line of the headline (document px): it
@@ -635,6 +642,7 @@
       H.classList.remove("mk-heart");
       /* drawn before in this visit (or motion is off): it builds itself and is lit at once */
       if (seen || red || full) { s = 0; f = M; for (k = 0; k < M; k++) { eT[k] = red ? -9 : TL + 0.07 + k * 0.067; eG[k] = red ? 0 : 0.12; } doneT = red ? -9 : TL + 0.07 + M * 0.067 + 0.06; }
+      box.classList.toggle("mk-known", auto);
       idleT = TL; autoT = 0; tab(); ghost();
     }
     /* scrolling away with the heart undone: the lines it still lacks show dotted, never solid */
@@ -719,6 +727,10 @@
       if (part) x.restore(); if (clip) x.restore();
       x.globalAlpha = 1;
     }
+    /* r627 · on a phone the stars stand close: the finger means the one nearest to where it landed, and a line begun at the
+       foot of the branches takes the trunk with it (so a stroke upward always finishes the tree) */
+    function near(k, cx, cy) { if (!OPEN || k < 0) return k; var X = cx + W.scrollX, Y = cy + W.scrollY, bd = 1e9; nodes.forEach(function (n, q) { var d = (n.x - X) * (n.x - X) + (n.y - Y) * (n.y - Y); if (d < bd) { bd = d; k = q; } }); return k; }
+    function begin(k) { if (OPEN && s < 0 && k === 1) reach(0); reach(k); }
     function idx(el) { return btns.indexOf(el && el.closest ? el.closest(".mk-star") : null); }
     function at(cx, cy) { pxy = [Math.round((cx + W.scrollX) * dpr - L.x0), Math.round((cy + W.scrollY) * dpr - L.y0)]; }
     /* the finger (or the mouse) is at cx, cy: the line follows it, and a star it comes near is reached */
@@ -775,6 +787,7 @@
     }
     box.addEventListener("touchstart", function (e) {
       var tc = e.changedTouches[0], k = idx(e.target); if (!on || k < 0 || mq.matches || drag !== null || pend || e.touches.length > 1 || !tc) return;
+      k = near(k, tc.clientX, tc.clientY);
       pend = { tid: tc.identifier, k: k, x: tc.clientX, y: tc.clientY, t: performance.now() }; idleT = clock(); lastTouch = true; wake();
     }, { passive: true });
     box.addEventListener("touchmove", function (e) {
@@ -783,7 +796,7 @@
         tc = tfind(e.touches, pend.tid); if (!tc) return;
         dx = tc.clientX - pend.x; dy = tc.clientY - pend.y;
         if (dx * dx + dy * dy < 9) return; /* not a movement yet */
-        if (performance.now() - pend.t >= 160 || Math.abs(dx) >= 0.8 * Math.abs(dy) || toward(pend.k, dx, dy) >= 0.82) { drag = "touch"; tid = pend.tid; reach(pend.k); tl = [nodes[pend.k].x, nodes[pend.k].y]; hold(1); pend = null; }
+        if (performance.now() - pend.t >= 160 || Math.abs(dx) >= 0.8 * Math.abs(dy) || toward(pend.k, dx, dy) >= 0.82) { drag = "touch"; tid = pend.tid; begin(pend.k); tl = [nodes[pend.k].x, nodes[pend.k].y]; hold(1); pend = null; }
         else { pend = null; wake(); return; }
       }
       if (drag !== "touch" || !(tc = tfind(e.touches, tid))) return;
@@ -791,7 +804,7 @@
       trace(tc.clientX, tc.clientY);
     }, { passive: false });
     ["touchend", "touchcancel"].forEach(function (ev) { box.addEventListener(ev, function (e) {
-      if (pend && tfind(e.changedTouches, pend.tid)) { if (ev === "touchend") reach(pend.k); pend = null; wake(); }
+      if (pend && tfind(e.changedTouches, pend.tid)) { if (ev === "touchend") begin(pend.k); pend = null; wake(); }
       if (drag === "touch" && tfind(e.changedTouches, tid)) { drag = null; pxy = null; hold(0); idleT = clock(); wake(); }
     }); });
     /* the mouse is followed on the window: a capture that is lost does not end the line, only the button coming up does */
@@ -2211,6 +2224,7 @@
   }
   function disarm() { H.classList.remove(MO, "mk-pre", "mk-out"); if (io2) ents.forEach(function (el) { io2.unobserve(el); el._in = 1; el.classList.add("mk-in"); }); if (svc) svc.free(); titles.forEach(function (t) { t.free(); }); }
   function enter(es) {
+      if (type === "m" && el.closest(".pw-cta")) return; /* r627: the hero's button and link are one line, lit with the sentence above them */
     if (!on) return;
     var now = performance.now(), list = [], tot = 0, sc;
     es.forEach(function (e) { var el = e.target; if (!e.isIntersecting || el._in) return; el._in = 1; if (io2) io2.unobserve(el); list.push([el, e.boundingClientRect]); });
