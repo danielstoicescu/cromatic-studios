@@ -2014,7 +2014,7 @@
       o.Y = Math.min(gp[1], g.y0 + (gp[1] - g.y0) * (0.25 * e + 0.75 * e * e) + o.h * (1 - e));
       o.th = 0.55 * Math.sin((T - g.t) * 4.6 + 1.1) * (1 - e) + o.rest * e;
       /* r631 · let go in space: it starts as small as it was over there, turns over as paper does, and is flat, whole and at rest at the end */
-      if (g.s0) { var e2 = 1 - e, tt2 = T - g.t; o.el.classList.toggle("mk-st-back", e < 1 && Math.cos(e2 * e2 * 7.4) < 0); o.fly = e < 1 ? " perspective(700px) rotateY(" + (e2 * e2 * 7.4).toFixed(3) + "rad) rotateX(" + (0.6 * e2 * Math.sin(tt2 * 5)).toFixed(3) + "rad) scale(" + (g.s0 + (1 - g.s0) * e * (2 - e)).toFixed(3) + ")" : ""; o.Y = Math.min(gp[1], g.y0 + (gp[1] - g.y0) * (0.15 * e + 0.85 * e * e) + o.h * (1 - e) * (1 - e)); }
+      if (g.s0) { var e2 = 1 - e, tt2 = T - g.t; o.el.classList.toggle("mk-st-back", e < 1 && Math.cos(e2 * e2 * 7.4) < 0); o.fly = e < 1 ? " perspective(700px) rotateY(" + (e2 * e2 * 7.4).toFixed(3) + "rad) rotateX(" + (0.6 * e2 * Math.sin(tt2 * 5)).toFixed(3) + "rad) scale(" + (g.s0 + (1 - g.s0) * e * (2 - e)).toFixed(3) + ")" : ""; var y1 = g.y0 + o.h * g.s0 / 2, up2 = clamp((130 - (gp[1] - y1)) / 130) * o.h * 0.5; /* thrown up a little when it has no way to fall */ o.Y = y1 + (gp[1] - y1) * (0.15 * e + 0.85 * e * e) - up2 * 4 * e * (1 - e); }
       if (u >= 1) { if (g.s0 && G3) G3.land(gp[0]); g.st = "rest"; o.X = gp[0]; o.Y = gp[1]; o.om = -1.2; o.th = o.rest; }
       place(o); return true;
     }
