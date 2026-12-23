@@ -2271,7 +2271,7 @@
     [].forEach.call(h.querySelectorAll(".mk-hang"), function (w) { w.classList.remove("mk-hang"); w.style.removeProperty("--dr"); w.style.translate = w.style.rotate = w.style.transformOrigin = ""; });
     if (!v) return;
     ws = words(h);
-    [].forEach.call(ws, function (w, k) { if (e < 0 && (w.classList.contains("mk-em") || w.closest(".mk-em"))) e = k; });
+    [].forEach.call(ws, function (w, k) { if (e < 0 && (w.classList.contains("mk-em") || w.closest(".mk-em") || w.querySelector(".mk-em"))) e = k; /* r641: with reduced motion the lit word can be wrapped inside its own span */ });
     [].forEach.call(ws, function (w, k) { if (k === e) return; w.classList.add("mk-hang"); w.style.setProperty("--dr", DROPS[k % DROPS.length]); });
   }
   /* the snow that falls in winter: one layer behind the page (mods.css), there only in that world */
