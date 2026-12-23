@@ -356,7 +356,7 @@
     }
     function step() {
       pend = 0; if (!okk || !on) return;
-      var S = W.scrollY, dS = Math.abs(S - last), mv = dS > 1.5 && dS < vh * 1.2;
+      var S = W.scrollY, dS = Math.abs(S - last), mv = dS > 1.5 && dS < vh * 1.2 && !(W.__czStill > performance.now()); /* r629: the letter closes its space, nobody scrolled */
       draw(S, mv); last = S;
       /* at rest the streaks are gone: one clean picture */
       clearTimeout(tm); if (mv) tm = setTimeout(function () { if (okk && on && !pend) draw(W.scrollY, false); }, 90);
@@ -1515,6 +1515,10 @@
     for (j = p / 2; j < d; j += p) for (i = p / 2; i < d; i += p) { q = Math.sqrt((i - d / 2) * (i - d / 2) + (j - d / 2) * (j - d / 2)); if (q < r * 1.2 || q > R) continue; a = 1 - (q - r) / (R - r); g.beginPath(); g.arc(i, j, p * 0.44 * a + 0.25, 0, 6.2832); g.fill(); }
     return (BSP[key] = s);
   }
+  /* r628 · the winter ideas live in their own files (site/winter-*.js, joined before this one by build.mjs). Each one is
+     told what happens here and hangs its own things; one that fails is reported and the page goes on without it */
+  var EX = W.__czWinter || [];
+  function ext(k, a) { EX.forEach(function (e) { if (e[k]) try { e[k](a); } catch (er) { if (W.console && console.warn) console.warn("[winter] " + k, er); } }); }
   function lvOf(L) { return L >= 0.97 ? 4 : Math.max(0, Math.min(3, Math.floor(L * 4))); }
   function Winter() {
     var c = D.createElement("canvas"), x = c.getContext("2d"), self = this, ro = /^ro/i.test(H.lang || "");
@@ -1625,7 +1629,7 @@
       if (red()) return 1;
       var L, u, d, k2, rp;
       if (R.on < 0) return 0.06;
-      u = T - R.on - (R.dir > 0 ? b.q : R.b.length - 1 - b.q) * (R.hero ? 0.045 : 0.032); if (u < 0) return 0.06;
+      u = T - R.on - (R.dir > 0 ? b.q : R.b.length - 1 - b.q) * (R.step != null ? R.step : R.hero ? 0.045 : 0.032); if (u < 0) return 0.06;
       L = u < 0.09 ? 1.45 : patt(R, b, tq);
       for (k2 = 0; k2 < R.rip.length; k2++) { rp = R.rip[k2]; u = T - rp.t; d = Math.abs(b.q - rp.q) - u * 26; L += 0.75 * Math.exp(-d * d / 2.2) * Math.max(0, 1 - u / 1.6); }
       if (ptr.m || T - ptr.t < 0.7) { d = Math.sqrt((X - ptr.x) * (X - ptr.x) + (Y - ptr.y) * (Y - ptr.y)); if (d < 90) L += 0.55 * (1 - d / 90) * (1 - d / 90); }
@@ -1757,6 +1761,11 @@
         var R = Rope(pins, sags, { sp: ph ? 28 : 36, bs: ph ? 26 : 32, r: ph ? 3.6 : 4.4, seed: q + 3, dir: q % 2 ? -1 : 1 });
         R.band = bd; R.on = keep[Math.round(R.y0 / 40)] != null ? keep[Math.round(R.y0 / 40)] : -1; ropes.push(R);
       });
+      /* r628 · strings hung by the ideas' own files (over the projects: winter-windows.js). win(): is it lit yet; step: seconds per bulb */
+      ext("hang", { ph: ph, vw: vw, red: red(), rope: function (pins, sags, o) { var R = Rope(pins, sags, o); R.win = o.win; R.step = o.step; ropes.push(R); return R; },
+        /* r629 · for the letter (winter-letter.js): the reindeer as it is now (keep: it stays put while someone writes), call it in, and off it goes */
+        deer: function () { return deer; }, call: function () { if (!deer || red() || (deer.st !== "out" && deer.st !== "gone")) return; deer.st = "in"; deer.flip = -1; deer.x = deer.vw + 90 * deer.sc; deer.t = T; deer.g = deer.v = deer.rear = deer.hd = 0; self.wake(); },
+        run: function () { if (!deer || red() || (deer.st !== "idle" && deer.st !== "in")) return false; deer.keep = false; deer.st = "rear"; deer.t = T; self.wake(); return true; } });
       /* two stamps clipped to two strings, where a string runs high enough over its band for a stamp to hang free, and
          never over a figure of lights or the tree (r618b, Daniel: the hat covered the Shortcut's first stars at 390).
          The upper one hangs right of the middle, the lower one left, so they answer each other down the page */
@@ -1889,7 +1898,7 @@
       /* far off screen a grazing or walking reindeer simply waits */
       if ((d.st === "idle" || d.st === "in") && (d.y + 200 < sy || d.y - 300 > sy + vh)) return false;
       if (d.st === "out") { if (inV && T - d.seen > 6) { d.st = "in"; d.flip = -1; d.x = d.vw + 90 * d.sc; d.t = T; d.g = 0; d.v = 0; } else return false; }
-      near = ptr.m && T - ptr.t < 2 && Math.abs(ptr.x - d.x) < 110 * d.sc + 40 && Math.abs(ptr.y - (d.y - 20 * d.sc)) < 90 * d.sc + 30;
+      near = !d.keep && ptr.m && T - ptr.t < 2 && Math.abs(ptr.x - d.x) < 110 * d.sc + 40 && Math.abs(ptr.y - (d.y - 20 * d.sc)) < 90 * d.sc + 30;
       if (d.st === "in") {
         dx = d.x - d.home; tg = Math.min(130, Math.max(0, dx * 1.6)); d.v += (tg - d.v) * Math.min(1, dt * 3); d.x -= d.v * dt;
         d.ph = (d.ph + dt * d.v / (d.sc * 80)) % 1; d.st0 = clamp(1 - d.v / 30);
@@ -2037,8 +2046,9 @@
       for (i = 0; i < ropes.length; i++) {
         R = ropes[i];
         if (R.y1 + 40 < top || R.y0 - 40 > bot) continue;
+        if (R.win && (R.y1 + 60 < sy || R.y0 - 60 > sy + vh)) continue; /* r628 · many of them: only those on screen are worked out */
         vis = true;
-        if (R.on < 0 && (red() || (R.y0 < sy + vh * 0.86 && R.y1 > sy + vh * 0.05))) { R.on = red() ? -9 : T; if (!red()) { push(R, (R.x0 + R.x1) / 2, R.y1, 9999, 0, 40); } }
+        if (R.on < 0 && (red() || (R.win ? R.win() : R.y0 < sy + vh * 0.86 && R.y1 > sy + vh * 0.05))) { R.on = red() ? -9 : T; if (!red() && !R.win) { push(R, (R.x0 + R.x1) / 2, R.y1, 9999, 0, 40); } }
         if (red()) continue;
         tp.forEach(function (t2) { var nb2 = nearest(R, t2[0], t2[1]); if (nb2[1] < 52) { R.rip.push({ q: nb2[0], t: T }); push(R, t2[0], t2[1], 110, 0, 230); } });
         /* the mouse brushing the wire: it drags it a little, and crossing it sets off a ripple */
@@ -2067,7 +2077,7 @@
           b.th = Math.max(-1.1, Math.min(1.1, b.th)); anyb = true;
         }
         R.rip = R.rip.filter(function (rp) { return T - rp.t < 1.7; });
-        if (!R.sleep || anyb || R.rip.length || (R.on >= 0 && T - R.on < R.b.length * 0.05 + 0.2) || (ptr.m && T - ptr.t < 0.8 && ptr.y > R.y0 - 100 && ptr.y < R.y1 + 100)) moving = true;
+        if (!R.sleep || anyb || R.rip.length || (R.on >= 0 && !R.win && T - R.on < R.b.length * 0.05 + 0.2) || (ptr.m && T - ptr.t < 0.8 && ptr.y > R.y0 - 100 && ptr.y < R.y1 + 100)) moving = true;
       }
       /* the words of the headline: each a pendulum from its bulb; the mouse passing through one pushes it */
       for (i = 0; i < words.length; i++) {
@@ -2087,7 +2097,7 @@
         if (Math.abs(w.om) > 0.004 || Math.abs(w.th) > 0.002) moving = true;
       }
       /* taps on the reindeer startle it as the mouse does */
-      if (deer && tp.length) tp.forEach(function (t2) { if ((deer.st === "idle" || deer.st === "in") && Math.abs(t2[0] - deer.x) < 90 * deer.sc + 30 && Math.abs(t2[1] - (deer.y - 30 * deer.sc)) < 90 * deer.sc + 30) { deer.st = "rear"; deer.t = T; } });
+      if (deer && !deer.keep && tp.length) tp.forEach(function (t2) { if ((deer.st === "idle" || deer.st === "in") && Math.abs(t2[0] - deer.x) < 90 * deer.sc + 30 && Math.abs(t2[1] - (deer.y - 30 * deer.sc)) < 90 * deer.sc + 30) { deer.st = "rear"; deer.t = T; } });
       if (deer && deerStep(dt)) moving = true;
       if (rideStep(dt)) moving = true;
       if (giftStep(dt)) moving = true;
@@ -2129,6 +2139,7 @@
       words.forEach(function (w) { w.el.style.translate = ""; w.el.style.rotate = ""; w.el.style.transformOrigin = ""; });
       ropes = []; words = []; deer = null; ride = null; gift = null; taps = [];
       stamps.forEach(function (o) { if (o.el.parentNode) o.el.parentNode.removeChild(o.el); }); stamps = [];
+      ext("off"); /* r628 */
     }
     this.measure = measure;
     this.start = function () { if (!winter()) return; t0 = performance.now(); lastF = 0; sc.y = W.scrollY; sc.v = sc.a = 0; ropes.forEach(function (R) { R.on = -1; }); };
@@ -2461,7 +2472,7 @@
     [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
     var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : id === "skywinter" ? "#16295A" : "#0d0c09") : tc._n; }
     if (on) {
-      metrics(); sky(); if (!built) build(); rig(true); setTimeout(function () { if (on) rig(true); }, 1500); em(); emph(true); copy(true); hang(id === "skywinter"); snow(id === "skywinter");
+      metrics(); sky(); if (!built) build(); rig(true); setTimeout(function () { if (on) rig(true); }, 1500); if (id === "skywinter") ext("pre"); /* r630 */ em(); emph(true); copy(true); hang(id === "skywinter"); snow(id === "skywinter"); if (id === "skywinter") ext("on"); /* r629 */
       if (W.IntersectionObserver && !nearIO) nearIO = new IntersectionObserver(function (es) { es.forEach(function (e) { e.target.classList.toggle("mk-near", e.isIntersecting); }); }, { rootMargin: "-22% 0px -22% 0px" });
       if (nearIO) [].forEach.call(D.querySelectorAll(".bento .bcard"), function (b) { nearIO.observe(b); });
       /* the hero's canvas is measured before anything else so the route knows where it starts */
