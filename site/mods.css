@@ -550,9 +550,8 @@ html.m-sky.m-winter .streets-nav::after { background: linear-gradient(270deg, #1
 
 /* the work, the people, the rest: navy plates */
 html.m-sky.m-winter .bento .bcard { border-color: rgba(244,237,224,.18); background: #16295A; }
-html.m-sky.m-winter .bcard .bc-media { background: #16295A; opacity: .5; }
-html.m-sky.m-winter .bcard.mk-near .bc-media { opacity: .9; }
-html.m-sky.m-winter .bcard:is(:hover, :focus-visible) .bc-media { opacity: 1; }
+/* r627 (audit 5) · the pictures at full strength, always, as on paper (r476b): the work is what the lights are for */
+html.m-sky.m-winter .bcard .bc-media, html.m-sky.m-winter .bcard.mk-near .bc-media { background: #16295A; opacity: 1; }
 html.m-sky.m-winter .bcard :is(.bc-cat, .bc-name, .bc-wip), html.m-sky.m-winter .photos figcaption, html.m-sky.m-winter .cr-name { background: radial-gradient(circle at 3px 3px, rgba(244,237,224,.18) .7px, transparent 1.1px) 0 0 / 6px 6px, #16295A; }
 html.m-sky.m-winter .bcard .bc-note { background: #16295A; box-shadow: inset 0 0 0 1px rgba(244,237,224,.18) !important; }
 html.m-sky.m-winter .crew .cr-face { border-color: rgba(244,237,224,.3); background: #16295A; }
