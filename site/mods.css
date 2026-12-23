@@ -531,6 +531,7 @@ html.m-sky.m-winter .pw-offer em { color: var(--ink); font-weight: 700; font-sty
   /* r627: the tree stands beside the words, right of the button, so all of it fits the first screen above the cookie strip
      (mods.js, Hero.measure, sizes it to the room there is) */
   html.m-sky.m-winter .f5 .pw-h { padding-top: .3em; line-height: 1.74; }
+  html[lang^="ro"].m-sky.m-winter .f5 .pw-h { line-height: 1.82; } /* the comma under the t of "experiențele" stays off the string below it */
   html.m-sky.m-winter .pwall.pw-first.f5c { grid-template-areas: "h" "s"; grid-template-rows: auto minmax(310px, 1fr); }
   html.m-sky.m-winter .pw-first .f5-wall { grid-area: s; min-height: 0; }
   html.m-sky.m-winter .pw-first .f5-say { position: relative; z-index: 1; justify-self: start; align-self: start; margin-top: 6px; }
