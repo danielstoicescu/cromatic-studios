@@ -1669,19 +1669,45 @@
       var s = o.el.style, v = "translate(" + Math.round((o.X - o.w / 2) * 10) / 10 + "px," + Math.round((o.Y - (o.mode === "rest" ? o.h : 0)) * 10) / 10 + "px) rotate(" + Math.round(o.th * 1000) / 1000 + "rad)";
       if (v !== o.set) { s.transform = v; o.set = v; }
     }
+    /* r627 · where the ink of a word is (px of the page): the box of a line is taller than its letters */
+    var mx0 = D.createElement("canvas").getContext("2d");
+    function ink(w) {
+      var rg = D.createRange(), b, cs = getComputedStyle(w), m, as, de, y; rg.selectNodeContents(w); b = rg.getClientRects()[0]; if (!b || b.width < 1) return null;
+      mx0.font = cs.fontWeight + " " + cs.fontSize + " " + cs.fontFamily; m = mx0.measureText(w.textContent); as = m.fontBoundingBoxAscent; de = m.fontBoundingBoxDescent;
+      if (!as || m.actualBoundingBoxAscent == null) return [b.left + W.scrollX, b.top + W.scrollY + b.height * 0.2, b.right + W.scrollX, b.bottom + W.scrollY - b.height * 0.2];
+      y = b.top + W.scrollY + b.height * as / (as + de); return [b.left + W.scrollX, y - m.actualBoundingBoxAscent, b.right + W.scrollX, y + m.actualBoundingBoxDescent];
+    }
+    function wireAt(R, X) { var i, n = R.X.length - 1; for (i = 0; i < n - 1; i++) if (R.X[i + 1] >= X) break; return R.Y[i] + (R.Y[i + 1] - R.Y[i]) * clamp((X - R.X[i]) / (R.X[i + 1] - R.X[i] || 1)); }
+    /* the lowest the wire may run over a line's words: [x, y]. Over the word's own bulb there is room for the bulb */
+    function clearOf(st) {
+      var o = [], bl = H.clientWidth < 900 ? 13 : 16;
+      st.w.forEach(function (w) { var k2; if (!w.el) return; w.el.style.translate = w.el.style.rotate = ""; k2 = ink(w.el); if (!k2) return; o.push([w.x, k2[1] - bl], [k2[0], k2[1] - 5], [k2[2], k2[1] - 5]); });
+      return o;
+    }
     /* ── measure: the strings of the headline (from the hero's own layout) and the strings between the sections ── */
     function measure() {
       if (!on || !winter()) { off(); return; }
       ok = true; k = Math.min(dpr, 2); if (need()) fit(); full = true;
       var vw = H.clientWidth, ph = vw < 900, hs2 = hero && hero.strs ? hero.strs() : [], tn = hero && hero.trees ? hero.trees() : [], bnd = bands(), keep = {};
       ropes.forEach(function (R) { if (R.on >= 0) keep[R.hero ? "h" + R.row : Math.round(R.y0 / 40)] = R.on; });
-      ropes = []; words = [];
+      ropes = []; words = []; var emE = D.querySelector("#pw-h .mk-em"), em2 = emE && ink(emE); /* the lit word, above the second string in Romanian */
       /* the headline: the first string from the page's edge to the tree (on a wide screen) or across the page */
       hs2.forEach(function (st, q) {
         var xl = q === 0 || st.xl < 2 ? -8 : st.xl, xr = st.xr, yr = st.y0, tg = null;
         if (!ph && tn.length) { tn.forEach(function (n) { if (n.x > st.xr + 40 && (!tg || Math.abs(n.y - st.y0 - 10) < Math.abs(tg.y - st.y0 - 10))) tg = n; }); if (tg && Math.abs(tg.y - st.y0) < 160) { xr = tg.x - 9; yr = tg.y - 2; } }
         if (ph || !tg || Math.abs(tg.y - st.y0) >= 160) { xr = vw + 8; yr = st.y0 + 4; }
-        var y0 = st.y0 - st.fs * 0.1, span = xr - xl, sag = Math.min(st.fs * 0.36, Math.max(st.sag, span * 0.028)), R = Rope([[xl, y0], [xr, yr - st.fs * 0.1]], [sag], { sp: ph ? 26 : 34, bs: ph ? 24 : 30, r: ph ? 3 : 3.8, hero: true, row: q, seed: q * 2 + 1 });
+        var y0 = st.y0 - st.fs * 0.1, span = xr - xl, sag = Math.min(st.fs * 0.36, Math.max(st.sag, span * 0.028)), op = { sp: ph ? 26 : 34, bs: ph ? 24 : 30, r: ph ? 3 : 3.8, hero: true, row: q, seed: q * 2 + 1 };
+        /* r627 (audit 6) · the wire clears the letters it carries: it is hung once, its real shape read (the weight pulls it lower
+           than drawn), then its hooks go up by what is missing over the tallest letter. On a wide screen the far end is a star of
+           the tree, so the left hook goes up, and of the stars the one that needs the least of it is taken */
+        var R = Rope([[xl, y0], [xr, yr - st.fs * 0.1]], [sag], op), lim = clearOf(st), tries, xe = xr, ye = yr - st.fs * 0.1, over = q && em2 ? [[em2[0], em2[3] + 6], [em2[0] + (em2[2] - em2[0]) * 0.72, em2[3] + 6], [em2[2], em2[3] + 4]] : [], dev = lim.map(function (p2) { return wireAt(R, p2[0]) - (y0 + (ye - y0) * (p2[0] - xl) / span); });
+        var lift = function (x1, y1) { var d = 0; lim.forEach(function (p2, i) { var f = (p2[0] - xl) / (x1 - xl); d = Math.max(d, (y0 + (y1 - y0) * f + dev[i] - p2[1]) / (tg ? 1 - f : 1)); }); return d; };
+        if (tg && xr < vw) { var bl = 1e9; tn.forEach(function (n) { if (n.x < st.xr + 40) return; var y1 = n.y - 2 - st.fs * 0.1, d0 = lift(n.x - 9, y1), c0 = d0 + 0.15 * Math.abs(n.y - y0); over.forEach(function (p2) { var f = (p2[0] - xl) / (n.x - 9 - xl); c0 += 4 * Math.max(0, p2[1] - ((y0 - d0) * (1 - f) + y1 * f + 4 * sag * f * (1 - f))); }); if (c0 < bl) { bl = c0; xe = n.x - 9; ye = n.y - 2 - st.fs * 0.1; } }); } else tg = null;
+        for (tries = 0; tries < 3; tries++) {
+          var up = 0; if (tries) lim.forEach(function (p2) { var f = (p2[0] - xl) / (xe - xl); up = Math.max(up, (wireAt(R, p2[0]) - p2[1]) / (tg ? 1 - f : 1)); }); else up = lift(xe, ye);
+          if (up < 0.5 && (tries || xe === xr)) break;
+          y0 -= up; if (!tg) ye -= up; R = Rope([[xl, y0], [xe, ye]], [sag], op);
+        }
         /* no small bulb right above a word: the words hang in the gaps the small ones leave */
         var wr = st.w.map(function (w) { if (!w.el) return [0, 0]; w.el.style.translate = ""; w.el.style.rotate = ""; var r0 = w.el.getBoundingClientRect(); return [r0.left + W.scrollX - 6, r0.right + W.scrollX + 6]; });
         R.b = R.b.filter(function (b) { var p0 = pt(R, b.s, b.f); return !wr.some(function (a) { return p0[0] > a[0] && p0[0] < a[1]; }); });
@@ -2070,6 +2096,8 @@
     this.wake = function () { if (!ok) return; self.live = true; if (red()) self.frame(performance.now()); else kick(); };
     this.ok = function () { return ok; };
     this.strNodes = function () { return words.length; };
+    /* r627 (QA): the smallest gap between a wire of the headline and the ink of any of its words, right now (< 0: it crosses) */
+    this.gap = function () { var g = 1e9, h1 = D.getElementById("pw-h"), ws = h1 ? h1.querySelectorAll(".mk-hang, .mk-em") : []; [].forEach.call(ws, function (w) { var k2 = ink(w), X; if (!k2) return; ropes.forEach(function (R) { if (!R.hero) return; for (X = k2[0]; X <= k2[2]; X += 3) { var y = wireAt(R, X); g = Math.min(g, y < (k2[1] + k2[3]) / 2 ? k2[1] - y : y - k2[3]); } }); }); return Math.round(g * 10) / 10; };
     this.state = function () { return { ok: ok, ropes: ropes.map(function (R) { return { y: Math.round(R.y0), y1: Math.round(R.y1), n: R.X.length, b: R.b.length, sleep: R.sleep, on: R.on >= 0, hero: R.hero, band: R.band }; }), words: words.length, stamps: stamps.map(function (o) { return o.key + (o.el.hidden ? ":hidden" : ""); }), deer: deer && { st: deer.st, x: Math.round(deer.x), y: Math.round(deer.y) }, ride: !!ride, gift: gift && gift.st, w: c.width, h: c.height, top: top }; };
     /* the pointer: kept in document px with its velocity; a tap anywhere is offered to the strings, words, reindeer */
     W.addEventListener("pointermove", function (e) {
@@ -2196,6 +2224,7 @@
       if (el._mk || (type !== "c" && el.closest(".bcard"))) return;
       if (el.parentElement && el.parentElement.closest(".mk-e")) return;
       if (type !== "c" && type !== "h" && el.querySelector(".mk-e")) return;
+      if (type === "m" && el.closest(".pw-cta")) return; /* r627: the hero's button and link are one line, lit with the sentence above them */
       if (type === "m" && !el.matches(".btn, .eyebrow, .czp-go") && el.parentElement.closest("p, li, h1, h2, h3, summary, label, address")) return;
       el._mk = type; el.classList.add("mk-e", "mk-" + type); ents.push(el);
     });
@@ -2224,7 +2253,6 @@
   }
   function disarm() { H.classList.remove(MO, "mk-pre", "mk-out"); if (io2) ents.forEach(function (el) { io2.unobserve(el); el._in = 1; el.classList.add("mk-in"); }); if (svc) svc.free(); titles.forEach(function (t) { t.free(); }); }
   function enter(es) {
-      if (type === "m" && el.closest(".pw-cta")) return; /* r627: the hero's button and link are one line, lit with the sentence above them */
     if (!on) return;
     var now = performance.now(), list = [], tot = 0, sc;
     es.forEach(function (e) { var el = e.target; if (!e.isIntersecting || el._in) return; el._in = 1; if (io2) io2.unobserve(el); list.push([el, e.boundingClientRect]); });
