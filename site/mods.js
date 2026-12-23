@@ -2446,7 +2446,7 @@
      not the pixel, is what is found again. */
   var RET = "cz-mod-ret";
   function ss(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} return null; }
-  (function () { var m = /[?&]mod=([a-z]+)/.exec(location.search); if (m) ss(KEY, m[1]); })();
+  (function () { var m = /[?&]mod=([a-z]+)/.exec(location.search); if (m) { ss(KEY, m[1]); ss(KEY + "-link", "1"); /* r651: came by a link, so the season does not end it in this tab */ } })();
   function remember(a) {
     var r = a.getBoundingClientRect(), h = a.getAttribute("href") || "";
     if (!h || h.charAt(0) === "#") return;
@@ -2553,7 +2553,7 @@
     /* one sky to the other: the first is put away whole, the second built from the start */
     if (on && id !== "off" && id !== mod) set(false);
     mod = id; on = id !== "off"; H.classList.toggle(CLS, on); H.classList.toggle(WH, id === "skywhite"); H.classList.toggle(WT, id === "skywinter");
-    if (keep) { try { localStorage.setItem(KEY, mod); } catch (e) {} ss(KEY, mod); }
+    if (keep) { try { localStorage.setItem(KEY, mod); } catch (e) {} ss(KEY, mod); ss(KEY + "-link", null); }
     [].forEach.call(D.querySelectorAll("[data-mod]"), function (b) { b.setAttribute("aria-pressed", on ? "true" : "false"); });
     var tc = D.querySelector('meta[name="theme-color"]'); if (tc) { if (!tc._n) tc._n = tc.content; tc.content = on ? (id === "skywhite" ? "#fbfaf5" : id === "skywinter" ? "#16295A" : "#0d0c09") : tc._n; }
     if (on) {
@@ -2715,6 +2715,14 @@
       pan.appendChild(b); items.push(b);
     });
     D.body.appendChild(pan);
+    /* r651 · winter is in the list from 1 December to the end of February (the rule is the head's, render.mjs). Looked at each
+       time the list opens, so a page left open over midnight is right too. A visit that came by a link keeps winter, with its name on the button */
+    var wi = items[0];
+    function season() {
+      var s = !W.__czSeason || W.__czSeason(), q = items.indexOf(wi);
+      if (s && q < 0) { items.unshift(wi); pan.insertBefore(wi, pan.firstChild); } else if (!s && q >= 0) { items.splice(q, 1); pan.removeChild(wi); }
+    }
+    season();
     btns.forEach(function (b) { b.setAttribute("aria-controls", "mods-menu"); });
     function cur() { return mod; }
     function mark(to) {
@@ -2727,7 +2735,7 @@
     function inNav() { return by === mb && mb; }
     function place() { if (inNav() || !by) return; var r = by.getBoundingClientRect(), vw = H.clientWidth; pan.style.top = Math.round(r.bottom + 10) + "px"; pan.style.right = Math.max(8, Math.round(vw - r.right)) + "px"; }
     function open(b) {
-      by = b; mark();
+      by = b; season(); mark();
       if (inNav()) { pan.style.top = pan.style.right = ""; if (mb.nextSibling !== pan) mb.parentNode.insertBefore(pan, mb.nextSibling); }
       else { if (pan.parentNode !== D.body) D.body.appendChild(pan); place(); }
       need3(function (z) { if (z.warm) z.warm(); }); if (D.fonts && D.fonts.load && mod !== "skywinter") ['400 20px "Young Serif"', '400 20px "Big Shoulders"', '700 20px "Big Shoulders"'].forEach(function (f) { D.fonts.load(f).catch(function () {}); }); /* r632 */
