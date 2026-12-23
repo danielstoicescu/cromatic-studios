@@ -14,11 +14,11 @@
   if (!H.classList.contains("mods-ok") || !W.fetch || !W.Response) return;
   var ro = /^ro/i.test(H.lang || ""), form = null, head = null, slot = null, api = null, fly = null, undo = [], bye = 0;
   var X = ro ? {
-    doc: "Scrisoare către Strada Olari 9", h: "Scrisoare către Strada Olari 9", s: "Bifezi, semnezi, o trimiți.", go: "Trimite scrisoarea",
+    doc: "Scrisoare către Cromatic Studios", h: "Scrisoare către Cromatic Studios", s: "Bifezi, semnezi, o trimiți.", go: "Trimite scrisoarea",
     printing: "O punem în plic…", hello: "Scrisoarea ta a plecat,", sent: "O citim la prima cafea și îți răspundem într-o zi lucrătoare. Ai o copie în inbox.",
     fail: "Scrisoarea n-a plecat. Tot ce ai scris e încă aici: mai încearcă o dată sau", mail: "trimite-o pe email", from: "De la", city: "București"
   } : {
-    doc: "Letter to Strada Olari 9", h: "Letter to Strada Olari 9", s: "Tick, sign, send.", go: "Send the letter",
+    doc: "Letter to Cromatic Studios", h: "Letter to Cromatic Studios", s: "Tick, sign, send.", go: "Send the letter",
     printing: "Putting it in the envelope…", hello: "Your letter is on its way,", sent: "We read it over the first coffee and answer within one working day. A copy is in your inbox.",
     fail: "The letter didn’t leave. Everything you wrote is still here: try again, or", mail: "send it by email", from: "From", city: "Bucharest"
   };
