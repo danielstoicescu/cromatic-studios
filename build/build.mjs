@@ -1457,6 +1457,8 @@ mkdirSync(join(pub, "ro"), { recursive: true }); writeFileSync(join(pub, "ro", "
   })(pub);
   console.log(`[head] <meta charset> moved to the top of the head on ${n} page(s)`);
 }
+// r650: the sharing card of a Winter mode link (build/modcards.mjs), a copy of the two finished home pages, so it comes last
+try { const { modCards } = await import("./modcards.mjs"); modCards({ pub, root, SITE: SITE_URL, hash }); } catch (e) { console.warn("[build] modcards skipped, the links keep the general card:", e.message); }
 // precompress text files once, at build time (the server just picks the right variant)
 const COMP = /\.(html|js|css|svg|txt|xml|json|webmanifest|ico)$/;
 (function walk(d) {

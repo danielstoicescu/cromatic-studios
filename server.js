@@ -148,6 +148,17 @@ const files = new Map();
     files.set(url, f);
   }
 })(ROOT);
+// r650: a link into a mod (/?mod=skywinter, /ro/?mod=skywinter) is answered with the home page's copy that carries that mod's
+// sharing card (build/modcards.mjs). The copy is a file like any other (its own br, gzip and ETag, so no cache can mix the
+// two), hung on the page it belongs to; its own address answers 404. The mod is read exactly as the page's head script does.
+const MOD_COPY = /\/index\.mod-([a-z]+)\.html$/;
+const modOf = (search) => (/[?&]mod=([a-z]+)/.exec(search) || [])[1];
+for (const [url, f] of [...files]) {
+  const m = MOD_COPY.exec(url); if (!m) continue;
+  const page = files.get(url.slice(0, m.index) + "/index.html");
+  if (page) (page.mods = page.mods || new Map()).set(m[1], f);
+  files.delete(url);
+}
 
 const transport = process.env.SMTP_HOST
   ? nodemailer.createTransport({
@@ -344,6 +355,7 @@ function serve(req, res) {
   if (!f && path.startsWith("/wp-content/uploads/")) { try { if (oldWp(req, res, path)) return; } catch (e) { console.error("[old-wp]", e.message); } }
   if (!f) { f = (path.startsWith("/ro/") && files.get("/ro/404.html")) || files.get("/404.html"); status = 404; } // r480: the Romanian 404 for /ro/...
   if (!f) { res.writeHead(404, { "Content-Type": "text/plain" }); return res.end("Not found"); }
+  if (f.mods) f = f.mods.get(modOf(new URL(req.url, "http://x").search)) || f; // r650
   const headers = {
     "Content-Type": f.type,
     "Cache-Control": f.immutable ? "public, max-age=31536000, immutable" : "public, max-age=0, must-revalidate",
@@ -468,6 +480,9 @@ function serveBeta(req, res) {
   // r310: client demos that live on beta only (beta-pages/, never in the live build, noindex like all of beta)
   if (!st) { const bp = join(BETA_PAGES, path), bs = bp.startsWith(BETA_PAGES + "/") ? statOr(bp) : null; if (bs?.isFile()) { full = bp; st = bs; } else if (bs?.isDirectory()) { res.writeHead(301, { Location: path + "/" + u.search }); return res.end(); } }
   if (st?.isDirectory() || (!st && !extname(path) && statOr(full + "/index.html"))) { res.writeHead(301, { Location: path + "/" + u.search }); return res.end(); }
+  // r650: the mods' sharing cards, as in serve() above
+  if (MOD_COPY.test(path)) st = null;
+  else if (st?.isFile() && path.endsWith("/index.html")) { const m = modOf(u.search), mf = m && join(BETA_ROOT, path.slice(0, -10), `index.mod-${m}.html`), ms = mf && statOr(mf); if (ms?.isFile()) { full = mf; st = ms; } }
   if (!st) { full = join(BETA_ROOT, "404.html"); st = statOr(full); status = 404; }
   if (!st) { res.writeHead(503, { "Content-Type": "text/plain; charset=utf-8", "Retry-After": "120" }); return res.end("beta 2.0 is not built yet"); }
   const ext = extname(full).toLowerCase(), immutable = status === 200 && path.startsWith("/assets/");
