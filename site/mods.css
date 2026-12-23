@@ -543,7 +543,8 @@ html.m-sky.m-winter :is(.pw-first .pw-work, .mk-hint) { background: var(--m-fiel
 /* r627 (audit 1, 2) · the first screen: the door to contact, the way to the work, and a few words by the trunk that say the
    tree can be drawn. The words by the tree are for the eye (the group and its stars have their own names) and go once it is lit. */
 .pw-work, .mk-hint { display: none; }
-html.m-sky.m-winter .pw-first .pw-cta { display: flex !important; }
+html.m-sky.m-winter .pw-first .pw-cta { display: flex !important; pointer-events: none; } /* its empty part lies over a star on a narrow phone */
+html.m-sky.m-winter .pw-first .pw-cta > * { pointer-events: auto; }
 html.m-sky.m-winter .pw-first .pw-dream { min-height: 48px; padding: 0 20px; border-color: var(--m-acc); background: var(--m-acc); color: #16295A; font: 700 18px/1.2 var(--wd); letter-spacing: .02em; }
 html.m-sky.m-winter .pw-first .pw-dream:hover { border-color: var(--ink); background: var(--ink); }
 html.m-sky.m-winter .pw-first .pw-work { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font: 400 18px/1.2 var(--wd); letter-spacing: .02em; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }

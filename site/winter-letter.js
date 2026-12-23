@@ -69,6 +69,14 @@
   D.addEventListener("pointerdown", function (e) { if (inForm(e)) { wait(true); wait(false); } }, true);
   D.addEventListener("pointermove", function (e) { if (inForm(e)) { wait(true); wait(false); } }, { capture: true, passive: true });
 
+  /* the message grows when it is entered, after the browser has already brought it into view: on a phone its end would be
+     under the keyboard. Looked at once it has grown, and once more when the keyboard is up */
+  function inView(t) {
+    if (D.activeElement !== t) return; var v = W.visualViewport, b = t.getBoundingClientRect().bottom + 16 - (v ? v.offsetTop + v.height : W.innerHeight);
+    if (b > 0) W.scrollBy({ top: b, behavior: "instant" });
+  }
+  D.addEventListener("focusin", function (e) { if (!inForm(e) || e.target.name !== "msg" || !W.matchMedia("(pointer: coarse)").matches) return; W.requestAnimationFrame(function () { inView(e.target); }); setTimeout(inView, 420, e.target); });
+
   /* ── the answer ── */
   function mailto(b) {
     var t = (b.msg || "") + "\n\n" + b.name + " · " + b.email + (b.phone ? " · " + b.phone : "") + "\nDreaming about: " + ((b.dreams || []).join(", ") || "-") + "\nBusiness: " + (b.biz || "-") + " · When: " + (b.when || "-");
