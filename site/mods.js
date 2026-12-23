@@ -1481,12 +1481,22 @@
       { p: [-14, -30, -2, -31, 6, -35], c: RED }
     ];
   })();
+  /* r627 (audit 11) · the words follow the date in Bucharest: December up to the 26th "xmas", 27 December to 6 January "ny",
+     the rest of the year "winter" (no Santa, no wishes). For a look ahead: ?czday=2027-01-08 in the address, for that page only,
+     kept nowhere */
+  var DAY = (function () {
+    var q = /[?&]czday=(\d{4})-(\d\d)-(\d\d)(?:&|$)/.exec(location.search), d = new Date(), p; if (q) return [+q[1], +q[2], +q[3]];
+    try { p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Bucharest", year: "numeric", month: "numeric", day: "numeric" }).formatToParts(d).forEach(function (x) { p[x.type] = +x.value; }); if (p.year && p.month && p.day) return [p.year, p.month, p.day]; } catch (e) {}
+    return [d.getFullYear(), d.getMonth() + 1, d.getDate()];
+  })(), TIDE = DAY[1] === 12 ? (DAY[2] < 27 ? "xmas" : "ny") : DAY[1] === 1 && DAY[2] < 7 ? "ny" : "winter";
+  var WISH = { xmas: ["Merry Christmas", "Crăciun fericit"], ny: ["Happy New Year", "La mulți ani"], winter: ["Stay warm", "Iarnă frumoasă"] }[TIDE];
+  if (TIDE === "winter") SL = SL.slice(0, 4); /* the sleigh goes out empty: no Santa, no sack */
   /* the party's stamps, as this site's own (Posta Cromatic): picture, title, the post's line; RO is written, not translated */
   var STAMPS = {
     olari: { src: "%%m:winter/olari.svg%%", en: "Strada Olari 9", ro: "Strada Olari 9", en2: "Cromatic Post", ro2: "Poșta Cromatic", v: "2026" },
     coarne: { src: "%%m:winter/coarne.svg%%", en: "Reindeer antlers", ro: "Coarne de ren", en2: "Cromatic Post", ro2: "Poșta Cromatic", v: "Olari 9" },
     caciula: { src: "%%m:winter/caciula.svg%%", en: "Santa's hat", ro: "Căciula de Moș", en2: "Cromatic Post", ro2: "Poșta Cromatic", v: "Olari 9" },
-    festiv: { src: "%%m:winter/festiv.svg%%", en: "Merry Christmas", ro: "Crăciun fericit", en2: "You lit the tree", ro2: "Ai aprins bradul", v: "Olari 9" }
+    festiv: { src: "%%m:winter/festiv.svg%%", en: WISH[0], ro: WISH[1], en2: "You lit the tree", ro2: "Ai aprins bradul", v: "Olari 9" }
   };
   /* bulbs: flat discs (the party's poster), five steps of light; past full, a halftone of points round them (the light
      of every star in this mod). r and the halftone's pitch in device px; shared by the strings and the street figures */
@@ -1660,12 +1670,12 @@
     /* a tap cancels the stamp: today's date, struck where the finger was (the party's postmark, redrawn for the site) */
     var pmN = 0;
     function postmark(o) {
-      var el = o.el, old = el.querySelector(".mk-pm"), d = new Date(), id = "mkpm" + (++pmN), p2 = function (v) { return (v < 10 ? "0" : "") + v; };
+      var el = o.el, old = el.querySelector(".mk-pm"), id = "mkpm" + (++pmN), p2 = function (v) { return (v < 10 ? "0" : "") + v; };
       if (old) old.parentNode.removeChild(old);
       var sv = D.createElementNS("http://www.w3.org/2000/svg", "svg"); sv.setAttribute("class", "mk-pm"); sv.setAttribute("viewBox", "0 0 100 100"); sv.setAttribute("aria-hidden", "true");
       sv.innerHTML = "<defs><path id=\"" + id + "\" d=\"M50 50m-35 0a35 35 0 1 1 70 0a35 35 0 1 1-70 0\"/></defs><circle cx=\"50\" cy=\"50\" r=\"46\" fill=\"none\" stroke=\"#F65342\" stroke-width=\"3\"/><circle cx=\"50\" cy=\"50\" r=\"25\" fill=\"none\" stroke=\"#F65342\" stroke-width=\"2\"/><text font-size=\"12.5\" fill=\"#F65342\" letter-spacing=\".5\"><textPath href=\"#" + id + "\" startOffset=\"2%\"></textPath></text><text x=\"50\" y=\"55\" text-anchor=\"middle\" font-size=\"15\" fill=\"#F65342\"></text>";
       sv.querySelector("textPath").textContent = (ro ? "București" : "Bucharest") + " · Strada Olari 9 ·";
-      sv.lastChild.textContent = p2(d.getDate()) + "." + p2(d.getMonth() + 1) + "." + String(d.getFullYear()).slice(2);
+      sv.lastChild.textContent = p2(DAY[2]) + "." + p2(DAY[1]) + "." + String(DAY[0]).slice(2);
       sv.style.setProperty("--pr", (Math.round(hash(pmN, 3, 7) * 40) - 20) + "deg");
       el.appendChild(sv);
       /* r618b · the strike runs on the lights' own clock (stampStep), not as a CSS animation: the paper gives under the
@@ -1761,7 +1771,7 @@
       });
       deep = deep.sort(function (a, b2) { return b2.c - a.c; }).slice(0, 2).sort(function (a, b2) { return a.R.y0 - b2.R.y0; });
       deep.forEach(function (d, q) { var tg = vw * (q ? (ph ? 0.28 : 0.4) : (ph ? 0.72 : 0.6)), bd2 = 1e9; d.ok.forEach(function (c2) { var d0 = Math.abs(c2.x - tg); if (d0 < bd2) { bd2 = d0; d.b = c2.b; } }); });
-      ["coarne", "caciula"].forEach(function (key, q) {
+      (TIDE === "winter" ? ["coarne"] : ["coarne", "caciula"]).forEach(function (key, q) {
         var o = stamps.filter(function (s) { return s.key === key; })[0], R = deep[q] && deep[q].R, b;
         if (!R) { if (o) o.el.hidden = true; return; }
         if (!o) o = stamp(key, "mk-st-hang");
@@ -1956,12 +1966,12 @@
       p = at(r.pa, r.s - 2 * gap - 46 * r.sc);
       if (r.s - 2 * gap - 46 * r.sc > -20) {
         tf(r.sc * 0.95, r.a[2], r.flip, p[0], p[1] + 26 * r.sc);
-        var hand = wp(6, -35), har = P2[1];
+        var hand = TIDE === "winter" ? wp(38, -24) : wp(6, -35), har = P2[1];
         tf(r.sc, r.a[1], r.flip, har[0], har[1]); var chest = wp(32, -4);
         line([hand[0], hand[1], chest[0], chest[1]], 0.5, 1);
         tf(r.sc * 0.95, r.a[2], r.flip, p[0], p[1] + 26 * r.sc);
         SL.forEach(function (pl, q2) { sculpt(pl.p, pl.c, 1, 7 / Math.min(1, r.sc * 1.3), Math.max(1.3, 2 * r.sc * 1.6), bir, q2 * 3); });
-        var pp = wp(-7, -61); bulb(pp[0], pp[1], "#FED012", 1.2, 2.6);
+        var pp = TIDE !== "winter" && wp(-7, -61); if (pp) bulb(pp[0], pp[1], "#FED012", 1.2, 2.6);
       }
     }
     /* a stamp falling: paper, so it sways and turns as it drops (drag, not a straight fall), and lands on the snow */
