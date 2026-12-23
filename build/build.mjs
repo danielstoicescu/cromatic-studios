@@ -464,7 +464,7 @@ const siteSrc = (f) => join(root, "site", f);
 let siteCss = readFileSync(siteSrc("site.css"), "utf8"), siteJs = readFileSync(siteSrc("site.js"), "utf8");
 // r365 (beta): the header's mega menu (the Street Index as "Work"), its own files, carried by the site's stylesheet and script
 // r440 (beta, TASK-151): the sentence filter's own list (csel), after the menu so the options are already in the page's language
-for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"], ["hero-cards.css", "css"], ["hero-gl.css", "css"], ["mods.css", "css"], ["mods.js", "js"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
+for (const [f, k] of [["megamenu.css", "css"], ["megamenu.js", "js"], ["csel.css", "css"], ["csel.js", "js"], ["hero-cards.css", "css"], ["hero-gl.css", "css"], ["mods.css", "css"], ["winter-windows.css", "css"], ["winter-windows.js", "js"], ["mods.js", "js"]]) { try { const t = readFileSync(siteSrc(f), "utf8"); if (k === "css") siteCss += "\n" + t; else siteJs += "\n" + t; } catch {} }
 // r618 · Winter mode: the stamps mods.js lays on the page (hashed media URLs, fetched only in that world)
 siteJs = siteJs.replace(/%%(m:winter\/[\w.-]+)%%/g, (_, k) => { const a = mediaMap.get(k); if (!a) console.warn(`[build] mods: no media ${k}`); return a ? a.src : ""; });
 try {

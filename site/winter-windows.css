@@ -1,0 +1,14 @@
+/* ── r628 · Winter mode, idea 1: the shop windows (site/winter-windows.js puts .mk-win on the projects of the home page's
+   streets, in winter only, and .mk-on once a window is lit). The shade is wider than the picture, its first part a soft
+   edge; it slides off to the right under the bulbs as they come on (transform only). The picture under it is always at
+   its full colours. ── */
+.mk-shade { display: none; }
+html.m-sky.m-winter .bcard.mk-win .bc-media, html.m-sky.m-winter .bcard.mk-win.mk-near .bc-media { opacity: 1; }
+html.m-sky.m-winter .bcard.mk-win .mk-shade { display: block; position: absolute; z-index: 1; top: 0; bottom: 0; left: -30%; width: 130%; pointer-events: none;
+  background: linear-gradient(90deg, rgba(16,31,71,0), rgba(16,31,71,.6) 23%); transform: translateX(0); }
+html.m-sky.m-winter .bcard.mk-win.mk-on .mk-shade { transform: translateX(100%); transition: transform var(--vk, .9s) linear; }
+/* the light is how a window arrives: no second entrance (points, steps) on top of it */
+html.m-sky.m-sky.m-sky.m-winter.mk-mo .bcard.mk-win.mk-e { opacity: 1; animation: none; }
+html.m-sky.m-winter.mk-mo .bcard.mk-win.mk-in .bc-media { -webkit-mask-size: auto; mask-size: auto; animation: none; }
+/* what is written at the top of a window sits under its string, not behind it */
+html.m-sky.m-winter .bcard.mk-win :is(.bc-cat, .bc-wip) { top: 42px; }
