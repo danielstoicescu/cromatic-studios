@@ -42,7 +42,7 @@
      patch, lower than long as everything on the ground; under the words themselves there is none. No edge, so no box */
   var QUIET = "uniform vec4 uQ[8];\nfloat quiet(vec2 s, float h){ float k = 1.; for (int i = 0; i < 8; i++) { vec4 q = uQ[i]; if (q.z <= q.x) continue; float t;" +
     " if (i == 0) { vec2 e = (s - (q.xy + q.zw) * .5) / ((q.zw - q.xy) * vec2(.56, 1.2)); t = (length(e) - 1.) / (1. + .3 * sin(s.x * .037 + s.y * .021 + 1.) + .25 * sin(s.x * .017 - s.y * .053)); }" +
-    " else t = length(max(max(q.xy - s, s - q.zw), 0.) / vec2(48., 38.)); k *= smoothstep(h * .62, h * .62 + .38, t); } return k; }\n";
+    " else t = length(max(max(q.xy - s, s - q.zw), 0.) / (vec2(110., 40.) * (1. + .35 * sin(s.x * .023 + s.y * .031)))); k *= smoothstep(h * .62, h * .62 + .38, t); } return k; }\n";
   /* a point: r its radius in device px. Smaller than a pixel it dims instead of shrinking, so the far rows never crawl */
   var PT = "out vec4 vC; out float vR;\nvoid pt(vec2 s, float r, vec4 c){ float q = max(r, .72); c.a *= min(1., (r * r) / (q * q)); if (c.a < .01) { gl_Position = OUT; return; } vR = q; vC = c; gl_PointSize = 2. * q + 1.5; gl_Position = cl(s); }\n";
   var PTF = HEAD + "in vec4 vC; in float vR; out vec4 o;\nvoid main(){ float a = clamp(vR + .5 - length(gl_PointCoord - .5) * (2. * vR + 1.5), 0., 1.) * vC.a; o = vec4(vC.rgb * a, a); }";

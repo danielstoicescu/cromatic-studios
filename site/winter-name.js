@@ -101,7 +101,7 @@
     dlg.appendChild(el("p", "mk-nt-v", X.priv));
     dlg._in = inp; dlg._hand = hand; dlg._say = function (t) { st.textContent = t; };
     function check(loud) { var r = name(inp.value), m = r[0] ? "" : X["e" + r[1]]; if (!loud && r[1] === 0) m = ""; err.textContent = m; if (m) inp.setAttribute("aria-invalid", "true"); else inp.removeAttribute("aria-invalid"); if (m && loud) inp.focus(); return r[0]; }
-    dlg._up = function () { var n = check(false); pn.textContent = n || X.ph; pv.classList.toggle("on", !!n); };
+    dlg._up = function () { var n = check(false); pn.textContent = n || X.ph; pv.classList.toggle("on", !!n); /* a long name stays on its line, inside the paper */ pn.style.fontSize = ""; if (pn.clientWidth && pn.scrollWidth > pn.clientWidth) pn.style.fontSize = Math.floor(40 * pn.clientWidth / pn.scrollWidth) + "px"; };
     inp.addEventListener("input", function () { dlg._say(""); hand.hidden = true; dlg._up(); });
     inp.addEventListener("keydown", function (e) { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); (go || cp).click(); } });
     function copy() {

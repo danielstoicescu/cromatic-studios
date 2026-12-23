@@ -25,7 +25,8 @@ html.m-sky.m-winter .mk-letter .czp-chip[aria-pressed="true"] { background: none
 html.m-sky.m-winter .mk-letter .czp-chip[aria-pressed="true"]::before { content: ""; background: linear-gradient(45deg, transparent 43%, #F65342 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, #F65342 43% 57%, transparent 57%); }
 html.m-sky.m-winter .mk-letter .czp-chips:not([data-multi]) .czp-chip[aria-pressed="true"]::before { background: radial-gradient(circle, #F65342 0 4.6px, transparent 5.2px); }
 html.m-sky.m-winter .mk-letter :is(.czp-chip, .czp-go, a):focus-visible { outline: 2px solid #16295A; outline-offset: 3px; }
-html.m-sky.m-winter .mk-letter .czp-f :is(input, textarea) { background: none; color: #16295A; border-bottom: 2px solid rgba(22,41,90,.55); caret-color: #16295A; }
+/* on a phone with the keyboard up the field that is written in stays whole above it (the message grows when it is entered) */
+html.m-sky.m-winter .mk-letter .czp-f :is(input, textarea) { scroll-margin-block: 70px 44px; background: none; color: #16295A; border-bottom: 2px solid rgba(22,41,90,.55); caret-color: #16295A; }
 html.m-sky.m-winter .mk-letter .czp-f :is(input, textarea):is(:focus, :focus-visible) { outline: 0 !important; border-color: #16295A; box-shadow: 0 2px 0 #16295A !important; }
 html.m-sky.m-winter .mk-letter .czp-f :is(input, textarea)[aria-invalid="true"] { border-color: var(--r); box-shadow: 0 1px 0 var(--r); }
 html.m-sky.m-winter .mk-letter .czp-f input[aria-invalid="false"]:not(:placeholder-shown) { border-color: #16295A; }
