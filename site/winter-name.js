@@ -188,7 +188,7 @@
       if (!btn || !btn.parentNode || !H.classList.contains("mk-heart")) return;
       /* the strip is about to come: the button waits for it, so it is never seen moving away from it */
       if (!decided() && !strip() && Date.now() - t00 < 6000) { tm = setTimeout(go, 150); return; }
-      btn.hidden = false; settle();
+      settle(); btn.hidden = false; /* laid first, then seen */
     }, lit0 && !W.matchMedia("(prefers-reduced-motion: reduce)").matches ? 4200 : 600);
   }
   new MutationObserver(function () { if (btn && btn.parentNode) show(); }).observe(H, { attributes: true, attributeFilter: ["class"] });
